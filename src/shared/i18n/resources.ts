@@ -1,4 +1,5 @@
 import access from './locales/pt-BR/access.json';
+import admin from './locales/pt-BR/admin.json';
 import billing from './locales/pt-BR/billing.json';
 import collaborators from './locales/pt-BR/collaborators.json';
 import common from './locales/pt-BR/common.json';
@@ -19,6 +20,7 @@ import songs from './locales/pt-BR/songs.json';
 export const resources = {
   'pt-BR': {
     access,
+    admin,
     billing,
     collaborators,
     common,

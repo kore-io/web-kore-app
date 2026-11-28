@@ -44,6 +44,11 @@ function storedInviteToken() {
   }
 }
 
+/** Um caminho do Backoffice (`/admin` e o que vem abaixo). */
+export function isAdminPath(path: string): boolean {
+  return path === paths.adminArea || path.startsWith(`${paths.adminArea}/`);
+}
+
 /**
  * Para onde ir depois de confirmar o e-mail (RN06 e RN10 do Login; decisão 157): o
  * `next` do verify (ou o `step` da volta do Google) e o caminho de volta.
@@ -55,6 +60,12 @@ export function destinationAfterLogin({
   next: VerifyLoginChallengeResponseNext;
   returnPath?: string | undefined;
 }): LoginDestination {
+  // O Backoffice (Backoffice - acesso RN01): o staff que entrou pelo Google da empresa volta a
+  // /admin antes do passo do login (a Seleção de perfil ou o cadastro de casal), porque o
+  // Backoffice não depende de perfil.
+  if (returnPath && isAdminPath(returnPath) && next !== 'invite') {
+    return { kind: 'route', path: returnPath };
+  }
   // Voltar ao cadastro (o Entrar do Simule, Cadastro RN12) vale sobre a Seleção de perfil:
   // quem só colabora em outros casamentos segue para os Dados do casamento.
   if (returnPath === paths.signUp && next !== 'invite' && next !== 'planner_signup') {

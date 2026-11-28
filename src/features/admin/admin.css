@@ -1,0 +1,16 @@
+/*
+ * O Backoffice (Backoffice - acesso RN01): o Entrar e o Sem acesso no molde do Acessos (o
+ * título, o apoio e o botão na coluna do cartão, 24 px entre os blocos); o carregamento do
+ * guard centralizado.
+ */
+.kore-admin-access {
+  @apply flex flex-col gap-6;
+}
+
+.kore-admin-loading {
+  @apply flex min-h-dvh items-center justify-center;
+}
+
+.kore-admin-blank {
+  @apply min-h-dvh;
+}

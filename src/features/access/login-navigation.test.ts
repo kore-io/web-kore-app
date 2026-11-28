@@ -62,4 +62,21 @@ describe('destino depois do login (RN06; decisões 142 e 157(4))', () => {
     expect(parseLoginStep({ step: 'admin' })).toBeUndefined();
     expect(parseLoginStep({ step: null })).toBeUndefined();
   });
+
+  it('o Backoffice: o next em /admin vale antes do passo do login (Backoffice - acesso RN01)', () => {
+    for (const next of ['choose_profile', 'couple_signup', 'home'] as const) {
+      expect(destinationAfterLogin({ next, returnPath: '/admin' })).toEqual({
+        kind: 'route',
+        path: '/admin',
+      });
+    }
+    expect(
+      destinationAfterLogin({ next: 'choose_profile', returnPath: '/admin/casamentos' }),
+    ).toEqual({ kind: 'route', path: '/admin/casamentos' });
+    // Um caminho que só começa com "admin" não é do Backoffice.
+    expect(destinationAfterLogin({ next: 'choose_profile', returnPath: '/administrar' })).toEqual({
+      kind: 'route',
+      path: '/perfis',
+    });
+  });
 });
