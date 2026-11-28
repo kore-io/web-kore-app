@@ -43,3 +43,19 @@
 .kore-commissions__total {
   @apply type-label text-ink;
 }
+
+/*
+ * Sem dados para receber (Penpot 07, flow 6; Voz, Fatia 4, item 9): o Alert e o Cadastrar
+ * (Secundário), ao lado do Alert no tablet e no computador e abaixo dele no celular.
+ */
+.kore-commissions__notice {
+  @apply flex flex-col gap-3 md:flex-row md:items-center md:gap-4;
+}
+
+.kore-commissions__notice-alert {
+  @apply md:flex-1;
+}
+
+.kore-commissions__notice-action {
+  @apply self-start md:self-auto;
+}

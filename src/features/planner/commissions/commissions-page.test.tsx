@@ -164,13 +164,28 @@ const payoutsBody = {
   payoutsEnabled: true,
 };
 
+/** O GET /v1/me/referrer: com os dados para receber, por padrão (Repasse RN02). */
+const referrerBody = {
+  referralCode: 'juliana-prado',
+  link: 'https://kore.com.br/i/juliana-prado',
+  discountPercent: 10,
+  ratePercent: 20,
+  balances: { availableCents: 0, pendingCents: 0, receivedCents: 0, inPayoutCents: 0 },
+  taxIdMasked: '***.982.247-**',
+  pixKeyMasked: 'jul***@pradoassessoria.com.br',
+  payoutDataComplete: true,
+};
+
 function mockCommissions({
   balancesBody = balances,
   payment = byPayment,
   wedding = byWedding,
   total,
   payouts = payoutsBody,
+  referrer = referrerBody,
 }: {
+  /** O GET /v1/me/referrer: os dados para receber (Repasse RN02). */
+  referrer?: object;
   /** O GET dos repasses: o mínimo, o intervalo e os repasses ligados (Repasse RN04). */
   payouts?: object;
   balancesBody?: object;
@@ -182,6 +197,7 @@ function mockCommissions({
   mockApi(({ path }) => {
     if (path === '/v1/me') return Response.json(me);
     if (path === '/v1/me/referrer/payouts') return Response.json(payouts);
+    if (path === '/v1/me/referrer') return Response.json(referrer);
     if (path.startsWith('/v1/me/referrer/commissions')) {
       paths.push(path);
       const view = new URLSearchParams(path.split('?')[1]).get('view') ?? 'payment';
@@ -468,6 +484,14 @@ describe('Comissões (Comissões do indicador RN07)', () => {
       ],
       ['com os repasses desligados', { payouts: { ...payoutsBody, payoutsEnabled: false } }],
       ['com um repasse em aberto', { balancesBody: { ...balances, inPayoutCents: 2000 } }],
+      [
+        'sem os dados para receber (350(11))',
+        { referrer: { ...referrerBody, pixKeyMasked: null, payoutDataComplete: false } },
+      ],
+      [
+        'com a troca da chave Pix em carência (350(11))',
+        { payouts: { ...payoutsBody, pixKeyActiveFrom: '2026-12-01T17:00:00Z' } },
+      ],
     ])('%s: o cartão sem a legenda', async (_name, setup) => {
       mockCommissions(setup);
       renderRoute({ url: URL });
@@ -485,6 +509,45 @@ describe('Comissões (Comissões do indicador RN07)', () => {
         within(ana?.closest('[role="row"]') as HTMLElement).queryByText('já pode pedir o repasse'),
       ).toBeNull();
       expect(screen.queryByText('já pode pedir o repasse')).toBeNull();
+    });
+  });
+
+  describe('sem os dados para receber (Repasse RN02; 358(1))', () => {
+    const missing = {
+      ...referrerBody,
+      taxIdMasked: null,
+      pixKeyMasked: null,
+      payoutDataComplete: false,
+    };
+
+    it('o Alert com o Cadastrar, que leva a Dados para receber', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      mockCommissions({ referrer: missing });
+      renderRoute({ url: URL });
+      expect(
+        await screen.findByText('Cadastre seu CPF ou CNPJ e sua chave Pix para receber.'),
+      ).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Cadastrar' }));
+      expect(
+        await screen.findByRole('heading', { name: 'Dados para receber', level: 1 }),
+      ).toBeInTheDocument();
+    });
+
+    it('com os dados completos ou sem nenhuma comissão, sem o Alert', async () => {
+      mockCommissions();
+      const { unmount } = renderRoute({ url: URL });
+      await screen.findByText('já pode pedir o repasse');
+      expect(
+        screen.queryByText('Cadastre seu CPF ou CNPJ e sua chave Pix para receber.'),
+      ).toBeNull();
+      unmount();
+
+      mockCommissions({ referrer: missing, payment: [], wedding: [] });
+      renderRoute({ url: URL });
+      await screen.findByText('Você ainda não tem comissões.');
+      expect(
+        screen.queryByText('Cadastre seu CPF ou CNPJ e sua chave Pix para receber.'),
+      ).toBeNull();
     });
   });
 });

@@ -123,7 +123,8 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
       .getByText(/^Libera em \d{2}\/\d{2}/),
   ).toBeVisible();
 
-  // Liberada pelo banco: Disponível, e o saldo pode ir ao repasse.
+  // Liberada pelo banco: Disponível. Sem os dados para receber, o Alert com o Cadastrar e
+  // sem a legenda "já pode pedir o repasse" (Repasse RN02 e RN04; 350(11); 358(1)).
   await db.query(
     `update commissions set status = 'available', available_at = now() - interval '1 day'
      where wedding_id = $1`,
@@ -133,6 +134,11 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
   await expect(
     planner.getByRole('row').filter({ hasText: first }).getByText('Disponível'),
   ).toBeVisible();
-  await expect(planner.getByText('já pode pedir o repasse').first()).toBeVisible();
+  await expect(
+    planner.getByText('Cadastre seu CPF ou CNPJ e sua chave Pix para receber.'),
+  ).toBeVisible();
+  await expect(planner.getByText('já pode pedir o repasse')).toHaveCount(0);
+  await planner.getByRole('button', { name: 'Cadastrar' }).click();
+  await expect(planner).toHaveURL(/\/cerimonialista\/dados-para-receber$/);
   await context.close();
 });
