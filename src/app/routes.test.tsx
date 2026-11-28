@@ -38,6 +38,9 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       plannerSettingsAccess: '/cerimonialista/configuracoes/acesso',
       plannerSettingsNotifications: '/cerimonialista/configuracoes/notificacoes',
       plannerSignUp: '/cerimonialista/cadastro',
+      adminArea: '/admin',
+      adminSignIn: '/admin/entrar',
+      adminNoAccess: '/admin/sem-acesso',
     });
   });
 

@@ -17,9 +17,16 @@ import type { SignInLocationState } from '../sign-in-location-state';
  * aparelho): vale como saído. O `signInState` vai ao Entrar (ex.: a origem do convite). Só a falha de rede ou da API (5xx) mostra o aviso genérico
  * (decisão 157(3)) no Toast e deixa a pessoa na tela.
  */
-export function useSignOut({ signInState }: { signInState?: SignInLocationState } = {}) {
+export function useSignOut({
+  signInState,
+  to,
+}: {
+  signInState?: SignInLocationState;
+  /** Para onde vai depois de sair, no lugar do Entrar (ex.: o Entrar do Backoffice). */
+  to?: string;
+} = {}) {
   const logout = useAuthControllerLogoutV1();
-  const finish = useFinishSignOut({ signInState });
+  const finish = useFinishSignOut({ signInState, to });
   return () => logout.mutate(undefined, finish);
 }
 
@@ -38,7 +45,13 @@ export function useSignOutEverywhere() {
 }
 
 /** O fim comum do Sair: limpa o cache, esquece o push e vai ao Entrar; 401 vale como saído. */
-function useFinishSignOut({ signInState }: { signInState?: SignInLocationState | undefined }) {
+function useFinishSignOut({
+  signInState,
+  to,
+}: {
+  signInState?: SignInLocationState | undefined;
+  to?: string | undefined;
+}) {
   const { t } = useTranslation('access');
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -49,7 +62,7 @@ function useFinishSignOut({ signInState }: { signInState?: SignInLocationState |
     // A API apaga o push da sessão (Notificações e push RN08); o navegador esquece o dele.
     void forgetPushOnSignOut();
     // O Entrar com outra conta do convite volta ao convite depois (origem invite, RN06).
-    void navigate(paths.signIn, { replace: true, state: signInState });
+    void navigate(to ?? paths.signIn, { replace: true, state: signInState });
   };
 
   return {

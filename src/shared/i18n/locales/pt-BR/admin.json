@@ -1,0 +1,13 @@
+{
+  "signIn": {
+    "title": "Backoffice do Kore",
+    "description": "Entre com a conta Google da empresa.",
+    "google": "Entrar com o Google"
+  },
+  "noAccess": {
+    "title": "Esta conta não tem acesso ao Backoffice.",
+    "description": "Use a conta Google da empresa. Se o problema continuar, escreva para suporte@kore.com.br.",
+    "otherAccount": "Entrar com outra conta"
+  },
+  "loading": "Carregando o Backoffice"
+}

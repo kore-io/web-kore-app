@@ -61,6 +61,13 @@ export const paths = {
   plannerSettings: '/cerimonialista/configuracoes',
   plannerSettingsAccess: '/cerimonialista/configuracoes/acesso',
   plannerSettingsNotifications: '/cerimonialista/configuracoes/notificacoes',
+  /**
+   * O Backoffice (Backoffice - acesso RN01; decisão 316(2)): só Admin e suporte, com o login
+   * pelo Google da empresa. As telas chegam do E23 em diante.
+   */
+  adminArea: '/admin',
+  adminSignIn: '/admin/entrar',
+  adminNoAccess: '/admin/sem-acesso',
   /** Cadastro do cerimonialista (Cadastro e perfil RN01): o Fazer parceria do app. */
   plannerSignUp: '/cerimonialista/cadastro',
 } as const;

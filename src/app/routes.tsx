@@ -47,6 +47,9 @@ import { PlannerWeddingArea } from './layout/planner-wedding-area';
 import { paths } from './paths';
 import { WeddingSettingsPage } from '../features/billing/deletion/wedding-settings-page';
 import { CommissionsPage } from '../features/planner/commissions/commissions-page';
+import { AdminGuard } from '../features/admin/access/admin-guard';
+import { AdminNoAccessPage } from '../features/admin/access/admin-no-access-page';
+import { AdminSignInPage } from '../features/admin/access/admin-sign-in-page';
 import { PayoutDataPage } from '../features/planner/payout-data/payout-data-page';
 import {
   NeutralPixKeyConfirmRedirect,
@@ -177,6 +180,18 @@ export const routes: RouteObject[] = [
       { id: 'profiles', path: paths.profiles, element: <ProfilesPage /> },
       { id: 'sign-up', path: paths.signUp, element: <SignUpPage /> },
       { id: 'planner-sign-up', path: paths.plannerSignUp, element: <PlannerSignUpPage /> },
+      // O Backoffice (Backoffice - acesso RN01): o Entrar, o Sem acesso e a área do staff,
+      // atrás do guard. As telas chegam do E23 em diante; até lá, a área fica em branco.
+      { id: 'admin-sign-in', path: paths.adminSignIn, element: <AdminSignInPage /> },
+      { id: 'admin-no-access', path: paths.adminNoAccess, element: <AdminNoAccessPage /> },
+      {
+        id: 'admin',
+        path: paths.adminArea,
+        element: <AdminGuard />,
+        children: [
+          { id: 'admin-home', index: true, element: <main className="kore-admin-blank" /> },
+        ],
+      },
       {
         id: 'payout-data',
         path: paths.payoutData,

@@ -20,27 +20,29 @@ export function AccessLayout({
   showLegal?: boolean;
   /**
    * Texto do painel da marca: o do Acessos, o do casal (Cadastro e convites do casal,
-   * decisão 154) ou o do cerimonialista (Convite do cerimonialista, Penpot).
+   * decisão 154), o do cerimonialista (Convite do cerimonialista, Penpot) ou nenhum (o
+   * Backoffice, que não tem texto de painel na Voz).
    */
-  pitch?: 'default' | 'couple' | 'planner';
+  pitch?: 'default' | 'couple' | 'planner' | 'none';
 }) {
   const { t } = useTranslation('access');
   const panel = {
     default: 'brandPanel',
     couple: 'brandPanelCouple',
     planner: 'brandPanelPlanner',
-  } as const satisfies Record<typeof pitch, string>;
+  } as const satisfies Record<Exclude<typeof pitch, 'none'>, string>;
   const { t: tCommon } = useTranslation('common');
   return (
     <div className="kore-access">
       <aside className="kore-access__brand">
         <Logo variant="white" label={tCommon('appName')} />
-        {aside ?? (
-          <div className="kore-access__pitch">
-            <p className="kore-access__headline">{t(`${panel[pitch]}.headline`)}</p>
-            <p className="kore-access__description">{t(`${panel[pitch]}.description`)}</p>
-          </div>
-        )}
+        {aside ??
+          (pitch !== 'none' && (
+            <div className="kore-access__pitch">
+              <p className="kore-access__headline">{t(`${panel[pitch]}.headline`)}</p>
+              <p className="kore-access__description">{t(`${panel[pitch]}.description`)}</p>
+            </div>
+          ))}
         <p className="kore-access__site">{t('brandPanel.site')}</p>
       </aside>
       <main className="kore-access__main">
