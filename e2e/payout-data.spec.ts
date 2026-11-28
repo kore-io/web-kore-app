@@ -91,12 +91,28 @@ test('o CPF e a primeira chave, a confirmação pelo e-mail, a troca, a carênci
   );
   await page.getByRole('combobox', { name: 'Tipo de chave' }).selectOption({ label: 'E-⁠mail' });
   await page.getByRole('textbox', { name: 'Chave Pix' }).fill(email);
-  let since = new Date(Date.now() - 1000);
+  let since: Date;
   await page.getByRole('button', { name: 'Salvar dados' }).click();
   await expect(page.getByText('Confirmar a chave pelo e-⁠mail')).toBeVisible();
   const masked = `***.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-**`;
   await expect(page.getByText(masked)).toBeVisible();
   const card = page.getByRole('region', { name: 'Chave Pix' });
+  await expect(card.getByText('Aguardando confirmação')).toBeVisible();
+
+  // Cancelar cadastro (360): o link deixa de valer e o formulário volta; ela pede de novo.
+  await card.getByRole('button', { name: 'Cancelar cadastro' }).click();
+  await page
+    .getByRole('alertdialog', { name: 'Cancelar o cadastro da chave?' })
+    .getByRole('button', { name: 'Cancelar cadastro' })
+    .click();
+  const pixKey = page.getByRole('textbox', { name: 'Chave Pix' });
+  await expect(pixKey).toBeVisible();
+  await page
+    .getByRole('combobox', { name: 'Tipo de chave' })
+    .selectOption({ label: 'E-\u2060mail' });
+  await pixKey.fill(email);
+  since = new Date(Date.now() - 1000);
+  await page.getByRole('button', { name: 'Salvar dados' }).click();
   await expect(card.getByText('Aguardando confirmação')).toBeVisible();
 
   // O link do e-mail: a primeira chave vale na hora.
@@ -135,7 +151,9 @@ test('o CPF e a primeira chave, a confirmação pelo e-mail, a troca, a carênci
   // O Histórico de trocas: a troca cancelada e a primeira chave Ativa.
   await card.getByRole('link', { name: 'Histórico de trocas' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Histórico de trocas' })).toBeVisible();
-  await expect(page.getByRole('row').filter({ hasText: 'Cancelada' })).toContainText('(celular)');
+  // A troca cancelada (celular) e o primeiro cadastro cancelado (360) ficam como Canceladas.
+  await expect(page.getByRole('row').filter({ hasText: '(celular)' })).toContainText('Cancelada');
+  await expect(page.getByRole('row').filter({ hasText: 'Cancelada' })).toHaveCount(2);
   await expect(page.getByRole('row').filter({ hasText: 'Ativa' })).toContainText('(e-⁠mail)');
   await context.close();
 

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -489,6 +489,27 @@ describe('Comissões (Comissões do indicador RN07)', () => {
         { referrer: { ...referrerBody, pixKeyMasked: null, payoutDataComplete: false } },
       ],
       [
+        'com um repasse retido na lista (a mesma regra do Pedir repasse, E19)',
+        {
+          payouts: {
+            ...payoutsBody,
+            items: [
+              {
+                id: 'p1',
+                amountCents: 5582,
+                status: 'held',
+                holdReason: 'dispute',
+                pixKeyMasked: 'jul***@pradoassessoria.com.br',
+                requestedAt: '2026-11-20T15:00:00.000Z',
+                paidAt: null,
+                rejectReason: null,
+                receiptUrl: null,
+              },
+            ],
+          },
+        },
+      ],
+      [
         'com a troca da chave Pix em carência (350(11))',
         { payouts: { ...payoutsBody, pixKeyActiveFrom: '2026-12-01T17:00:00Z' } },
       ],
@@ -549,5 +570,362 @@ describe('Comissões (Comissões do indicador RN07)', () => {
         screen.queryByText('Cadastre seu CPF ou CNPJ e sua chave Pix para receber.'),
       ).toBeNull();
     });
+  });
+});
+
+/** A API das Comissões com o POST do repasse (E19): guarda os corpos e as chaves mandadas. */
+function mockRequest({
+  post,
+  payouts = payoutsBody,
+  referrer = referrerBody,
+  balancesBody = balances,
+}: {
+  post: (count: number) => Response;
+  payouts?: object;
+  referrer?: object;
+  balancesBody?: object;
+}) {
+  const sent: { body: unknown; key: string | null }[] = [];
+  let reads = 0;
+  const fetchMock = mockApi(({ method, path, body }) => {
+    if (path === '/v1/me') return Response.json(me);
+    if (path === '/v1/me/referrer') return Response.json(referrer);
+    if (method === 'GET' && path === '/v1/me/referrer/payouts') {
+      reads += 1;
+      return Response.json(payouts);
+    }
+    if (method === 'POST' && path === '/v1/me/referrer/payouts') {
+      const call = fetchMock.mock.calls.at(-1);
+      const headers = new Headers(call?.[1]?.headers);
+      sent.push({ body, key: headers.get('Idempotency-Key') });
+      return post(sent.length);
+    }
+    if (path.startsWith('/v1/me/referrer/commissions')) {
+      const view = new URLSearchParams(path.split('?')[1]).get('view') ?? 'payment';
+      const items = view === 'wedding' ? byWedding : byPayment;
+      return Response.json({
+        balances: balancesBody,
+        view,
+        items,
+        page: 1,
+        pageSize: 50,
+        total: items.length,
+      });
+    }
+    return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+  });
+  return { sent, reads: () => reads };
+}
+
+const payout = (overrides: Record<string, unknown> = {}) => ({
+  id: 'p1',
+  amountCents: 5582,
+  status: 'requested',
+  holdReason: null,
+  pixKeyMasked: 'jul***@pradoassessoria.com.br',
+  requestedAt: '2026-11-26T15:00:00.000Z',
+  paidAt: null,
+  rejectReason: null,
+  receiptUrl: null,
+  ...overrides,
+});
+
+describe('Pedir repasse (Repasse RN01 e RN04; E19)', () => {
+  it('o Dialog com o valor e a chave, o POST com o valor e a Idempotency-Key, e o Toast', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { sent } = mockRequest({
+      post: () => Response.json(payout(), { status: 201 }),
+    });
+    renderRoute({ url: URL });
+    await user.click(await screen.findByRole('button', { name: 'Pedir repasse' }));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Pedir o repasse de R$\u00a055,82?',
+    });
+    expect(
+      within(dialog).getByText('O valor vai para a chave Pix jul***@pradoassessoria.com.br.'),
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Pedir repasse' }));
+    const region = screen.getByRole('region', { name: /^Avisos/ });
+    expect(await within(region).findByText('Repasse de R$ 55,82 solicitado.')).toBeInTheDocument();
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.body).toEqual({ expectedAmountCents: 5582 });
+    expect(sent[0]?.key).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it.each([
+    [
+      'os repasses desligados',
+      { payouts: { ...payoutsBody, payoutsEnabled: false } },
+      'Os repasses ainda não estão abertos. Suas comissões continuam guardadas.',
+    ],
+    [
+      'sem os dados para receber',
+      { referrer: { ...referrerBody, pixKeyMasked: null, payoutDataComplete: false } },
+      'Cadastre seu CPF ou CNPJ e sua chave Pix para pedir o repasse.',
+    ],
+    [
+      'a troca da chave em carência',
+      { payouts: { ...payoutsBody, pixKeyActiveFrom: '2026-11-28T17:00:00.000Z' } },
+      'Você pode pedir o repasse quando a nova chave Pix valer, em 28 de nov. às 14h.',
+    ],
+    [
+      'um repasse em aberto',
+      { payouts: { ...payoutsBody, items: [payout({ status: 'held', holdReason: 'dispute' })] } },
+      'Você já tem um repasse em andamento. Veja a situação em Repasses.',
+    ],
+    [
+      'antes de 30 dias',
+      { payouts: { ...payoutsBody, nextRequestAt: '2026-12-26T03:00:00.000Z' } },
+      'Você pode pedir de novo a partir de 26 de dez.',
+    ],
+    [
+      'abaixo do mínimo',
+      { balancesBody: { ...balances, availableCents: 3760 } },
+      'Você pode pedir o repasse a partir de R$ 50. Faltam R$ 12,40.',
+    ],
+  ])('%s: o botão desabilitado com o motivo', async (_name, setup, reason) => {
+    mockRequest({ post: () => new Response(null, { status: 500 }), ...setup });
+    renderRoute({ url: URL });
+    expect(await screen.findByRole('button', { name: 'Pedir repasse' })).toBeDisabled();
+    expect(screen.getByText(reason)).toBeInTheDocument();
+  });
+
+  it('exatamente o mínimo: pode pedir', async () => {
+    mockRequest({
+      post: () => new Response(null, { status: 500 }),
+      balancesBody: { ...balances, availableCents: 5000 },
+    });
+    renderRoute({ url: URL });
+    expect(await screen.findByRole('button', { name: 'Pedir repasse' })).toBeEnabled();
+  });
+
+  it('o 409 PAYOUT_AMOUNT_CHANGED: o título com o valor novo, o Alert e o pedido de novo (247(1); 318, item 13)', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { sent } = mockRequest({
+      post: (count) =>
+        count === 1
+          ? apiError({ status: 409, body: { error: 'PAYOUT_AMOUNT_CHANGED', amountCents: 5210 } })
+          : Response.json(payout({ amountCents: 5210 }), { status: 201 }),
+    });
+    renderRoute({ url: URL });
+    await user.click(await screen.findByRole('button', { name: 'Pedir repasse' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Pedir repasse' }));
+    expect(
+      await within(dialog).findByText(
+        'O valor mudou. Confira o novo valor antes de pedir o repasse.',
+      ),
+    ).toBeInTheDocument();
+    expect(dialog).toHaveAccessibleName('Pedir o repasse de R$\u00a052,10?');
+    await user.click(within(dialog).getByRole('button', { name: 'Pedir repasse' }));
+    const region = screen.getByRole('region', { name: /^Avisos/ });
+    expect(await within(region).findByText('Repasse de R$ 52,10 solicitado.')).toBeInTheDocument();
+    expect(sent.map((request) => request.body)).toEqual([
+      { expectedAmountCents: 5582 },
+      { expectedAmountCents: 5210 },
+    ]);
+    expect(sent[0]?.key).not.toBe(sent[1]?.key);
+  });
+
+  it('o 409 PAYOUT_BELOW_MINIMUM: o texto do mínimo no Toast de Erro', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    mockRequest({
+      post: () =>
+        apiError({
+          status: 409,
+          body: { error: 'PAYOUT_BELOW_MINIMUM', balanceCents: 3760, minimumCents: 5000 },
+        }),
+    });
+    renderRoute({ url: URL });
+    await user.click(await screen.findByRole('button', { name: 'Pedir repasse' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Pedir repasse' }));
+    const region = screen.getByRole('region', { name: /^Avisos/ });
+    expect(
+      await within(region).findByText(
+        'Você pode pedir o repasse a partir de R$ 50. Faltam R$ 12,40.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('o 409 PAYOUT_OPEN: o Toast de Erro, a lista relida e a tela leva à linha do aberto (247(2))', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    let opened = false;
+    const { reads } = mockRequest({
+      post: () => {
+        // Outra aba já pediu: a próxima leitura traz o repasse aberto.
+        opened = true;
+        return apiError({ status: 409, body: { error: 'PAYOUT_OPEN', payoutId: 'p9' } });
+      },
+      payouts: new Proxy(payoutsBody, {
+        get: (target, key) =>
+          key === 'items'
+            ? opened
+              ? [payout({ id: 'p9', requestedAt: '2026-11-25T15:00:00.000Z' })]
+              : []
+            : target[key as keyof typeof target],
+      }),
+    });
+    renderRoute({ url: URL });
+    await user.click(await screen.findByRole('button', { name: 'Pedir repasse' }));
+    const dialog = await screen.findByRole('alertdialog');
+    const before = reads();
+    await user.click(within(dialog).getByRole('button', { name: 'Pedir repasse' }));
+    const region = screen.getByRole('region', { name: /^Avisos/ });
+    expect(
+      await within(region).findByText(
+        'Você já tem um repasse em andamento. Veja a situação em Repasses.',
+      ),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(reads()).toBeGreaterThan(before));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    const row = await screen.findByText('25/11/2026');
+    await waitFor(() => expect(document.activeElement).toBe(row.closest('[role="row"]')));
+    expect(scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('a falha de rede: o aviso genérico, e o próximo toque reaproveita a chave', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { sent } = mockRequest({
+      post: (count) => {
+        if (count === 1) throw new TypeError('rede');
+        return Response.json(payout(), { status: 201 });
+      },
+    });
+    renderRoute({ url: URL });
+    await user.click(await screen.findByRole('button', { name: 'Pedir repasse' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Pedir repasse' }),
+    );
+    const region = screen.getByRole('region', { name: /^Avisos/ });
+    expect(await within(region).findByText(/^Não foi possível continuar/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Pedir repasse' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Pedir repasse' }),
+    );
+    await waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[1]?.key).toBe(sent[0]?.key);
+  });
+});
+
+describe('Repasses (Repasse RN06, RN07 e RN09)', () => {
+  it('o vazio', async () => {
+    mockRequest({ post: () => new Response(null, { status: 500 }) });
+    renderRoute({ url: URL });
+    expect(await screen.findByText('Você ainda não pediu nenhum repasse.')).toBeInTheDocument();
+  });
+
+  it('as situações, as legendas, as datas com o ano e Ver comprovante', async () => {
+    mockRequest({
+      post: () => new Response(null, { status: 500 }),
+      payouts: {
+        ...payoutsBody,
+        items: [
+          payout({ id: 'p5', status: 'held', holdReason: 'pix_key_change' }),
+          payout({ id: 'p4', status: 'processing', requestedAt: '2026-10-26T15:00:00.000Z' }),
+          payout({
+            id: 'p3',
+            status: 'rejected',
+            rejectReason: 'Chave Pix de outra pessoa.',
+            requestedAt: '2026-09-26T15:00:00.000Z',
+          }),
+          payout({
+            id: 'p2',
+            status: 'paid',
+            requestedAt: '2026-08-26T15:00:00.000Z',
+            paidAt: '2026-08-28T15:00:00.000Z',
+            receiptUrl: 'https://api.kore.local/comprovante/p2',
+          }),
+        ],
+      },
+    });
+    const { container } = renderRoute({ url: URL });
+    const table = await screen.findByRole('table', { name: 'Repasses' });
+    expect(within(table).getByText('Retido')).toBeInTheDocument();
+    expect(
+      within(table).getByText(
+        'Repasse retido até a nova chave Pix valer. Se você cancelar a troca, ele segue na hora.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(table).getByText('Em processamento')).toBeInTheDocument();
+    expect(
+      within(table).getByText(
+        'O Pix foi enviado e está sendo confirmado. O status muda para Pago quando o banco confirmar.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(table).getByText('Recusado')).toBeInTheDocument();
+    expect(within(table).getByText('Chave Pix de outra pessoa.')).toBeInTheDocument();
+    // Com o repasse retido em aberto, ela não pode pedir: a frase não promete (bloqueante do
+    // Crivo no E19); o motivo do Admin e o link ficam.
+    expect(
+      within(table).queryByText(
+        'O pedido recusado não conta para o limite: você pode pedir de novo agora.',
+      ),
+    ).toBeNull();
+    expect(within(table).getByRole('link', { name: 'Dados para receber' })).toHaveAttribute(
+      'href',
+      '/cerimonialista/dados-para-receber',
+    );
+    // "Pago" é também o rótulo da data do pagamento: na linha paga, o selo e o rótulo.
+    const paidRow = within(table)
+      .getAllByRole('row')
+      .find((row) => within(row).queryByText('Ver comprovante')) as HTMLElement;
+    expect(within(paidRow).getAllByText('Pago').length).toBeGreaterThan(1);
+    expect(within(table).getAllByText('26/08/2026').length).toBeGreaterThan(0);
+    expect(within(table).getAllByText('28/08/2026').length).toBeGreaterThan(0);
+    expect(within(table).getByRole('link', { name: 'Ver comprovante' })).toHaveAttribute(
+      'href',
+      'https://api.kore.local/comprovante/p2',
+    );
+    await expectNoA11yViolations({ container });
+  });
+
+  it('"você pode pedir de novo agora" só no recusado mais recente e com o pedido possível (RN07)', async () => {
+    const rejected = (id: string, requestedAt: string) =>
+      payout({ id, status: 'rejected', rejectReason: `Motivo ${id}.`, requestedAt });
+    const sentence = 'O pedido recusado não conta para o limite: você pode pedir de novo agora.';
+    mockRequest({
+      post: () => new Response(null, { status: 500 }),
+      payouts: {
+        ...payoutsBody,
+        items: [
+          rejected('p3', '2026-11-20T15:00:00.000Z'),
+          rejected('p2', '2026-10-20T15:00:00.000Z'),
+        ],
+      },
+    });
+    const { unmount } = renderRoute({ url: URL });
+    const table = await screen.findByRole('table', { name: 'Repasses' });
+    expect(within(table).getAllByText(sentence)).toHaveLength(1);
+    const latest = within(table)
+      .getAllByRole('row')
+      .find((row) => within(row).queryByText('Motivo p3.')) as HTMLElement;
+    expect(within(latest).getByText(sentence)).toBeInTheDocument();
+    expect(within(table).getAllByRole('link', { name: 'Dados para receber' })).toHaveLength(2);
+    unmount();
+
+    // Com um pago depois do recusado, os 30 dias contam: nenhuma linha promete.
+    mockRequest({
+      post: () => new Response(null, { status: 500 }),
+      payouts: {
+        ...payoutsBody,
+        nextRequestAt: '2026-12-28T03:00:00.000Z',
+        items: [
+          payout({
+            id: 'p4',
+            status: 'paid',
+            requestedAt: '2026-11-25T15:00:00.000Z',
+            paidAt: '2026-11-26T12:00:00.000Z',
+          }),
+          rejected('p3', '2026-11-20T15:00:00.000Z'),
+        ],
+      },
+    });
+    renderRoute({ url: URL });
+    expect(await screen.findByText('Motivo p3.')).toBeInTheDocument();
+    expect(screen.queryByText(sentence)).toBeNull();
+    expect(screen.getByText('Você pode pedir de novo a partir de 28 de dez.')).toBeInTheDocument();
   });
 });

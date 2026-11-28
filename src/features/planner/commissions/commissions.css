@@ -59,3 +59,40 @@
 .kore-commissions__notice-action {
   @apply self-start md:self-auto;
 }
+
+/*
+ * O Pedir repasse (Penpot 07): um cartão branco depois dos saldos, com o botão em cima e o
+ * motivo abaixo. No celular, na largura toda; no tablet, na linha de baixo, com a largura dos
+ * três; do computador largo em diante, o quarto cartão da linha.
+ */
+.kore-commissions__request {
+  @apply flex flex-col justify-center gap-2 rounded-lg border border-gray-300 bg-white p-5 md:col-span-3;
+}
+
+.kore-commissions__request-reason {
+  @apply m-0 type-caption text-gray-700;
+}
+
+@media (width >= 80rem) {
+  .kore-commissions__balances {
+    @apply grid-cols-4;
+  }
+
+  .kore-commissions__request {
+    @apply col-span-1;
+  }
+}
+
+/* Repasses (RN09): o título e a tabela, como o Extrato; o vazio em body. */
+.kore-commissions__payouts {
+  @apply flex flex-col gap-4;
+}
+
+.kore-commissions__payouts-empty {
+  @apply m-0 type-body-md text-gray-700;
+}
+
+.kore-commissions__payout-data,
+.kore-commissions__receipt {
+  @apply type-caption text-primary underline underline-offset-2;
+}
