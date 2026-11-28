@@ -10,7 +10,7 @@ import {
   useReferredWeddingsControllerListV1,
 } from '../../../shared/api/generated/planner/planner';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
-import { coupleName } from '../my-weddings/my-weddings-filters';
+import { coupleName, displayStatus } from '../my-weddings/my-weddings-filters';
 import { formatCents } from '../../../shared/money';
 import { WeddingStatusBadge } from '../my-weddings/wedding-status-badge';
 
@@ -163,7 +163,8 @@ function Commission({ commission }: { commission: ReferredWeddingResponse['commi
 }
 
 /**
- * Casal · Status · Comissão (RN03): a tabela no desktop e os cartões no tablet e no celular, na ordem do
+ * Casal · Status · Comissão (RN03; o status como em Meus casamentos, com o Aguardando pagamento
+ * no lugar do Rascunho, 364(2)): a tabela no desktop e os cartões no tablet e no celular, na ordem do
  * servidor (do cadastro mais recente). Só a linha de quem colabora abre o detalhe (RN05).
  */
 function ReferredWeddings({ weddings }: { weddings: readonly ReferredWeddingResponse[] }) {
@@ -206,7 +207,7 @@ function ReferredWeddings({ weddings }: { weddings: readonly ReferredWeddingResp
                   )}
                 </th>
                 <td>
-                  <WeddingStatusBadge status={wedding.status} />
+                  <WeddingStatusBadge status={displayStatus(wedding)} />
                 </td>
                 <td>
                   <Commission commission={wedding.commission} />
@@ -238,7 +239,7 @@ function ReferredWeddings({ weddings }: { weddings: readonly ReferredWeddingResp
                 )}
               </span>
               <span className="kore-referral-link__card-end">
-                <WeddingStatusBadge status={wedding.status} />
+                <WeddingStatusBadge status={displayStatus(wedding)} />
                 {id !== null && (
                   <ChevronRight aria-hidden="true" className="kore-referral-link__chevron" />
                 )}

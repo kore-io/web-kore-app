@@ -15,5 +15,6 @@ export interface ReferredWeddingResponse {
   createdAt: string;
   /** @nullable */
   commission: ReferredWeddingCommissionResponse | null;
+  awaitingPayment: boolean;
   clickable: boolean;
 }

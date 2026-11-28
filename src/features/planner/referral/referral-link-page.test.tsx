@@ -233,4 +233,24 @@ describe('Link de indicação (Link de indicação RN01 a RN06; Penpot 09; decis
     const table = await screen.findByRole('table');
     expect(within(table).getAllByRole('row')[1]).toHaveTextContent('R$ 50,02recebido');
   });
+
+  it('o rascunho com o Pix pendente: "Aguardando pagamento" no lugar de Rascunho (RN03; 364(2))', async () => {
+    api({ weddings: [{ ...referred[0], awaitingPayment: true }] });
+    renderRoute({ url: URL });
+    const table = await screen.findByRole('table');
+    const row = within(table).getAllByRole('row')[1] as HTMLElement;
+    expect(within(row).getByText('Aguardando pagamento')).toBeInTheDocument();
+    expect(within(row).queryByText('Rascunho')).toBeNull();
+  });
+
+  it('a comissão com a soma zero: "—" (Comissões RN08; sugestão do Crivo no E20)', async () => {
+    api({
+      weddings: [{ ...referred[1], commission: { totalCents: 0, byStatus: [] } }],
+    });
+    renderRoute({ url: URL });
+    const table = await screen.findByRole('table');
+    const row = within(table).getAllByRole('row')[1] as HTMLElement;
+    expect(within(row).getByText('—')).toBeInTheDocument();
+    expect(within(row).queryByText(/R\$/)).toBeNull();
+  });
 });
