@@ -34,6 +34,19 @@ function previousKey({
 }
 
 /**
+ * O pedido que esperava o link e venceu não entra: ele não virou troca, e a situação dele não
+ * tem nome (sugestão do Crivo no E18). O cartão já oferece pedir de novo.
+ */
+function shownItems({ items, now }: { items: PixKeyResponse[]; now: Date }): PixKeyResponse[] {
+  return items.filter(
+    (item) =>
+      item.status !== 'pending_confirmation' ||
+      item.confirmExpiresAt === null ||
+      new Date(item.confirmExpiresAt) > now,
+  );
+}
+
+/**
  * Histórico de trocas (`/cerimonialista/dados-para-receber/historico`; Repasse RN03; Penpot
  * 15; Voz): Data · Chave antiga · Chave nova · Situação, com a chave e o tipo entre parênteses
  * ("jul***@pradoassessoria.com.br (e-mail)"), e Voltar. A situação é Ativa, Substituída ou
@@ -72,8 +85,8 @@ export function PixKeyHistoryPage() {
             { id: 'status', header: header.status, size: 'lg' },
           ]}
         >
-          {pixKeys.data.items.map((item, index) => {
-            const old = previousKey({ items: pixKeys.data.items, index });
+          {shownItems({ items: pixKeys.data.items, now: new Date() }).map((item, index, items) => {
+            const old = previousKey({ items, index });
             return (
               <DataTableRow key={item.id}>
                 <DataTableCell primary>

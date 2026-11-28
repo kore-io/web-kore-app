@@ -64,7 +64,9 @@ export function ChangePixKeyDialog({
           const outcome = pixKeyFailure({ error: failure, t, keyType: body.keyType });
           if (outcome.kind === 'field') setError(outcome.message);
           else if (outcome.kind === 'reauth')
-            requestReauth({ message: t('payoutData.reauth.change') });
+            requestReauth({
+              message: t('payoutData.reauth.change'),
+            });
           else if (outcome.kind === 'recentAccessChange') setBlockedUntil(outcome.availableAt);
           else if (outcome.kind === 'changePending') {
             refresh();
@@ -137,18 +139,26 @@ export function ChangePixKeyDialog({
 }
 
 /**
- * "Cancelar a troca da chave?" / "A chave atual continua valendo." / Voltar · Cancelar troca,
- * e o Toast "Troca cancelada." (Voz). O DELETE pede a sessão recente.
+ * Cancelar o pedido de chave em andamento (o DELETE pede a sessão recente):
+ * - a troca: "Cancelar a troca da chave?" / "A chave atual continua valendo." / Voltar ·
+ *   Cancelar troca, e o Toast "Troca cancelada." (Voz);
+ * - a primeira chave esperando o link (360): "Cancelar o cadastro da chave?" / "O link enviado
+ *   deixa de valer. Depois você pode cadastrar a chave de novo." / Voltar · Cancelar cadastro,
+ *   sem Toast: o formulário volta.
  */
 export function CancelChangeDialog({
   open,
   onOpenChange,
   pixKeyId,
+  firstKey = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   pixKeyId: string;
+  /** A primeira chave (sem chave ativa): os textos do cadastro, sem Toast. */
+  firstKey?: boolean;
 }) {
+  const texts = firstKey ? 'payoutData.cancelFirst' : 'payoutData.cancelChange';
   const { t } = useTranslation('planner');
   const { t: tAccess } = useTranslation('access');
   const { showToast } = useToast();
@@ -163,11 +173,13 @@ export function CancelChangeDialog({
         onSuccess: () => {
           refresh();
           onOpenChange(false);
-          showToast({ tone: 'success', message: t('payoutData.cancelChange.done') });
+          if (!firstKey) showToast({ tone: 'success', message: t('payoutData.cancelChange.done') });
         },
         onError: (error) => {
           if (isReauthRequired({ error })) {
-            requestReauth({ message: t('payoutData.reauth.change') });
+            requestReauth({
+              message: t(firstKey ? 'payoutData.reauth.first' : 'payoutData.reauth.change'),
+            });
             return;
           }
           // A troca já valeu ou foi cancelada em outra aba: a tela relê a chave, sem aviso.
@@ -188,12 +200,12 @@ export function CancelChangeDialog({
       open={open}
       onOpenChange={onOpenChange}
       stackActions
-      title={t('payoutData.cancelChange.title')}
-      description={t('payoutData.cancelChange.text')}
+      title={t(`${texts}.title`)}
+      description={t(`${texts}.text`)}
       actions={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            {t('payoutData.cancelChange.back')}
+            {t(`${texts}.back`)}
           </Button>
           <Button
             variant="destructive"
@@ -201,7 +213,7 @@ export function CancelChangeDialog({
             disabled={cancel.isPending}
             aria-busy={cancel.isPending || undefined}
           >
-            {t('payoutData.cancelChange.action')}
+            {t(`${texts}.action`)}
           </Button>
         </>
       }

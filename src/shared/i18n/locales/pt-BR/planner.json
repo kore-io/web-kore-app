@@ -638,6 +638,12 @@
       "back": "Voltar",
       "done": "Troca cancelada."
     },
+    "cancelFirst": {
+      "action": "Cancelar cadastro",
+      "title": "Cancelar o cadastro da chave?",
+      "text": "O link enviado deixa de valer. Depois você pode cadastrar a chave de novo.",
+      "back": "Voltar"
+    },
     "history": {
       "title": "Histórico de trocas",
       "date": "Data",
