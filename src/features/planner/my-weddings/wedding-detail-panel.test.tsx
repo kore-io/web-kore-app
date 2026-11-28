@@ -518,8 +518,11 @@ describe('Detalhe do casamento (Meus casamentos RN08 a RN11; decisão 260)', () 
         meBody: { ...me, memberships: [] },
       });
       renderRoute({ url: '/cerimonialista?casamento=w1' });
-      expect(await screen.findByText('Em carência')).toBeInTheDocument();
+      const status = await screen.findByText('Em carência');
       expect(screen.queryByText(/A data de saída do ar passou/)).toBeNull();
+      // Nenhum aviso no detalhe, nem outro no lugar (sugestão do Crivo no E20).
+      const panel = status.closest('.kore-wedding-detail__body') as HTMLElement;
+      expect(panel.querySelector('.kore-alert')).toBeNull();
     });
   });
 });
