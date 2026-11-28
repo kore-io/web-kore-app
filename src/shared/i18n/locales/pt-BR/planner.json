@@ -450,7 +450,9 @@
     "types": {
       "rsvp": "Novas respostas",
       "wedding_published": "Casamento publicado",
-      "membership_removed": "Colaboração encerrada"
+      "membership_removed": "Colaboração encerrada",
+      "commission": "Comissão",
+      "referrer_reassigned": "Indicação alterada"
     },
     "empty": {
       "title": "Você ainda não tem notificações.",
@@ -462,7 +464,10 @@
       "rsvpMany_one": "{{count}} grupo respondeu em {{couple}}",
       "rsvpMany_other": "{{count}} grupos responderam em {{couple}}",
       "published": "Site de {{couple}} foi publicado",
-      "removed": "Sua colaboração em {{couple}} foi encerrada"
+      "removed": "Sua colaboração em {{couple}} foi encerrada",
+      "commission": "{{amount}} de comissão de {{couple}} disponível para repasse",
+      "reassignedLost": "A indicação de {{couple}} passou para outra pessoa",
+      "reassignedGained": "A indicação de {{couple}} passou para você"
     }
   },
   "notificationSettings": {

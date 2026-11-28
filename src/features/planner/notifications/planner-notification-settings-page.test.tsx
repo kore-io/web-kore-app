@@ -23,7 +23,14 @@ const me = {
 
 type Call = { method: string; path: string; body: unknown };
 
-function api({ save = 'ok' }: { save?: 'ok' | 'fail' } = {}) {
+function api({
+  save = 'ok',
+  commission = true,
+}: {
+  save?: 'ok' | 'fail';
+  /** A preferência geral `commission` já existe (310(3)); sem ela, vale o Resumo diário. */
+  commission?: boolean;
+} = {}) {
   const calls: Call[] = [];
   mockApi(({ method, path, body }) => {
     if (path === '/v1/me') return Response.json(me);
@@ -49,6 +56,17 @@ function api({ save = 'ok' }: { save?: 'ok' | 'fail' } = {}) {
             emailEditable: false,
             push: false,
           },
+          ...(commission
+            ? [
+                {
+                  type: 'commission',
+                  email: 'immediate',
+                  inApp: true,
+                  emailEditable: true,
+                  push: false,
+                },
+              ]
+            : []),
         ],
         push: { vapidPublicKey: 'AQID', subscribed: false },
       });
@@ -193,5 +211,48 @@ describe('Configurações › Notificações da cerimonialista (RN06; decisões 
     expect(
       within(row('Novas respostas')).getByRole('switch', { name: 'Novas respostas, Push' }),
     ).toBeDisabled();
+  });
+
+  describe('Comissão e Indicação alterada (F3; RN06; 310(3), 317(c), 342(7) e 343(2))', () => {
+    it('a Comissão escolhe o e-mail e tem o push do aparelho; a Indicação alterada só na central', async () => {
+      stubPush();
+      api();
+      renderRoute({ url: PAGE });
+      await screen.findByText('Escolha como você quer receber cada aviso.');
+      const commission = row('Comissão');
+      expect(within(commission).getByRole('switch', { name: 'Comissão, Central' })).toBeChecked();
+      const email = within(commission).getByRole('combobox', { name: 'Comissão, E-\u2060mail' });
+      expect(email).toBeEnabled();
+      expect(email).toHaveDisplayValue('Na hora');
+      expect(within(commission).getByRole('switch', { name: 'Comissão, Push' })).toBeEnabled();
+
+      const reassigned = row('Indicação alterada');
+      const reassignedEmail = within(reassigned).getByRole('combobox', {
+        name: 'Indicação alterada, E-\u2060mail',
+      });
+      expect(reassignedEmail).toBeDisabled();
+      expect(reassignedEmail).toHaveDisplayValue('Desligado');
+      expect(reassignedEmail).toHaveAccessibleDescription('Este aviso aparece só na central.');
+      expect(
+        within(reassigned).getByRole('switch', { name: 'Indicação alterada, Push' }),
+      ).toBeDisabled();
+    });
+
+    it('sem a preferência, o Resumo diário; a escolha grava a geral commission, com o Toast', async () => {
+      stubPush();
+      const user = userEvent.setup();
+      const calls = api({ commission: false });
+      renderRoute({ url: PAGE });
+      await screen.findByText('Escolha como você quer receber cada aviso.');
+      const email = within(row('Comissão')).getByRole('combobox', {
+        name: 'Comissão, E-\u2060mail',
+      });
+      expect(email).toHaveDisplayValue('Resumo diário às 20h');
+      await user.selectOptions(email, 'off');
+      expect(await screen.findByText('Preferências salvas.')).toBeInTheDocument();
+      expect(calls.filter((call) => call.method === 'PUT').map((call) => call.body)).toEqual([
+        { type: 'commission', email: 'off' },
+      ]);
+    });
   });
 });

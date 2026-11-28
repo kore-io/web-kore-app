@@ -18,24 +18,50 @@ import {
   pushAvailability,
   type PushAvailability,
 } from '../../notifications/push';
-import { PLANNER_TYPES, type PlannerType } from './planner-notification-texts';
+import type { PlannerType } from './planner-notification-texts';
 
 const EMAIL_OPTIONS: SavePreferenceBodyEmail[] = ['immediate', 'daily', 'off'];
 
 type Reason = 'digest' | 'noPush' | 'centralOnly';
 
+/** As linhas, na ordem da RN06: os 3 da F6, a Comissão e a Indicação alterada (F3). */
+const SETTINGS_TYPES = [
+  'rsvp',
+  'wedding_published',
+  'membership_removed',
+  'commission',
+  'referrer_reassigned',
+] as const satisfies readonly PlannerType[];
+
+/** Os tipos que escolhem o e-mail e têm o push deste aparelho (RN06; 342(7); 343(2)). */
+type EditableType = 'rsvp' | 'commission';
+
 /**
- * O que cada tipo envia (RN06; decisões 274(4) e 300(3)): só Novas respostas escolhe o
- * e-mail e tem o push deste aparelho; os outros mostram o que vale, desabilitados com o
- * motivo, e a frase "Escolha como você quer receber cada aviso." segue verdadeira.
+ * O e-mail de cada tipo editável quando a API ainda não tem a preferência: o Na hora das
+ * respostas e o Resumo diário da Comissão (310(3)).
+ */
+const DEFAULT_EMAIL: Record<EditableType, SavePreferenceBodyEmail> = {
+  rsvp: 'immediate',
+  commission: 'daily',
+};
+
+/**
+ * O que cada tipo fixo envia (RN06; decisões 274(4), 300(3) e 317(c)): mostra o que vale,
+ * desabilitado com o motivo, e a frase "Escolha como você quer receber cada aviso." segue
+ * verdadeira. A Indicação alterada é só da central, no molde da Colaboração encerrada.
  */
 const FIXED: Record<
-  Exclude<PlannerType, 'rsvp'>,
+  Exclude<PlannerType, EditableType>,
   { email: SavePreferenceBodyEmail; emailReason: Reason; pushReason: Reason }
 > = {
   wedding_published: { email: 'daily', emailReason: 'digest', pushReason: 'noPush' },
   membership_removed: { email: 'off', emailReason: 'centralOnly', pushReason: 'centralOnly' },
+  referrer_reassigned: { email: 'off', emailReason: 'centralOnly', pushReason: 'centralOnly' },
 };
+
+function isEditable(type: PlannerType): type is EditableType {
+  return type === 'rsvp' || type === 'commission';
+}
 
 /**
  * Configurações › Notificações da cerimonialista (/cerimonialista/configuracoes/notificacoes;
@@ -82,19 +108,30 @@ export function PlannerNotificationSettingsPage() {
     }
   }
 
-  async function saveEmail(email: SavePreferenceBodyEmail) {
+  async function saveEmail({
+    type,
+    email,
+  }: {
+    type: EditableType;
+    email: SavePreferenceBodyEmail;
+  }) {
     const before = queryClient.getQueryData<PreferencesResponse>(queryKey);
     queryClient.setQueryData<PreferencesResponse>(
       queryKey,
       (current) =>
         current && {
           ...current,
-          items: current.items.map((item) => (item.type === 'rsvp' ? { ...item, email } : item)),
+          items: current.items.map((item) => (item.type === type ? { ...item, email } : item)),
         },
     );
     try {
-      // Sem `weddingId`: a preferência geral, para todos os casamentos dela (RN06).
-      await notificationsControllerSavePreferenceV1({ type: 'rsvp', email });
+      // Sem `weddingId`: a preferência geral, para todos os casamentos dela (RN06; a Comissão
+      // liga a geral `commission`, 310(3)).
+      await notificationsControllerSavePreferenceV1({ type, email });
+      // A preferência que ainda não existia (a Comissão sem escolha) vem da leitura nova.
+      if (!before?.items.some((item) => item.type === type)) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
       showToast({ tone: 'success', message: tNotifications('settings.saved') });
     } catch {
       queryClient.setQueryData(queryKey, before);
@@ -127,13 +164,16 @@ export function PlannerNotificationSettingsPage() {
           <span className="kore-planner-prefs__col--email">{t('notificationSettings.email')}</span>
           <span className="kore-planner-prefs__col--push">{t('notificationSettings.push')}</span>
         </div>
-        {PLANNER_TYPES.map((type) =>
-          type === 'rsvp' ? (
+        {SETTINGS_TYPES.map((type) =>
+          isEditable(type) ? (
             <PreferenceRow
               key={type}
               type={type}
-              email={rsvp.email as SavePreferenceBodyEmail}
-              onEmail={(email) => void saveEmail(email)}
+              email={
+                (preferences.data.items.find((item) => item.type === type)?.email as
+                  SavePreferenceBodyEmail | undefined) ?? DEFAULT_EMAIL[type]
+              }
+              onEmail={(email) => void saveEmail({ type, email })}
               push={{
                 checked: availability === 'ready' && push.subscribed === true,
                 disabled: pushBusy || availability !== 'ready' || vapidPublicKey === null,

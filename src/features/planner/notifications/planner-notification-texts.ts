@@ -1,11 +1,24 @@
 import type { TFunction } from 'i18next';
 import type { NotificationResponse } from '../../../shared/api/generated/model';
 import { responseGroups } from '../../notifications/notification-shape';
+import { formatCents } from '../../../shared/money';
 import { coupleName } from '../my-weddings/my-weddings-filters';
 
-/** Os tipos da central da cerimonialista na F6 (Notificações da cerimonialista RN01). */
-export const PLANNER_TYPES = ['rsvp', 'wedding_published', 'membership_removed'] as const;
-export type PlannerType = (typeof PLANNER_TYPES)[number];
+/**
+ * Os tipos do filtro da central (Notificações da cerimonialista RN01 e RN05; decisão 317(a)):
+ * com a F3, a Comissão, que a API junta com a Indicação alterada (`type=commission`).
+ */
+export const PLANNER_TYPES = [
+  'rsvp',
+  'wedding_published',
+  'membership_removed',
+  'commission',
+] as const;
+export type PlannerFilterType = (typeof PLANNER_TYPES)[number];
+
+/** Os tipos que a central desenha: os do filtro e a Indicação alterada (317; 318, item 6). */
+export type PlannerType = PlannerFilterType | 'referrer_reassigned';
+const PLANNER_ITEM_TYPES: readonly PlannerType[] = [...PLANNER_TYPES, 'referrer_reassigned'];
 
 /** O nome que a API grava no lugar do grupo apagado a pedido do titular (decisão 253(3)). */
 export const REMOVED_PARTY_NAME = 'Grupo removido';
@@ -36,16 +49,33 @@ export function plannerNotificationDate({
 }
 
 export function isPlannerType(type: string): type is PlannerType {
-  return (PLANNER_TYPES as readonly string[]).includes(type);
+  return (PLANNER_ITEM_TYPES as readonly string[]).includes(type);
+}
+
+/** Um campo do primeiro item do payload (os de comissão e de indicação trazem um por aviso). */
+function entries(item: NotificationResponse): Record<string, unknown>[] {
+  return item.payload.filter(
+    (entry): entry is typeof entry & Record<string, unknown> =>
+      typeof entry === 'object' && entry !== null,
+  );
 }
 
 /**
- * O item que a central desenha: os 3 tipos dela; o `rsvp` só com grupos de resposta (a API
- * grava outros formatos em outros tipos, que chegam com a F3).
+ * O item que a central desenha: os tipos dela; o `rsvp` só com grupos de resposta, a comissão
+ * com o valor e a indicação alterada com a direção.
  */
 export function isPlannerItem(item: NotificationResponse): boolean {
   if (!isPlannerType(item.type)) return false;
-  return item.type !== 'rsvp' || responseGroups(item.payload) !== null;
+  if (item.type === 'rsvp') return responseGroups(item.payload) !== null;
+  if (item.type === 'commission') {
+    return entries(item).some((entry) => typeof entry.amountCents === 'number');
+  }
+  if (item.type === 'referrer_reassigned') {
+    return entries(item).some(
+      (entry) => entry.direction === 'lost' || entry.direction === 'gained',
+    );
+  }
+  return true;
 }
 
 /**
@@ -64,6 +94,19 @@ export function plannerNotificationTitle({
   const couple = coupleName({ partnerNames: item.partnerNames });
   if (item.type === 'wedding_published') return t('notifications.items.published', { couple });
   if (item.type === 'membership_removed') return t('notifications.items.removed', { couple });
+  if (item.type === 'commission') {
+    // "R$ 67,42 de comissão de Ana e Marcos disponível para repasse" (Comissões RN09); com
+    // mais de uma comissão do casal no mesmo aviso, a soma.
+    const cents = entries(item).reduce(
+      (total, entry) => total + (typeof entry.amountCents === 'number' ? entry.amountCents : 0),
+      0,
+    );
+    return t('notifications.items.commission', { amount: formatCents({ cents }), couple });
+  }
+  if (item.type === 'referrer_reassigned') {
+    const gained = entries(item).some((entry) => entry.direction === 'gained');
+    return t(`notifications.items.${gained ? 'reassignedGained' : 'reassignedLost'}`, { couple });
+  }
   const [first] = responseGroups(item.payload) ?? [];
   if (item.count <= 1 && first) {
     return first.name === REMOVED_PARTY_NAME
