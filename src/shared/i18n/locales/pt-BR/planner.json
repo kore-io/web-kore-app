@@ -719,10 +719,10 @@
     "confirmLink": {
       "first": "Chave Pix confirmada.",
       "change": "Troca confirmada. A nova chave vale a partir de {{date}}. Até lá, os repasses ficam em espera.",
-      "expired": "Este link venceu. Peça a troca de novo.",
+      "expired": "Este link venceu. Informe a chave de novo em Dados para receber.",
       "notFound": {
         "title": "Este link não confirma nenhuma chave",
-        "text": "A chave pode já ter sido confirmada, ou a troca foi cancelada. Veja a situação em Dados para receber."
+        "text": "A chave pode já ter sido confirmada ou cancelada. Veja a situação em Dados para receber."
       },
       "goTo": "Ir para Dados para receber"
     }

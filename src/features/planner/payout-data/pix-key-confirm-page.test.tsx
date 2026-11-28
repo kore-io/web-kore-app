@@ -83,7 +83,7 @@ describe('Confirmar a chave pelo link do e-mail', () => {
     ).toBeInTheDocument();
   });
 
-  it('o link vencido (410): "Este link venceu. Peça a troca de novo." e Ir para Dados para receber', async () => {
+  it('o link vencido (410): "Este link venceu. Informe a chave de novo em Dados para receber." e Ir para Dados para receber', async () => {
     const user = userEvent.setup();
     api({
       confirm: () => apiError({ status: 410, body: { error: 'PIX_KEY_LINK_EXPIRED' } }),
@@ -91,7 +91,9 @@ describe('Confirmar a chave pelo link do e-mail', () => {
     const { router } = renderRoute({
       url: '/cerimonialista/dados-para-receber/confirmar?token=abc',
     });
-    expect(await screen.findByText('Este link venceu. Peça a troca de novo.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Este link venceu. Informe a chave de novo em Dados para receber.'),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Ir para Dados para receber' }));
     await waitFor(() =>
       expect(router.state.location.pathname).toBe('/cerimonialista/dados-para-receber'),
@@ -104,7 +106,7 @@ describe('Confirmar a chave pelo link do e-mail', () => {
     expect(await screen.findByText('Este link não confirma nenhuma chave')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'A chave pode já ter sido confirmada, ou a troca foi cancelada. Veja a situação em Dados para receber.',
+        'A chave pode já ter sido confirmada ou cancelada. Veja a situação em Dados para receber.',
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ir para Dados para receber' })).toBeInTheDocument();
