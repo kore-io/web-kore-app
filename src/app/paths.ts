@@ -43,6 +43,10 @@ export const paths = {
    * no E18, a chave Pix.
    */
   plannerPayoutData: '/cerimonialista/dados-para-receber',
+  /** O Histórico de trocas da chave Pix (Repasse RN03; E18). */
+  plannerPayoutDataHistory: '/cerimonialista/dados-para-receber/historico',
+  /** A confirmação da chave pelo link do e-mail, dentro da área (E18; 244(4)). */
+  plannerPayoutDataConfirm: '/cerimonialista/dados-para-receber/confirmar',
   /** Notificações da cerimonialista, pelo sino (D9; decisão 254(2)). */
   plannerNotifications: '/cerimonialista/notificacoes',
   /** Meu perfil (Cadastro e perfil RN09). */

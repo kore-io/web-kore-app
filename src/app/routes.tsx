@@ -48,6 +48,8 @@ import { paths } from './paths';
 import { WeddingSettingsPage } from '../features/billing/deletion/wedding-settings-page';
 import { CommissionsPage } from '../features/planner/commissions/commissions-page';
 import { PayoutDataPage } from '../features/planner/payout-data/payout-data-page';
+import { PixKeyConfirmPage } from '../features/planner/payout-data/pix-key-confirm-page';
+import { PixKeyHistoryPage } from '../features/planner/payout-data/pix-key-history-page';
 
 /**
  * As telas do casamento, com caminhos relativos ao caminho-base da área (Colaboradora
@@ -189,6 +191,16 @@ export const routes: RouteObject[] = [
             id: 'planner-area-payout-data',
             path: 'dados-para-receber',
             element: <PayoutDataPage />,
+          },
+          {
+            id: 'planner-area-payout-data-history',
+            path: 'dados-para-receber/historico',
+            element: <PixKeyHistoryPage />,
+          },
+          {
+            id: 'planner-area-payout-data-confirm',
+            path: 'dados-para-receber/confirmar',
+            element: <PixKeyConfirmPage />,
           },
           {
             id: 'planner-area-notifications',

@@ -1,58 +1,108 @@
-import { Alert, Button, Input, PageHeader, Spinner, useToast } from '@kore-io/design';
-import { useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { Alert, Badge, Button, PageHeader, Spinner } from '@kore-io/design';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { paths } from '../../../app/paths';
-import type { MyReferrerResponse } from '../../../shared/api/generated/model';
-import {
-  getMyReferrerControllerReferrerV1QueryKey,
-  getReferrerCommissionsControllerListV1QueryKey,
-  useMyReferrerControllerReferrerV1,
-} from '../../../shared/api/generated/planner/planner';
-import { usePayoutDataControllerSetTaxIdV1 } from '../../../shared/api/generated/referral/referral';
-import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
-import { FormField } from '../../../shared/components/form-field';
+import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
+import type { PixKeyResponse } from '../../../shared/api/generated/model';
+import { useMyReferrerControllerReferrerV1 } from '../../../shared/api/generated/planner/planner';
+import { usePayoutDataControllerListPixKeysV1 } from '../../../shared/api/generated/referral/referral';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
-import { formatTaxId, maskedTaxIdType, taxIdBody } from './tax-id';
+import { DEFAULT_TIMEZONE, dayAndTimeIn } from '../../../shared/date-texts';
+import { CancelChangeDialog, ChangePixKeyDialog } from './pix-key-dialogs';
+import { maskEmail, pixKeyState } from './pix-key';
+import { PayoutDataForm } from './payout-data-form';
+import { maskedTaxIdType } from './tax-id';
+
+/** "28/09 às 14h" no fuso de São Paulo (o selo da troca em carência; Voz). */
+export function shortDayTime({ at }: { at: string }): string {
+  const { date, time } = dayAndTimeIn({ at, timezone: DEFAULT_TIMEZONE });
+  return `${date} às ${time}`;
+}
 
 /**
- * Dados para receber (`/cerimonialista/dados-para-receber`, no menu do usuário; Repasse RN02 e
- * RN09; Penpot 07, "Dados para receber", e 15):
- * - o Alert "Cadastre seu CPF ou CNPJ e sua chave Pix para receber." enquanto falta algum dado,
- *   sem o Cadastrar, porque o formulário está logo abaixo (358(2));
- * - o CPF ou CNPJ, cadastrado uma vez só (PUT /v1/me/referrer/tax-id) e depois mascarado e só
- *   de leitura, com a ajuda do suporte.
- * A chave Pix (cadastrar, trocar, a carência e o Histórico de trocas) entra no E18.
+ * Dados para receber (`/cerimonialista/dados-para-receber`, no menu do usuário; Repasse RN02,
+ * RN03 e RN09; Penpot 07 e 15; decisões 358 e 359):
+ * - o Alert "Cadastre seu CPF ou CNPJ e sua chave Pix para receber." enquanto falta algum
+ *   dado, sem o Cadastrar, porque o formulário está logo abaixo (358(2));
+ * - o cadastro (Penpot 07): o CPF ou CNPJ, o Tipo de chave e a Chave, só o que falta, com
+ *   Salvar dados;
+ * - o CPF ou CNPJ mascarado e só de leitura; a chave mascarada com o selo, Trocar chave e o
+ *   Histórico de trocas (Penpot 15);
+ * - o pedido esperando o link do e-mail (Confirmar a chave ou a troca pelo e-mail) e a troca
+ *   em carência, com Cancelar troca.
  */
 export function PayoutDataPage() {
   const { t } = useTranslation('planner');
   const referrer = useMyReferrerControllerReferrerV1();
+  const pixKeys = usePayoutDataControllerListPixKeysV1();
+  const me = useMeControllerMeV1();
+  const failed = referrer.isError || pixKeys.isError;
 
   return (
     <div className="kore-payout-data">
       <PageHeader title={t('payoutData.title')} />
-      {referrer.isError ? (
-        <LoadErrorNotice onRetry={() => void referrer.refetch()} />
-      ) : !referrer.data ? (
+      {failed ? (
+        <LoadErrorNotice
+          onRetry={() => {
+            void referrer.refetch();
+            void pixKeys.refetch();
+          }}
+        />
+      ) : !referrer.data || !pixKeys.data ? (
         <div className="kore-payout-data__loading">
           <Spinner label={t('payoutData.loading')} />
         </div>
       ) : (
-        <>
-          {!referrer.data.payoutDataComplete && (
-            <Alert tone="warning" className="kore-payout-data__notice">
-              {t('payoutData.missing')}
-            </Alert>
-          )}
-          {referrer.data.taxIdMasked ? (
-            <TaxIdCard masked={referrer.data.taxIdMasked} />
-          ) : (
-            <TaxIdForm />
-          )}
-        </>
+        <PayoutData
+          taxIdMasked={referrer.data.taxIdMasked}
+          complete={referrer.data.payoutDataComplete}
+          items={pixKeys.data.items}
+          email={me.data ? maskEmail({ email: me.data.user.email }) : ''}
+        />
       )}
     </div>
+  );
+}
+
+function PayoutData({
+  taxIdMasked,
+  complete,
+  items,
+  email,
+}: {
+  taxIdMasked: string | null;
+  complete: boolean;
+  items: PixKeyResponse[];
+  email: string;
+}) {
+  const { t } = useTranslation('planner');
+  const { active, pending } = pixKeyState({ items, now: new Date() });
+  // A primeira chave: sem chave ativa e sem pedido em andamento, o formulário a pede.
+  const needsKey = !active && !pending;
+
+  return (
+    <>
+      {!complete && (
+        <Alert tone="warning" className="kore-payout-data__notice">
+          {t('payoutData.missing')}
+        </Alert>
+      )}
+      {pending?.status === 'pending_confirmation' && (
+        <Alert
+          tone="info"
+          className="kore-payout-data__notice"
+          title={t(active ? 'payoutData.confirm.change' : 'payoutData.confirm.first')}
+        >
+          {t('payoutData.confirm.sent', { email })}
+        </Alert>
+      )}
+      {taxIdMasked && <TaxIdCard masked={taxIdMasked} />}
+      {(!taxIdMasked || needsKey) && (
+        <PayoutDataForm askTaxId={!taxIdMasked} askPixKey={needsKey} />
+      )}
+      {(active || pending) && <PixKeyCard active={active} pending={pending} />}
+    </>
   );
 }
 
@@ -70,127 +120,81 @@ function TaxIdCard({ masked }: { masked: string }) {
   );
 }
 
-/**
- * O cadastro do CPF ou CNPJ (Penpot 07): o campo com a máscara, Salvar dados e Voltar. O
- * número inválido não sai do app; os erros da API ficam no campo, e o `TAX_ID_LOCKED` também
- * vira Toast (decisão 318, item 15). Sem Toast de sucesso: o campo vira o cartão mascarado
- * (358(3)).
- */
-function TaxIdForm() {
+/** Uma chave do cartão: a máscara, o tipo (sem titular nem cidade, 359(4)) e o selo. */
+function PixKeyRow({ item }: { item: PixKeyResponse }) {
   const { t } = useTranslation('planner');
-  const { t: tAccess } = useTranslation('access');
-  const { showToast } = useToast();
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const setTaxId = usePayoutDataControllerSetTaxIdV1();
-  const [value, setValue] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="kore-payout-data__key">
+      <div className="kore-payout-data__key-text">
+        <p className="kore-payout-data__value">{item.keyMasked}</p>
+        <p className="kore-payout-data__hint">{t(`payoutData.pixKey.types.${item.keyType}`)}</p>
+      </div>
+      {item.status === 'active' ? (
+        <Badge tone="success">{t('payoutData.pixKey.status.active')}</Badge>
+      ) : item.status === 'pending_activation' ? (
+        <Badge tone="warning">
+          {t('payoutData.pixKey.status.activeFrom', {
+            date: shortDayTime({ at: item.activeFrom ?? item.createdAt }),
+          })}
+        </Badge>
+      ) : (
+        <Badge tone="warning">{t('payoutData.pixKey.status.pending_confirmation')}</Badge>
+      )}
+    </div>
+  );
+}
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const body = taxIdBody({ value });
-    if (!body) {
-      setError(t('payoutData.taxId.invalid'));
-      return;
-    }
-    setError(null);
-    setTaxId.mutate(
-      { data: body },
-      {
-        onSuccess: (saved) => {
-          queryClient.setQueryData<MyReferrerResponse>(
-            getMyReferrerControllerReferrerV1QueryKey(),
-            (current) => current && { ...current, taxIdMasked: saved.taxIdMasked },
-          );
-          void queryClient.invalidateQueries({
-            queryKey: getMyReferrerControllerReferrerV1QueryKey(),
-          });
-          // O cadastro roda de novo a autoindicação nas comissões dela (Comissões RN03).
-          void queryClient.invalidateQueries({
-            queryKey: getReferrerCommissionsControllerListV1QueryKey(),
-          });
-        },
-        onError: (failure) => {
-          const code = apiErrorCode({ error: failure });
-          if (code === 'TAX_ID_IN_USE') {
-            setError(t('payoutData.taxId.inUse'));
-            return;
-          }
-          if (code === 'TAX_ID_LOCKED') {
-            setError(t('payoutData.taxId.locked'));
-            showToast({ tone: 'danger', message: t('payoutData.taxId.locked') });
-            void queryClient.invalidateQueries({
-              queryKey: getMyReferrerControllerReferrerV1QueryKey(),
-            });
-            return;
-          }
-          if (failure instanceof ApiError && failure.status === 400) {
-            setError(t('payoutData.taxId.invalid'));
-            return;
-          }
-          if (failure instanceof ApiError && failure.status === 429) {
-            // O 429 desta rota não traz o tempo de espera (contrato do PUT tax-id).
-            showToast({ tone: 'danger', message: t('payoutData.taxId.tooMany') });
-            return;
-          }
-          showToast({
-            tone: 'danger',
-            message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
-          });
-        },
-      },
-    );
-  }
+/**
+ * A chave Pix (Penpot 15): a ativa e, durante a troca, a nova. Com a troca em andamento,
+ * "Até lá, os repasses ficam em espera." na carência (302(5)) e o Cancelar troca; sem ela,
+ * Trocar chave. O Histórico de trocas fica sempre.
+ */
+function PixKeyCard({
+  active,
+  pending,
+}: {
+  active: PixKeyResponse | undefined;
+  pending: PixKeyResponse | undefined;
+}) {
+  const { t } = useTranslation('planner');
+  const [changing, setChanging] = useState(false);
+  const [canceling, setCanceling] = useState(false);
+  // O cancelamento vale para a troca (com uma chave ativa); a primeira chave espera o link.
+  const changePending = active !== undefined && pending !== undefined;
 
   return (
-    <form
-      className="kore-payout-data__card kore-payout-data__form"
-      noValidate
-      onSubmit={handleSubmit}
+    <section
+      className="kore-payout-data__card kore-payout-data__pix"
+      aria-labelledby="kore-payout-data-pix"
     >
-      <FormField
-        label={t('payoutData.taxId.label')}
-        hint={error ?? t('payoutData.taxId.help')}
-        hintTone={error ? 'danger' : 'neutral'}
-      >
-        {({ id, describedBy, invalid }) => (
-          <Input
-            id={id}
-            aria-describedby={describedBy}
-            invalid={invalid}
-            autoComplete="off"
-            spellCheck={false}
-            placeholder={t('payoutData.taxId.placeholder')}
-            value={value}
-            onChange={(event) => {
-              setValue(formatTaxId({ value: event.target.value }));
-              if (error) setError(null);
-            }}
-          />
+      <h2 id="kore-payout-data-pix" className="kore-payout-data__title">
+        {t('payoutData.pixKey.label')}
+      </h2>
+      {active && <PixKeyRow item={active} />}
+      {pending && <PixKeyRow item={pending} />}
+      {pending?.status === 'pending_activation' && (
+        <p className="kore-payout-data__hint">{t('payoutData.pixKey.waiting')}</p>
+      )}
+      <div className="kore-payout-data__pix-actions">
+        {changePending ? (
+          <Button variant="secondary" onClick={() => setCanceling(true)}>
+            {t('payoutData.cancelChange.action')}
+          </Button>
+        ) : (
+          active && (
+            <Button variant="secondary" onClick={() => setChanging(true)}>
+              {t('payoutData.pixKey.change')}
+            </Button>
+          )
         )}
-      </FormField>
-      <div className="kore-payout-data__actions">
-        <Button
-          type="submit"
-          size="lg"
-          disabled={setTaxId.isPending}
-          aria-busy={setTaxId.isPending || undefined}
-        >
-          {t('payoutData.save')}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="lg"
-          // Quem chegou pelo endereço (sem página antes no app) volta a Comissões.
-          onClick={() =>
-            location.key === 'default' ? void navigate(paths.plannerCommissions) : void navigate(-1)
-          }
-        >
-          {t('payoutData.back')}
-        </Button>
+        <Link className="kore-payout-data__history" to={paths.plannerPayoutDataHistory}>
+          {t('payoutData.history.title')}
+        </Link>
       </div>
-    </form>
+      <ChangePixKeyDialog open={changing} onOpenChange={setChanging} />
+      {pending && (
+        <CancelChangeDialog open={canceling} onOpenChange={setCanceling} pixKeyId={pending.id} />
+      )}
+    </section>
   );
 }

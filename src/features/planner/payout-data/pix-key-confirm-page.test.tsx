@@ -1,0 +1,114 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
+
+/*
+ * A confirmação da chave pelo link do e-mail (Repasse RN03; 244(4); 318, item 14; 359(5)(6)):
+ * o POST vai uma vez, e o Toast ou o estado do link.
+ */
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const me = {
+  user: { id: 'u1', name: 'Juliana Prado', email: 'juliana@prado.com.br', platformRole: 'none' },
+  activeProfile: 'planner',
+  authenticatedAt: '2026-11-14T12:00:00Z',
+  memberships: [],
+  profiles: ['planner'],
+  lastProfileOnDevice: 'planner',
+  planner: { organization: 'Prado Assessoria', weddingsCount: 2 },
+  referrer: null,
+  plannerSignupEnabled: true,
+};
+
+const referrer = {
+  referralCode: 'juliana-prado',
+  link: 'https://kore.com.br/i/juliana-prado',
+  discountPercent: 10,
+  ratePercent: 20,
+  balances: { availableCents: 0, pendingCents: 0, receivedCents: 0, inPayoutCents: 0 },
+  taxIdMasked: '***.982.247-**',
+  pixKeyMasked: null,
+  payoutDataComplete: false,
+};
+
+function api({ confirm }: { confirm: () => Response }) {
+  const posts: unknown[] = [];
+  mockApi(({ method, path, body }) => {
+    if (path === '/v1/me') return Response.json(me);
+    if (path === '/v1/me/referrer') return Response.json(referrer);
+    if (path === '/v1/me/referrer/pix-keys') return Response.json({ items: [] });
+    if (method === 'POST' && path === '/v1/me/referrer/pix-keys/confirm') {
+      posts.push(body);
+      return confirm();
+    }
+    return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+  });
+  return posts;
+}
+
+describe('Confirmar a chave pelo link do e-mail', () => {
+  it('a primeira chave: o POST uma vez e "Chave Pix confirmada."', async () => {
+    const posts = api({
+      confirm: () =>
+        Response.json({ id: 'k1', status: 'active', activeFrom: '2026-11-28T15:00:00.000Z' }),
+    });
+    const { router } = renderRoute({
+      url: '/cerimonialista/dados-para-receber/confirmar?token=abc',
+    });
+    const region = await screen.findByRole('region', { name: /^Avisos/ });
+    expect(await within(region).findByText('Chave Pix confirmada.')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/cerimonialista/dados-para-receber'),
+    );
+    expect(posts).toEqual([{ token: 'abc' }]);
+  });
+
+  it('a troca: o Toast com a data em que a nova chave vale (359(5))', async () => {
+    api({
+      confirm: () =>
+        Response.json({
+          id: 'k2',
+          status: 'pending_activation',
+          activeFrom: '2026-09-28T17:00:00.000Z',
+        }),
+    });
+    renderRoute({ url: '/cerimonialista/dados-para-receber/confirmar?token=abc' });
+    const region = await screen.findByRole('region', { name: /^Avisos/ });
+    expect(
+      await within(region).findByText(
+        /^Troca confirmada\. A nova chave vale a partir de 28 de set\.( de 2026)? às 14h\. Até lá, os repasses ficam em espera\.$/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('o link vencido (410): "Este link venceu. Peça a troca de novo." e Ir para Dados para receber', async () => {
+    const user = userEvent.setup();
+    api({
+      confirm: () => apiError({ status: 410, body: { error: 'PIX_KEY_LINK_EXPIRED' } }),
+    });
+    const { router } = renderRoute({
+      url: '/cerimonialista/dados-para-receber/confirmar?token=abc',
+    });
+    expect(await screen.findByText('Este link venceu. Peça a troca de novo.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ir para Dados para receber' }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/cerimonialista/dados-para-receber'),
+    );
+  });
+
+  it('o link que não confirma nenhuma chave (404): o título, o apoio e o botão (318, item 14)', async () => {
+    api({ confirm: () => apiError({ status: 404, body: { error: 'PIX_KEY_NOT_FOUND' } }) });
+    renderRoute({ url: '/cerimonialista/dados-para-receber/confirmar?token=abc' });
+    expect(await screen.findByText('Este link não confirma nenhuma chave')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'A chave pode já ter sido confirmada, ou a troca foi cancelada. Veja a situação em Dados para receber.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ir para Dados para receber' })).toBeInTheDocument();
+  });
+});
