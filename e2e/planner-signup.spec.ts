@@ -59,6 +59,9 @@ test.describe('Cadastro do cerimonialista (/cerimonialista/cadastro)', () => {
       page.getByRole('heading', { level: 1, name: 'Como os casais vão ver você' }),
     ).toBeVisible();
 
+    // O Alert do CPF e da chave Pix volta com a F3 (249(2); Repasse RN02; 358(4)).
+    await expect(page.getByText('CPF ou CNPJ e chave Pix ficam para depois')).toBeVisible();
+
     // RN04: os erros no campo, sem chamar a API.
     await page.getByRole('button', { name: 'Continuar', exact: true }).click();
     await expect(page.getByText('Informe o nome da assessoria.')).toBeVisible();
