@@ -24,7 +24,7 @@ export function NeutralPixKeyConfirmRedirect() {
  * só. A primeira chave vale na hora ("Chave Pix confirmada."); a troca vale 48 h depois
  * ("Troca confirmada. A nova chave vale a partir de 28 de set. às 14h. Até lá, os repasses
  * ficam em espera."). Nos dois, a tela volta a Dados para receber com o Toast. O link vencido
- * (`410`) mostra "Este link venceu. Peça a troca de novo."; o link que não confirma nenhuma
+ * (`410`; os textos da 365, que servem também à primeira chave) mostra "Este link venceu. Informe a chave de novo em Dados para receber."; o link que não confirma nenhuma
  * chave (`404`), o título, o apoio e Ir para Dados para receber (decisão 318, item 14).
  */
 export function PixKeyConfirmPage() {
