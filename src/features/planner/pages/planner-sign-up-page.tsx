@@ -160,6 +160,10 @@ function PlannerDetailsStep({ signUp }: { signUp: ReturnType<typeof usePlannerSi
         needsName={signUp.needsName}
         showTerms
       />
+      {/* Volta com a F3 (249(2); Repasse RN02; 358(4)): o texto da spec na forma do Penpot 01. */}
+      <Alert tone="info" title={t('plannerSignUp.details.payoutLaterTitle')}>
+        {t('plannerSignUp.details.payoutLater')}
+      </Alert>
       <Button
         type="submit"
         size="lg"

@@ -1,5 +1,7 @@
 import {
+  Alert,
   Badge,
+  Button,
   EmptyState,
   PageHeader,
   Spinner,
@@ -13,17 +15,21 @@ import { CreditCard } from 'lucide-react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { paths } from '../../../app/paths';
 import type {
   AdjustmentLineResponse,
   CommissionBalancesResponse,
   CommissionLineResponse,
+  MyReferrerResponse,
   PayoutsResponse,
   ReferrerCommissionsControllerListV1View,
   WeddingCommissionsResponse,
 } from '../../../shared/api/generated/model';
-import { useReferrerCommissionsControllerListV1 } from '../../../shared/api/generated/planner/planner';
+import {
+  useMyReferrerControllerReferrerV1,
+  useReferrerCommissionsControllerListV1,
+} from '../../../shared/api/generated/planner/planner';
 import { usePayoutsControllerListV1 } from '../../../shared/api/generated/referral/referral';
 import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
@@ -91,7 +97,9 @@ function WeddingName({
  * - o Extrato, nas abas Por pagamento e Por casamento (346(1): as colunas que a API tem);
  * - os selos, as legendas da Retida e da Bloqueada, o ajuste em vermelho, a lápide e o vazio;
  * - sem subtítulo e sem nenhum percentual (315; 346(4)).
- * O Pedir repasse e os Repasses (E19) e os Dados para receber (E17) vêm depois.
+ * - sem os dados para receber, o Alert "Cadastre seu CPF ou CNPJ e sua chave Pix para
+ *   receber." com o Cadastrar, que leva a Dados para receber (Repasse RN02; E17; 358(1)).
+ * O Pedir repasse e os Repasses vêm no E19.
  */
 export function CommissionsPage() {
   const { t } = useTranslation('planner');
@@ -105,7 +113,13 @@ export function CommissionsPage() {
   );
   // O que o Pedir repasse exige (Repasse RN04): o mínimo, os repasses ligados e o intervalo.
   const payouts = usePayoutsControllerListV1();
+  // Os dados para receber (Repasse RN02): o Alert e a legenda do pedido (350(11)).
+  const referrer = useMyReferrerControllerReferrerV1();
+  const navigate = useNavigate();
   const data = list.data;
+  const canRequest =
+    data !== undefined &&
+    canRequestPayout({ balances: data.balances, payouts: payouts.data, referrer: referrer.data });
 
   return (
     <div className="kore-commissions">
@@ -118,7 +132,22 @@ export function CommissionsPage() {
         </div>
       ) : (
         <>
-          <Balances balances={data.balances} payouts={payouts.data} />
+          {/* Só com alguma comissão: o pedido é no primeiro recebimento (Repasse RN02). */}
+          {referrer.data && !referrer.data.payoutDataComplete && data.total > 0 && (
+            <div className="kore-commissions__notice">
+              <Alert tone="warning" className="kore-commissions__notice-alert">
+                {t('payoutData.missing')}
+              </Alert>
+              <Button
+                variant="secondary"
+                className="kore-commissions__notice-action"
+                onClick={() => void navigate(paths.plannerPayoutData)}
+              >
+                {t('payoutData.register')}
+              </Button>
+            </div>
+          )}
+          <Balances balances={data.balances} canRequest={canRequest} />
           <section
             className="kore-commissions__statement"
             aria-labelledby="kore-commissions-statement"
@@ -156,7 +185,7 @@ export function CommissionsPage() {
             ) : (
               <ByWedding
                 items={data.items as WeddingCommissionsResponse[]}
-                canRequest={canRequestPayout({ balances: data.balances, payouts: payouts.data })}
+                canRequest={canRequest}
               />
             )}
             {data.total > data.pageSize && (
@@ -182,19 +211,24 @@ export function CommissionsPage() {
 
 /**
  * "já pode pedir o repasse" só quando o pedido é possível (Repasse RN04; bloqueante do Crivo
- * no E16): os repasses ligados, o saldo a partir do mínimo, sem repasse em aberto e fora do
- * intervalo entre pedidos. Sem a leitura dos repasses, a legenda não aparece.
+ * no E16): os repasses ligados, o saldo a partir do mínimo, sem repasse em aberto, fora do
+ * intervalo entre pedidos, com os dados para receber e sem a troca da chave Pix em carência
+ * (350(11)). Sem a leitura dos repasses ou dos dados, a legenda não aparece.
  */
 export function canRequestPayout({
   balances,
   payouts,
+  referrer,
 }: {
   balances: CommissionBalancesResponse;
   payouts: PayoutsResponse | undefined;
+  referrer: Pick<MyReferrerResponse, 'payoutDataComplete'> | undefined;
 }): boolean {
-  if (!payouts) return false;
+  if (!payouts || !referrer) return false;
   return (
     payouts.payoutsEnabled &&
+    referrer.payoutDataComplete &&
+    payouts.pixKeyActiveFrom === null &&
     balances.inPayoutCents === 0 &&
     balances.availableCents >= payouts.minimumCents &&
     payouts.nextRequestAt === null
@@ -210,10 +244,10 @@ function signedCents({ cents }: { cents: number }): string {
 /** Os saldos (Comissões RN02 e RN07; 266(2); 346(2)). */
 function Balances({
   balances,
-  payouts,
+  canRequest,
 }: {
   balances: CommissionBalancesResponse;
-  payouts: PayoutsResponse | undefined;
+  canRequest: boolean;
 }) {
   const { t } = useTranslation('planner');
   const now = new Date();
@@ -235,12 +269,12 @@ function Balances({
           // as duas juntas por " · " (350(9); 351(2)); o ajuste positivo leva o "+".
           balances.adjustmentsCents !== 0
             ? t(
-                canRequestPayout({ balances, payouts })
+                canRequest
                   ? 'commissions.balances.withAdjustmentCanRequest'
                   : 'commissions.balances.withAdjustment',
                 { amount: signedCents({ cents: balances.adjustmentsCents }) },
               )
-            : canRequestPayout({ balances, payouts })
+            : canRequest
               ? t('commissions.balances.canRequest')
               : undefined
         }

@@ -9,6 +9,7 @@
   "menu": {
     "activeProfile": "Cerimonialista · {{organization}}",
     "profile": "Meu perfil",
+    "payoutData": "Dados para receber",
     "settings": "Configurações",
     "switchProfile": "Trocar de perfil",
     "switchProfileCouple": "Casal · {{couple}}",
@@ -547,6 +548,26 @@
       "referral_link": "Pelo seu link",
       "admin_reassigned": "Indicação alterada",
       "invited_before_payment": "Convite do casal"
+    }
+  },
+  "payoutData": {
+    "title": "Dados para receber",
+    "loading": "Carregando os dados para receber",
+    "missing": "Cadastre seu CPF ou CNPJ e sua chave Pix para receber.",
+    "register": "Cadastrar",
+    "save": "Salvar dados",
+    "back": "Voltar",
+    "taxId": {
+      "label": "CPF ou CNPJ",
+      "placeholder": "000.000.000-00",
+      "help": "O CPF ou CNPJ de quem recebe a comissão.",
+      "cpf": "CPF",
+      "cnpj": "CNPJ",
+      "support": "Para mudar o CPF ou o CNPJ, escreva para suporte@kore.com.br.",
+      "invalid": "Este CPF ou CNPJ não é válido. Confira os números.",
+      "inUse": "Este CPF ou CNPJ já está em outra conta do Kore. Se ele é seu, escreva para suporte@kore.com.br.",
+      "locked": "O CPF ou CNPJ já está cadastrado e não pode ser mudado aqui. Para mudar, escreva para suporte@kore.com.br.",
+      "tooMany": "Você tentou muitas vezes. Espere um pouco e tente de novo."
     }
   }
 }

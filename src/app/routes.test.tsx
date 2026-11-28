@@ -27,6 +27,7 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       plannerReferral: '/cerimonialista/link-de-indicacao',
       plannerTemplates: '/cerimonialista/modelos',
       plannerCommissions: '/cerimonialista/comissoes',
+      plannerPayoutData: '/cerimonialista/dados-para-receber',
       plannerNotifications: '/cerimonialista/notificacoes',
       plannerProfile: '/cerimonialista/perfil',
       plannerSettings: '/cerimonialista/configuracoes',

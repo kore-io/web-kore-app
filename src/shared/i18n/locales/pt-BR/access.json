@@ -242,7 +242,9 @@
     "details": {
       "title": "Como os casais vão ver você",
       "description": "Esses dados aparecem para os seus clientes. Dá para mudar depois.",
-      "submit": "Continuar"
+      "submit": "Continuar",
+      "payoutLaterTitle": "CPF ou CNPJ e chave Pix ficam para depois",
+      "payoutLater": "Vamos pedir na sua primeira comissão."
     },
     "ready": {
       "title": "Seu link de indicação está pronto",

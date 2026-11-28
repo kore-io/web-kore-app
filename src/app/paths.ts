@@ -38,6 +38,11 @@ export const paths = {
   plannerTemplates: '/cerimonialista/modelos',
   /** Comissões, a rota dos e-mails da comissão (Comissões do indicador RN07; E16). */
   plannerCommissions: '/cerimonialista/comissoes',
+  /**
+   * Dados para receber, no menu do usuário (Repasse RN02 e RN09; E17): o CPF ou CNPJ e,
+   * no E18, a chave Pix.
+   */
+  plannerPayoutData: '/cerimonialista/dados-para-receber',
   /** Notificações da cerimonialista, pelo sino (D9; decisão 254(2)). */
   plannerNotifications: '/cerimonialista/notificacoes',
   /** Meu perfil (Cadastro e perfil RN09). */

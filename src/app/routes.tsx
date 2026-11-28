@@ -47,6 +47,7 @@ import { PlannerWeddingArea } from './layout/planner-wedding-area';
 import { paths } from './paths';
 import { WeddingSettingsPage } from '../features/billing/deletion/wedding-settings-page';
 import { CommissionsPage } from '../features/planner/commissions/commissions-page';
+import { PayoutDataPage } from '../features/planner/payout-data/payout-data-page';
 
 /**
  * As telas do casamento, com caminhos relativos ao caminho-base da área (Colaboradora
@@ -184,6 +185,11 @@ export const routes: RouteObject[] = [
           { id: 'planner-area-referral', path: 'link-de-indicacao', element: <ReferralLinkPage /> },
           { id: 'planner-area-templates', path: 'modelos', element: <TemplatesPage /> },
           { id: 'planner-area-commissions', path: 'comissoes', element: <CommissionsPage /> },
+          {
+            id: 'planner-area-payout-data',
+            path: 'dados-para-receber',
+            element: <PayoutDataPage />,
+          },
           {
             id: 'planner-area-notifications',
             path: 'notificacoes',

@@ -215,8 +215,9 @@ describe('Cadastro do cerimonialista: os Dados profissionais (RN04, RN05)', () =
       ),
     ).toBeInTheDocument();
     expect(screen.queryByLabelText('Seu nome')).toBeNull();
-    // Sem o Alert do CPF e do Pix na F6 (decisão 249(2)).
-    expect(screen.queryByText(/chave Pix/)).toBeNull();
+    // O Alert do CPF e do Pix volta com a F3 (249(2); Repasse RN02; 358(4)).
+    expect(screen.getByText('CPF ou CNPJ e chave Pix ficam para depois')).toBeInTheDocument();
+    expect(screen.getByText('Vamos pedir na sua primeira comissão.')).toBeInTheDocument();
     await expectNoA11yViolations({ container });
   });
 
