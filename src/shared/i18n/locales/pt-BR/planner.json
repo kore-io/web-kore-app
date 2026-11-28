@@ -483,7 +483,7 @@
       "available": "Disponível",
       "pending": "Aguardando liberação",
       "received": "Já recebido",
-      "inPayout": "{{available}} ({{inPayout}} em repasse)",
+      "inPayoutPart": "({{inPayout}} em repasse)",
       "canRequest": "já pode pedir o repasse",
       "nothingPending": "nada a liberar agora",
       "withAdjustment": "já com o ajuste de {{amount}}",
