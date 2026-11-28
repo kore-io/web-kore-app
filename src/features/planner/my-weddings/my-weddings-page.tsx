@@ -24,6 +24,7 @@ import {
   myReferrerControllerReferrerV1,
   useMyWeddingsControllerListV1,
 } from '../../../shared/api/generated/planner/planner';
+import { formatCents } from '../../../shared/money';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import {
   filterWeddings,
@@ -149,6 +150,16 @@ export function MyWeddingsPage() {
                   </span>
                 </>
               }
+            />
+            {/* Com a F3, o Resumo tem 4 itens (RN03; Comissões RN08; decisão 316(15)): sem a
+                legenda "aguardando liberação" na Comissão disponível (318, item 8). */}
+            <StatCard
+              label={t('myWeddings.summary.awaitingPayment')}
+              value={summary.awaitingPayment}
+            />
+            <StatCard
+              label={t('myWeddings.summary.commissionAvailable')}
+              value={formatCents({ cents: summary.commissionAvailableCents })}
             />
           </div>
           <WeddingsFilters filters={filters} onChange={setFilters} filtering={filtering} />

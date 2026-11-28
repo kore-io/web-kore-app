@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import type { MyWeddingItemResponse } from '../../../shared/api/generated/model';
 import { formatRsvpPercent } from '../../../shared/rsvp-percent';
-import { coupleName, shortDate } from './my-weddings-filters';
+import { coupleName, displayStatus, shortDate } from './my-weddings-filters';
 import { WeddingStatusBadge } from './wedding-status-badge';
 
 /**
@@ -58,7 +58,7 @@ export function WeddingsList({
               </th>
               <td>{date(wedding)}</td>
               <td>
-                <WeddingStatusBadge status={wedding.status} />
+                <WeddingStatusBadge status={displayStatus(wedding)} />
               </td>
               <td>{responses(wedding)}</td>
               <td>{t(`myWeddings.origin.${wedding.origin}`)}</td>
@@ -79,7 +79,7 @@ export function WeddingsList({
                   {date(wedding)} · {wedding.city} ({wedding.state})
                 </span>
                 <span className="kore-my-weddings__card-status">
-                  <WeddingStatusBadge status={wedding.status} />
+                  <WeddingStatusBadge status={displayStatus(wedding)} />
                   {wedding.guestsTotal > 0 && (
                     <span>
                       {t('myWeddings.responses', {

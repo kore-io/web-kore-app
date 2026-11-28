@@ -11,15 +11,32 @@ export function shortDate({ date }: { date: string }): string {
   return `${day}/${month}/${year}`;
 }
 
-/** Os 6 status do filtro, na ordem da RN02 (decisão 224, recomendação 10). */
+/**
+ * O status que a tela mostra (RN02; Comissões RN08; decisão 316(15)): o rascunho com o Pix
+ * pendente aparece como "Aguardando pagamento", no lugar de Rascunho.
+ */
+export type DisplayStatus = MyWeddingItemResponse['status'] | 'awaiting_payment';
+
+export function displayStatus({
+  status,
+  awaitingPayment,
+}: Pick<MyWeddingItemResponse, 'status' | 'awaitingPayment'>): DisplayStatus {
+  return awaitingPayment ? 'awaiting_payment' : status;
+}
+
+/**
+ * Os status do filtro, na ordem da RN02 (decisão 224, recomendação 10), com o Aguardando
+ * pagamento depois do Rascunho, que deixa esses casamentos de fora (decisão 316(15)).
+ */
 export const STATUS_FILTERS = [
   'awaiting_couple',
   'draft',
+  'awaiting_payment',
   'published',
   'post_event',
   'grace',
   'expired',
-] as const satisfies readonly MyWeddingItemResponse['status'][];
+] as const satisfies readonly DisplayStatus[];
 
 export type StatusFilter = (typeof STATUS_FILTERS)[number] | 'all';
 
@@ -73,7 +90,7 @@ export function filterWeddings({
   const period = filters.dateMode === 'period' && (filters.from !== '' || filters.to !== '');
   return weddings.filter((wedding) => {
     if (search && !normalize(coupleName(wedding)).includes(search)) return false;
-    if (filters.status !== 'all' && wedding.status !== filters.status) return false;
+    if (filters.status !== 'all' && displayStatus(wedding) !== filters.status) return false;
     if (period) {
       if (!wedding.eventDate) return false;
       const date = wedding.eventDate.slice(0, 10);

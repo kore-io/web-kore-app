@@ -45,6 +45,13 @@
   @apply grid grid-cols-2 gap-3 md:gap-4;
 }
 
+/* Os 4 itens do Resumo (RN03, com a F3) numa linha do computador largo em diante; antes, 2 × 2. */
+@media (width >= 80rem) {
+  .kore-my-weddings__summary {
+    @apply grid-cols-4;
+  }
+}
+
 .kore-my-weddings__detail-long {
   @apply hidden md:inline;
 }
