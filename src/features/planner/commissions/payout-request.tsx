@@ -138,8 +138,9 @@ function bodyText({ error, field }: { error: unknown; field: string }): string |
  * e o POST leva a `Idempotency-Key` da intenção e o `expectedAmountCents` (247(1)):
  * - o Toast "Repasse de R$ 158,04 solicitado.";
  * - `409 PAYOUT_AMOUNT_CHANGED`: o título com o valor novo e o Alert "O valor mudou. Confira o
- *   novo valor antes de pedir o repasse."; abaixo do mínimo, o texto do mínimo no lugar
- *   (decisão 318, item 13);
+ *   novo valor antes de pedir o repasse." (decisão 318, item 13). O saldo abaixo do mínimo
+ *   não chega aqui: o servidor confere o mínimo antes e responde `PAYOUT_BELOW_MINIMUM`, que
+ *   vai ao Toast com o texto do mínimo;
  * - `409 PAYOUT_OPEN`: o Toast de Erro e a tela leva à linha do repasse aberto (247(2));
  * - as outras recusas: o motivo no Toast de Erro, e a tela relê os saldos e os repasses.
  */
@@ -169,7 +170,6 @@ export function PayoutRequest({
   const settings = payouts;
   const reason = payoutBlockReason({ t, balances, payouts, referrer, now: new Date() });
   const amount = formatCents({ cents: amountCents });
-  const belowMinimumNow = changed && amountCents < payouts.minimumCents;
 
   function refresh() {
     for (const queryKey of [
@@ -293,7 +293,7 @@ export function PayoutRequest({
             </Button>
             <Button
               onClick={() => void confirm()}
-              disabled={sending || belowMinimumNow}
+              disabled={sending}
               aria-busy={sending || undefined}
             >
               {t('commissions.request.dialog.confirm')}
@@ -301,13 +301,7 @@ export function PayoutRequest({
           </>
         }
       >
-        {changed && (
-          <Alert tone={belowMinimumNow ? 'warning' : 'info'}>
-            {belowMinimumNow
-              ? belowMinimum({ t, availableCents: amountCents, payouts })
-              : t('commissions.request.dialog.changed')}
-          </Alert>
-        )}
+        {changed && <Alert tone="info">{t('commissions.request.dialog.changed')}</Alert>}
       </Dialog>
     </div>
   );

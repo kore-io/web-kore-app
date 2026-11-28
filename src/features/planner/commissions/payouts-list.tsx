@@ -41,7 +41,14 @@ export function showPayoutRow(payoutId: string): void {
 }
 
 /** A legenda do selo: o processamento, o motivo da retenção ou a recusa (RN06, RN07, RN09). */
-function StatusCaption({ item }: { item: PayoutResponse }) {
+function StatusCaption({
+  item,
+  showRetry,
+}: {
+  item: PayoutResponse;
+  /** "você pode pedir de novo agora": só no recusado mais recente, com o pedido possível. */
+  showRetry: boolean;
+}) {
   const { t } = useTranslation('planner');
   if (item.status === 'processing') {
     return <span className="kore-commissions__caption">{t('commissions.payouts.processing')}</span>;
@@ -59,7 +66,9 @@ function StatusCaption({ item }: { item: PayoutResponse }) {
         {item.rejectReason && (
           <span className="kore-commissions__caption">{item.rejectReason}</span>
         )}
-        <span className="kore-commissions__caption">{t('commissions.payouts.rejected')}</span>
+        {showRetry && (
+          <span className="kore-commissions__caption">{t('commissions.payouts.rejected')}</span>
+        )}
         <Link className="kore-commissions__payout-data" to={paths.plannerPayoutData}>
           {t('commissions.payouts.payoutData')}
         </Link>
@@ -76,7 +85,20 @@ function StatusCaption({ item }: { item: PayoutResponse }) {
  * legenda de cada um; Ver comprovante quando o comprovante existe; o vazio "Você ainda não
  * pediu nenhum repasse.".
  */
-export function PayoutsList({ items }: { items: PayoutResponse[] }) {
+export function PayoutsList({
+  items,
+  canRequest,
+}: {
+  items: PayoutResponse[];
+  /**
+   * O Pedir repasse está habilitado. Sem isso, o recusado não promete "você pode pedir de novo
+   * agora" (RN07; a regra da 347(1), bloqueante do Crivo no E19): o motivo do Admin e o link
+   * ficam sempre.
+   */
+  canRequest: boolean;
+}) {
+  // A lista vem do mais novo para o mais antigo: o primeiro recusado é o mais recente.
+  const latestRejected = items.find((item) => item.status === 'rejected')?.id;
   const { t } = useTranslation('planner');
   const header = {
     requested: t('commissions.payouts.header.requested'),
@@ -128,7 +150,10 @@ export function PayoutsList({ items }: { items: PayoutResponse[] }) {
                     <Badge tone={STATUS_TONES[item.status]}>
                       {t(`commissions.payouts.status.${item.status}`)}
                     </Badge>
-                    <StatusCaption item={item} />
+                    <StatusCaption
+                      item={item}
+                      showRetry={canRequest && item.id === latestRejected}
+                    />
                   </span>
                 </DataTableCell>
                 <DataTableCell label={header.receipt}>

@@ -13,7 +13,7 @@ import {
 import type { TFunction } from 'i18next';
 import { CreditCard } from 'lucide-react';
 import { keepPreviousData } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { paths } from '../../../app/paths';
@@ -122,6 +122,14 @@ export function CommissionsPage() {
   const referrer = useMyReferrerControllerReferrerV1();
   const navigate = useNavigate();
   const data = list.data;
+  // O repasse aberto do PAYOUT_OPEN (247(2)): com a lista relida e na tela, a tela leva à linha.
+  const shownPayout = useRef<string | null>(null);
+  useEffect(() => {
+    const payoutId = shownPayout.current;
+    if (!payoutId || !payouts.data?.items.some((item) => item.id === payoutId)) return;
+    shownPayout.current = null;
+    showPayoutRow(payoutId);
+  }, [payouts.data]);
 
   const canRequest =
     data !== undefined &&
@@ -162,11 +170,10 @@ export function CommissionsPage() {
                 payouts={payouts.data}
                 referrer={referrer.data}
                 // O repasse aberto do PAYOUT_OPEN (247(2)): a lista relida, a tela leva à linha.
-                onShowPayout={(payoutId) =>
-                  void payouts
-                    .refetch()
-                    .then(() => requestAnimationFrame(() => showPayoutRow(payoutId)))
-                }
+                onShowPayout={(payoutId) => {
+                  shownPayout.current = payoutId;
+                  void payouts.refetch();
+                }}
               />
             }
           />
@@ -225,7 +232,7 @@ export function CommissionsPage() {
               />
             )}
           </section>
-          {payouts.data && <PayoutsList items={payouts.data.items} />}
+          {payouts.data && <PayoutsList items={payouts.data.items} canRequest={canRequest} />}
         </>
       )}
     </div>

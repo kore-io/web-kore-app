@@ -727,28 +727,46 @@ describe('Pedir repasse (Repasse RN01 e RN04; E19)', () => {
     expect(sent[0]?.key).not.toBe(sent[1]?.key);
   });
 
-  it('o valor novo abaixo do mínimo: o texto do mínimo e o botão desabilitado', async () => {
+  it('o 409 PAYOUT_BELOW_MINIMUM: o texto do mínimo no Toast de Erro', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mockRequest({
       post: () =>
-        apiError({ status: 409, body: { error: 'PAYOUT_AMOUNT_CHANGED', amountCents: 3760 } }),
+        apiError({
+          status: 409,
+          body: { error: 'PAYOUT_BELOW_MINIMUM', balanceCents: 3760, minimumCents: 5000 },
+        }),
     });
     renderRoute({ url: URL });
     await user.click(await screen.findByRole('button', { name: 'Pedir repasse' }));
     const dialog = await screen.findByRole('alertdialog');
     await user.click(within(dialog).getByRole('button', { name: 'Pedir repasse' }));
+    const region = screen.getByRole('region', { name: /^Avisos/ });
     expect(
-      await within(dialog).findByText(
+      await within(region).findByText(
         'Você pode pedir o repasse a partir de R$ 50. Faltam R$ 12,40.',
       ),
     ).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Pedir repasse' })).toBeDisabled();
   });
 
-  it('o 409 PAYOUT_OPEN: o Toast de Erro, e a lista relida (247(2))', async () => {
+  it('o 409 PAYOUT_OPEN: o Toast de Erro, a lista relida e a tela leva à linha do aberto (247(2))', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    let opened = false;
     const { reads } = mockRequest({
-      post: () => apiError({ status: 409, body: { error: 'PAYOUT_OPEN', payoutId: 'p9' } }),
+      post: () => {
+        // Outra aba já pediu: a próxima leitura traz o repasse aberto.
+        opened = true;
+        return apiError({ status: 409, body: { error: 'PAYOUT_OPEN', payoutId: 'p9' } });
+      },
+      payouts: new Proxy(payoutsBody, {
+        get: (target, key) =>
+          key === 'items'
+            ? opened
+              ? [payout({ id: 'p9', requestedAt: '2026-11-25T15:00:00.000Z' })]
+              : []
+            : target[key as keyof typeof target],
+      }),
     });
     renderRoute({ url: URL });
     await user.click(await screen.findByRole('button', { name: 'Pedir repasse' }));
@@ -763,6 +781,9 @@ describe('Pedir repasse (Repasse RN01 e RN04; E19)', () => {
     ).toBeInTheDocument();
     await waitFor(() => expect(reads()).toBeGreaterThan(before));
     expect(screen.queryByRole('alertdialog')).toBeNull();
+    const row = await screen.findByText('25/11/2026');
+    await waitFor(() => expect(document.activeElement).toBe(row.closest('[role="row"]')));
+    expect(scrollIntoView).toHaveBeenCalled();
   });
 
   it('a falha de rede: o aviso genérico, e o próximo toque reaproveita a chave', async () => {
@@ -836,11 +857,13 @@ describe('Repasses (Repasse RN06, RN07 e RN09)', () => {
     ).toBeInTheDocument();
     expect(within(table).getByText('Recusado')).toBeInTheDocument();
     expect(within(table).getByText('Chave Pix de outra pessoa.')).toBeInTheDocument();
+    // Com o repasse retido em aberto, ela não pode pedir: a frase não promete (bloqueante do
+    // Crivo no E19); o motivo do Admin e o link ficam.
     expect(
-      within(table).getByText(
+      within(table).queryByText(
         'O pedido recusado não conta para o limite: você pode pedir de novo agora.',
       ),
-    ).toBeInTheDocument();
+    ).toBeNull();
     expect(within(table).getByRole('link', { name: 'Dados para receber' })).toHaveAttribute(
       'href',
       '/cerimonialista/dados-para-receber',
@@ -857,5 +880,52 @@ describe('Repasses (Repasse RN06, RN07 e RN09)', () => {
       'https://api.kore.local/comprovante/p2',
     );
     await expectNoA11yViolations({ container });
+  });
+
+  it('"você pode pedir de novo agora" só no recusado mais recente e com o pedido possível (RN07)', async () => {
+    const rejected = (id: string, requestedAt: string) =>
+      payout({ id, status: 'rejected', rejectReason: `Motivo ${id}.`, requestedAt });
+    const sentence = 'O pedido recusado não conta para o limite: você pode pedir de novo agora.';
+    mockRequest({
+      post: () => new Response(null, { status: 500 }),
+      payouts: {
+        ...payoutsBody,
+        items: [
+          rejected('p3', '2026-11-20T15:00:00.000Z'),
+          rejected('p2', '2026-10-20T15:00:00.000Z'),
+        ],
+      },
+    });
+    const { unmount } = renderRoute({ url: URL });
+    const table = await screen.findByRole('table', { name: 'Repasses' });
+    expect(within(table).getAllByText(sentence)).toHaveLength(1);
+    const latest = within(table)
+      .getAllByRole('row')
+      .find((row) => within(row).queryByText('Motivo p3.')) as HTMLElement;
+    expect(within(latest).getByText(sentence)).toBeInTheDocument();
+    expect(within(table).getAllByRole('link', { name: 'Dados para receber' })).toHaveLength(2);
+    unmount();
+
+    // Com um pago depois do recusado, os 30 dias contam: nenhuma linha promete.
+    mockRequest({
+      post: () => new Response(null, { status: 500 }),
+      payouts: {
+        ...payoutsBody,
+        nextRequestAt: '2026-12-28T03:00:00.000Z',
+        items: [
+          payout({
+            id: 'p4',
+            status: 'paid',
+            requestedAt: '2026-11-25T15:00:00.000Z',
+            paidAt: '2026-11-26T12:00:00.000Z',
+          }),
+          rejected('p3', '2026-11-20T15:00:00.000Z'),
+        ],
+      },
+    });
+    renderRoute({ url: URL });
+    expect(await screen.findByText('Motivo p3.')).toBeInTheDocument();
+    expect(screen.queryByText(sentence)).toBeNull();
+    expect(screen.getByText('Você pode pedir de novo a partir de 28 de dez.')).toBeInTheDocument();
   });
 });
