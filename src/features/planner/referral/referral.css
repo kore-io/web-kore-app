@@ -86,3 +86,27 @@
 .kore-referral-link__item {
   @apply flex min-h-11 items-center justify-between gap-3 rounded-lg border border-gray-300 bg-white p-4 text-ink no-underline;
 }
+
+/*
+ * A Comissão (Comissões RN08; 288(1)): o valor e o estado em legenda cinza embaixo; no cartão,
+ * abaixo do casal, com o rótulo.
+ */
+.kore-referral-link__commission {
+  @apply flex flex-col gap-0.5;
+}
+
+.kore-referral-link__commission-caption {
+  @apply type-caption text-gray-700;
+}
+
+.kore-referral-link__card-main {
+  @apply flex min-w-0 flex-col gap-1;
+}
+
+.kore-referral-link__card-commission {
+  @apply flex items-baseline gap-2 type-body-md text-ink;
+}
+
+.kore-referral-link__card-commission-label {
+  @apply type-caption text-gray-700;
+}

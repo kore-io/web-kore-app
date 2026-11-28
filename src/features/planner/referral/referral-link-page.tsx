@@ -11,6 +11,7 @@ import {
 } from '../../../shared/api/generated/planner/planner';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { coupleName } from '../my-weddings/my-weddings-filters';
+import { formatCents } from '../../../shared/money';
 import { WeddingStatusBadge } from '../my-weddings/wedding-status-badge';
 
 /** O detalhe do casamento, o mesmo de Meus casamentos (RN05; decisão 260(1)). */
@@ -124,8 +125,45 @@ export function ReferralLinkPage() {
   );
 }
 
+/** Os estados na ordem da legenda: o disponível primeiro (Comissões RN08; Pena, P10). */
+const COMMISSION_STATES = ['available', 'pending', 'paid'] as const;
+
 /**
- * Casal · Status (RN03): a tabela no desktop e os cartões no tablet e no celular, na ordem do
+ * A Comissão do casal (Comissões RN08; 288(1); 363(1)): a soma e, em legenda cinza, o estado
+ * ("disponível", "aguardando" ou "recebido"); com estados diferentes, "R$ 67,42 disponível ·
+ * R$ 17,40 aguardando". Estornada, Bloqueada e Retida não entram (a API já as deixa de fora).
+ * Sem pagamento, "—".
+ */
+function Commission({ commission }: { commission: ReferredWeddingResponse['commission'] }) {
+  const { t } = useTranslation('planner');
+  if (!commission || commission.totalCents === 0) return <>—</>;
+  const parts = COMMISSION_STATES.flatMap((state) => {
+    const amount = commission.byStatus
+      .filter((item) => item.status === state)
+      .reduce((total, item) => total + item.amountCents, 0);
+    return amount > 0 ? [{ state, amount }] : [];
+  });
+  return (
+    <span className="kore-referral-link__commission">
+      <span>{formatCents({ cents: commission.totalCents })}</span>
+      <span className="kore-referral-link__commission-caption">
+        {parts.length === 1 && parts[0]
+          ? t(`referral.commission.state.${parts[0].state}`)
+          : parts
+              .map((part) =>
+                t('referral.commission.part', {
+                  amount: formatCents({ cents: part.amount }),
+                  state: t(`referral.commission.state.${part.state}`),
+                }),
+              )
+              .join(' · ')}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Casal · Status · Comissão (RN03): a tabela no desktop e os cartões no tablet e no celular, na ordem do
  * servidor (do cadastro mais recente). Só a linha de quem colabora abre o detalhe (RN05).
  */
 function ReferredWeddings({ weddings }: { weddings: readonly ReferredWeddingResponse[] }) {
@@ -138,6 +176,7 @@ function ReferredWeddings({ weddings }: { weddings: readonly ReferredWeddingResp
           <tr>
             <th scope="col">{t('referral.columns.couple')}</th>
             <th scope="col">{t('referral.columns.status')}</th>
+            <th scope="col">{t('referral.columns.commission')}</th>
             <td aria-hidden="true" />
           </tr>
         </thead>
@@ -169,6 +208,9 @@ function ReferredWeddings({ weddings }: { weddings: readonly ReferredWeddingResp
                 <td>
                   <WeddingStatusBadge status={wedding.status} />
                 </td>
+                <td>
+                  <Commission commission={wedding.commission} />
+                </td>
                 <td className="kore-referral-link__chevron-cell">
                   {id !== null && (
                     <ChevronRight aria-hidden="true" className="kore-referral-link__chevron" />
@@ -184,7 +226,17 @@ function ReferredWeddings({ weddings }: { weddings: readonly ReferredWeddingResp
           const id = detailId(wedding);
           const body = (
             <>
-              <span className="kore-referral-link__card-couple">{coupleName(wedding)}</span>
+              <span className="kore-referral-link__card-main">
+                <span className="kore-referral-link__card-couple">{coupleName(wedding)}</span>
+                {wedding.commission && wedding.commission.totalCents > 0 && (
+                  <span className="kore-referral-link__card-commission">
+                    <span className="kore-referral-link__card-commission-label">
+                      {t('referral.columns.commission')}
+                    </span>{' '}
+                    <Commission commission={wedding.commission} />
+                  </span>
+                )}
+              </span>
               <span className="kore-referral-link__card-end">
                 <WeddingStatusBadge status={wedding.status} />
                 {id !== null && (

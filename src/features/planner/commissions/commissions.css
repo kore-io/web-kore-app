@@ -96,3 +96,22 @@
 .kore-commissions__receipt {
   @apply type-caption text-primary underline underline-offset-2;
 }
+
+/*
+ * "R$ 0,00 (R$ 158,04 em repasse)" (266(2)): até 1279, numa linha com o valor; de 1280 em
+ * diante, com o quarto cartão, o valor fica numa linha e o "(… em repasse)" desce para a linha
+ * da legenda, acima dela (362(5)). Cada versão some na largura da outra.
+ */
+.kore-commissions__in-payout--detail {
+  @apply hidden;
+}
+
+@media (width >= 80rem) {
+  .kore-commissions__in-payout--value {
+    @apply hidden;
+  }
+
+  .kore-commissions__in-payout--detail {
+    @apply block;
+  }
+}

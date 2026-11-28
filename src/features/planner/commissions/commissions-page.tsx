@@ -279,31 +279,51 @@ function Balances({
   const { t } = useTranslation('planner');
   const now = new Date();
   const available = formatCents({ cents: balances.availableCents });
+  const inPayout =
+    balances.inPayoutCents > 0 ? formatCents({ cents: balances.inPayoutCents }) : null;
+  // O ajuste sem repasse já está no saldo (346(2)) e vem antes da legenda do pedido, as duas
+  // juntas por " · " (350(9); 351(2)); o ajuste positivo leva o "+".
+  const legend =
+    balances.adjustmentsCents !== 0
+      ? t(
+          canRequest
+            ? 'commissions.balances.withAdjustmentCanRequest'
+            : 'commissions.balances.withAdjustment',
+          { amount: signedCents({ cents: balances.adjustmentsCents }) },
+        )
+      : canRequest
+        ? t('commissions.balances.canRequest')
+        : null;
   return (
     <div className="kore-commissions__balances">
       <StatCard
         label={t('commissions.balances.available')}
         value={
-          balances.inPayoutCents > 0
-            ? t('commissions.balances.inPayout', {
-                available,
-                inPayout: formatCents({ cents: balances.inPayoutCents }),
-              })
-            : available
+          inPayout ? (
+            <>
+              {available}
+              {/* Até 1279, o "(R$ 86,82 em repasse)" segue o valor; de 1280 em diante, com o
+                  quarto cartão, ele desce para a linha da legenda (362(5)). */}
+              <span className="kore-commissions__in-payout--value">
+                {' '}
+                {t('commissions.balances.inPayoutPart', { inPayout })}
+              </span>
+            </>
+          ) : (
+            available
+          )
         }
         detail={
-          // O ajuste sem repasse já está no saldo (346(2)) e vem antes da legenda do pedido,
-          // as duas juntas por " · " (350(9); 351(2)); o ajuste positivo leva o "+".
-          balances.adjustmentsCents !== 0
-            ? t(
-                canRequest
-                  ? 'commissions.balances.withAdjustmentCanRequest'
-                  : 'commissions.balances.withAdjustment',
-                { amount: signedCents({ cents: balances.adjustmentsCents }) },
-              )
-            : canRequest
-              ? t('commissions.balances.canRequest')
-              : undefined
+          legend || inPayout ? (
+            <>
+              {inPayout && (
+                <span className="kore-commissions__in-payout--detail">
+                  {t('commissions.balances.inPayoutPart', { inPayout })}
+                </span>
+              )}
+              {legend}
+            </>
+          ) : undefined
         }
       />
       <StatCard

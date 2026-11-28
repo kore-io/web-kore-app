@@ -377,7 +377,14 @@ describe('Comissões (Comissões do indicador RN07)', () => {
   it('com um repasse pedido: "R$ 0,00 (R$ 158,04 em repasse)" (RN07)', async () => {
     mockCommissions({ balancesBody: { ...balances, availableCents: 0, inPayoutCents: 15804 } });
     renderRoute({ url: URL });
-    expect(await screen.findByText('R$ 0,00 (R$ 158,04 em repasse)')).toBeInTheDocument();
+    // Até 1279, o "(… em repasse)" segue o valor; de 1280 em diante, desce para a linha da
+    // legenda (362(5)). O jsdom não aplica o CSS: as duas versões estão no documento.
+    const parts = await screen.findAllByText('(R$ 158,04 em repasse)');
+    expect(parts).toHaveLength(2);
+    // A versão do valor: junto do "R$ 0,00" disponível.
+    expect(parts[0]?.parentElement?.textContent?.replace(/\u00a0/g, ' ')).toBe(
+      'R$ 0,00 (R$ 158,04 em repasse)',
+    );
     expect(screen.queryByText('já pode pedir o repasse')).toBeNull();
   });
 

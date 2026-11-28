@@ -104,14 +104,17 @@ type Request = { method: string; path: string; body: unknown };
 function api({
   detail = published as object,
   write = () => new Response(null, { status: 204 }),
+  meBody = me,
 }: {
+  /** O /v1/me (o ciclo de vida do vínculo, para a carência e o expirado). */
+  meBody?: object;
   detail?: object | (() => Response);
   write?: (request: Request) => Response;
 } = {}) {
   const writes: Request[] = [];
   mockApi((request) => {
     const { method, path } = request;
-    if (path === '/v1/me') return Response.json(me);
+    if (path === '/v1/me') return Response.json(meBody);
     if (path === '/v1/me/weddings') {
       return Response.json({
         summary: { active: 1, awaitingCouple: 0, awaitingPayment: 0, commissionAvailableCents: 0 },
@@ -461,6 +464,62 @@ describe('Detalhe do casamento (Meus casamentos RN08 a RN11; decisão 260)', () 
       await user.click(within(dialog).getByRole('button', { name: 'Reenviar convite' }));
       expect(await screen.findByText(LOCKED)).toBeInTheDocument();
       expect(screen.queryByText(/^Não foi possível reenviar agora/)).toBeNull();
+    });
+  });
+
+  describe('Em carência e Expirado (RN08; 363(2))', () => {
+    const withLifecycle = (lifecycle: Record<string, unknown>) => ({
+      ...me,
+      memberships: [
+        {
+          ...me.memberships[0],
+          lifecycle: { ...me.memberships[0]?.lifecycle, ...lifecycle },
+        },
+      ],
+    });
+
+    it('a carência: a frase da faixa da colaboradora, com o último dia no ar', async () => {
+      api({
+        detail: { ...published, status: 'grace' },
+        meBody: withLifecycle({
+          status: 'grace',
+          endDate: '2099-08-28',
+          graceUntil: '2099-09-27',
+          expiredAt: '2099-09-28',
+          paidThrough: '2099-08-28',
+        }),
+      });
+      renderRoute({ url: '/cerimonialista?casamento=w1' });
+      expect(
+        await screen.findByText(
+          /^A data de saída do ar passou\. O site fica no ar só até 27 de set\.( de 2099)?\. Peça ao casal para adiar a data\.$/,
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('o expirado: "Peça ao casal para renovar."', async () => {
+      api({
+        detail: { ...published, status: 'expired', eventDate: '2099-11-14' },
+        meBody: withLifecycle({
+          status: 'expired',
+          endDate: '2026-10-01',
+          graceUntil: '2026-10-31',
+          expiredAt: '2026-11-01',
+          paidThrough: '2026-10-01',
+        }),
+      });
+      renderRoute({ url: '/cerimonialista?casamento=w1' });
+      expect(await screen.findByText(/Peça ao casal para renovar\.$/)).toBeInTheDocument();
+    });
+
+    it('sem o vínculo no casamento: só o status, sem frase', async () => {
+      api({
+        detail: { ...published, status: 'grace' },
+        meBody: { ...me, memberships: [] },
+      });
+      renderRoute({ url: '/cerimonialista?casamento=w1' });
+      expect(await screen.findByText('Em carência')).toBeInTheDocument();
+      expect(screen.queryByText(/A data de saída do ar passou/)).toBeNull();
     });
   });
 });

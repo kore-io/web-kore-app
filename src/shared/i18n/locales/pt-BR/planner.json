@@ -70,7 +70,9 @@
       "activeDetail_other": "de {{count}} casamentos",
       "awaitingCouple": "Aguardando o casal",
       "awaitingCoupleDetail": "convite enviado, sem resposta",
-      "awaitingCoupleDetailShort": "sem resposta"
+      "awaitingCoupleDetailShort": "sem resposta",
+      "awaitingPayment": "Aguardando pagamento",
+      "commissionAvailable": "Comissão disponível"
     },
     "filters": {
       "search": "Buscar pelo nome do casal",
@@ -97,6 +99,7 @@
     "status": {
       "awaiting_couple": "Aguardando o casal",
       "draft": "Rascunho",
+      "awaiting_payment": "Aguardando pagamento",
       "published": "Publicado",
       "post_event": "Pós-evento",
       "grace": "Em carência",
@@ -311,11 +314,20 @@
     "listTitle": "Casais com a sua indicação",
     "columns": {
       "couple": "Casal",
-      "status": "Status"
+      "status": "Status",
+      "commission": "Comissão"
     },
     "empty": {
       "title": "Nenhum casal se cadastrou pelo seu link ainda.",
       "description": "Compartilhe com os casais que você atende."
+    },
+    "commission": {
+      "state": {
+        "available": "disponível",
+        "pending": "aguardando",
+        "paid": "recebido"
+      },
+      "part": "{{amount}} {{state}}"
     }
   },
   "templates": {
@@ -471,7 +483,7 @@
       "available": "Disponível",
       "pending": "Aguardando liberação",
       "received": "Já recebido",
-      "inPayout": "{{available}} ({{inPayout}} em repasse)",
+      "inPayoutPart": "({{inPayout}} em repasse)",
       "canRequest": "já pode pedir o repasse",
       "nothingPending": "nada a liberar agora",
       "withAdjustment": "já com o ajuste de {{amount}}",

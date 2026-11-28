@@ -7,7 +7,10 @@ import { Link, useNavigate } from 'react-router';
 import { areaPaths, plannerWeddingBase } from '../../../app/area';
 import { paths } from '../../../app/paths';
 import { useAccessInvitationsControllerSendV1 } from '../../../shared/api/generated/access-invitations/access-invitations';
-import { getMeControllerMeV1QueryKey } from '../../../shared/api/generated/me/me';
+import {
+  getMeControllerMeV1QueryKey,
+  useMeControllerMeV1,
+} from '../../../shared/api/generated/me/me';
 import { useWeddingMembersControllerRemoveV1 } from '../../../shared/api/generated/memberships/memberships';
 import type { MyWeddingDetailResponse } from '../../../shared/api/generated/model';
 import {
@@ -22,11 +25,13 @@ import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { formatRsvpPercent, wholeRsvpPercent } from '../../../shared/rsvp-percent';
 import { isValidEmail } from '../../access/email';
 import { CoupleLinkBlock } from './couple-link-block';
-import { coupleName } from './my-weddings-filters';
+import { coupleName, displayStatus } from './my-weddings-filters';
 import { useCoupleLinkActions } from './use-couple-link-actions';
 import { WeddingStatusBadge } from './wedding-status-badge';
 import { coupleInvitations, deleteCase, longWeddingDate, sentDay } from './wedding-detail-texts';
 import { isWriteLocked, lockedProps, useErrorMessage } from '../../billing/lifecycle/blocked';
+import { lifecycleView } from '../../billing/lifecycle/lifecycle';
+import { lifecycleText } from '../../billing/lifecycle/lifecycle-banner';
 
 /**
  * O Detalhe do casamento (Meus casamentos RN08 a RN11; Penpot 03; decisão 260): o painel
@@ -203,7 +208,7 @@ function DetailContent({
         <div className="kore-wedding-detail__heading">
           <RadixDialog.Title className="kore-wedding-detail__title">{couple}</RadixDialog.Title>
           <p className="kore-wedding-detail__meta">
-            <WeddingStatusBadge status={detail.status} />
+            <WeddingStatusBadge status={displayStatus(detail)} />
             <span>{t(`myWeddings.origin.${detail.origin}`)}</span>
           </p>
         </div>
@@ -281,6 +286,7 @@ function DetailContent({
       {detail.status === 'awaiting_couple' && (
         <Alert tone="info">{t('myWeddings.detail.awaitingCouple')}</Alert>
       )}
+      <LifecycleNotice detail={detail} />
       {withoutInvitation && <Alert tone="info">{t('myWeddings.detail.noInvitation')}</Alert>}
 
       {detail.canEditIdentity && (
@@ -537,4 +543,31 @@ export function InviteAnotherDialog({
       </form>
     </Dialog>
   );
+}
+
+/**
+ * Em carência e Expirado (RN08; decisão 363(2)): a mesma frase da faixa da colaboradora dentro
+ * do casamento ("O site fica no ar só até 27 de set. Peça ao casal para adiar a data."; no
+ * Expirado, as três versões), lida do ciclo de vida do vínculo dela no /v1/me. Sem o vínculo
+ * no casamento, o detalhe mostra só o status.
+ */
+function LifecycleNotice({ detail }: { detail: MyWeddingDetailResponse }) {
+  const { t } = useTranslation('billing');
+  const me = useMeControllerMeV1();
+  if (detail.status !== 'grace' && detail.status !== 'expired') return null;
+  const membership = me.data?.memberships.find((item) => item.weddingId === detail.weddingId);
+  if (!membership) return null;
+  const now = new Date();
+  const text = lifecycleText({
+    view: lifecycleView({
+      lifecycle: membership.lifecycle,
+      eventDate: membership.eventDate,
+      timezone: membership.timezone,
+      now,
+    }),
+    audience: 'planner',
+    now,
+    t,
+  });
+  return text ? <Alert tone="warning">{text}</Alert> : null;
 }

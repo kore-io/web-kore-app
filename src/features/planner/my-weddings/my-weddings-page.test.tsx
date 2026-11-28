@@ -74,7 +74,7 @@ const pendingAlert = (index: number) => ({
 
 function api({
   list = {
-    summary: { active: 2, awaitingCouple: 1, awaitingPayment: 0, commissionAvailableCents: 0 },
+    summary: { active: 2, awaitingCouple: 1, awaitingPayment: 1, commissionAvailableCents: 6742 },
     alerts: { pendingResponses: [], invitationsNotSent: [] },
     weddings,
   },
@@ -134,9 +134,12 @@ describe('Meus casamentos (RN01 a RN07, RN12, RN13; Penpot 03, sem a F3)', () =>
     expect(screen.getByText('Prado Assessoria · 3 casamentos · 2 ativos')).toBeInTheDocument();
     expect(screen.getByText('de 3 casamentos')).toBeInTheDocument();
     expect(screen.getByText('convite enviado, sem resposta')).toBeInTheDocument();
-    // Sem a F3: nem Aguardando pagamento nem Comissão disponível.
-    expect(screen.queryByText('Aguardando pagamento')).toBeNull();
-    expect(screen.queryByText('Comissão disponível')).toBeNull();
+    // Com a F3, os 4 itens do Resumo (RN03; 316(15)), sem a legenda "aguardando liberação".
+    // (O filtro de status também tem a opção Aguardando pagamento.)
+    expect(screen.getByText('Aguardando pagamento', { ignore: 'option' })).toBeInTheDocument();
+    expect(screen.getByText('Comissão disponível')).toBeInTheDocument();
+    expect(screen.getByText('R$ 67,42')).toBeInTheDocument();
+    expect(screen.queryByText(/aguardando liberação/)).toBeNull();
     expect(rowNames()).toEqual(['Natália e Vinícius', 'Ana e Marcos', 'Fernanda e João']);
     const rows = within(table()).getAllByRole('row');
     expect(rows[1]).toHaveTextContent('15/03/2026Expirado—Criado por você');
@@ -183,7 +186,7 @@ describe('Meus casamentos (RN01 a RN07, RN12, RN13; Penpot 03, sem a F3)', () =>
     expect(screen.getByText('1 de 3 casamentos')).toBeInTheDocument();
   });
 
-  it('o filtro de status tem as 6 opções, sem Aguardando pagamento (RN02)', async () => {
+  it('o filtro de status tem as 7 opções, com Aguardando pagamento depois do Rascunho (RN02; 316(15))', async () => {
     const user = userEvent.setup();
     api();
     renderRoute({ url: URL });
@@ -197,6 +200,7 @@ describe('Meus casamentos (RN01 a RN07, RN12, RN13; Penpot 03, sem a F3)', () =>
       'Todos os status',
       'Aguardando o casal',
       'Rascunho',
+      'Aguardando pagamento',
       'Publicado',
       'Pós-evento',
       'Em carência',
@@ -367,5 +371,34 @@ describe('Meus casamentos (RN01 a RN07, RN12, RN13; Penpot 03, sem a F3)', () =>
     );
     renderRoute({ url: URL });
     expect(await screen.findByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
+  });
+
+  it('o rascunho com Pix pendente: "Aguardando pagamento" em amarelo no lugar de Rascunho, e os filtros (316(15))', async () => {
+    const user = userEvent.setup();
+    api({
+      list: {
+        summary: { active: 2, awaitingCouple: 0, awaitingPayment: 1, commissionAvailableCents: 0 },
+        alerts: { pendingResponses: [], invitationsNotSent: [] },
+        weddings: [
+          item({
+            weddingId: 'w5',
+            partnerNames: ['Paula', 'Diego'],
+            status: 'draft',
+            awaitingPayment: true,
+          }),
+          item({ weddingId: 'w6', partnerNames: ['Clara', 'Heitor'], status: 'draft' }),
+        ],
+      },
+    });
+    renderRoute({ url: URL });
+    await screen.findByRole('table');
+    const rows = within(table()).getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('Aguardando pagamento');
+    expect(rows[1]).not.toHaveTextContent('Rascunho');
+    const status = screen.getByRole('combobox', { name: 'Status' });
+    await user.selectOptions(status, 'awaiting_payment');
+    expect(rowNames()).toEqual(['Paula e Diego']);
+    await user.selectOptions(status, 'draft');
+    expect(rowNames()).toEqual(['Clara e Heitor']);
   });
 });

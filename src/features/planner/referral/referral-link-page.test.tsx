@@ -52,7 +52,13 @@ const referred = [
     status: 'published',
     createdAt: '2026-11-01T12:00:00Z',
     clickable: true,
-    commission: null,
+    commission: {
+      totalCents: 8482,
+      byStatus: [
+        { status: 'available', amountCents: 6742 },
+        { status: 'pending', amountCents: 1740 },
+      ],
+    },
   },
 ];
 
@@ -84,7 +90,7 @@ function api({
 }
 
 describe('Link de indicação (Link de indicação RN01 a RN06; Penpot 09; decisão 288)', () => {
-  it('o link, o subtítulo do desconto sem o percentual da comissão e a lista Casal · Status', async () => {
+  it('o link, o subtítulo do desconto sem o percentual da comissão e a lista Casal · Status · Comissão', async () => {
     api();
     const { container } = renderRoute({ url: URL });
     expect(
@@ -101,9 +107,13 @@ describe('Link de indicação (Link de indicação RN01 a RN06; Penpot 09; decis
       within(table)
         .getAllByRole('columnheader')
         .map((cell) => cell.textContent),
-    ).toEqual(['Casal', 'Status']);
-    // Sem a coluna Comissão até a F3 (decisão 288(b)).
-    expect(within(list).queryByText(/Comissão|R\$/)).toBeNull();
+    ).toEqual(['Casal', 'Status', 'Comissão']);
+    // A Comissão com a F3 (Comissões RN08; 288(1)): "—" sem pagamento; a soma e o estado em
+    // legenda; com estados diferentes, cada um com o valor.
+    const rows = within(table).getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('Tatiane e LeandroRascunho—');
+    expect(rows[2]).toHaveTextContent('R$ 44,22aguardando');
+    expect(rows[3]).toHaveTextContent('R$ 84,82R$ 67,42 disponível · R$ 17,40 aguardando');
     expect(
       within(table)
         .getAllByRole('rowheader')
@@ -208,5 +218,19 @@ describe('Link de indicação (Link de indicação RN01 a RN06; Penpot 09; decis
     renderRoute({ url: URL });
     expect(await screen.findByRole('button', { name: /Tentar de novo/ })).toBeInTheDocument();
     expect(screen.queryByText('kore.com.br/i/juliana-prado')).toBeNull();
+  });
+
+  it('a comissão recebida: "R$ 50,02 recebido" (363(1))', async () => {
+    api({
+      weddings: [
+        {
+          ...referred[1],
+          commission: { totalCents: 5002, byStatus: [{ status: 'paid', amountCents: 5002 }] },
+        },
+      ],
+    });
+    renderRoute({ url: URL });
+    const table = await screen.findByRole('table');
+    expect(within(table).getAllByRole('row')[1]).toHaveTextContent('R$ 50,02recebido');
   });
 });

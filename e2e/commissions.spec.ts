@@ -67,6 +67,8 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
     createdByUserId: ownerId,
     owners: [ownerId, null],
     referrerId,
+    // Pelo link: o casal também aparece em Link de indicação, com a Comissão (E20).
+    referralSource: 'referral_link',
   });
 
   // O casal paga a publicação no cartão, em 1x, e a rota dev confirma.
@@ -139,6 +141,16 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
     planner.getByText('Cadastre seu CPF ou CNPJ e sua chave Pix para receber.'),
   ).toBeVisible();
   await expect(planner.getByText('já pode pedir o repasse')).toHaveCount(0);
+
+  // O dinheiro fora das Comissões (Comissões RN08; E20): a Comissão no Link de indicação. (O
+  // Resumo de Meus casamentos só aparece com casamentos na lista; ela não colabora neste.)
+  const amount = money(commission?.amount_cents ?? 0);
+  await planner.goto('/cerimonialista/link-de-indicacao');
+  const referred = planner.getByRole('row').filter({ hasText: first });
+  await expect(referred.getByText(amount)).toBeVisible();
+  await expect(referred.getByText('disponível', { exact: true })).toBeVisible();
+  await planner.goto('/cerimonialista/comissoes');
+
   await planner.getByRole('button', { name: 'Cadastrar' }).click();
   await expect(planner).toHaveURL(/\/cerimonialista\/dados-para-receber$/);
 
