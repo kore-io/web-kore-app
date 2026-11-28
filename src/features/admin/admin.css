@@ -11,6 +11,44 @@
   @apply flex min-h-dvh items-center justify-center;
 }
 
-.kore-admin-blank {
-  @apply min-h-dvh;
+/*
+ * A Topbar do Backoffice (Voz): "Backoffice" só em texto no computador e com o logo antes no
+ * tablet; no celular, só o texto, porque o logo, o ☰, a busca, os Alertas e o Menu não cabem
+ * juntos em 390 px (escolha de layout, 361). A busca com o placeholder inteiro no computador
+ * (mais larga de 1280 em diante, para o texto caber), "Buscar" no tablet e só o botão com o
+ * ícone no celular.
+ */
+.kore-admin-shell__title {
+  @apply flex items-center gap-2;
+}
+
+.kore-admin-shell__logo {
+  @apply hidden md:inline-flex lg:hidden;
+}
+
+.kore-admin-shell__search {
+  @apply hidden md:flex;
+}
+
+.kore-admin-shell__search-wide {
+  @apply hidden w-96 lg:flex;
+}
+
+@media (width >= 80rem) {
+  .kore-admin-shell__search-wide {
+    @apply w-120;
+  }
+}
+
+/* De 1024 a 1279 o placeholder inteiro não cabe: termina em reticências, sem cortar a letra. */
+.kore-admin-shell__search-wide .kore-input__field {
+  @apply text-ellipsis;
+}
+
+.kore-admin-shell__search-short {
+  @apply w-48 lg:hidden;
+}
+
+.kore-admin-shell__search-button {
+  @apply inline-flex md:hidden;
 }

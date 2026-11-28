@@ -63,3 +63,37 @@ test('o Admin que entra pelo código por e-mail: o Sem acesso, e a API responde 
   await expect(page).toHaveURL(/\/admin\/sem-acesso$/);
   await expect(page.getByText(NO_ACCESS)).toBeVisible();
 });
+
+test('a moldura por papel: o Admin com 7 itens, o suporte com 5, e Sair volta ao Entrar (RN02, RN03)', async ({
+  browser,
+}) => {
+  const admin = await createStaff({ db, role: 'admin' });
+  const support = await createStaff({ db, role: 'support', name: 'Bruno Tavares' });
+  for (const [staff, items] of [
+    [
+      admin,
+      [
+        'Visão geral',
+        'Casamentos',
+        'Cerimonialistas',
+        'Cobrança',
+        'Log da aplicação',
+        'Alertas',
+        'Configurações',
+      ],
+    ],
+    [support, ['Visão geral', 'Casamentos', 'Cerimonialistas', 'Log da aplicação', 'Alertas']],
+  ] as const) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await signInStaff({ page, email: staff.email });
+    const nav = page.getByRole('navigation', { name: 'Menu principal' }).first();
+    await expect(nav.getByRole('link')).toHaveText([...items]);
+    await nav.getByRole('link', { name: 'Casamentos' }).click();
+    await expect(page).toHaveURL(/\/admin\/casamentos$/);
+    await page.getByRole('button', { name: 'Menu do usuário' }).click();
+    await page.getByRole('menuitem', { name: 'Sair' }).click();
+    await expect(page).toHaveURL(/\/admin\/entrar$/);
+    await context.close();
+  }
+});

@@ -1,8 +1,9 @@
 import { Button } from '@kore-io/design';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 import { paths } from '../../../app/paths';
 import { getGoogleLoginControllerStartV1Url } from '../../../shared/api/generated/auth/auth';
+import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import { apiUrl } from '../../../shared/api/http-client';
 import { redirectTo } from '../../../shared/browser/redirect';
 import { AccessLayout } from '../../access/components/access-layout';
@@ -19,6 +20,11 @@ export function AdminSignInPage() {
   const [params] = useSearchParams();
   const asked = safeReturnPath({ path: params.get('next') });
   const next = asked && isAdminPath(asked) ? asked : paths.adminArea;
+  // O staff que já entrou vai direto ao Backoffice (o guard confere o resto; sugestão do Crivo
+  // no E22).
+  const me = useMeControllerMeV1({ query: { retry: false } });
+  const role = me.data?.user.platformRole;
+  if (role === 'admin' || role === 'support') return <Navigate to={next} replace />;
   return (
     <AccessLayout pitch="none" showLegal={false}>
       <div className="kore-admin-access">

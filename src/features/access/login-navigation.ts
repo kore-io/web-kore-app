@@ -44,9 +44,13 @@ function storedInviteToken() {
   }
 }
 
-/** Um caminho do Backoffice (`/admin` e o que vem abaixo). */
+/**
+ * Um caminho do Backoffice (`/admin` e o que vem abaixo), conferido depois de resolver os
+ * `..` e os `.`: "/admin/../app" não é do Backoffice (sugestão do Crivo no E22).
+ */
 export function isAdminPath(path: string): boolean {
-  return path === paths.adminArea || path.startsWith(`${paths.adminArea}/`);
+  const { pathname } = new URL(path, 'https://app.invalid');
+  return pathname === paths.adminArea || pathname.startsWith(`${paths.adminArea}/`);
 }
 
 /**

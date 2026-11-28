@@ -23,6 +23,8 @@ export interface AppShellProps {
   status?: ReactNode;
   /** Sino de notificações, quando a área tiver: número de não lidas e a ação. */
   notifications?: { unread: number; onOpen: () => void };
+  /** O que vem antes do sino e do Menu do usuário (ex.: a busca e os Alertas do Backoffice). */
+  actionsStart?: ReactNode;
   children: ReactNode;
 }
 
@@ -38,6 +40,7 @@ export function AppShell({
   navigation,
   status,
   notifications,
+  actionsStart,
   children,
 }: AppShellProps) {
   const { t } = useTranslation('layout');
@@ -72,6 +75,7 @@ export function AppShell({
           menuControls={drawerId}
           actions={
             <>
+              {actionsStart}
               {notifications && (
                 <IconButton
                   icon={<Bell size={20} strokeWidth={1.75} />}

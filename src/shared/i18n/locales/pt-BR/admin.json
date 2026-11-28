@@ -9,5 +9,29 @@
     "description": "Use a conta Google da empresa. Se o problema continuar, escreva para suporte@kore.com.br.",
     "otherAccount": "Entrar com outra conta"
   },
-  "loading": "Carregando o Backoffice"
+  "loading": "Carregando o Backoffice",
+  "shell": {
+    "title": "Backoffice",
+    "search": {
+      "placeholder": "Buscar casal, slug, e-mail, cerimonialista ou código de indicação",
+      "placeholderShort": "Buscar",
+      "label": "Buscar"
+    },
+    "alerts": "Alertas ({{count}})",
+    "alertsNone": "Alertas",
+    "roles": {
+      "admin": "Admin",
+      "support": "Suporte"
+    },
+    "signOut": "Sair"
+  },
+  "nav": {
+    "overview": "Visão geral",
+    "weddings": "Casamentos",
+    "planners": "Cerimonialistas",
+    "billing": "Cobrança",
+    "log": "Log da aplicação",
+    "alerts": "Alertas",
+    "settings": "Configurações"
+  }
 }

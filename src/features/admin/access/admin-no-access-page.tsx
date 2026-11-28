@@ -15,6 +15,9 @@ export function AdminNoAccessPage() {
   return (
     <AccessLayout pitch="none" showLegal={false}>
       <div className="kore-admin-access">
+        {/* O título da tela, o mesmo do Entrar (sugestão do Crivo no E22: a página tinha só o
+            Alert, sem h1). */}
+        <h1 className="kore-sign-in__title">{t('signIn.title')}</h1>
         <Alert tone="danger" title={t('noAccess.title')}>
           {t('noAccess.description')}
         </Alert>

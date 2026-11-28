@@ -6,6 +6,7 @@ import { useAdminInsightsControllerOverviewV1 } from '../../../shared/api/genera
 import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
+import { AdminLayout } from '../layout/admin-layout';
 
 /**
  * O guard do Backoffice (Backoffice - acesso RN01): só o staff entra.
@@ -36,12 +37,16 @@ export function AdminGuard() {
     return <Navigate to={paths.adminNoAccess} replace />;
   }
   if (check.isError) return <LoadErrorNotice onRetry={() => void check.refetch()} />;
-  if (!check.data) {
+  if (!check.data || !me.data) {
     return (
       <div className="kore-admin-loading">
         <Spinner label={t('loading')} />
       </div>
     );
   }
-  return <Outlet />;
+  return (
+    <AdminLayout me={me.data}>
+      <Outlet />
+    </AdminLayout>
+  );
 }
