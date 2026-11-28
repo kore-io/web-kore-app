@@ -92,8 +92,36 @@ const PUBLISHED_COLLABORATING = {
   weddingId: 'w1',
   partnerNames: ['Ana', 'Marcos'],
 };
-// O casal grava avisos de cobrança na central dele; aqui, a F3 ainda não desenha a Comissão.
-const COMMISSION = { ...REMOVED, id: 'n7', type: 'commission' };
+// Com a F3 (Comissões RN09; 317; 318, item 6): a comissão disponível e a indicação alterada.
+const COMMISSION = {
+  id: 'n7',
+  type: 'commission',
+  weddingId: 'w4',
+  partnerNames: ['Sabrina', 'Eduardo'],
+  count: 1,
+  payload: [
+    {
+      commissionId: 'c1',
+      amountCents: 6742,
+      partnerNames: ['Sabrina', 'Eduardo'],
+      at: '2026-09-11T12:00:00Z',
+    },
+  ],
+  readAt: null,
+  updatedAt: '2026-09-11T12:05:00Z',
+};
+const REASSIGNED = {
+  id: 'n8',
+  type: 'referrer_reassigned',
+  weddingId: 'w5',
+  partnerNames: ['Paula', 'Diego'],
+  count: 1,
+  payload: [{ partnerNames: ['Paula', 'Diego'], direction: 'gained' }],
+  readAt: null,
+  updatedAt: '2026-09-10T12:12:00Z',
+};
+// Um aviso que a central não desenha: a comissão sem o valor (formato que ela não conhece).
+const COMMISSION_WITHOUT_AMOUNT = { ...REMOVED, id: 'n10', type: 'commission' };
 
 type Call = { method: string; path: string };
 
@@ -106,6 +134,8 @@ function api({
     ERASED,
     PUBLISHED_COLLABORATING,
     COMMISSION,
+    REASSIGNED,
+    COMMISSION_WITHOUT_AMOUNT,
   ] as object[],
   nextCursor = null as string | null,
   unread = 2,
@@ -123,7 +153,13 @@ function api({
       const type = query.get('type');
       const page = query.get('cursor')
         ? [{ ...REMOVED, id: 'n9', partnerNames: ['Paula', 'Diego'] }]
-        : items.filter((item) => !type || (item as { type: string }).type === type);
+        : items.filter(
+            (item) =>
+              !type ||
+              (item as { type: string }).type === type ||
+              // A API junta a Indicação alterada no filtro Comissão (317(a)).
+              (type === 'commission' && (item as { type: string }).type === 'referrer_reassigned'),
+          );
       return Response.json({ items: page, nextCursor: query.get('cursor') ? null : nextCursor });
     }
     if (method === 'POST' && path.startsWith('/v1/me/notifications')) {
@@ -138,7 +174,7 @@ function api({
 const reads = (calls: Call[]) => calls.filter((call) => call.method === 'POST');
 
 describe('Notificações da cerimonialista (RN05; decisão 300; Penpot 13)', () => {
-  it('a central de todos os casamentos: os títulos por tipo, o ícone, a linha do tipo e a data, sem a Comissão', async () => {
+  it('a central de todos os casamentos: os títulos por tipo, o ícone, a linha do tipo e a data, com a Comissão e a Indicação alterada', async () => {
     const calls = api();
     const { container } = renderRoute({ url: PAGE });
     expect(
@@ -162,18 +198,27 @@ describe('Notificações da cerimonialista (RN05; decisão 300; Penpot 13)', () 
       'Família Moreira respondeu em Ana e Marcos',
       'Um grupo removido respondeu em Ana e Marcos',
       'Site de Ana e Marcos foi publicado, não lida',
+      'R$\u00a067,42 de comissão de Sabrina e Eduardo disponível para repasse, não lida',
+      'A indicação de Paula e Diego passou para você, não lida',
     ]);
     expect(within(list).getAllByText(/^Novas respostas · 26\/09 às \d+h12$/)).toHaveLength(1);
     expect(within(list).getAllByText(/^Casamento publicado · 15\/09 às/)).toHaveLength(2);
     expect(within(list).getByText(/^Colaboração encerrada · 14\/09 às/)).toBeInTheDocument();
-    expect(screen.queryByText(/Comissão/)).not.toBeInTheDocument();
-    // O filtro sem Comissão (RN01).
+    expect(within(list).getByText(/^Comissão · 11\/09 às/)).toBeInTheDocument();
+    expect(within(list).getByText(/^Indicação alterada · 10\/09 às \d+h12$/)).toBeInTheDocument();
+    // O filtro com a Comissão (RN01; 317(a)).
     const filter = screen.getByRole('combobox', { name: 'Tipo' });
     expect(
       within(filter)
         .getAllByRole('option')
         .map((option) => option.textContent),
-    ).toEqual(['Todas', 'Novas respostas', 'Casamento publicado', 'Colaboração encerrada']);
+    ).toEqual([
+      'Todas',
+      'Novas respostas',
+      'Casamento publicado',
+      'Colaboração encerrada',
+      'Comissão',
+    ]);
     await expectNoA11yViolations({ container });
   });
 
@@ -346,5 +391,62 @@ describe('Notificações da cerimonialista (RN05; decisão 300; Penpot 13)', () 
     expect(
       screen.queryByText('Por enquanto, os avisos deste casamento vão só para o casal.'),
     ).not.toBeInTheDocument();
+  });
+
+  describe('Comissão e Indicação alterada (F3; Comissões RN09; 317; 318, item 6)', () => {
+    it('o filtro Comissão pede type=commission e mostra também a Indicação alterada', async () => {
+      const user = userEvent.setup();
+      const calls = api();
+      renderRoute({ url: PAGE });
+      await screen.findByRole('button', { name: /^2 grupos responderam/ });
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Tipo' }), 'commission');
+      expect(
+        await screen.findByRole('button', {
+          name: /^A indicação de Paula e Diego passou para você/,
+        }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /^R\$\s67,42 de comissão de Sabrina e Eduardo/ }),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /grupos responderam/ })).toBeNull();
+      expect(calls.some((call) => call.path.includes('type=commission'))).toBe(true);
+    });
+
+    it('a Comissão abre Comissões', async () => {
+      const user = userEvent.setup();
+      api();
+      const { router } = renderRoute({ url: PAGE });
+      await user.click(
+        await screen.findByRole('button', { name: /^R\$\s67,42 de comissão de Sabrina e Eduardo/ }),
+      );
+      await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista/comissoes'));
+    });
+
+    it('a Indicação alterada sem colaborar abre o Link de indicação; "passou para outra pessoa" no lost', async () => {
+      const user = userEvent.setup();
+      api({
+        items: [
+          REASSIGNED,
+          {
+            ...REASSIGNED,
+            id: 'n11',
+            partnerNames: ['Clara', 'Heitor'],
+            payload: [{ partnerNames: ['Clara', 'Heitor'], direction: 'lost' }],
+          },
+        ],
+      });
+      const { router } = renderRoute({ url: PAGE });
+      expect(
+        await screen.findByRole('button', {
+          name: /^A indicação de Clara e Heitor passou para outra pessoa/,
+        }),
+      ).toBeInTheDocument();
+      await user.click(
+        screen.getByRole('button', { name: /^A indicação de Paula e Diego passou para você/ }),
+      );
+      await waitFor(() =>
+        expect(router.state.location.pathname).toBe('/cerimonialista/link-de-indicacao'),
+      );
+    });
   });
 });

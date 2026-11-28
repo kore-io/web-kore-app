@@ -50,7 +50,7 @@ async function notify({
 }: {
   userId: string;
   weddingId: string;
-  type: 'rsvp' | 'wedding_published' | 'membership_removed';
+  type: 'rsvp' | 'wedding_published' | 'membership_removed' | 'commission' | 'referrer_reassigned';
   groupKey: string;
   count?: number;
   payload: object[];
@@ -126,10 +126,32 @@ test('a central de todos os casamentos, o sino, os destinos, Marcar todas e as p
     groupKey: `wedding_published:${referred}`,
     payload: [{ partnerNames: ['Bianca', 'Henrique'] }],
   });
+  // Com a F3 (Comissões RN09; 317; 318, item 6): a comissão disponível e a indicação alterada.
+  await notify({
+    userId,
+    weddingId: referred,
+    type: 'commission',
+    groupKey: `commission:${referred}`,
+    payload: [
+      {
+        commissionId: crypto.randomUUID(),
+        amountCents: 6742,
+        partnerNames: ['Bianca', 'Henrique'],
+        at: new Date().toISOString(),
+      },
+    ],
+  });
+  await notify({
+    userId,
+    weddingId: referred,
+    type: 'referrer_reassigned',
+    groupKey: `referrer_reassigned:${referred}:gained`,
+    payload: [{ partnerNames: ['Bianca', 'Henrique'], direction: 'gained' }],
+  });
 
   await signIn({ page, email });
   await page.goto('/cerimonialista/modelos');
-  const bell = page.getByRole('button', { name: 'Notificações, 2 não lidas' });
+  const bell = page.getByRole('button', { name: 'Notificações, 4 não lidas' });
   await expect(bell).toBeVisible();
   await bell.click();
   await expect(page).toHaveURL(/\/cerimonialista\/notificacoes$/);
@@ -146,7 +168,24 @@ test('a central de todos os casamentos, o sino, os destinos, Marcar todas e as p
   // Só indicadora: o publicado leva ao Link de indicação e marca como lida.
   await page.getByRole('button', { name: /^Site de Bianca e Henrique foi publicado/ }).click();
   await expect(page).toHaveURL(/\/cerimonialista\/link-de-indicacao$/);
-  await expect(page.getByRole('button', { name: 'Notificações, 1 não lida' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Notificações, 3 não lidas' })).toBeVisible();
+
+  // O filtro Comissão junta a comissão e a indicação alterada (317(a)); a comissão abre
+  // Comissões (RN09).
+  await page.goto('/cerimonialista/notificacoes');
+  await page.getByRole('combobox', { name: 'Tipo' }).selectOption({ label: 'Comissão' });
+  await expect(
+    page.getByRole('button', { name: /^A indicação de Bianca e Henrique passou para você/ }),
+  ).toBeVisible();
+  await expect(page.getByText(/^Indicação alterada · \d{2}\/\d{2} às/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /grupos responderam/ })).toHaveCount(0);
+  await page
+    .getByRole('button', {
+      name: /^R\$\s67,42 de comissão de Bianca e Henrique disponível para repasse/,
+    })
+    .click();
+  await expect(page).toHaveURL(/\/cerimonialista\/comissoes$/);
+  await expect(page.getByRole('button', { name: 'Notificações, 2 não lidas' })).toBeVisible();
 
   // Dentro do casamento, o sino é o dela e as Notificações levam à central (RN08).
   await page.goto(`/cerimonialista/casamentos/${collaborating}/notificacoes`);
@@ -176,5 +215,25 @@ test('a central de todos os casamentos, o sino, os destinos, Marcar todas e as p
     page
       .getByRole('group', { name: 'Colaboração encerrada' })
       .getByRole('combobox', { name: 'Colaboração encerrada, E-⁠mail' }),
+  ).toBeDisabled();
+
+  // A Comissão liga a preferência geral commission (310(3)): Resumo diário por padrão, e a
+  // escolha fica; a Indicação alterada é só da central (317(c)).
+  const commission = page
+    .getByRole('group', { name: 'Comissão' })
+    .getByRole('combobox', { name: 'Comissão, E-⁠mail' });
+  await expect(commission).toHaveValue('daily');
+  await commission.selectOption('immediate');
+  await expect(toast({ page, text: 'Preferências salvas.' })).toBeVisible();
+  await page.reload();
+  await expect(
+    page
+      .getByRole('group', { name: 'Comissão' })
+      .getByRole('combobox', { name: 'Comissão, E-⁠mail' }),
+  ).toHaveValue('immediate');
+  await expect(
+    page
+      .getByRole('group', { name: 'Indicação alterada' })
+      .getByRole('combobox', { name: 'Indicação alterada, E-⁠mail' }),
   ).toBeDisabled();
 });

@@ -1,6 +1,6 @@
 import { Button, EmptyState, PageHeader, Select, Spinner, useToast } from '@kore-io/design';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Bell, CalendarCheck, Globe, Users } from 'lucide-react';
+import { Bell, CalendarCheck, CreditCard, Globe, Link2, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -20,22 +20,27 @@ import {
   PLANNER_TYPES,
   plannerNotificationDate,
   plannerNotificationTitle,
+  type PlannerFilterType,
   type PlannerType,
 } from './planner-notification-texts';
 
-type Filter = '' | PlannerType;
+type Filter = '' | PlannerFilterType;
 
+/** O ícone por tipo; a Comissão e a Indicação alterada com os ícones da Sidebar (F3). */
 const ICONS: Record<PlannerType, typeof Bell> = {
   rsvp: CalendarCheck,
   wedding_published: Globe,
   membership_removed: Users,
+  commission: CreditCard,
+  referrer_reassigned: Link2,
 };
 
 /**
  * Notificações da cerimonialista (/cerimonialista/notificacoes; RN05; decisão 300; Penpot
  * 13): uma página com todos os casamentos dela (`scope=planner`), mais novas primeiro, com o
- * filtro Todas · Novas respostas · Casamento publicado · Colaboração encerrada (sem Comissão
- * até a F3), Marcar todas como lidas (só no escopo dela) e Carregar mais.
+ * filtro Todas · Novas respostas · Casamento publicado · Colaboração encerrada · Comissão (a
+ * Comissão junta a Indicação alterada, 317(a)), Marcar todas como lidas (só no escopo dela) e
+ * Carregar mais.
  */
 export function PlannerNotificationsPage() {
   const { t } = useTranslation('planner');
@@ -177,7 +182,11 @@ function PlannerNotificationItem({ item }: { item: NotificationResponse }) {
    */
   async function target(): Promise<string> {
     if (type === 'membership_removed') return paths.plannerArea;
-    if (type !== 'wedding_published') return detail;
+    // A Comissão abre Comissões (Comissões RN09).
+    if (type === 'commission') return paths.plannerCommissions;
+    // A Indicação alterada segue o Casamento publicado: o detalhe se ela colabora; se não, o
+    // Link de indicação (317(b)).
+    if (type !== 'wedding_published' && type !== 'referrer_reassigned') return detail;
     const me = await queryClient
       .fetchQuery({
         queryKey: getMeControllerMeV1QueryKey(),
