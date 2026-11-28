@@ -48,6 +48,11 @@ import { paths } from './paths';
 import { WeddingSettingsPage } from '../features/billing/deletion/wedding-settings-page';
 import { CommissionsPage } from '../features/planner/commissions/commissions-page';
 import { PayoutDataPage } from '../features/planner/payout-data/payout-data-page';
+import {
+  NeutralPixKeyConfirmRedirect,
+  PixKeyConfirmPage,
+} from '../features/planner/payout-data/pix-key-confirm-page';
+import { PixKeyHistoryPage } from '../features/planner/payout-data/pix-key-history-page';
 
 /**
  * As telas do casamento, com caminhos relativos ao caminho-base da área (Colaboradora
@@ -173,6 +178,16 @@ export const routes: RouteObject[] = [
       { id: 'sign-up', path: paths.signUp, element: <SignUpPage /> },
       { id: 'planner-sign-up', path: paths.plannerSignUp, element: <PlannerSignUpPage /> },
       {
+        id: 'payout-data',
+        path: paths.payoutData,
+        element: <Navigate to={paths.plannerPayoutData} replace />,
+      },
+      {
+        id: 'payout-data-confirm',
+        path: paths.payoutDataConfirm,
+        element: <NeutralPixKeyConfirmRedirect />,
+      },
+      {
         // A Área do cerimonialista (Cadastro e perfil RN07): a moldura, o Meu perfil e as
         // Configurações (D3). As outras telas chegam nos PRs seguintes; até lá, ficam em
         // branco dentro da moldura (decisões 250(d) e 254).
@@ -189,6 +204,16 @@ export const routes: RouteObject[] = [
             id: 'planner-area-payout-data',
             path: 'dados-para-receber',
             element: <PayoutDataPage />,
+          },
+          {
+            id: 'planner-area-payout-data-history',
+            path: 'dados-para-receber/historico',
+            element: <PixKeyHistoryPage />,
+          },
+          {
+            id: 'planner-area-payout-data-confirm',
+            path: 'dados-para-receber/confirmar',
+            element: <PixKeyConfirmPage />,
           },
           {
             id: 'planner-area-notifications',

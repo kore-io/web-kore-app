@@ -568,6 +568,92 @@
       "inUse": "Este CPF ou CNPJ já está em outra conta do Kore. Se ele é seu, escreva para suporte@kore.com.br.",
       "locked": "O CPF ou CNPJ já está cadastrado e não pode ser mudado aqui. Para mudar, escreva para suporte@kore.com.br.",
       "tooMany": "Você tentou muitas vezes. Espere um pouco e tente de novo."
+    },
+    "pixKey": {
+      "label": "Chave Pix",
+      "type": "Tipo de chave",
+      "placeholder": "E-mail, telefone, CPF, CNPJ ou chave aleatória",
+      "help": "O repasse vai para esta chave.",
+      "types": {
+        "cpf": "CPF",
+        "cnpj": "CNPJ",
+        "email": "E-mail",
+        "phone": "Celular",
+        "random": "Aleatória"
+      },
+      "typesInline": {
+        "cpf": "CPF",
+        "cnpj": "CNPJ",
+        "email": "e-mail",
+        "phone": "celular",
+        "random": "aleatória"
+      },
+      "invalid": {
+        "cpf": "Esta chave não é um CPF válido. Confira os números.",
+        "cnpj": "Esta chave não é um CNPJ válido. Confira os números.",
+        "email": "Este e-mail não é válido. Confira o endereço.",
+        "phone": "Este telefone não é válido. Use DDD + número, ex.: (19) 99999-9999.",
+        "random": "Esta chave aleatória não é válida. Copie a chave inteira no app do seu banco."
+      },
+      "status": {
+        "active": "Ativa",
+        "pending_confirmation": "Aguardando confirmação",
+        "activeFrom": "Vale a partir de {{date}}",
+        "replaced": "Substituída",
+        "canceled": "Cancelada"
+      },
+      "change": "Trocar chave",
+      "waiting": "Até lá, os repasses ficam em espera."
+    },
+    "confirm": {
+      "first": "Confirmar a chave pelo e-mail",
+      "change": "Confirmar a troca pelo e-mail",
+      "sent": "Enviamos um link para {{email}}. Ele vale por 30 minutos."
+    },
+    "reauth": {
+      "first": "Por segurança, entre de novo para cadastrar a chave.",
+      "change": "Por segurança, entre de novo para trocar a chave."
+    },
+    "recentAccessChange": {
+      "first": {
+        "title": "Não dá para cadastrar a chave Pix agora",
+        "text": "Por segurança, a chave Pix só pode ser cadastrada 48 horas depois da troca do e-mail de acesso. Disponível a partir de {{date}}."
+      },
+      "change": {
+        "title": "Não dá para trocar a chave Pix agora",
+        "text": "Por segurança, a chave Pix só pode ser trocada 48 horas depois da troca do e-mail de acesso. Disponível a partir de {{date}}."
+      }
+    },
+    "changeDialog": {
+      "title": "Trocar chave Pix",
+      "text": "A nova chave passa a valer 48 horas depois da confirmação. Até lá, não dá para pedir repasse, e um pedido em andamento fica retido.",
+      "key": "Chave",
+      "cancel": "Cancelar",
+      "submit": "Continuar"
+    },
+    "cancelChange": {
+      "action": "Cancelar troca",
+      "title": "Cancelar a troca da chave?",
+      "text": "A chave atual continua valendo.",
+      "back": "Voltar",
+      "done": "Troca cancelada."
+    },
+    "history": {
+      "title": "Histórico de trocas",
+      "date": "Data",
+      "old": "Chave antiga",
+      "new": "Chave nova",
+      "status": "Situação"
+    },
+    "confirmLink": {
+      "first": "Chave Pix confirmada.",
+      "change": "Troca confirmada. A nova chave vale a partir de {{date}}. Até lá, os repasses ficam em espera.",
+      "expired": "Este link venceu. Peça a troca de novo.",
+      "notFound": {
+        "title": "Este link não confirma nenhuma chave",
+        "text": "A chave pode já ter sido confirmada, ou a troca foi cancelada. Veja a situação em Dados para receber."
+      },
+      "goTo": "Ir para Dados para receber"
     }
   }
 }

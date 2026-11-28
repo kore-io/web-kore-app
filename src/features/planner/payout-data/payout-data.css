@@ -39,3 +39,43 @@
 .kore-payout-data__actions {
   @apply flex flex-col gap-3 md:flex-row md:items-center;
 }
+
+/*
+ * A chave Pix (Penpot 15): o título em type.heading; cada chave com a máscara, o tipo e o selo
+ * à direita; Trocar chave ou Cancelar troca e o link Histórico de trocas na mesma linha.
+ */
+.kore-payout-data__pix {
+  @apply gap-4;
+}
+
+.kore-payout-data__title {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-payout-data__key {
+  @apply flex items-start justify-between gap-3;
+}
+
+.kore-payout-data__key-text {
+  @apply flex min-w-0 flex-col gap-1 break-all;
+}
+
+.kore-payout-data__pix-actions {
+  @apply flex flex-wrap items-center gap-4;
+}
+
+.kore-payout-data__history {
+  @apply inline-flex min-h-11 items-center type-label text-primary underline underline-offset-2;
+}
+
+.kore-payout-data__dialog-form {
+  @apply flex flex-col gap-4;
+}
+
+.kore-payout-data__back {
+  @apply self-start;
+}
+
+.kore-payout-data__link-state {
+  @apply max-w-120 self-start;
+}
