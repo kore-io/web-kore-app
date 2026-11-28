@@ -10,7 +10,7 @@ import { menuUser } from '../../access/session-user';
 /**
  * A parte da Topbar que é a mesma na Área do cerimonialista e dentro do casamento
  * (Colaboradora RN02): a pessoa, "Cerimonialista · {assessoria}", o menu (Meu perfil,
- * Configurações, Trocar de perfil ou Criar outro perfil, Sair; RN08) e o sino dela, com as
+ * Dados para receber, Configurações, Trocar de perfil ou Criar outro perfil, Sair; RN08) e o sino dela, com as
  * não lidas de todos os casamentos dela (`scope=planner`; Notificações da cerimonialista RN05
  * e RN08), lido ao abrir, ao voltar à aba e a cada 60 s com a aba visível, como o do casal.
  */
@@ -66,6 +66,11 @@ export function usePlannerShell({ me }: { me: MeResponse | undefined }) {
           id: 'profile',
           label: t('menu.profile'),
           onSelect: () => void navigate(paths.plannerProfile),
+        },
+        {
+          id: 'payout-data',
+          label: t('menu.payoutData'),
+          onSelect: () => void navigate(paths.plannerPayoutData),
         },
         {
           id: 'settings',

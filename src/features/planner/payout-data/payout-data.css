@@ -1,0 +1,41 @@
+/*
+ * Dados para receber (Penpot 07 e 15 da Área do Cerimonialista): os cartões brancos com borda
+ * gray.300, raio lg e 24 px, até 640 px; o documento cadastrado com o rótulo em type.label, o
+ * valor em body.md e a ajuda em caption gray.700. As ações: no celular, Salvar dados em cima e
+ * Voltar embaixo, na largura toda; do tablet em diante, lado a lado à esquerda.
+ */
+.kore-payout-data {
+  @apply flex flex-col gap-6;
+}
+
+.kore-payout-data__loading {
+  @apply flex justify-center py-10;
+}
+
+.kore-payout-data__notice {
+  @apply max-w-160;
+}
+
+.kore-payout-data__card {
+  @apply flex max-w-160 flex-col gap-1.5 rounded-lg border border-gray-300 bg-white p-6;
+}
+
+.kore-payout-data__form {
+  @apply gap-6;
+}
+
+.kore-payout-data__label {
+  @apply m-0 type-label text-ink;
+}
+
+.kore-payout-data__value {
+  @apply m-0 type-body-md text-ink;
+}
+
+.kore-payout-data__hint {
+  @apply m-0 type-caption text-gray-700;
+}
+
+.kore-payout-data__actions {
+  @apply flex flex-col gap-3 md:flex-row md:items-center;
+}

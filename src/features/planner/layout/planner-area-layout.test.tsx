@@ -82,16 +82,27 @@ describe('a moldura da Área do cerimonialista (D3; Cadastro e perfil RN07 e RN0
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Meu perfil', 'Configurações', 'Criar outro perfil Casal', 'Sair']);
+    ).toEqual([
+      'Meu perfil',
+      'Dados para receber',
+      'Configurações',
+      'Criar outro perfil Casal',
+      'Sair',
+    ]);
   });
 
-  it('Meu perfil, Configurações e Criar outro perfil levam às telas (RN08, RN09, RN11)', async () => {
+  it('Meu perfil, Dados para receber, Configurações e Criar outro perfil levam às telas (RN08, RN09, RN11; Repasse RN09)', async () => {
     const user = userEvent.setup();
     mockApi(({ path }) => meOnly(path));
     const { router } = renderRoute({ url: '/cerimonialista' });
     await openMenu(user);
     await user.click(screen.getByRole('menuitem', { name: 'Meu perfil' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista/perfil'));
+    await openMenu(user);
+    await user.click(screen.getByRole('menuitem', { name: 'Dados para receber' }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/cerimonialista/dados-para-receber'),
+    );
     await openMenu(user);
     await user.click(screen.getByRole('menuitem', { name: 'Configurações' }));
     await waitFor(() =>
@@ -128,7 +139,13 @@ describe('a moldura da Área do cerimonialista (D3; Cadastro e perfil RN07 e RN0
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Meu perfil', 'Configurações', 'Trocar de perfil Casal · Juliana & Tiago', 'Sair']);
+    ).toEqual([
+      'Meu perfil',
+      'Dados para receber',
+      'Configurações',
+      'Trocar de perfil Casal · Juliana & Tiago',
+      'Sair',
+    ]);
     await user.click(screen.getByRole('menuitem', { name: /Trocar de perfil/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/perfis'));
   });
