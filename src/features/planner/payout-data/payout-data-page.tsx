@@ -83,7 +83,8 @@ function PayoutData({
 
   return (
     <>
-      {!complete && (
+      {/* Com a chave esperando o link, o aviso é o da confirmação (sugestão do Crivo no E18). */}
+      {!complete && pending?.status !== 'pending_confirmation' && (
         <Alert tone="warning" className="kore-payout-data__notice">
           {t('payoutData.missing')}
         </Alert>
@@ -159,8 +160,9 @@ function PixKeyCard({
   const { t } = useTranslation('planner');
   const [changing, setChanging] = useState(false);
   const [canceling, setCanceling] = useState(false);
-  // O cancelamento vale para a troca (com uma chave ativa); a primeira chave espera o link.
-  const changePending = active !== undefined && pending !== undefined;
+  // O pedido em andamento se cancela: a troca (com uma chave ativa) e a primeira chave que
+  // espera o link, que sem isso ficaria 30 min sem saída (360).
+  const firstKey = active === undefined;
 
   return (
     <section
@@ -176,9 +178,9 @@ function PixKeyCard({
         <p className="kore-payout-data__hint">{t('payoutData.pixKey.waiting')}</p>
       )}
       <div className="kore-payout-data__pix-actions">
-        {changePending ? (
+        {pending ? (
           <Button variant="secondary" onClick={() => setCanceling(true)}>
-            {t('payoutData.cancelChange.action')}
+            {t(firstKey ? 'payoutData.cancelFirst.action' : 'payoutData.cancelChange.action')}
           </Button>
         ) : (
           active && (
@@ -193,7 +195,12 @@ function PixKeyCard({
       </div>
       <ChangePixKeyDialog open={changing} onOpenChange={setChanging} />
       {pending && (
-        <CancelChangeDialog open={canceling} onOpenChange={setCanceling} pixKeyId={pending.id} />
+        <CancelChangeDialog
+          open={canceling}
+          onOpenChange={setCanceling}
+          pixKeyId={pending.id}
+          firstKey={firstKey}
+        />
       )}
     </section>
   );

@@ -550,6 +550,46 @@ describe('Dados para receber: a chave cadastrada (Penpot 15)', () => {
     expect(within(card).getByRole('button', { name: 'Trocar chave' })).toBeInTheDocument();
   });
 
+  it('a primeira chave esperando o link: sem o Alert do cadastro e com Cancelar cadastro, sem Toast (360)', async () => {
+    const user = userEvent.setup();
+    const sent = api({
+      initial: referrer({ taxIdMasked: '***.982.247-**' }),
+      keys: [
+        key({
+          id: 'k2',
+          keyType: 'phone',
+          keyMasked: '(19) 9****-7730',
+          status: 'pending_confirmation',
+          confirmExpiresAt: '2099-01-01T00:00:00.000Z',
+          confirmedAt: null,
+          activeFrom: null,
+        }),
+      ],
+    });
+    renderRoute({ url: URL });
+    expect(await screen.findByText(em('Confirmar a chave pelo e-mail'))).toBeInTheDocument();
+    expect(screen.queryByText(MISSING)).toBeNull();
+    const card = screen.getByRole('region', { name: 'Chave Pix' });
+    await user.click(within(card).getByRole('button', { name: 'Cancelar cadastro' }));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Cancelar o cadastro da chave?',
+    });
+    expect(
+      within(dialog).getByText(
+        'O link enviado deixa de valer. Depois você pode cadastrar a chave de novo.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Voltar' })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar cadastro' }));
+    expect(await screen.findByRole('textbox', { name: 'Chave Pix' })).toBeInTheDocument();
+    expect(screen.getByText(MISSING)).toBeInTheDocument();
+    expect(sent).toEqual([
+      { method: 'DELETE', path: '/v1/me/referrer/pix-keys/k2', body: undefined },
+    ]);
+    const region = screen.getByRole('region', { name: /^Avisos/ });
+    expect(within(region).queryByText('Troca cancelada.')).toBeNull();
+  });
+
   it('o pedido da primeira chave vencido: o formulário volta para pedir de novo', async () => {
     api({
       initial: referrer({ taxIdMasked: '***.982.247-**' }),
@@ -574,6 +614,16 @@ describe('Histórico de trocas', () => {
           status: 'pending_activation',
           createdAt: '2026-09-26T17:00:00.000Z',
           activeFrom: '2026-09-28T17:00:00.000Z',
+        }),
+        key({
+          id: 'k4',
+          keyType: 'random',
+          keyMasked: 'a1b2…c3d4',
+          status: 'pending_confirmation',
+          createdAt: '2026-08-01T17:00:00.000Z',
+          confirmExpiresAt: '2026-08-01T17:30:00.000Z',
+          confirmedAt: null,
+          activeFrom: null,
         }),
         key({ id: 'k2', status: 'active' }),
         key({
@@ -608,6 +658,9 @@ describe('Histórico de trocas', () => {
       em('Chave novajul***@pradoassessoria.com.br (e-mail)'),
       'SituaçãoAtiva',
     ]);
+    // O pedido que venceu sem a confirmação não entra (sugestão do Crivo no E18).
+    expect(texts).toHaveLength(3);
+    expect(screen.queryByText(/a1b2…c3d4/)).toBeNull();
     expect(texts[2]?.slice(1)).toEqual([
       'Chave antiga—',
       'Chave nova***.456.789-** (CPF)',
