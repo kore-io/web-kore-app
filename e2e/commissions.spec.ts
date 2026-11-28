@@ -158,5 +158,24 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
   await expect(
     planner.getByText('Cadastre seu CPF ou CNPJ e sua chave Pix para receber.'),
   ).toHaveCount(0);
+
+  // Pedir repasse (Repasse RN04; E19): o Dialog com o valor e a chave, o Toast e a lista.
+  const available = money(commission?.amount_cents ?? 0);
+  await planner.getByRole('button', { name: 'Pedir repasse' }).click();
+  const dialog = planner.getByRole('alertdialog', { name: `Pedir o repasse de ${available}?` });
+  await expect(dialog.getByText(/^O valor vai para a chave Pix /)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Pedir repasse' }).click();
+  await expect(
+    planner
+      .getByRole('region', { name: /^Avisos/ })
+      .getByText(`Repasse de ${available} solicitado.`),
+  ).toBeVisible();
+  const payouts = planner.getByRole('table', { name: 'Repasses' });
+  await expect(payouts.getByText('Solicitado')).toBeVisible();
+  await expect(payouts.getByText(available)).toBeVisible();
+  await expect(planner.getByRole('button', { name: 'Pedir repasse' })).toBeDisabled();
+  await expect(
+    planner.getByText('Você já tem um repasse em andamento. Veja a situação em Repasses.'),
+  ).toBeVisible();
   await context.close();
 });

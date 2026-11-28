@@ -13,7 +13,7 @@ import {
 import type { TFunction } from 'i18next';
 import { CreditCard } from 'lucide-react';
 import { keepPreviousData } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { paths } from '../../../app/paths';
@@ -36,6 +36,8 @@ import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { Pagination } from '../../../shared/components/pagination';
 import { DEFAULT_TIMEZONE } from '../../../shared/date-texts';
 import { formatCents } from '../../../shared/money';
+import { payoutBlock, PayoutRequest } from './payout-request';
+import { PayoutsList, showPayoutRow } from './payouts-list';
 import { dayIn, numericDay } from '../../billing/payments/payments-texts';
 
 /** As comissões e o prazo de liberação seguem o fuso de São Paulo (Comissões RN02). */
@@ -99,7 +101,10 @@ function WeddingName({
  * - sem subtítulo e sem nenhum percentual (315; 346(4)).
  * - sem os dados para receber, o Alert "Cadastre seu CPF ou CNPJ e sua chave Pix para
  *   receber." com o Cadastrar, que leva a Dados para receber (Repasse RN02; E17; 358(1)).
- * O Pedir repasse e os Repasses vêm no E19.
+ * - o Pedir repasse, num cartão depois dos saldos, com o motivo quando ela não pode pedir, e o
+ *   Dialog (Repasse RN01 e RN04; E19);
+ * - a lista Repasses, com a situação, os retidos pelo motivo, o recusado e Ver comprovante
+ *   (RN06, RN07 e RN09).
  */
 export function CommissionsPage() {
   const { t } = useTranslation('planner');
@@ -117,6 +122,7 @@ export function CommissionsPage() {
   const referrer = useMyReferrerControllerReferrerV1();
   const navigate = useNavigate();
   const data = list.data;
+
   const canRequest =
     data !== undefined &&
     canRequestPayout({ balances: data.balances, payouts: payouts.data, referrer: referrer.data });
@@ -147,7 +153,23 @@ export function CommissionsPage() {
               </Button>
             </div>
           )}
-          <Balances balances={data.balances} canRequest={canRequest} />
+          <Balances
+            balances={data.balances}
+            canRequest={canRequest}
+            action={
+              <PayoutRequest
+                balances={data.balances}
+                payouts={payouts.data}
+                referrer={referrer.data}
+                // O repasse aberto do PAYOUT_OPEN (247(2)): a lista relida, a tela leva à linha.
+                onShowPayout={(payoutId) =>
+                  void payouts
+                    .refetch()
+                    .then(() => requestAnimationFrame(() => showPayoutRow(payoutId)))
+                }
+              />
+            }
+          />
           <section
             className="kore-commissions__statement"
             aria-labelledby="kore-commissions-statement"
@@ -203,6 +225,7 @@ export function CommissionsPage() {
               />
             )}
           </section>
+          {payouts.data && <PayoutsList items={payouts.data.items} />}
         </>
       )}
     </div>
@@ -225,14 +248,8 @@ export function canRequestPayout({
   referrer: Pick<MyReferrerResponse, 'payoutDataComplete'> | undefined;
 }): boolean {
   if (!payouts || !referrer) return false;
-  return (
-    payouts.payoutsEnabled &&
-    referrer.payoutDataComplete &&
-    payouts.pixKeyActiveFrom === null &&
-    balances.inPayoutCents === 0 &&
-    balances.availableCents >= payouts.minimumCents &&
-    payouts.nextRequestAt === null
-  );
+  // A mesma regra do Pedir repasse (E19): a legenda só aparece com o botão habilitado.
+  return payoutBlock({ balances, payouts, referrer }) === null;
 }
 
 /** O ajuste com o sinal: "−R$ 50,02" e "+R$ 50,02" (351(2)). */
@@ -245,9 +262,12 @@ function signedCents({ cents }: { cents: number }): string {
 function Balances({
   balances,
   canRequest,
+  action,
 }: {
   balances: CommissionBalancesResponse;
   canRequest: boolean;
+  /** O cartão do Pedir repasse, depois dos saldos (Penpot 07; E19). */
+  action: ReactNode;
 }) {
   const { t } = useTranslation('planner');
   const now = new Date();
@@ -303,6 +323,7 @@ function Balances({
             : undefined
         }
       />
+      {action}
     </div>
   );
 }

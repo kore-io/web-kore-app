@@ -548,6 +548,54 @@
       "referral_link": "Pelo seu link",
       "admin_reassigned": "Indicação alterada",
       "invited_before_payment": "Convite do casal"
+    },
+    "request": {
+      "action": "Pedir repasse",
+      "disabled": "Os repasses ainda não estão abertos. Suas comissões continuam guardadas.",
+      "dataMissing": "Cadastre seu CPF ou CNPJ e sua chave Pix para pedir o repasse.",
+      "keyChange": "Você pode pedir o repasse quando a nova chave Pix valer, em {{date}}.",
+      "open": "Você já tem um repasse em andamento. Veja a situação em Repasses.",
+      "tooSoon": "Você pode pedir de novo a partir de {{date}}.",
+      "belowMinimum": "Você pode pedir o repasse a partir de {{minimum}}. Faltam {{missing}}.",
+      "dialog": {
+        "title": "Pedir o repasse de {{amount}}?",
+        "text": "O valor vai para a chave Pix {{key}}.",
+        "changed": "O valor mudou. Confira o novo valor antes de pedir o repasse.",
+        "cancel": "Cancelar",
+        "confirm": "Pedir repasse"
+      },
+      "done": "Repasse de {{amount}} solicitado."
+    },
+    "payouts": {
+      "title": "Repasses",
+      "empty": "Você ainda não pediu nenhum repasse.",
+      "header": {
+        "requested": "Pedido",
+        "paid": "Pago",
+        "amount": "Valor",
+        "status": "Status",
+        "receipt": "Comprovante"
+      },
+      "card": "Pedido em {{requested}} · pago em {{paid}}",
+      "cardRequested": "Pedido em {{requested}}",
+      "status": {
+        "requested": "Solicitado",
+        "processing": "Em processamento",
+        "paid": "Pago",
+        "rejected": "Recusado",
+        "held": "Retido"
+      },
+      "processing": "O Pix foi enviado e está sendo confirmado. O status muda para Pago quando o banco confirmar.",
+      "rejected": "O pedido recusado não conta para o limite: você pode pedir de novo agora.",
+      "payoutData": "Dados para receber",
+      "held": {
+        "refund": "Repasse retido: uma comissão deste pedido foi estornada. O Kore revisa o valor antes de pagar.",
+        "pix_key_change": "Repasse retido até a nova chave Pix valer. Se você cancelar a troca, ele segue na hora.",
+        "referrer_blocked": "Repasse retido: o Kore está analisando este pedido. Para saber mais, escreva para suporte@kore.com.br.",
+        "dispute": "Repasse retido: um pagamento deste pedido foi contestado no banco do cartão. O Kore revisa o valor depois da decisão.",
+        "commission_blocked": "Repasse retido: uma comissão deste pedido está em análise pelo Kore. Para saber mais, escreva para suporte@kore.com.br."
+      },
+      "receipt": "Ver comprovante"
     }
   },
   "payoutData": {
