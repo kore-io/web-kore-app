@@ -36,6 +36,7 @@ export const ReservedSlugs = {
   login: 'login',
   perfis: 'perfis',
   'sessao-expirada': 'sessao-expirada',
+  'dados-para-receber': 'dados-para-receber',
   kore: 'kore',
   www: 'www',
   assets: 'assets',

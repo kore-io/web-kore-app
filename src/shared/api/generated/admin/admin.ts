@@ -92,7 +92,9 @@ import type {
   PayoutActionResponse,
   PayoutAmountMismatchErrorBody,
   PayoutBelowMinimumAdminErrorBody,
+  PayoutGatewayUnavailableErrorBody,
   PayoutHeldErrorBody,
+  PayoutNotFailedErrorBody,
   PayoutNotFoundErrorBody,
   PayoutNotRequestedErrorBody,
   PayoutPixKeyChangePendingErrorBody,
@@ -2777,7 +2779,9 @@ export const getAdminPayoutsControllerRetryPayoutV1Url = (id: string) => {
 };
 
 /**
- * @summary Tentar o Pix de novo (RN09): consulta o gateway antes; não achou, manda de novo.
+ * @summary Tentar o Pix de novo (RN09): só no repasse em processamento com o alerta
+payout_failed aberto (decisão 355(1)); consulta o gateway antes; não achou,
+manda de novo.
  */
 export const adminPayoutsControllerRetryPayoutV1 = async (
   id: string,
@@ -2800,7 +2804,9 @@ export const getAdminPayoutsControllerRetryPayoutV1MutationOptions = <
     | ActionNotAllowedErrorBody
     | PayoutNotFoundErrorBody
     | PayoutStatusConflictErrorBody
+    | PayoutNotFailedErrorBody
     | RateLimitedErrorBody
+    | PayoutGatewayUnavailableErrorBody
   >,
   TContext = unknown,
 >(options?: {
@@ -2847,12 +2853,16 @@ export type AdminPayoutsControllerRetryPayoutV1MutationError = ErrorType<
   | ActionNotAllowedErrorBody
   | PayoutNotFoundErrorBody
   | PayoutStatusConflictErrorBody
+  | PayoutNotFailedErrorBody
   | RateLimitedErrorBody
+  | PayoutGatewayUnavailableErrorBody
 >;
 export type AdminPayoutsControllerRetryPayoutV1MutationVariables = { id: string };
 
 /**
- * @summary Tentar o Pix de novo (RN09): consulta o gateway antes; não achou, manda de novo.
+ * @summary Tentar o Pix de novo (RN09): só no repasse em processamento com o alerta
+payout_failed aberto (decisão 355(1)); consulta o gateway antes; não achou,
+manda de novo.
  */
 export const useAdminPayoutsControllerRetryPayoutV1 = <
   TError = ErrorType<
@@ -2862,7 +2872,9 @@ export const useAdminPayoutsControllerRetryPayoutV1 = <
     | ActionNotAllowedErrorBody
     | PayoutNotFoundErrorBody
     | PayoutStatusConflictErrorBody
+    | PayoutNotFailedErrorBody
     | RateLimitedErrorBody
+    | PayoutGatewayUnavailableErrorBody
   >,
   TContext = unknown,
 >(
