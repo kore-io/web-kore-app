@@ -30,6 +30,8 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       plannerPayoutData: '/cerimonialista/dados-para-receber',
       plannerPayoutDataHistory: '/cerimonialista/dados-para-receber/historico',
       plannerPayoutDataConfirm: '/cerimonialista/dados-para-receber/confirmar',
+      payoutData: '/dados-para-receber',
+      payoutDataConfirm: '/dados-para-receber/confirmar',
       plannerNotifications: '/cerimonialista/notificacoes',
       plannerProfile: '/cerimonialista/perfil',
       plannerSettings: '/cerimonialista/configuracoes',

@@ -2,12 +2,22 @@ import { Button, EmptyState, PageHeader, Spinner, useToast } from '@kore-io/desi
 import { Link2Off } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { paths } from '../../../app/paths';
 import { usePayoutDataControllerConfirmPixKeyV1 } from '../../../shared/api/generated/referral/referral';
 import { apiErrorCode } from '../../../shared/api/http-client';
 import { DEFAULT_TIMEZONE, dayMonthTimeIn } from '../../../shared/date-texts';
 import { usePayoutDataRefresh } from './use-payout-data-refresh';
+
+/**
+ * A rota neutra do link do e-mail (decisão 244(4)): `/dados-para-receber/confirmar?token=`
+ * leva à confirmação na área de quem indicou. Hoje só a cerimonialista tem área no app (359(6)).
+ */
+export function NeutralPixKeyConfirmRedirect() {
+  const [params] = useSearchParams();
+  const search = params.toString();
+  return <Navigate to={`${paths.plannerPayoutDataConfirm}${search ? `?${search}` : ''}`} replace />;
+}
 
 /**
  * Confirmar a chave pelo link do e-mail (Repasse RN03; 359(5)): o POST com o token, uma vez

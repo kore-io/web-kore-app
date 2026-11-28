@@ -65,8 +65,7 @@ export function pixKeyLinkFrom({ email }: { email: MailpitMessage }) {
   )?.[0];
   if (!link) throw new Error('link da chave Pix não encontrado no e-mail');
   const url = new URL(link.replaceAll('&amp;', '&'));
-  // A rota neutra do e-mail entra com o slug reservado na API; até lá, a da área (244(4)).
-  return `/cerimonialista${url.pathname}${url.search}`;
+  return `${url.pathname}${url.search}`;
 }
 
 /** Um e-mail novo a cada teste, para não esbarrar nos limites da RN04. */

@@ -47,6 +47,12 @@ export const paths = {
   plannerPayoutDataHistory: '/cerimonialista/dados-para-receber/historico',
   /** A confirmação da chave pelo link do e-mail, dentro da área (E18; 244(4)). */
   plannerPayoutDataConfirm: '/cerimonialista/dados-para-receber/confirmar',
+  /**
+   * As rotas neutras do e-mail da chave (decisão 244(4)): levam à área de quem indicou; hoje,
+   * só a da cerimonialista (359(6)).
+   */
+  payoutData: '/dados-para-receber',
+  payoutDataConfirm: '/dados-para-receber/confirmar',
   /** Notificações da cerimonialista, pelo sino (D9; decisão 254(2)). */
   plannerNotifications: '/cerimonialista/notificacoes',
   /** Meu perfil (Cadastro e perfil RN09). */

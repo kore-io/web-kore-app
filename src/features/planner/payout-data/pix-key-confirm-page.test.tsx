@@ -5,7 +5,7 @@ import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
 
 /*
  * A confirmação da chave pelo link do e-mail (Repasse RN03; 244(4); 318, item 14; 359(5)(6)):
- * o POST vai uma vez, e o Toast ou o estado do link.
+ * a rota neutra leva à área, o POST vai uma vez, e o Toast ou o estado do link.
  */
 
 afterEach(() => {
@@ -51,14 +51,12 @@ function api({ confirm }: { confirm: () => Response }) {
 }
 
 describe('Confirmar a chave pelo link do e-mail', () => {
-  it('a primeira chave: o POST uma vez e "Chave Pix confirmada."', async () => {
+  it('a rota neutra leva à área; a primeira chave: o POST uma vez e "Chave Pix confirmada."', async () => {
     const posts = api({
       confirm: () =>
         Response.json({ id: 'k1', status: 'active', activeFrom: '2026-11-28T15:00:00.000Z' }),
     });
-    const { router } = renderRoute({
-      url: '/cerimonialista/dados-para-receber/confirmar?token=abc',
-    });
+    const { router } = renderRoute({ url: '/dados-para-receber/confirmar?token=abc' });
     const region = await screen.findByRole('region', { name: /^Avisos/ });
     expect(await within(region).findByText('Chave Pix confirmada.')).toBeInTheDocument();
     await waitFor(() =>
@@ -110,5 +108,13 @@ describe('Confirmar a chave pelo link do e-mail', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ir para Dados para receber' })).toBeInTheDocument();
+  });
+
+  it('a rota neutra /dados-para-receber leva a Dados para receber da área (359(6))', async () => {
+    api({ confirm: () => new Response(null, { status: 500 }) });
+    const { router } = renderRoute({ url: '/dados-para-receber' });
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/cerimonialista/dados-para-receber'),
+    );
   });
 });

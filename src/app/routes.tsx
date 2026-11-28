@@ -48,7 +48,10 @@ import { paths } from './paths';
 import { WeddingSettingsPage } from '../features/billing/deletion/wedding-settings-page';
 import { CommissionsPage } from '../features/planner/commissions/commissions-page';
 import { PayoutDataPage } from '../features/planner/payout-data/payout-data-page';
-import { PixKeyConfirmPage } from '../features/planner/payout-data/pix-key-confirm-page';
+import {
+  NeutralPixKeyConfirmRedirect,
+  PixKeyConfirmPage,
+} from '../features/planner/payout-data/pix-key-confirm-page';
 import { PixKeyHistoryPage } from '../features/planner/payout-data/pix-key-history-page';
 
 /**
@@ -174,6 +177,16 @@ export const routes: RouteObject[] = [
       { id: 'profiles', path: paths.profiles, element: <ProfilesPage /> },
       { id: 'sign-up', path: paths.signUp, element: <SignUpPage /> },
       { id: 'planner-sign-up', path: paths.plannerSignUp, element: <PlannerSignUpPage /> },
+      {
+        id: 'payout-data',
+        path: paths.payoutData,
+        element: <Navigate to={paths.plannerPayoutData} replace />,
+      },
+      {
+        id: 'payout-data-confirm',
+        path: paths.payoutDataConfirm,
+        element: <NeutralPixKeyConfirmRedirect />,
+      },
       {
         // A Área do cerimonialista (Cadastro e perfil RN07): a moldura, o Meu perfil e as
         // Configurações (D3). As outras telas chegam nos PRs seguintes; até lá, ficam em
