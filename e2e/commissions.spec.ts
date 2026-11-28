@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { codeFrom, latestEmail, newEmail } from './mailpit';
+import { codeFrom, latestEmail, newEmail, pixKeyLinkFrom } from './mailpit';
 import { signIn } from './support/app';
 import {
   connectBackoffice,
@@ -9,6 +9,7 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
+import { randomCpf } from './support/tax-id';
 
 /*
  * Comissões da cerimonialista (E16 da F3; Comissões do indicador RN01, RN02 e RN07): o casal
@@ -140,5 +141,22 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
   await expect(planner.getByText('já pode pedir o repasse')).toHaveCount(0);
   await planner.getByRole('button', { name: 'Cadastrar' }).click();
   await expect(planner).toHaveURL(/\/cerimonialista\/dados-para-receber$/);
+
+  // Com o CPF e a chave confirmada pelo e-mail, a legenda volta (350(11); Crivo no E17).
+  await planner.getByRole('textbox', { name: 'CPF ou CNPJ' }).fill(randomCpf());
+  await planner
+    .getByRole('combobox', { name: 'Tipo de chave' })
+    .selectOption({ label: 'E-\u2060mail' });
+  await planner.getByRole('textbox', { name: 'Chave Pix' }).fill(plannerEmail);
+  const since = new Date(Date.now() - 1000);
+  await planner.getByRole('button', { name: 'Salvar dados' }).click();
+  const message = await latestEmail({ request: planner.request, to: plannerEmail, since });
+  await planner.goto(pixKeyLinkFrom({ email: message }));
+  await expect(planner.getByRole('region', { name: 'Chave Pix' }).getByText('Ativa')).toBeVisible();
+  await planner.goto('/cerimonialista/comissoes');
+  await expect(planner.getByText('já pode pedir o repasse').first()).toBeVisible();
+  await expect(
+    planner.getByText('Cadastre seu CPF ou CNPJ e sua chave Pix para receber.'),
+  ).toHaveCount(0);
   await context.close();
 });
