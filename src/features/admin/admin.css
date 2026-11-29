@@ -57,3 +57,11 @@
 .kore-admin-shell__search-button {
   @apply inline-flex md:hidden;
 }
+
+/*
+ * No computador, o Toast do Backoffice fica abaixo da Topbar, sem cobrir a busca (Voz,
+ * Backoffice). A área dos Toasts é uma só no app: a regra vale com a moldura na tela.
+ */
+body:has(.kore-admin-shell__title) .kore-toast-viewport {
+  @apply lg:top-20;
+}
