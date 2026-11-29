@@ -227,14 +227,16 @@ describe('a lista de Casamentos (RN05)', () => {
     ]);
   });
 
-  it.each(['status=outro&rsvp=none&eventDate=14/11/2026&page=0', 'eventDate=0002-11-14&page=x'])(
-    'endereço inválido (%s): a lista inteira',
-    async (search) => {
-      const { reads } = api();
-      await open(`/admin/casamentos?${search}`);
-      expect(reads).toEqual(['?page=1']);
-    },
-  );
+  it.each([
+    'status=outro&rsvp=none&eventDate=14/11/2026&page=0',
+    'eventDate=0002-11-14&page=x',
+    'eventDate=2027-02-30',
+    'eventDate=2027-13-01',
+  ])('endereço inválido (%s): a lista inteira', async (search) => {
+    const { reads } = api();
+    await open(`/admin/casamentos?${search}`);
+    expect(reads).toEqual(['?page=1']);
+  });
 
   it('filtro sem resultado: o aviso e Limpar filtros', async () => {
     const user = userEvent.setup();
