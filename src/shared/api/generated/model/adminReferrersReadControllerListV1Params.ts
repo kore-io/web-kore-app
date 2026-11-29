@@ -24,6 +24,14 @@ export type AdminReferrersReadControllerListV1Params = {
    * Uma das cidades do perfil, sem diferenciar maiúsculas.
    * @minLength 1
    * @maxLength 80
+   * @pattern ^\P{Cc}*$
    */
   city?: string;
+  /**
+   * Um trecho do nome ou do e-mail, sem diferenciar acento e maiúsculas (decisão 388).
+   * @minLength 2
+   * @maxLength 100
+   * @pattern ^\P{Cc}*$
+   */
+  q?: string;
 };

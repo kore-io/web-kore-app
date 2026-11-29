@@ -394,6 +394,7 @@ export const getExportControllerExportV1QueryOptions = <
     | ValidationErrorBody
     | SessionExpiredErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | NothingToExportErrorBody
     | RateLimitedErrorBody
@@ -433,6 +434,7 @@ export type ExportControllerExportV1QueryError = ErrorType<
   | ValidationErrorBody
   | SessionExpiredErrorBody
   | SupportSessionEndedErrorBody
+  | SupportReadOnlyErrorBody
   | WeddingNotFoundErrorBody
   | NothingToExportErrorBody
   | RateLimitedErrorBody
@@ -444,6 +446,7 @@ export function useExportControllerExportV1<
     | ValidationErrorBody
     | SessionExpiredErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | NothingToExportErrorBody
     | RateLimitedErrorBody
@@ -473,6 +476,7 @@ export function useExportControllerExportV1<
     | ValidationErrorBody
     | SessionExpiredErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | NothingToExportErrorBody
     | RateLimitedErrorBody
@@ -502,6 +506,7 @@ export function useExportControllerExportV1<
     | ValidationErrorBody
     | SessionExpiredErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | NothingToExportErrorBody
     | RateLimitedErrorBody
@@ -527,6 +532,7 @@ export function useExportControllerExportV1<
     | ValidationErrorBody
     | SessionExpiredErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | NothingToExportErrorBody
     | RateLimitedErrorBody

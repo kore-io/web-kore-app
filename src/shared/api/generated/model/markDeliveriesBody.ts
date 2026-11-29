@@ -8,8 +8,11 @@ import type { MarkDeliveriesBodyChannel } from './markDeliveriesBodyChannel';
 import type { MarkDeliveriesBodyKind } from './markDeliveriesBodyKind';
 
 export interface MarkDeliveriesBody {
+  /**
+   * @minItems 1
+   * @maxItems 200
+   */
+  partyIds: string[];
   kind: MarkDeliveriesBodyKind;
   channel: MarkDeliveriesBodyChannel;
-  /** @minItems 1 */
-  partyIds: string[];
 }

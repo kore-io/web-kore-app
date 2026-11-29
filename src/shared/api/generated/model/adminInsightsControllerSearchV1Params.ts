@@ -10,6 +10,7 @@ export type AdminInsightsControllerSearchV1Params = {
    * Casal, slug, e-mail, cerimonialista ou código de indicação.
    * @minLength 2
    * @maxLength 100
+   * @pattern ^\P{Cc}*$
    */
   q: string;
 };

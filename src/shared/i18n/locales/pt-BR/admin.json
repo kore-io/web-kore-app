@@ -130,7 +130,8 @@
       "rsvp": "RSVP",
       "all": "Todos",
       "below_50": "Abaixo de 50%",
-      "from_50": "A partir de 50%"
+      "from_50": "A partir de 50%",
+      "referrer": "Indicador"
     },
     "status": {
       "awaiting_couple": "Aguardando o casal",
@@ -189,6 +190,14 @@
       "label": "Motivo",
       "hint": "Fica no log da aplicação.",
       "cancel": "Cancelar"
+    },
+    "referrer": {
+      "hint": "Digite 2 letras ou mais do nome ou do e-mail.",
+      "loading": "Carregando os indicadores",
+      "noResults": "Nenhum resultado para \"{{query}}\".",
+      "count_zero": "{{count, number}} indicadores",
+      "count_one": "{{count, number}} indicador",
+      "count_other": "{{count, number}} indicadores"
     }
   }
 }

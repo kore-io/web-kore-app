@@ -1,0 +1,40 @@
+/*
+ * Campo com busca (sem o Penpot, 361): a lista abre por cima da tela, logo abaixo do campo,
+ * no desenho do menu da lib (borda, raio md e sombra), com as opções de 44 px.
+ */
+.kore-combobox {
+  @apply relative;
+}
+
+.kore-combobox__list {
+  @apply absolute inset-x-0 top-full z-50 mx-0 mt-1 mb-0 max-h-72 list-none overflow-y-auto rounded-md border border-gray-300 bg-white p-1.5 shadow-md;
+}
+
+.kore-combobox__message {
+  @apply type-body-md px-4 py-3 text-gray-700;
+}
+
+.kore-combobox__option {
+  @apply flex min-h-11 cursor-pointer flex-col justify-center rounded-sm px-2.5 py-1.5 wrap-anywhere;
+}
+
+.kore-combobox__option:hover,
+.kore-combobox__option--active {
+  @apply bg-gray-100;
+}
+
+.kore-combobox__option[aria-selected='true'] .kore-combobox__label {
+  @apply font-semibold;
+}
+
+.kore-combobox__label {
+  @apply type-body-md text-ink;
+}
+
+.kore-combobox__description {
+  @apply type-caption text-gray-700;
+}
+
+.kore-combobox__announcement {
+  @apply sr-only;
+}

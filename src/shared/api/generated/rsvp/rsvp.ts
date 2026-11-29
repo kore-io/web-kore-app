@@ -1494,6 +1494,7 @@ export const getSongSuggestionsControllerExportV1QueryOptions = <
     | SessionExpiredErrorBody
     | ActionNotAllowedErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | SongQuestionDisabledErrorBody
     | NothingToExportErrorBody
@@ -1536,6 +1537,7 @@ export type SongSuggestionsControllerExportV1QueryError = ErrorType<
   | SessionExpiredErrorBody
   | ActionNotAllowedErrorBody
   | SupportSessionEndedErrorBody
+  | SupportReadOnlyErrorBody
   | WeddingNotFoundErrorBody
   | SongQuestionDisabledErrorBody
   | NothingToExportErrorBody
@@ -1548,6 +1550,7 @@ export function useSongSuggestionsControllerExportV1<
     | SessionExpiredErrorBody
     | ActionNotAllowedErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | SongQuestionDisabledErrorBody
     | NothingToExportErrorBody
@@ -1577,6 +1580,7 @@ export function useSongSuggestionsControllerExportV1<
     | SessionExpiredErrorBody
     | ActionNotAllowedErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | SongQuestionDisabledErrorBody
     | NothingToExportErrorBody
@@ -1606,6 +1610,7 @@ export function useSongSuggestionsControllerExportV1<
     | SessionExpiredErrorBody
     | ActionNotAllowedErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | SongQuestionDisabledErrorBody
     | NothingToExportErrorBody
@@ -1631,6 +1636,7 @@ export function useSongSuggestionsControllerExportV1<
     | SessionExpiredErrorBody
     | ActionNotAllowedErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | SongQuestionDisabledErrorBody
     | NothingToExportErrorBody
