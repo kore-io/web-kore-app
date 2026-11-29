@@ -51,6 +51,8 @@ import { AdminGuard } from '../features/admin/access/admin-guard';
 import { AdminBlank } from '../features/admin/layout/admin-blank';
 import { AdminNoAccessPage } from '../features/admin/access/admin-no-access-page';
 import { AdminSignInPage } from '../features/admin/access/admin-sign-in-page';
+import { AdminOnly } from '../features/admin/layout/admin-only';
+import { AdminOverviewPage } from '../features/admin/overview/overview-page';
 import { PayoutDataPage } from '../features/planner/payout-data/payout-data-page';
 import {
   NeutralPixKeyConfirmRedirect,
@@ -189,19 +191,54 @@ export const routes: RouteObject[] = [
         id: 'admin',
         path: paths.adminArea,
         element: <AdminGuard />,
-        // As telas chegam do E24 ao E34; até lá, cada rota fica em branco dentro da moldura.
+        // As telas chegam do E24 ao E34; até lá, cada rota fica em branco dentro da moldura. As
+        // só do Admin mostram ao suporte o "Só o admin acessa…" (RN02; decisão 370).
         children: [
-          { id: 'admin-overview', index: true, element: <AdminBlank /> },
+          { id: 'admin-overview', index: true, element: <AdminOverviewPage /> },
           { id: 'admin-weddings', path: 'casamentos', element: <AdminBlank /> },
           { id: 'admin-wedding', path: 'casamentos/:id', element: <AdminBlank /> },
-          { id: 'admin-billing', path: 'cobranca', element: <AdminBlank /> },
-          { id: 'admin-payment', path: 'cobranca/:id', element: <AdminBlank /> },
+          {
+            id: 'admin-billing',
+            path: 'cobranca',
+            element: (
+              <AdminOnly screen="billing">
+                <AdminBlank />
+              </AdminOnly>
+            ),
+          },
+          {
+            id: 'admin-payment',
+            path: 'cobranca/:id',
+            element: (
+              <AdminOnly screen="billing">
+                <AdminBlank />
+              </AdminOnly>
+            ),
+          },
           { id: 'admin-planners', path: 'cerimonialistas', element: <AdminBlank /> },
-          { id: 'admin-payouts', path: 'cerimonialistas/repasses', element: <AdminBlank /> },
+          {
+            id: 'admin-payouts',
+            path: 'cerimonialistas/repasses',
+            element: (
+              <AdminOnly screen="payouts">
+                <AdminBlank />
+              </AdminOnly>
+            ),
+          },
           { id: 'admin-planner', path: 'cerimonialistas/:id', element: <AdminBlank /> },
           { id: 'admin-log', path: 'log', element: <AdminBlank /> },
           { id: 'admin-alerts', path: 'alertas', element: <AdminBlank /> },
-          { id: 'admin-settings', path: 'configuracoes', element: <AdminBlank /> },
+          {
+            id: 'admin-settings',
+            path: 'configuracoes',
+            element: (
+              <AdminOnly screen="settings">
+                <AdminBlank />
+              </AdminOnly>
+            ),
+          },
+          // Um endereço que não existe dentro de /admin volta à Visão geral (369).
+          { id: 'admin-unknown', path: '*', element: <Navigate to={paths.adminArea} replace /> },
         ],
       },
       {

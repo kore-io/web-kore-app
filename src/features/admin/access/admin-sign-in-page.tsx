@@ -8,6 +8,7 @@ import { apiUrl } from '../../../shared/api/http-client';
 import { redirectTo } from '../../../shared/browser/redirect';
 import { AccessLayout } from '../../access/components/access-layout';
 import { isAdminPath, safeReturnPath } from '../../access/login-navigation';
+import { useAdminTitle } from '../layout/use-admin-title';
 
 /**
  * O Entrar do Backoffice (`/admin/entrar`; Backoffice - acesso RN01; Voz, Backoffice, página
@@ -18,6 +19,7 @@ import { isAdminPath, safeReturnPath } from '../../access/login-navigation';
 export function AdminSignInPage() {
   const { t } = useTranslation('admin');
   const [params] = useSearchParams();
+  useAdminTitle();
   const asked = safeReturnPath({ path: params.get('next') });
   const next = asked && isAdminPath(asked) ? asked : paths.adminArea;
   // O staff que já entrou vai direto ao Backoffice (o guard confere o resto; sugestão do Crivo

@@ -1,0 +1,131 @@
+/*
+ * A Visão geral do Backoffice (Backoffice - acesso RN04; sem o Penpot, 361): os cartões em 1
+ * coluna no celular, 2 no tablet, 3 no computador e 4 de 1280 em diante; os gráficos um por
+ * linha até 1279 e, de 1280 em diante, o de casamentos inteiro e os outros dois lado a lado
+ * (sozinho, o da ativação ocupa a linha). Lado a lado em 1024, os meses ficariam colados.
+ */
+.kore-admin-overview {
+  @apply flex flex-col gap-6;
+}
+
+.kore-admin-overview__loading {
+  @apply flex justify-center py-6;
+}
+
+.kore-admin-overview__cards {
+  @apply grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3;
+}
+
+@media (width >= 80rem) {
+  .kore-admin-overview__cards {
+    @apply grid-cols-4;
+  }
+}
+
+.kore-admin-overview__lines {
+  @apply flex flex-col;
+}
+
+/*
+ * De 1024 a 1439, os cartões têm de 224 a 330 px: o número grande só cabe até a casa dos
+ * R$ 99.999,99. A receita maior usa o tamanho de título, inteira numa linha.
+ */
+@media (64rem <= width < 90rem) {
+  .kore-admin-overview__long-value .kore-stat-card__value {
+    @apply type-heading;
+  }
+}
+
+.kore-admin-overview__charts {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-overview__title {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-admin-overview__grid {
+  @apply grid grid-cols-1 gap-4;
+}
+
+@media (width >= 80rem) {
+  .kore-admin-overview__grid {
+    @apply grid-cols-2;
+  }
+
+  .kore-admin-overview__grid > :first-child,
+  .kore-admin-overview__grid > :last-child:nth-child(even) {
+    @apply col-span-2;
+  }
+}
+
+.kore-admin-chart {
+  @apply min-w-0;
+}
+
+.kore-admin-chart__subtitle {
+  @apply m-0 type-body-md text-ink;
+}
+
+.kore-admin-chart__plot {
+  @apply block;
+}
+
+.kore-admin-chart__hit {
+  @apply fill-transparent;
+}
+
+.kore-admin-chart__column:hover .kore-admin-chart__hit {
+  @apply fill-gray-100;
+}
+
+/* Os criados em cinza com 3:1 sobre o branco; os publicados na primária escura (Voz). */
+.kore-admin-chart__bar--muted {
+  @apply fill-gray-500;
+}
+
+.kore-admin-chart__bar--main {
+  @apply fill-primary-dark;
+}
+
+.kore-admin-chart__baseline {
+  @apply stroke-gray-300;
+}
+
+.kore-admin-chart__axis {
+  @apply type-caption fill-gray-700;
+}
+
+.kore-admin-chart__legend {
+  @apply m-0 flex list-none flex-wrap gap-4 p-0 type-caption text-gray-700;
+}
+
+.kore-admin-chart__key {
+  @apply inline-flex items-center gap-2;
+}
+
+/* O quadrado com a cor da série, antes do nome dela. */
+.kore-admin-chart__swatch {
+  @apply size-3 rounded-sm;
+}
+
+.kore-admin-chart__swatch--muted {
+  @apply bg-gray-500;
+}
+
+.kore-admin-chart__swatch--main {
+  @apply bg-primary-dark;
+}
+
+.kore-admin-chart__note {
+  @apply m-0 type-caption text-gray-700;
+}
+
+.kore-admin-chart__table {
+  @apply sr-only;
+}
+
+/* O vazio dentro do cartão do gráfico, sem a borda do Empty State. */
+.kore-admin-chart > .kore-admin-chart__empty {
+  @apply border-0 px-0 py-4;
+}

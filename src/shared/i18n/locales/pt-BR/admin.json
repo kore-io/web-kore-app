@@ -33,5 +33,85 @@
     "log": "Log da aplicação",
     "alerts": "Alertas",
     "settings": "Configurações"
+  },
+  "tabTitle": "{{screen}} · Backoffice do Kore",
+  "overview": {
+    "cards": {
+      "created": {
+        "label": "Casamentos criados no mês",
+        "detail_zero": "{{count, number}} publicados",
+        "detail_one": "{{count, number}} publicado",
+        "detail_other": "{{count, number}} publicados"
+      },
+      "activation": {
+        "label": "Ativação",
+        "detail": "publicados no mês ÷ criados no mês"
+      },
+      "revenue": {
+        "label": "Receita do mês",
+        "publications": "Publicações {{value}}",
+        "extensions": "Extensões {{value}}",
+        "note": "Sem juros do cartão e sem cortesias"
+      },
+      "planners": {
+        "label": "Cerimonialistas ativos",
+        "detail_zero": "{{count, number}} novos no mês",
+        "detail_one": "{{count, number}} novo no mês",
+        "detail_other": "{{count, number}} novos no mês"
+      },
+      "payouts": {
+        "label": "Repasses pedidos",
+        "detail": "{{value}} aguardando pagamento"
+      },
+      "rsvp": {
+        "label": "Taxa de resposta média",
+        "detail": "média dos casamentos publicados"
+      },
+      "alerts": {
+        "label": "Alertas abertos"
+      }
+    },
+    "charts": {
+      "title": "Últimos 12 meses",
+      "loading": "Carregando o gráfico",
+      "empty": "Ainda não há dados para mostrar.",
+      "month": "Mês",
+      "tip": "{{month}}: {{value}}",
+      "weddings": {
+        "title": "Casamentos criados e publicados",
+        "subtitle": "Em {{month}}, {{created}} e {{published}}.",
+        "createdCount_zero": "{{count, number}} casamentos criados",
+        "createdCount_one": "{{count, number}} casamento criado",
+        "createdCount_other": "{{count, number}} casamentos criados",
+        "publishedCount_zero": "{{count, number}} publicados",
+        "publishedCount_one": "{{count, number}} publicado",
+        "publishedCount_other": "{{count, number}} publicados",
+        "tipCreated_zero": "{{count, number}} criados",
+        "tipCreated_one": "{{count, number}} criado",
+        "tipCreated_other": "{{count, number}} criados",
+        "tipValue": "{{created}}, {{published}}",
+        "label": "Gráfico de barras: casamentos criados e publicados por mês, de {{from}} a {{to}}",
+        "created": "Criados",
+        "published": "Publicados"
+      },
+      "activation": {
+        "title": "Ativação",
+        "subtitle": "Em {{month}}, a ativação foi de {{percent}}.",
+        "legend": "Publicados no mês ÷ criados no mês",
+        "label": "Gráfico: ativação por mês, de 0 a 100%, de {{from}} a {{to}}"
+      },
+      "revenue": {
+        "title": "Receita",
+        "subtitle": "Em {{month}}, a receita foi de {{value}}.",
+        "legend": "Publicações e extensões, sem juros do cartão e sem cortesias",
+        "label": "Gráfico: receita por mês, de {{from}} a {{to}}"
+      }
+    }
+  },
+  "adminOnly": {
+    "billing": "Só o admin acessa a cobrança.",
+    "payouts": "Só o admin acessa os repasses.",
+    "payoutsTitle": "Repasses",
+    "settings": "Só o admin acessa as configurações."
   }
 }
