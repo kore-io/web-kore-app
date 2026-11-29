@@ -99,6 +99,36 @@ describe('pré-renderização e artefatos por ambiente do Site Institucional (de
     expect(faqHtml).toContain('O que acontece depois do casamento?');
     expect(faqHtml).toContain('O que o Kore faz com os dados dos convidados?');
     expect(faqHtml).toContain('mailto:privacidade@kore.com.br');
+
+    const pricingHtml = renderInstitutionalPage({
+      template: BASE_TEMPLATE,
+      pathname: '/precos',
+      indexable: true,
+    });
+
+    expect(pricingHtml).toContain('<title>Preços do site de casamento · Kore</title>');
+    expect(pricingHtml).toContain('<link rel="canonical" href="https://kore.com.br/precos" />');
+    expect(pricingHtml).toContain(
+      'Quanto fica: 6 meses R$\u00a0323 · 9 meses R$\u00a0410 · 12 meses R$\u00a0449',
+    );
+    expect(pricingHtml).toContain('Dia do evento');
+    expect(pricingHtml).toContain(
+      'Vocês podem desistir em até 7 dias depois de pagar e recebem tudo de volta, inclusive os juros do cartão.',
+    );
+    expect(pricingHtml).toContain('Quanto custa cada opção?');
+
+    const compareHtml = renderInstitutionalPage({
+      template: BASE_TEMPLATE,
+      pathname: '/comparar',
+      indexable: true,
+    });
+
+    expect(compareHtml).toContain('<title>Quanto custa cada opção? · Kore</title>');
+    expect(compareHtml).toContain('<link rel="canonical" href="https://kore.com.br/comparar" />');
+    expect(compareHtml).toContain(
+      'Preencham quanto esperam receber em presentes e a taxa do outro site.',
+    );
+    expect(compareHtml).toContain('Como calculamos');
   });
 
   it('falha quando o template não tem #root ou <title>', () => {

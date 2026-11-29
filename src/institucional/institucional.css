@@ -10,3 +10,5 @@
 @import './pages/home-page.css' layer(components);
 @import './pages/how-it-works-page.css' layer(components);
 @import './pages/faq-page.css' layer(components);
+@import './pages/pricing-page.css' layer(components);
+@import './pricing/price-comparator.css' layer(components);

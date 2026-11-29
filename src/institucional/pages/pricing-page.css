@@ -1,0 +1,56 @@
+/*
+ * Página Preços do Site Institucional (Navegação; Preço e cotação RN08; decisões 127,
+ * 376(6) e 378): cartão do Plano único em 2 colunas a partir de 1024 px e linha de
+ * arrependimento de 7 dias logo abaixo.
+ */
+.kore-inst-plan {
+  @apply grid gap-8 rounded-lg border border-primary-base bg-paper p-6 shadow-sm md:p-8 lg:grid-cols-2 lg:gap-12;
+}
+
+.kore-inst-plan__summary {
+  @apply flex flex-col items-start gap-4;
+}
+
+.kore-inst-plan__label {
+  @apply m-0 type-overline text-primary-dark;
+}
+
+.kore-inst-plan__headline {
+  @apply m-0 type-number text-primary-dark tabular-nums;
+}
+
+.kore-inst-plan__examples {
+  @apply m-0 type-label-lg text-ink tabular-nums;
+}
+
+.kore-inst-plan__cap {
+  @apply m-0 type-body-lg text-ink tabular-nums;
+}
+
+.kore-inst-plan__installments {
+  @apply m-0 type-body-md text-gray-700 tabular-nums;
+}
+
+.kore-inst-plan__included {
+  @apply flex flex-col gap-4 border-t border-gray-300 pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8;
+}
+
+.kore-inst-plan__included-title {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-inst-plan__list {
+  @apply m-0 flex list-none flex-col gap-3 p-0;
+}
+
+.kore-inst-plan__item {
+  @apply flex items-start gap-3 type-body-md text-ink;
+}
+
+.kore-inst-plan__check {
+  @apply mt-0.5 shrink-0 text-primary-dark;
+}
+
+.kore-inst-plan__refund {
+  @apply m-0 max-w-3xl type-body-md text-gray-700;
+}

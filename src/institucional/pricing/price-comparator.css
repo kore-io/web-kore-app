@@ -1,0 +1,138 @@
+/*
+ * Calculadora e Comparador honesto "Quanto custa cada opção?" (Navegação; Preço e cotação
+ * RN01 a RN03, RN07 e RN08; decisões 343(3), 376(5) e 378): dois cartões lado a lado em
+ * computador, veredito de mesmo peso nos dois sentidos e conta aberta em "Como calculamos".
+ */
+.kore-inst-calc {
+  @apply flex flex-col gap-6;
+}
+
+.kore-inst-calc__grid {
+  @apply grid gap-6 lg:grid-cols-2 lg:items-start;
+}
+
+.kore-inst-calc__card {
+  @apply flex flex-col gap-5 rounded-lg border border-gray-300 bg-white p-6 shadow-sm;
+}
+
+.kore-inst-calc__card--kore {
+  @apply border-primary-base;
+}
+
+.kore-inst-calc__card-head {
+  @apply flex flex-col gap-2;
+}
+
+.kore-inst-calc__card-title {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-inst-calc__badge {
+  @apply m-0 type-overline text-primary-dark;
+}
+
+.kore-inst-calc__price {
+  @apply m-0 type-number text-ink tabular-nums;
+}
+
+.kore-inst-calc__price--kore {
+  @apply text-primary-dark;
+}
+
+.kore-inst-calc__formula {
+  @apply m-0 type-body-md text-ink tabular-nums;
+}
+
+.kore-inst-calc__legend {
+  @apply m-0 type-caption text-gray-700;
+}
+
+.kore-inst-calc__fields {
+  @apply flex flex-col gap-4;
+}
+
+.kore-inst-calc__field {
+  @apply flex flex-col gap-1.5;
+}
+
+.kore-inst-calc__hint {
+  @apply m-0 type-caption text-gray-700 tabular-nums;
+}
+
+.kore-inst-calc__error {
+  @apply m-0 type-caption text-danger-text;
+}
+
+.kore-inst-calc__checkbox-group {
+  @apply flex flex-col gap-1;
+}
+
+.kore-inst-calc__checkbox {
+  @apply min-h-11 items-center;
+}
+
+.kore-inst-calc__fieldset {
+  @apply m-0 flex flex-col gap-1.5 border-0 p-0;
+}
+
+.kore-inst-calc__legend-label {
+  @apply p-0 type-label text-ink;
+}
+
+.kore-inst-calc__radios {
+  @apply flex flex-wrap gap-x-6 gap-y-1;
+}
+
+.kore-inst-calc__radio {
+  @apply min-h-11 items-center;
+}
+
+/* Veredito (mesmo destaque para Kore e para a outra opção) */
+.kore-inst-calc__verdict {
+  @apply flex flex-col gap-3 rounded-lg border border-gray-300 bg-white p-6 shadow-sm;
+}
+
+.kore-inst-calc__verdict--kore {
+  @apply border-success-base bg-success-tint;
+}
+
+.kore-inst-calc__verdict-hint {
+  @apply m-0 type-body-lg text-gray-700;
+}
+
+.kore-inst-calc__verdict-main {
+  @apply m-0 type-heading text-ink tabular-nums;
+}
+
+.kore-inst-calc__verdict-main--kore {
+  @apply text-success-text;
+}
+
+.kore-inst-calc__verdict-detail {
+  @apply m-0 type-body-md text-ink;
+}
+
+.kore-inst-calc__verdict-notes {
+  @apply flex flex-col gap-1 border-t border-gray-300 pt-3;
+}
+
+.kore-inst-calc__verdict-note {
+  @apply m-0 type-body-md text-gray-700 tabular-nums;
+}
+
+/* Como calculamos */
+.kore-inst-calc__explain {
+  @apply flex flex-col gap-3 rounded-lg border border-gray-300 bg-paper p-6;
+}
+
+.kore-inst-calc__explain-title {
+  @apply m-0 type-label-lg text-ink;
+}
+
+.kore-inst-calc__explain-list {
+  @apply m-0 flex list-disc flex-col gap-2 pl-5;
+}
+
+.kore-inst-calc__explain-item {
+  @apply type-body-md text-gray-700 tabular-nums;
+}

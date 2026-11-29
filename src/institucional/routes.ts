@@ -28,6 +28,8 @@ export type InstitutionalRouteKind = keyof typeof institutionalPaths;
 export const PRERENDER_ROUTES: readonly string[] = [
   institutionalPaths.home,
   institutionalPaths.howItWorks,
+  institutionalPaths.pricing,
+  institutionalPaths.compare,
   institutionalPaths.faq,
 ];
 
