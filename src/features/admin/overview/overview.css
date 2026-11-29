@@ -26,6 +26,16 @@
   @apply flex flex-col;
 }
 
+/*
+ * De 1024 a 1439, os cartões têm de 224 a 330 px: o número grande só cabe até a casa dos
+ * R$ 99.999,99. A receita maior usa o tamanho de título, inteira numa linha.
+ */
+@media (64rem <= width < 90rem) {
+  .kore-admin-overview__long-value .kore-stat-card__value {
+    @apply type-heading;
+  }
+}
+
 .kore-admin-overview__charts {
   @apply flex flex-col gap-4;
 }

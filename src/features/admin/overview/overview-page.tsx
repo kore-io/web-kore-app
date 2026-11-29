@@ -58,9 +58,15 @@ export function AdminOverviewPage() {
   );
 }
 
+/** O maior valor que cabe no número grande do cartão mais estreito ("R$ 99.999,99"). */
+const MAX_BIG_VALUE_LENGTH = 12;
+
 function Numbers({ data }: { data: AdminOverviewResponse }) {
   const { t } = useTranslation('admin');
   const { revenue, payoutsRequested } = data;
+  const revenueTotal = revenue
+    ? formatCents({ cents: revenue.publicationsCents + revenue.extensionsCents })
+    : '';
   return (
     <div className="kore-admin-overview__cards">
       <StatCard
@@ -75,8 +81,11 @@ function Numbers({ data }: { data: AdminOverviewResponse }) {
       />
       {revenue && (
         <StatCard
+          {...(revenueTotal.length > MAX_BIG_VALUE_LENGTH && {
+            className: 'kore-admin-overview__long-value',
+          })}
           label={t('overview.cards.revenue.label')}
-          value={formatCents({ cents: revenue.publicationsCents + revenue.extensionsCents })}
+          value={revenueTotal}
           detail={
             <span className="kore-admin-overview__lines">
               <span>

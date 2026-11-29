@@ -229,6 +229,25 @@ describe('a Visão geral do Backoffice (RN04)', () => {
     expect(tips(WEDDINGS)).toContain('setembro: 4.985 criados, 19 publicados');
   });
 
+  it.each([
+    [9_999_999, false],
+    [10_000_000, true],
+  ])(
+    'a receita de %i centavos usa o número menor onde o cartão é estreito: %s',
+    async (cents, long) => {
+      api({
+        overview: () =>
+          Response.json({
+            ...adminOverview,
+            revenue: { publicationsCents: cents, extensionsCents: 0 },
+          }),
+      });
+      await open();
+      const card = screen.getByText('Receita do mês').closest('.kore-stat-card');
+      expect(card?.classList.contains('kore-admin-overview__long-value')).toBe(long);
+    },
+  );
+
   it('o mês sem casamento criado: a ativação sem a frase, com os meses anteriores no gráfico', async () => {
     api({
       overview: () =>

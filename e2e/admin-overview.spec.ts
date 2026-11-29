@@ -98,3 +98,37 @@ test('o suporte não recebe o dinheiro, e as telas só do admin dizem isso (RN02
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Visão geral' })).toBeVisible();
 });
+
+test('a receita de 7 dígitos cabe no cartão em todas as larguras', async ({ page }) => {
+  // O banco local não chega a esse valor: a resposta é a da API, com a receita trocada.
+  await page.route('**/v1/admin/overview', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Overview;
+    await route.fulfill({
+      response,
+      json: { ...body, revenue: { publicationsCents: 888_888_888, extensionsCents: 0 } },
+    });
+  });
+  await openOverview({ page, role: 'admin' });
+  const value = card(page, 'Receita do mês').locator('.kore-stat-card__value');
+  await expect(value).toContainText('8.888.888,88');
+  for (const width of [360, 768, 1024, 1100, 1279, 1280, 1366, 1439, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    // O que passa da margem interna do cartão, em px (0 ou menos: cabe).
+    await expect
+      .poll(
+        () =>
+          value.evaluate((element) => {
+            const frame = element.closest('.kore-stat-card') as HTMLElement;
+            const inner =
+              frame.getBoundingClientRect().right -
+              parseFloat(getComputedStyle(frame).paddingRight);
+            const text = document.createRange();
+            text.selectNodeContents(element);
+            return Math.ceil(text.getBoundingClientRect().right - inner - 0.5);
+          }),
+        { message: `em ${width} px` },
+      )
+      .toBeLessThanOrEqual(0);
+  }
+});
