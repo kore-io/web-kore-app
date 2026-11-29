@@ -15,8 +15,15 @@ export const RSVP_OPTIONS = Object.values(AdminWeddingsControllerListV1Rsvp);
 /** O maior número de página que a API aceita. */
 const LAST_PAGE = 10_000;
 
-/** Um dia inteiro: o ano ainda sendo digitado ("0002-…") não vale. */
-export const isDay = (value: string) => /^[1-9]\d{3}-\d{2}-\d{2}$/.test(value);
+/**
+ * Um dia inteiro e que existe: o ano ainda sendo digitado ("0002-…") não vale, nem o
+ * "2027-02-30" de um endereço mexido à mão, que a API recusaria.
+ */
+export function isDay(value: string): boolean {
+  if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value);
+}
 
 const oneOf = <T extends string>(options: readonly T[], value: string | null) =>
   options.find((option) => option === value);
