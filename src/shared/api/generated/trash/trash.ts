@@ -31,6 +31,7 @@ import type {
   SupportSessionEndedErrorBody,
   TagLimitReachedErrorBody,
   TagNameTakenErrorBody,
+  TrashGiftLimitErrorBody,
   TrashItemNotFoundErrorBody,
   TrashListResponse,
   ValidationErrorBody,
@@ -279,6 +280,7 @@ export const getTrashControllerRestoreV1MutationOptions = <
     | TrashItemNotFoundErrorBody
     | TagLimitReachedErrorBody
     | TagNameTakenErrorBody
+    | TrashGiftLimitErrorBody
     | WeddingDeletionScheduledErrorBody
     | RateLimitedErrorBody
   >,
@@ -332,6 +334,7 @@ export type TrashControllerRestoreV1MutationError = ErrorType<
   | TrashItemNotFoundErrorBody
   | TagLimitReachedErrorBody
   | TagNameTakenErrorBody
+  | TrashGiftLimitErrorBody
   | WeddingDeletionScheduledErrorBody
   | RateLimitedErrorBody
 >;
@@ -356,6 +359,7 @@ export const useTrashControllerRestoreV1 = <
     | TrashItemNotFoundErrorBody
     | TagLimitReachedErrorBody
     | TagNameTakenErrorBody
+    | TrashGiftLimitErrorBody
     | WeddingDeletionScheduledErrorBody
     | RateLimitedErrorBody
   >,

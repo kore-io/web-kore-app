@@ -12,6 +12,7 @@ import type { AdminReferrerResponse } from './adminReferrerResponse';
 import type { AdminWeddingGeneralResponseDisplayStatus } from './adminWeddingGeneralResponseDisplayStatus';
 import type { AdminWeddingGeneralResponseOrigin } from './adminWeddingGeneralResponseOrigin';
 import type { AdminWeddingGeneralResponseStatus } from './adminWeddingGeneralResponseStatus';
+import type { AdminWeddingPixKeyResponse } from './adminWeddingPixKeyResponse';
 
 export interface AdminWeddingGeneralResponse {
   id: string;
@@ -58,4 +59,14 @@ export interface AdminWeddingGeneralResponse {
   pendingPayment?: AdminPendingPaymentResponse | null;
   /** @nullable */
   block?: AdminBlockResponse | null;
+  /**
+   * A chave Pix dos presentes: só para o Admin (RN12); para o suporte, sempre nula.
+   * @nullable
+   */
+  pixKey?: AdminWeddingPixKeyResponse | null;
+  /**
+   * "Troca da chave Pix em andamento até {data}", para o Admin e o suporte.
+   * @nullable
+   */
+  pixKeyChangeInProgressUntil?: string | null;
 }

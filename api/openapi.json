@@ -4661,6 +4661,9 @@
                       "$ref": "#/components/schemas/TagNameTakenErrorBody"
                     },
                     {
+                      "$ref": "#/components/schemas/TrashGiftLimitErrorBody"
+                    },
+                    {
                       "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
                     }
                   ]
@@ -5380,6 +5383,1732 @@
         ]
       }
     },
+    "/v1/weddings/{weddingId}/pix-key": {
+      "get": {
+        "operationId": "PixKeyController_read_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingPixKeyResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "RN01, RN07, RN12 e RN15: a chave em vigor e, às pessoas donas, a pendência,\no histórico e a trava, sempre mascaradas. Não grava nada.",
+        "tags": [
+          "gifts"
+        ]
+      },
+      "post": {
+        "operationId": "PixKeyController_request_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PixKeyDataBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingPixKeyRequestedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReauthRequiredErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingPixKeyPendingErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingPixKeyLockedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "RN06 e RN07: a primeira chave ou a troca; o link de 30 minutos vai a quem\npediu. A mesma chave da ativa vira mudança de nome ou cidade.",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/pix-key/holder": {
+      "post": {
+        "operationId": "PixKeyController_requestHolder_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PixKeyHolderBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingPixKeyRequestedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReauthRequiredErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingPixKeyNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingPixKeyPendingErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingPixKeyLockedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "RN08: só o nome e a cidade, com a chave ativa; vale na confirmação.",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/pix-key/confirm": {
+      "post": {
+        "operationId": "PixKeyController_confirm_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmWeddingPixKeyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingPixKeyConfirmedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingPixKeyNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingPixKeyLockedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingPixKeyLinkExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "RN07: a confirmação pelo token do e-mail, na sessão de quem pediu.",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/pix-key/{id}": {
+      "delete": {
+        "operationId": "PixKeyController_cancel_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReauthRequiredErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingPixKeyNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "RN10: cancelar pelo app o pedido de qualquer tipo que ainda não vale.",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/pix-key/read-qr": {
+      "post": {
+        "operationId": "PixKeyController_readQr_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadPixQrFileBody"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadPixQrBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadPixQrResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PixQrImageTooLargeErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PixQrUnreadableErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PixQrDynamicErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PixQrInvalidErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "RN03: preencher pela imagem do QR (`file`) ou pelo copia e cola. Nada é gravado.",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/pix-key/preview": {
+      "post": {
+        "operationId": "PixKeyController_preview_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PixKeyDataBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PixQrPreviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReauthRequiredErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "RN04: o QR de teste dos dados digitados, sem valor. Nada é gravado.",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/pix-key-cancellations": {
+      "post": {
+        "operationId": "PixKeyCancellationsController_cancel_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelPixKeyByLinkBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PixKeyCanceledByLinkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingPixKeyNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Só o `POST` gasta o token. 404 para o link que não vale, já usado ou sem\npedido em andamento; 20 falhas por minuto por IP.",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/gifts": {
+      "get": {
+        "operationId": "GiftsController_list_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Fora da lixeira, em ordem, com os encerrados; lista curta, sem cursor.",
+        "tags": [
+          "gifts"
+        ]
+      },
+      "post": {
+        "operationId": "GiftsController_create_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGiftBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SiteImageNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/GiftLimitReachedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Adicionar presente, no fim da lista (RN01 a RN05).",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/gifts/{giftId}": {
+      "patch": {
+        "operationId": "GiftsController_update_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "giftId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGiftBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GiftNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SiteImageNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Editar: só o que vem muda (RN01 e RN02).",
+        "tags": [
+          "gifts"
+        ]
+      },
+      "delete": {
+        "operationId": "GiftsController_remove_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "giftId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GiftHasDeclarationsErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GiftNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Remover: para a lixeira por 30 dias (RN07 e RN10).",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/gifts/{giftId}/close": {
+      "post": {
+        "operationId": "GiftsController_close_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "giftId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GiftNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Encerrar: sai do site e guarda os informados (RN06).",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/gifts/{giftId}/reopen": {
+      "post": {
+        "operationId": "GiftsController_reopen_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "giftId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GiftNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Reabrir: volta à posição que tinha (RN05 e RN06).",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/gifts/{giftId}/move": {
+      "post": {
+        "operationId": "GiftsController_move_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "giftId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveGiftBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GiftNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Subir e Descer (RN05); devolve a lista na ordem nova.",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
     "/v1/weddings/{weddingId}/site-images": {
       "post": {
         "operationId": "SiteImagesController_confirm_v1",
@@ -5793,6 +7522,7 @@
             "in": "path",
             "schema": {
               "enum": [
+                "gifts",
                 "faq",
                 "story",
                 "countdown",
@@ -19822,6 +21552,44 @@
           "guests"
         ]
       },
+      "TrashGiftItem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "gift"
+            ]
+          },
+          "deletedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "purgeAt": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-06"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "Encerrado: restaurar o devolve aos Encerrados."
+          }
+        },
+        "required": [
+          "type",
+          "deletedAt",
+          "purgeAt",
+          "id",
+          "name",
+          "closed"
+        ]
+      },
       "TrashListResponse": {
         "type": "object",
         "properties": {
@@ -19838,6 +21606,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/TrashTagItem"
+                },
+                {
+                  "$ref": "#/components/schemas/TrashGiftItem"
                 }
               ],
               "discriminator": {
@@ -19875,6 +21646,31 @@
           "message"
         ]
       },
+      "TrashGiftLimitErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              409
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "GIFT_LIMIT_REACHED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
       "RestoreTrashItemBody": {
         "type": "object",
         "properties": {
@@ -19882,7 +21678,8 @@
             "enum": [
               "party",
               "guest",
-              "tag"
+              "tag",
+              "gift"
             ],
             "type": "string"
           },
@@ -19918,7 +21715,8 @@
             "enum": [
               "party",
               "guest",
-              "tag"
+              "tag",
+              "gift"
             ],
             "type": "string"
           },
@@ -19929,6 +21727,10 @@
                 "$ref": "#/components/schemas/RestoredPartyRef"
               }
             ]
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "Só no presente: voltou para os Encerrados."
           },
           "id": {
             "type": "string"
@@ -20487,6 +22289,874 @@
           "message"
         ]
       },
+      "WeddingPixKeyShown": {
+        "type": "object",
+        "properties": {
+          "keyType": {
+            "enum": [
+              "cpf",
+              "cnpj",
+              "email",
+              "phone",
+              "random"
+            ],
+            "type": "string"
+          },
+          "keyMasked": {
+            "type": "string",
+            "example": "ana***@gmail.com"
+          },
+          "holderName": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "activeFrom": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "keyType",
+          "keyMasked",
+          "holderName",
+          "city",
+          "activeFrom"
+        ]
+      },
+      "WeddingPixKeyRequester": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "nullable": true
+          },
+          "emailMasked": {
+            "type": "string",
+            "nullable": true
+          },
+          "isMe": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "firstName",
+          "emailMasked",
+          "isMe"
+        ]
+      },
+      "WeddingPixKeyPending": {
+        "type": "object",
+        "properties": {
+          "keyType": {
+            "enum": [
+              "cpf",
+              "cnpj",
+              "email",
+              "phone",
+              "random"
+            ],
+            "type": "string"
+          },
+          "keyMasked": {
+            "type": "string",
+            "example": "ana***@gmail.com"
+          },
+          "holderName": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "activeFrom": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "enum": [
+              "first",
+              "change",
+              "holder"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending_confirmation",
+              "pending_activation",
+              "active",
+              "replaced",
+              "canceled"
+            ],
+            "type": "string"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmExpiresAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "requestedBy": {
+            "$ref": "#/components/schemas/WeddingPixKeyRequester"
+          }
+        },
+        "required": [
+          "keyType",
+          "keyMasked",
+          "holderName",
+          "city",
+          "activeFrom",
+          "id",
+          "kind",
+          "status",
+          "requestedAt",
+          "confirmExpiresAt",
+          "requestedBy"
+        ]
+      },
+      "WeddingPixKeyHistoryItem": {
+        "type": "object",
+        "properties": {
+          "keyType": {
+            "enum": [
+              "cpf",
+              "cnpj",
+              "email",
+              "phone",
+              "random"
+            ],
+            "type": "string"
+          },
+          "keyMasked": {
+            "type": "string",
+            "example": "ana***@gmail.com"
+          },
+          "holderName": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "activeFrom": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requestedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "kind": {
+            "enum": [
+              "first",
+              "change",
+              "holder"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending_confirmation",
+              "pending_activation",
+              "active",
+              "replaced",
+              "canceled"
+            ],
+            "type": "string"
+          },
+          "previousKeyMasked": {
+            "type": "string",
+            "nullable": true,
+            "description": "A chave em vigor quando o pedido foi feito; nula na primeira."
+          },
+          "canceledAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "cancelReason": {
+            "nullable": true,
+            "enum": [
+              "user",
+              "link",
+              "expired",
+              "blocked",
+              "deletion_scheduled",
+              "requester_removed",
+              "access_email_changed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "keyType",
+          "keyMasked",
+          "holderName",
+          "city",
+          "activeFrom",
+          "id",
+          "requestedAt",
+          "requestedByName",
+          "kind",
+          "status",
+          "previousKeyMasked",
+          "canceledAt",
+          "cancelReason"
+        ]
+      },
+      "WeddingPixKeyResponse": {
+        "type": "object",
+        "properties": {
+          "restricted": {
+            "type": "boolean",
+            "description": "No Ver como o casal do suporte, nada da chave: \"Só o admin vê a chave Pix.\" (RN12)."
+          },
+          "current": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WeddingPixKeyShown"
+              }
+            ]
+          },
+          "pending": {
+            "nullable": true,
+            "description": "Só às pessoas donas; nulo sem pedido em andamento.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WeddingPixKeyPending"
+              }
+            ]
+          },
+          "changeInProgressUntil": {
+            "type": "string",
+            "nullable": true,
+            "description": "A troca confirmada que ainda não vale, para todos os vínculos (RN01).",
+            "format": "date-time"
+          },
+          "history": {
+            "nullable": true,
+            "description": "Só às pessoas donas; nulo para os outros vínculos.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeddingPixKeyHistoryItem"
+            }
+          },
+          "recentAccessChangeUntil": {
+            "type": "string",
+            "nullable": true,
+            "description": "A trava de 48 h das pessoas donas (RN05); nulo sem trava.",
+            "format": "date-time"
+          },
+          "recentAccessChangeCause": {
+            "nullable": true,
+            "enum": [
+              "access_email",
+              "owners"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "restricted",
+          "current",
+          "pending",
+          "changeInProgressUntil",
+          "history",
+          "recentAccessChangeUntil",
+          "recentAccessChangeCause"
+        ]
+      },
+      "WeddingPixKeyPendingErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              409
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "PIX_KEY_CHANGE_PENDING"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "activeFrom": {
+            "type": "string",
+            "nullable": true,
+            "description": "Só na troca já confirmada: quando a chave nova vale.",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message",
+          "requestedAt",
+          "activeFrom"
+        ]
+      },
+      "WeddingPixKeyLockedErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              409
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "RECENT_ACCESS_CHANGE"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "availableAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cause": {
+            "description": "O e-mail de acesso trocado, ou a entrada ou saída de uma pessoa do casal.",
+            "enum": [
+              "access_email",
+              "owners"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message",
+          "availableAt",
+          "cause"
+        ]
+      },
+      "PixKeyDataBody": {
+        "type": "object",
+        "properties": {
+          "holderName": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Ana Beatriz Moreira"
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 60,
+            "example": "Campinas"
+          },
+          "keyType": {
+            "enum": [
+              "cpf",
+              "cnpj",
+              "email",
+              "phone",
+              "random"
+            ],
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "ana.moreira@gmail.com"
+          }
+        },
+        "required": [
+          "holderName",
+          "city",
+          "keyType",
+          "key"
+        ]
+      },
+      "WeddingPixKeyRequestedResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "enum": [
+              "first",
+              "change",
+              "holder"
+            ],
+            "type": "string"
+          },
+          "emailMasked": {
+            "type": "string",
+            "description": "Para onde o link de confirmação foi.",
+            "example": "ana***@gmail.com"
+          },
+          "confirmExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "emailMasked",
+          "confirmExpiresAt"
+        ]
+      },
+      "WeddingPixKeyNotFoundErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              404
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "PIX_KEY_NOT_FOUND"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "PixKeyHolderBody": {
+        "type": "object",
+        "properties": {
+          "holderName": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Ana Beatriz Moreira"
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 60,
+            "example": "Campinas"
+          }
+        },
+        "required": [
+          "holderName",
+          "city"
+        ]
+      },
+      "WeddingPixKeyLinkExpiredErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              410
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "PIX_KEY_LINK_EXPIRED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "ConfirmWeddingPixKeyBody": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "O token do fragmento do link do e-mail.",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "WeddingPixKeyConfirmedResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "pending_activation"
+            ],
+            "type": "string"
+          },
+          "activeFrom": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "activeFrom"
+        ]
+      },
+      "PixQrImageTooLargeErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              413
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "FILE_TOO_LARGE"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "maxBytes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message",
+          "maxBytes"
+        ]
+      },
+      "PixQrUnreadableErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              422
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "PIX_QR_UNREADABLE"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "PixQrDynamicErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              422
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "PIX_QR_DYNAMIC"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "PixQrInvalidErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              422
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "PIX_QR_INVALID"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "ReadPixQrFileBody": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "ReadPixQrBody": {
+        "type": "object",
+        "properties": {
+          "copyPaste": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "ReadPixQrResponse": {
+        "type": "object",
+        "properties": {
+          "keyType": {
+            "enum": [
+              "cpf",
+              "cnpj",
+              "email",
+              "phone",
+              "random"
+            ],
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "description": "A chave que a própria pessoa enviou, no formato do DICT."
+          },
+          "holderName": {
+            "type": "string",
+            "description": "Como veio no código: pode estar cortado em 25 caracteres e sem acento."
+          },
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "keyType",
+          "key",
+          "holderName",
+          "city"
+        ]
+      },
+      "PixQrPreviewResponse": {
+        "type": "object",
+        "properties": {
+          "qrSvg": {
+            "type": "string",
+            "description": "O QR em SVG, sem valor."
+          },
+          "copyPaste": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "qrSvg",
+          "copyPaste"
+        ]
+      },
+      "CancelPixKeyByLinkBody": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "O token do fragmento do link do e-mail.",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "PixKeyCanceledByLinkResponse": {
+        "type": "object",
+        "properties": {
+          "canceled": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "canceled"
+        ]
+      },
+      "SiteImageRefResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string"
+          },
+          "thumbUrl": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "thumbUrl",
+          "width",
+          "height"
+        ]
+      },
+      "GiftResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "enum": [
+              "item",
+              "fund"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteImageRefResponse"
+              }
+            ]
+          },
+          "amountCents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "suggestedAmountsCents": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "closedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "title": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "hasDeclarations": {
+            "type": "boolean",
+            "description": "Há presente informado não desfeito: a colaboradora não remove (RN07)."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "description",
+          "image",
+          "amountCents",
+          "suggestedAmountsCents",
+          "closedAt",
+          "title",
+          "position",
+          "hasDeclarations"
+        ]
+      },
+      "GiftListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GiftResponse"
+            }
+          },
+          "limit": {
+            "type": "number",
+            "example": 100
+          },
+          "count": {
+            "type": "number",
+            "description": "Fora da lixeira, com os encerrados."
+          }
+        },
+        "required": [
+          "data",
+          "limit",
+          "count"
+        ]
+      },
       "SiteImageNotFoundErrorBody": {
         "type": "object",
         "properties": {
@@ -20517,6 +23187,204 @@
           "statusCode",
           "error",
           "message"
+        ]
+      },
+      "GiftLimitReachedErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              409
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "GIFT_LIMIT_REACHED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "CreateGiftBody": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "imageId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Uma imagem pronta do casamento; nula, a padrão do tema.",
+            "format": "uuid"
+          },
+          "amountCents": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Só no item: o valor em centavos.",
+            "minimum": 100,
+            "maximum": 2000000
+          },
+          "suggestedAmountsCents": {
+            "nullable": true,
+            "description": "Só na cota: de 1 a 4 valores sugeridos, sem repetição.",
+            "uniqueItems": true,
+            "maxItems": 4,
+            "example": [
+              10000,
+              20000,
+              50000
+            ],
+            "type": "array",
+            "items": {
+              "type": "number",
+              "maximum": 2000000,
+              "minimum": 100
+            }
+          },
+          "kind": {
+            "enum": [
+              "item",
+              "fund"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Jogo de panelas"
+          }
+        },
+        "required": [
+          "kind",
+          "title"
+        ]
+      },
+      "GiftNotFoundErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              404
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "GIFT_NOT_FOUND"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "UpdateGiftBody": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "imageId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Uma imagem pronta do casamento; nula, a padrão do tema.",
+            "format": "uuid"
+          },
+          "amountCents": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Só no item: o valor em centavos.",
+            "minimum": 100,
+            "maximum": 2000000
+          },
+          "suggestedAmountsCents": {
+            "nullable": true,
+            "description": "Só na cota: de 1 a 4 valores sugeridos, sem repetição.",
+            "uniqueItems": true,
+            "maxItems": 4,
+            "example": [
+              10000,
+              20000,
+              50000
+            ],
+            "type": "array",
+            "items": {
+              "type": "number",
+              "maximum": 2000000,
+              "minimum": 100
+            }
+          },
+          "kind": {
+            "enum": [
+              "item",
+              "fund"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Jogo de panelas"
+          }
+        }
+      },
+      "GiftHasDeclarationsErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              403
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "GIFT_HAS_DECLARATIONS"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "MoveGiftBody": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "enum": [
+              "up",
+              "down"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "direction"
         ]
       },
       "SiteImageProcessingErrorBody": {
@@ -20813,7 +23681,8 @@
               "ceremony",
               "lodging",
               "dress_code",
-              "faq"
+              "faq",
+              "gifts"
             ],
             "type": "string"
           },
@@ -20947,34 +23816,6 @@
           "id",
           "title",
           "name"
-        ]
-      },
-      "SiteImageRefResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "url": {
-            "type": "string"
-          },
-          "thumbUrl": {
-            "type": "string"
-          },
-          "width": {
-            "type": "number"
-          },
-          "height": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "id",
-          "url",
-          "thumbUrl",
-          "width",
-          "height"
         ]
       },
       "SiteEditorAppearanceResponse": {
@@ -28348,6 +31189,31 @@
           "reason"
         ]
       },
+      "AdminWeddingPixKeyResponse": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WeddingPixKeyShown"
+              }
+            ]
+          },
+          "history": {
+            "description": "O Histórico de trocas (RN15), do mais novo ao mais antigo.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeddingPixKeyHistoryItem"
+            }
+          }
+        },
+        "required": [
+          "current",
+          "history"
+        ]
+      },
       "AdminWeddingGeneralResponse": {
         "type": "object",
         "properties": {
@@ -28479,6 +31345,22 @@
                 "$ref": "#/components/schemas/AdminBlockResponse"
               }
             ]
+          },
+          "pixKey": {
+            "nullable": true,
+            "description": "A chave Pix dos presentes: só para o Admin (RN12); para o suporte, sempre nula.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminWeddingPixKeyResponse"
+              }
+            ]
+          },
+          "pixKeyChangeInProgressUntil": {
+            "type": "string",
+            "nullable": true,
+            "description": "\"Troca da chave Pix em andamento até {data}\", para o Admin e o suporte.",
+            "format": "date-time"
           }
         },
         "required": [
@@ -29711,6 +32593,10 @@
               "manual_adjustment",
               "pix_key_churn",
               "webhook_failure",
+              "pix_key_change_canceled",
+              "pix_key_shared",
+              "pix_code_flood",
+              "pix_key_notice_stuck",
               "login_abuse",
               "photo_flood",
               "purge_failed",
@@ -30974,6 +33860,8 @@
           "perfis",
           "sessao-expirada",
           "dados-para-receber",
+          "chave-pix",
+          "cancelar-troca-pix",
           "kore",
           "www",
           "assets",

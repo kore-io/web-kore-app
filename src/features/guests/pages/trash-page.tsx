@@ -58,19 +58,22 @@ function TrashView({ weddingId, audience }: { weddingId: string; audience: Audie
     return t(`trashPage.${item.type}.details`, { guests, ...dates });
   }
 
+  // O item `gift` entra na tela da Lixeira no W4 (PR 4b da API já inclui o tipo no contrato).
+  const items: TrashItem[] = trash.items.filter((item): item is TrashItem => item.type !== 'gift');
+
   return (
     <div className="kore-trash">
       <Alert tone="warning" title={t('trashPage.warning')}>
         {t('trashPage.restoreInfo')}
       </Alert>
       {/* Vazia: o vazio tipo 1 da Voz, sem CTA (decisão 208). */}
-      {trash.items.length === 0 && <EmptyState icon={<Trash2 />} title={t('trashPage.empty')} />}
-      {trash.items.length > 0 && (
+      {items.length === 0 && <EmptyState icon={<Trash2 />} title={t('trashPage.empty')} />}
+      {items.length > 0 && (
         <WriteLockReason id="kore-trash-locked" className="kore-trash__details" />
       )}
-      {trash.items.length > 0 && (
+      {items.length > 0 && (
         <ul className="kore-trash__list">
-          {trash.items.map((item) => (
+          {items.map((item) => (
             <li key={`${item.type}-${item.id}`} className="kore-trash__item">
               <span className="kore-trash__text">
                 <span className="kore-trash__title" id={`trash-${item.id}`}>
