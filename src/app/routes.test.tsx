@@ -79,6 +79,9 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       billingEndDate: '/app/cobranca/data-de-saida',
       billingPix: '/app/cobranca/pix',
       site: '/app/site',
+      gifts: '/app/presentes',
+      giftsPixKey: '/app/presentes/chave-pix',
+      giftsPixKeyHistory: '/app/presentes/chave-pix/historico',
     });
     expect(guestParty({ partyId: 'p1' })).toBe('/app/convidados/grupos/p1');
     expect(guestPartyEdit({ partyId: 'p1' })).toBe('/app/convidados/grupos/p1/editar');
@@ -96,6 +99,12 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
     ['/cerimonialista/casamentos/w9/convidados/grupos/p1', 'planner-guest-party'],
     ['/cerimonialista/casamentos/w9/envios/convites', 'planner-delivery-invites'],
     ['/cerimonialista/casamentos/w9/site/dados-basicos', 'planner-site-editor'],
+    ['/cerimonialista/casamentos/w9/presentes', 'planner-gifts'],
+    ['/cerimonialista/casamentos/w9/presentes/chave-pix', 'planner-gifts-pix-key'],
+    [
+      '/cerimonialista/casamentos/w9/presentes/chave-pix/historico',
+      'planner-gifts-pix-key-history',
+    ],
     ['/cerimonialista/casamentos/w9/musicas', 'planner-songs'],
     ['/cerimonialista/casamentos/w9/colaboradores', 'planner-collaborators'],
     ['/cerimonialista/casamentos/w9/cobranca', 'planner-billing'],
@@ -133,6 +142,9 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
     ['/app/convidados/novo', 'guest-new'],
     ['/app/convidados/grupos/p1/editar', 'guest-party-edit'],
     ['/app/site', 'site'],
+    ['/app/presentes', 'gifts'],
+    ['/app/presentes/chave-pix', 'gifts-pix-key'],
+    ['/app/presentes/chave-pix/historico', 'gifts-pix-key-history'],
     ['/app/musicas', 'songs'],
     ['/app/notificacoes', 'notifications'],
     ['/app/configuracoes/notificacoes', 'settings-notifications'],

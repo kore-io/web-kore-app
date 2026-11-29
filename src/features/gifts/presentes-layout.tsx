@@ -1,0 +1,30 @@
+import { Divider, PageHeader, Tab, Tabs } from '@kore-io/design';
+import { useTranslation } from 'react-i18next';
+import { Link, Outlet, useMatch } from 'react-router';
+import { useAreaPaths } from '../../app/area';
+
+/**
+ * Moldura de Presentes (Navegação da Área do Casal; molde de GuestsLayout):
+ * título "Presentes" e as abas da área (Chave Pix no W1; Lista de presentes no W3;
+ * Informados no W6).
+ */
+export function PresentesLayout() {
+  const area = useAreaPaths();
+  const { t } = useTranslation('gifts');
+  const onPixKey = useMatch({ path: area.giftsPixKey, end: false }) !== null;
+
+  return (
+    <div className="kore-gifts">
+      <PageHeader title={t('title')} />
+      <div className="kore-gifts__tabs">
+        <Tabs aria-label={t('tabs.label')}>
+          <Tab asChild current={onPixKey}>
+            <Link to={area.giftsPixKey}>{t('tabs.pixKey')}</Link>
+          </Tab>
+        </Tabs>
+        <Divider />
+      </div>
+      <Outlet />
+    </div>
+  );
+}

@@ -1,5 +1,14 @@
 import { NavItem } from '@kore-io/design';
-import { CreditCard, Globe, LayoutDashboard, Music, Send, UserPlus, Users } from 'lucide-react';
+import {
+  CreditCard,
+  Gift,
+  Globe,
+  LayoutDashboard,
+  Music,
+  Send,
+  UserPlus,
+  Users,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useMatch } from 'react-router';
 import type { AreaPaths } from '../area';
@@ -21,6 +30,7 @@ export function WeddingNavigation({
   const onDashboard = useMatch({ path: area.dashboard, end: true }) !== null;
   const onGuests = useMatch({ path: area.guests, end: false }) !== null;
   const onSite = useMatch({ path: area.site, end: false }) !== null;
+  const onGifts = useMatch({ path: area.gifts, end: false }) !== null;
   const onDeliveries = useMatch({ path: area.deliveries, end: false }) !== null;
   const onSongs = useMatch({ path: area.songs, end: false }) !== null;
   // Cobrança e publicação marca também o Publicar e o Pix (Pagamentos RN01; E6).
@@ -39,6 +49,9 @@ export function WeddingNavigation({
       </NavItem>
       <NavItem asChild icon={<Globe />} current={onSite}>
         <Link to={area.site}>{t('nav.site')}</Link>
+      </NavItem>
+      <NavItem asChild icon={<Gift />} current={onGifts}>
+        <Link to={area.gifts}>{t('nav.gifts')}</Link>
       </NavItem>
       {songsEnabled && (
         <NavItem asChild icon={<Music />} current={onSongs}>

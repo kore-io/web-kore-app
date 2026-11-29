@@ -1,0 +1,188 @@
+{
+  "title": "Presentes",
+  "tabs": {
+    "label": "Presentes",
+    "pixKey": "Chave Pix"
+  },
+  "pixKey": {
+    "title": "Chave Pix",
+    "loading": "Carregando a chave Pix",
+    "back": "Voltar",
+    "readOnly": "Somente leitura",
+    "restricted": "Só o admin vê a chave Pix.",
+    "noKeyIntro": "A lista de presentes só funciona com a chave Pix. O dinheiro vai direto para a conta de vocês.",
+    "collaboratorNoKeyTitle": "A lista de presentes só funciona com a chave Pix.",
+    "collaboratorNoKey": "Só o casal pode cadastrar a chave Pix.",
+    "collaboratorChange": "Só o casal pode trocar a chave Pix. Peça ao casal.",
+    "collaboratorChangeInProgress": "Troca da chave Pix em andamento até {{date}}",
+    "fields": {
+      "keyType": "Tipo de chave",
+      "keyTypeHelp": "Usem uma chave aleatória. Ela não mostra os dados de vocês.",
+      "cpfWarning": "Esta chave é o seu CPF. Quem abrir a lista de presentes consegue ler o número. Prefiram uma chave aleatória.",
+      "key": "Chave",
+      "holderName": "Nome do titular",
+      "holderNameHelp": "Como aparece no banco.",
+      "city": "Cidade",
+      "qrFilledNotice": "Os campos foram preenchidos com os dados do QR. Confiram antes de continuar.",
+      "qrTruncatedHelp": "O QR pode trazer o nome e a cidade cortados e sem acentos. Completem o que faltar, como no banco.",
+      "types": {
+        "cpf": "CPF",
+        "cnpj": "CNPJ",
+        "email": "E-mail",
+        "phone": "Celular",
+        "random": "Aleatória"
+      },
+      "typesInline": {
+        "cpf": "CPF",
+        "cnpj": "CNPJ",
+        "email": "e-mail",
+        "phone": "celular",
+        "random": "aleatória"
+      }
+    },
+    "errors": {
+      "cpf": "Esta chave não é um CPF válido. Confiram os números.",
+      "cnpj": "Esta chave não é um CNPJ válido. Confiram os números.",
+      "email": "Este e-mail não é válido. Confiram o endereço.",
+      "phone": "Este telefone não é válido. Usem DDD + número, ex.: (19) 99999-9999.",
+      "random": "Esta chave aleatória não é válida. Copiem a chave inteira no app do banco.",
+      "unknownKey": "Essa chave não parece válida. Confiram o tipo e o número.",
+      "keyEmpty": "Informem a chave Pix.",
+      "holderEmpty": "Informem o nome de quem recebe.",
+      "cityEmpty": "Informem a cidade.",
+      "holderTooLong": "O nome passa de 80 caracteres.",
+      "cityTooLong": "A cidade passa de 60 caracteres.",
+      "holderNoLatin": "Escrevam o nome com letras, sem símbolos.",
+      "cityNoLatin": "Escrevam a cidade com letras, sem símbolos.",
+      "changePending": "Já há um pedido em andamento. Vejam a situação em Chave Pix.",
+      "cancelNotFound": "Este pedido não está mais em andamento. Atualizem a tela.",
+      "rateLimited": "Muitas tentativas seguidas. Esperem um pouco e tentem de novo.",
+      "previewRateLimited": "Vocês fizeram muitos testes seguidos. Esperem um pouco e tentem de novo."
+    },
+    "qrReader": {
+      "uploadImage": "Enviar a imagem do QR",
+      "uploadHint": "JPG, PNG ou WebP, até 4 MB.",
+      "pasteCode": "Colar o copia e cola",
+      "copyPasteLabel": "Copia e cola do Pix",
+      "readCode": "Ler o código",
+      "reading": "Lendo o QR",
+      "dynamic": "Este QR é de cobrança e não traz a chave Pix. Copiem a chave no app do banco e digitem aqui.",
+      "unreadable": "Não foi possível ler o QR desta imagem. Enviem uma imagem mais nítida ou digitem a chave.",
+      "invalid": "Este código não é um Pix. Copiem o código inteiro no app do banco ou digitem a chave.",
+      "format": "Usem uma imagem JPG, PNG ou WebP.",
+      "tooLarge": "Esta imagem passa de 4 MB. Enviem uma menor ou colem o copia e cola.",
+      "rateLimited": "Muitas tentativas seguidas. Esperem um pouco e tentem de novo."
+    },
+    "qrTest": {
+      "action": "Testar o QR",
+      "title": "Teste o QR no seu banco",
+      "body": "Abram o app do banco, leiam o QR e confiram o nome de quem recebe.",
+      "legend": "Não precisam pagar: é só conferir o nome.",
+      "typedName": "Nome digitado: {{holder}}",
+      "qrAlt": "QR code de teste do Pix, sem valor",
+      "confirm": "Deu certo",
+      "wrongName": "O nome está errado"
+    },
+    "status": {
+      "active": "Ativa",
+      "pending_confirmation": "Aguardando confirmação",
+      "activeFrom": "Vale a partir de {{date}}",
+      "replaced": "Substituída",
+      "canceled": "Cancelada"
+    },
+    "actions": {
+      "changeKey": "Trocar chave",
+      "changeHolder": "Mudar nome ou cidade",
+      "history": "Histórico de trocas",
+      "cancelFirst": "Cancelar cadastro",
+      "cancelChange": "Cancelar troca",
+      "cancelHolder": "Cancelar mudança"
+    },
+    "pending": {
+      "firstTitle": "Confirmar a chave pelo e-mail",
+      "changeTitle": "Confirmar a troca pelo e-mail",
+      "holderTitle": "Confirmar a mudança pelo e-mail",
+      "sent": "Enviamos um link para {{email}}. Ele vale por 30 minutos.",
+      "holderSent": "Enviamos um link para {{email}}. Ele vale por 30 minutos. Até lá, o site mostra o nome e a cidade atuais.",
+      "holderNew": "Novo: {{holder}} · {{city}}",
+      "changeRequestedByOther": "{{name}} pediu a troca. O link para confirmar foi para {{email}}.",
+      "graceWaiting": "Até lá, o site usa a chave atual.",
+      "holderBlockedByChange": "Há uma troca de chave em andamento: o nome e a cidade só mudam junto com ela. Para pedir outra mudança, cancelem a troca."
+    },
+    "changeDialog": {
+      "title": "Trocar chave Pix",
+      "text": "A nova chave passa a valer 48 horas depois da confirmação. Até lá, o site usa a chave atual.",
+      "cancel": "Cancelar",
+      "submit": "Testar o QR"
+    },
+    "holderDialog": {
+      "title": "Mudar o nome ou a cidade",
+      "text": "A chave não muda. A mudança vale quando for confirmada pelo link do e-mail. No app do banco, aparece o nome do cadastro da chave.",
+      "cancel": "Cancelar",
+      "submit": "Continuar"
+    },
+    "cancelDialogs": {
+      "first": {
+        "title": "Cancelar o cadastro da chave?",
+        "text": "O link enviado deixa de valer. Depois, vocês podem cadastrar a chave de novo.",
+        "back": "Voltar",
+        "confirm": "Cancelar cadastro"
+      },
+      "change": {
+        "title": "Cancelar a troca da chave?",
+        "text": "A chave atual continua valendo.",
+        "back": "Voltar",
+        "confirm": "Cancelar troca",
+        "done": "Troca cancelada."
+      },
+      "holder": {
+        "title": "Cancelar a mudança?",
+        "text": "O link enviado deixa de valer. O nome e a cidade atuais continuam.",
+        "back": "Voltar",
+        "confirm": "Cancelar mudança",
+        "done": "Mudança cancelada."
+      }
+    },
+    "afterCancel": {
+      "text": "Se não foi você, saia de todos os aparelhos.",
+      "action": "Sair de todos os aparelhos",
+      "dialogTitle": "Sair de todos os aparelhos?",
+      "dialogText": "Você vai precisar entrar de novo em cada aparelho, inclusive neste.",
+      "dialogCancel": "Cancelar",
+      "dialogConfirm": "Sair de todos"
+    },
+    "reauth": {
+      "first": "Por segurança, entrem de novo para cadastrar a chave.",
+      "change": "Por segurança, entrem de novo para trocar a chave.",
+      "holder": "Por segurança, entrem de novo para mudar o nome ou a cidade.",
+      "cancelFirst": "Por segurança, entrem de novo para cancelar o cadastro.",
+      "cancelChange": "Por segurança, entrem de novo para cancelar a troca.",
+      "cancelHolder": "Por segurança, entrem de novo para cancelar a mudança."
+    },
+    "recentAccessChange": {
+      "first": {
+        "title": "Não dá para cadastrar a chave Pix agora",
+        "text": "Por segurança, a chave Pix só pode ser cadastrada 48 horas depois da troca de um e-mail de acesso ou da entrada ou saída de alguém do casal. Disponível a partir de {{date}}."
+      },
+      "change": {
+        "title": "Não dá para trocar a chave Pix agora",
+        "text": "Por segurança, a chave Pix só pode ser trocada 48 horas depois da troca de um e-mail de acesso ou da entrada ou saída de alguém do casal. Disponível a partir de {{date}}."
+      },
+      "holder": {
+        "title": "Não dá para mudar o nome ou a cidade agora",
+        "text": "Por segurança, o nome e a cidade só podem ser mudados 48 horas depois da troca de um e-mail de acesso ou da entrada ou saída de alguém do casal. Disponível a partir de {{date}}."
+      }
+    },
+    "history": {
+      "title": "Histórico de trocas",
+      "date": "Data",
+      "requestedBy": "Quem pediu",
+      "old": "Chave antiga",
+      "new": "Chave nova",
+      "status": "Situação",
+      "sameKey": "Mesma chave",
+      "holderChange": "Nome ou cidade: {{holder}} · {{city}}",
+      "empty": "Nenhuma troca registrada."
+    }
+  }
+}

@@ -1,0 +1,138 @@
+/*
+ * Presentes e Chave Pix do casal (F7; molde de payout-data.css e guests-page.css):
+ * cartões brancos até 640 px, leitor de QR sem input nativo exposto, QR de teste sobre
+ * fundo branco e histórico responsivo.
+ */
+.kore-gifts {
+  @apply flex flex-col gap-6;
+}
+
+.kore-gifts__tabs {
+  @apply flex flex-col gap-0;
+}
+
+.kore-pix-key {
+  @apply flex flex-col gap-6;
+}
+
+.kore-pix-key__loading {
+  @apply flex justify-center py-10;
+}
+
+.kore-pix-key__notice {
+  @apply max-w-160;
+}
+
+.kore-pix-key__after-cancel-action {
+  @apply mt-3;
+}
+
+.kore-pix-key__card {
+  @apply flex max-w-160 flex-col gap-4 rounded-lg border border-gray-300 bg-white p-6;
+}
+
+.kore-pix-key__section {
+  @apply gap-5;
+}
+
+.kore-pix-key__card-header {
+  @apply flex flex-wrap items-center justify-between gap-3;
+}
+
+.kore-pix-key__title {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-pix-key__value {
+  @apply m-0 type-body-md text-ink;
+}
+
+.kore-pix-key__hint {
+  @apply m-0 type-caption text-gray-700;
+}
+
+.kore-pix-key__form {
+  @apply flex flex-col gap-6;
+}
+
+.kore-pix-key__fields {
+  @apply flex flex-col gap-4;
+}
+
+.kore-pix-key__dialog-form {
+  @apply flex flex-col gap-4;
+}
+
+.kore-pix-key__actions {
+  @apply flex flex-col gap-3 md:flex-row md:items-center;
+}
+
+.kore-pix-key__card-actions {
+  @apply flex flex-wrap items-center gap-3;
+}
+
+.kore-pix-key__row {
+  @apply flex flex-wrap items-start justify-between gap-3;
+}
+
+.kore-pix-key__row-text {
+  @apply flex min-w-0 flex-col gap-1 break-words;
+}
+
+.kore-pix-key__pending-group {
+  @apply flex flex-col gap-2 border-t border-gray-300 pt-4;
+}
+
+.kore-pix-key__history-link {
+  @apply inline-flex min-h-11 items-center type-label text-primary underline underline-offset-2;
+}
+
+.kore-pix-key__history-holder {
+  @apply flex flex-col gap-0.5;
+}
+
+.kore-pix-key__back {
+  @apply self-start;
+}
+
+/* Leitor de QR (RN03) */
+.kore-pix-key__qr-reader {
+  @apply flex flex-col gap-3 rounded-md border border-gray-300 bg-paper p-4;
+}
+
+.kore-pix-key__qr-buttons {
+  @apply flex flex-wrap items-center gap-3;
+}
+
+.kore-pix-key__icon-button {
+  @apply gap-2;
+}
+
+.kore-pix-key__file-input {
+  @apply sr-only;
+}
+
+.kore-pix-key__paste-box {
+  @apply flex flex-col items-start gap-3;
+}
+
+.kore-pix-key__qr-reading {
+  @apply flex items-center py-2;
+}
+
+/* Teste o QR no seu banco (RN04): QR sempre em fundo claro com margem confortável. */
+.kore-pix-key__test {
+  @apply items-start;
+}
+
+.kore-pix-key__qr-frame {
+  @apply self-center rounded-lg border border-gray-300 bg-white p-4;
+}
+
+.kore-pix-key__qr-image {
+  @apply block size-56;
+}
+
+.kore-pix-key__typed-name {
+  @apply m-0 type-label-lg text-ink;
+}

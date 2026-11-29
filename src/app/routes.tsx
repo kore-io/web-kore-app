@@ -16,6 +16,9 @@ import { PlannerSignUpPage } from '../features/planner/pages/planner-sign-up-pag
 import { ReferralLinkPage } from '../features/planner/referral/referral-link-page';
 import { TemplatesPage } from '../features/planner/templates/templates-page';
 import { CollaboratorsPage } from '../features/collaborators/pages/collaborators-page';
+import { CouplePixKeyHistoryPage } from '../features/gifts/pix-key/couple-pix-key-history-page';
+import { CouplePixKeyPage } from '../features/gifts/pix-key/couple-pix-key-page';
+import { PresentesLayout } from '../features/gifts/presentes-layout';
 import { EndDatePage } from '../features/billing/end-date/end-date-page';
 import { PaymentsPage } from '../features/billing/payments/payments-page';
 import { PixPage } from '../features/billing/pix/pix-page';
@@ -99,6 +102,20 @@ function areaRoutes({ prefix }: { prefix: 'couple' | 'planner' }): RouteObject[]
       ),
     },
     { id: 'songs', path: 'musicas', element: <SongsPage /> },
+    // Presentes (F7; decisões 381(11) e 396(4)): no W1 abre Chave Pix; no W3 o índice passa à Lista.
+    {
+      path: 'presentes',
+      element: <PresentesLayout />,
+      children: [
+        { id: 'gifts', index: true, element: <Navigate to="chave-pix" replace /> },
+        { id: 'gifts-pix-key', path: 'chave-pix', element: <CouplePixKeyPage /> },
+      ],
+    },
+    {
+      id: 'gifts-pix-key-history',
+      path: 'presentes/chave-pix/historico',
+      element: <CouplePixKeyHistoryPage />,
+    },
     // Cobrança e publicação (E6): Pagamentos, com o item da Sidebar (decisão 322); o Publicar
     // o site entra também pelo Editor, pelo Dashboard e por Envios (E5).
     { id: 'billing', path: 'cobranca', element: <PaymentsPage /> },
