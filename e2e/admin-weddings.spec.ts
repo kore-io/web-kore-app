@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import {
   connectBackoffice,
+  createPlanner,
   createUser,
   createWedding,
   unique,
@@ -10,8 +11,8 @@ import {
 import { createStaff, signInStaff, type StaffRole } from './support/staff';
 
 /*
- * Casamentos no Backoffice (E25 da F3; Backoffice - acesso RN05), contra a API de verdade:
- * os filtros, o Bloquear e o Desbloquear com o motivo, para o Admin e o suporte. Cada teste
+ * Casamentos no Backoffice (E25 da F3; Backoffice - acesso RN05; decisão 388), contra a API
+ * de verdade: os filtros, o Bloquear e o Desbloquear com o motivo, para o Admin e o suporte. Cada teste
  * cria o seu casamento numa data própria, e o filtro de data o separa dos outros.
  */
 
@@ -34,7 +35,7 @@ test.afterAll(async () => {
   await db.end();
 });
 
-async function newWedding() {
+async function newWedding({ referrerId }: { referrerId?: string } = {}) {
   const couple = await createUser({ db, email: `e2e-${unique()}@exemplo.com`, name: 'Ana' });
   // A lista mostra só o primeiro nome de cada pessoa.
   const name = `Noivo${unique()}`;
@@ -50,6 +51,7 @@ async function newWedding() {
     status: 'published',
     createdByUserId: couple,
     owners: [couple, null],
+    ...(referrerId && { referrerId, referralSource: 'referral_link' as const }),
   });
   const [year, month, date] = day.split('-');
   return { weddingId, couple: `Ana & ${name}`, day, shown: `${date}/${month}/${year}` };
@@ -184,6 +186,41 @@ test('na tabela, cada selo de status cabe na sua coluna', async ({ page }) => {
       .toEqual({ over: 0, scroll: 0 });
   }
 });
+
+for (const role of ['admin', 'support'] as const) {
+  test(`${role}: filtra pelo indicador, achado pelo nome sem acento (388)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const suffix = unique();
+    const name = `Júlia ${suffix}`;
+    const email = `e2e-${suffix}@exemplo.com`;
+    const userId = await createUser({ db, email, name });
+    const referrerId = await createPlanner({ db, userId, creditName: `Assessoria ${suffix}` });
+    const wedding = await newWedding({ referrerId });
+
+    await openWeddings({ page, role });
+    await expect(page.getByText(/^Mostrando 1 a 25 de /)).toBeVisible();
+    const field = page.getByRole('combobox', { name: 'Indicador' });
+    // Sem o acento e em maiúsculas, a API acha.
+    await field.fill(`JULIA ${suffix}`);
+    const option = page.getByRole('option', { name: new RegExp(name) });
+    await expect(option).toContainText(email);
+    await field.press('ArrowDown');
+    await field.press('Enter');
+    await expect(field).toHaveValue(name);
+    await expect(page).toHaveURL(new RegExp(`referrerId=${referrerId}`));
+    await expect(page.getByText('1 casamento', { exact: true })).toBeVisible();
+    const table = page.getByRole('table', { name: 'Casamentos' });
+    await expect(table.getByRole('row').filter({ hasText: wedding.couple })).toContainText(
+      'Cerimonialista',
+    );
+    // Recarregar mantém o filtro e o nome.
+    await page.reload();
+    await expect(field).toHaveValue(name);
+    await field.fill('');
+    await expect(page).not.toHaveURL(/referrerId/);
+    await expect(page.getByText(/^Mostrando 1 a 25 de /)).toBeVisible();
+  });
+}
 
 test('as páginas e o Ver detalhes', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
