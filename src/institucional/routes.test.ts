@@ -21,7 +21,7 @@ describe('rotas do Site Institucional (decisão 372)', () => {
     }
   });
 
-  it('pré-renderiza a raiz no I1', () => {
-    expect(PRERENDER_ROUTES).toContain('/');
+  it('pré-renderiza todas as rotas ativas na lista completa (sugestão 1 do Crivo no I2)', () => {
+    expect(PRERENDER_ROUTES).toEqual(['/', '/como-funciona', '/precos', '/comparar', '/faq']);
   });
 });

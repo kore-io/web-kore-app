@@ -127,20 +127,21 @@ describe('Site Institucional: moldura, Início, Como funciona e FAQ (decisões 3
   it('abre e fecha o menu drawer sem injetar <style>, aplica inert no fundo e fecha ao passar de 1024 px', async () => {
     const listeners: Array<(event: MediaQueryListEvent) => void> = [];
     const originalMatchMedia = window.matchMedia;
+    const matchMediaMock = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+        listeners.push(listener);
+      },
+      removeEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+        const index = listeners.indexOf(listener);
+        if (index >= 0) listeners.splice(index, 1);
+      },
+    }));
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
       configurable: true,
-      value: vi.fn().mockImplementation((query: string) => ({
-        matches: false,
-        media: query,
-        addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
-          listeners.push(listener);
-        },
-        removeEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
-          const index = listeners.indexOf(listener);
-          if (index >= 0) listeners.splice(index, 1);
-        },
-      })),
+      value: matchMediaMock,
     });
 
     try {
@@ -178,6 +179,7 @@ describe('Site Institucional: moldura, Início, Como funciona e FAQ (decisões 3
       // Alargar para >= 1024 px com o drawer aberto fecha o drawer e destrava a rolagem.
       await user.click(trigger);
       expect(screen.getByRole('dialog', { name: 'Menu principal' })).toBeInTheDocument();
+      expect(matchMediaMock).toHaveBeenCalledWith('(min-width: 1024px)');
       act(() => {
         for (const listener of [...listeners]) {
           listener({ matches: true, media: '(min-width: 1024px)' } as MediaQueryListEvent);

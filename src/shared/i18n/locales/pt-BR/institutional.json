@@ -136,5 +136,92 @@
       "description": "Montar é grátis; vocês só pagam quando publicarem.",
       "cta": "Criar nosso site"
     }
+  },
+  "pricing": {
+    "title": "Preços",
+    "subtitle": "Montar é grátis; vocês só pagam quando publicarem.",
+    "plan": {
+      "label": "Plano único",
+      "headline": "{{activation}} + {{monthly}} por mês",
+      "examples": "Quanto fica: 6 meses {{m6}} · 9 meses {{m9}} · 12 meses {{m12}}",
+      "capLine": "Preço máximo de {{cap}}, a partir de {{capMonths}} meses. No Pix, {{pixDiscount}}% de desconto.",
+      "installments": "Pix à vista, com {{pixDiscount}}% de desconto, ou cartão em até {{maxInstallments}}x. Até {{interestFreeUpTo}}x, sem juros. De {{interestFrom}}x a {{maxInstallments}}x, vocês veem os juros antes de pagar.",
+      "includedTitle": "Incluso:",
+      "items": {
+        "site": "Site do casamento, com as cores e as fontes que vocês escolherem",
+        "guests": "Lista de convidados, com confirmação por pessoa",
+        "whatsapp": "Convites, save the date e lembretes pelo WhatsApp de vocês",
+        "dashboard": "Dashboard com as respostas e a contagem para o buffet",
+        "gifts": "Lista de presentes por Pix, sem taxa do Kore",
+        "eventDay": "Dia do evento",
+        "access": "Acesso para as duas pessoas do casal e para quem faz o cerimonial"
+      },
+      "cta": "Criar nosso site",
+      "refund": "Vocês podem desistir em até 7 dias depois de pagar e recebem tudo de volta, inclusive os juros do cartão."
+    }
+  },
+  "comparator": {
+    "title": "Quanto custa cada opção?",
+    "subtitle": "Calculem o valor de vocês e comparem com outro site de casamento.",
+    "comparePageSubtitle": "Vocês pagam a ativação e {{monthly}} por mês no ar, uma vez só, quando publicam.",
+    "seePricingLink": "Preços",
+    "emptyValue": "—",
+    "kore": {
+      "title": "No Kore",
+      "defaultBadge": "Exemplo de 12 meses no ar",
+      "formulaUncapped": "{{activation}} de ativação + {{monthsLabel}} × {{monthly}} = {{table}}, pagos uma vez só, ao publicar. No Pix, {{pix}}.",
+      "formulaCapped": "{{activation}} de ativação + {{monthsLabel}} × {{monthly}} = {{table}}. Com o preço máximo, vocês pagam {{total}}, uma vez só, ao publicar. No Pix, {{pix}}.",
+      "formulaReferralUncapped": "{{activation}} de ativação + {{monthsLabel}} × {{monthly}} = {{table}}. Com o link de indicação, vocês pagam {{total}}, uma vez só, ao publicar. No Pix, {{pix}}.",
+      "formulaReferralCapped": "{{activation}} de ativação + {{monthsLabel}} × {{monthly}} = {{table}}. Com o preço máximo e o link de indicação, vocês pagam {{total}}, uma vez só, ao publicar. No Pix, {{pix}}.",
+      "monthSingular": "1 mês",
+      "monthPlural": "{{count}} meses",
+      "referenceLegend": "Valores de referência. O valor final aparece antes de pagar.",
+      "eventDateLabel": "Data do casamento",
+      "optionalTag": "(opcional)",
+      "endDateLabel": "Até quando o site fica no ar",
+      "endDateHint": "De {{min}} até {{max}}.",
+      "eventTooOldError": "Esta data tem mais de {{maxMonths}} meses. Confiram a data do casamento.",
+      "endOutOfRangeError": "Escolham uma data de {{min}} até {{max}}.",
+      "referralLabel": "Vocês têm link de indicação de quem faz o cerimonial?",
+      "referralHint": "Com link de indicação, a ativação sai por {{referralActivation}}."
+    },
+    "other": {
+      "title": "Em outro site",
+      "giftsLabel": "Quanto esperam receber em presentes em dinheiro",
+      "giftsHint": "Cotas e Pix; presente físico não entra",
+      "giftsError": "Informem um valor em reais, como 20.000.",
+      "feeRateLabel": "Taxa do outro site (%)",
+      "feeRateHint": "Confiram no site que vocês estão avaliando",
+      "feeRateError": "Informem uma taxa de 0 a 100, como 4 ou 3,89.",
+      "feePayerLegend": "Quem paga essa taxa lá",
+      "feePayerCouple": "O casal",
+      "feePayerGuests": "Os convidados",
+      "paidPlanLabel": "Plano pago no outro site",
+      "paidPlanHint": "Valor em reais, somado ao custo de lá",
+      "paidPlanError": "Informem um valor em reais, como 100.",
+      "breakdownCouple": "{{rate}} sobre {{gifts}} = {{fee}}.",
+      "breakdownCoupleWithPlan": "{{fee}} de taxa ({{rate}} sobre {{gifts}}) + {{plan}} do plano pago = {{total}}.",
+      "breakdownGuests": "Taxa paga pelos convidados ({{rate}} sobre {{gifts}}): {{fee}}.",
+      "breakdownGuestsWithPlan": "Para vocês: {{plan}} do plano pago. Taxa paga pelos convidados ({{rate}} sobre {{gifts}}): {{fee}}."
+    },
+    "verdict": {
+      "incomplete": "Preencham quanto esperam receber em presentes e a taxa do outro site.",
+      "koreCheaper": "Com esses números, vocês economizam {{diff}} no Kore.",
+      "tie": "Os dois custam praticamente o mesmo para vocês.",
+      "otherCheaper": "Com esses números, a outra opção sai {{diff}} mais barata para vocês.",
+      "otherCheaperGuests": "Com esses números, a outra opção sai {{diff}} mais barata para vocês. Seus convidados pagariam {{guestsFee}} a mais para dar os mesmos presentes, ou dariam presentes menores.",
+      "preferKoreAnyway": "Se preferirem o Kore mesmo assim: a confirmação é por pessoa, o convite sai pelo WhatsApp de vocês e o Pix vai direto para vocês, sem taxa do Kore.",
+      "pixNote": "O Pix tem {{pixDiscount}}% de desconto.",
+      "breakEvenAmount": "O Kore passa a valer a pena a partir de {{amount}} em presentes.",
+      "breakEvenKoreAlways": "Com esse plano, o Kore sai sempre mais barato para vocês, seja qual for o valor dos presentes.",
+      "breakEvenOtherZeroNoPlan": "Com taxa de 0% e sem plano pago, a outra opção sai sempre mais barata para vocês, seja qual for o valor dos presentes.",
+      "breakEvenOtherZeroWithPlan": "Com taxa de 0% e esse plano pago, a outra opção sai sempre mais barata para vocês, seja qual for o valor dos presentes."
+    },
+    "howWeCalculate": {
+      "title": "Como calculamos",
+      "koreLine": "No Kore: {{activation}} de ativação + {{monthly}} por mês no ar, no máximo {{cap}}. O mês incompleto conta como mês inteiro. Com o link de indicação, a ativação sai por {{referralActivation}}, e o desconto vale também no preço máximo. O Pix tem {{pixDiscount}}% de desconto.",
+      "otherLine": "Em outro site: taxa informada × presentes em dinheiro + plano pago (se houver). Quando os convidados pagam a taxa, ela não entra no custo de vocês.",
+      "privacyLine": "A conta roda só no navegador. Nada do que vocês digitam é guardado ou enviado."
+    }
   }
 }

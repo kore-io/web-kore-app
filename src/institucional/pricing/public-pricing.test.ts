@@ -107,5 +107,17 @@ describe('preço público do Site Institucional (RN01, RN07 e decisão 377)', ()
       totalCents: 49700,
       pixCents: 48209,
     });
+
+    // Sugestão 2 do Crivo no I2: meio centavo exato no desconto do Pix arredonda para cima
+    // (50 * 3 / 100 = 1,50 → desconto de 2 centavos; 49 * 3 / 100 = 1,47 → 1 centavo).
+    const halfCentUp = twelveMonthsExample({
+      pricing: { ...DEFAULT_PUBLIC_PRICING, capCents: 50, pixDiscountPercent: 3 },
+    });
+    expect(halfCentUp.pixCents).toBe(48);
+
+    const belowHalfCent = twelveMonthsExample({
+      pricing: { ...DEFAULT_PUBLIC_PRICING, capCents: 49, pixDiscountPercent: 3 },
+    });
+    expect(belowHalfCent.pixCents).toBe(48);
   });
 });
