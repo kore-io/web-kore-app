@@ -6,6 +6,7 @@ import { ComparePage } from './pages/compare-page';
 import { FaqPage } from './pages/faq-page';
 import { HomePage } from './pages/home-page';
 import { HowItWorksPage } from './pages/how-it-works-page';
+import { NotFoundPage } from './pages/not-found-page';
 import { PlannersPage } from './pages/planners-page';
 import { PricingPage } from './pages/pricing-page';
 import {
@@ -88,8 +89,10 @@ function renderRoutePage({
     case 'faq':
       return <FaqPage env={env} pricing={pricing} />;
     case 'home':
-    default:
       return <HomePage env={env} pricing={pricing} />;
+    case 'notFound':
+    default:
+      return <NotFoundPage />;
   }
 }
 
@@ -111,9 +114,10 @@ export function InstitutionalApp({
   const resolvedSearch = search ?? (typeof window !== 'undefined' ? window.location.search : '');
   const referralFallback = isReferralPath({ pathname: resolvedPath });
   const route = parseInstitutionalRoute({ pathname: resolvedPath });
+  const skipPricingFetch = referralFallback || route === 'notFound';
   const { pricing } = usePublicPricing({
     env,
-    initialPricing: referralFallback ? DEFAULT_PUBLIC_PRICING : initialPricing,
+    initialPricing: skipPricingFetch ? DEFAULT_PUBLIC_PRICING : initialPricing,
     ...(fetchImpl ? { fetchImpl } : {}),
   });
 

@@ -25,7 +25,9 @@ export function renderInstitutionalPage({
   const route = parseInstitutionalRoute({ pathname });
   const appHtml = renderToString(<InstitutionalApp pathname={pathname} />);
   const meta = pageMeta({ route });
-  return applyPrerenderHtml({ template, appHtml, meta, indexable });
+  // A página 404 nunca é indexável nem emite canonical/og:url (decisão 393).
+  const effectiveIndexable = route === 'notFound' ? false : indexable;
+  return applyPrerenderHtml({ template, appHtml, meta, indexable: effectiveIndexable });
 }
 
 export { buildHeadersFile, buildRobotsTxt, buildSitemapXml, isProductionBuild };

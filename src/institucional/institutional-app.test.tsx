@@ -361,4 +361,34 @@ describe('Site Institucional: moldura, Início, Como funciona e FAQ (decisões 3
       ),
     ).toBe(true);
   });
+
+  it('renderiza a página 404 da Pena (393) para endereço desconhecido sem chamar /v1/pricing e acessível', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    const { container } = render(
+      <InstitutionalApp
+        pathname="/nao-existe"
+        env={{ ...baseEnv, VITE_API_URL: 'http://localhost:3000' }}
+        fetchImpl={fetchMock}
+      />,
+    );
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Não encontramos esta página' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'O endereço pode estar incompleto ou com um erro de digitação. Se procuram o site de um casal, peçam o link ao casal.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ir para o Início' })).toHaveAttribute('href', '/');
+
+    // Nenhum item do cabeçalho fica marcado como página atual no 404.
+    const banner = screen.getByRole('banner');
+    for (const link of within(banner).getAllByRole('link')) {
+      expect(link).not.toHaveAttribute('aria-current', 'page');
+    }
+
+    await expectNoA11yViolations({ container });
+  });
 });
