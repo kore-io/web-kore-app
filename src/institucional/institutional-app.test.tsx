@@ -334,18 +334,21 @@ describe('Site Institucional: moldura, Início, Como funciona e FAQ (decisões 3
     );
   });
 
-  it('redireciona no cliente em /i/{código} como fallback quando o servidor não devolveu 302', () => {
+  it('redireciona no cliente em /i/{código} como fallback sem disparar GET /v1/pricing', () => {
     const onRedirect = vi.fn();
+    const fetchMock = vi.fn<typeof fetch>();
     render(
       <InstitutionalApp
         pathname="/i/Juliana-Prado"
         search="?utm_source=whatsapp&evil=1"
-        env={baseEnv}
-        initialPricing={DEFAULT_PUBLIC_PRICING}
+        env={{ ...baseEnv, VITE_API_URL: 'http://localhost:3000' }}
+        fetchImpl={fetchMock}
         onRedirect={onRedirect}
       />,
     );
 
+    // Sugestão 2 do Crivo no I5: o fallback de /i/{código} não pede o GET /v1/pricing.
+    expect(fetchMock).not.toHaveBeenCalled();
     expect(onRedirect).toHaveBeenCalledWith(
       'http://localhost:5173/cadastro?indicacao=juliana-prado&utm_source=whatsapp',
     );
