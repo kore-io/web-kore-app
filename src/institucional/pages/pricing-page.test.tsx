@@ -72,7 +72,7 @@ describe('Site Institucional: /precos e /comparar (RN01 a RN03, RN07, RN08; deci
     const feeInput = screen.getByLabelText('Taxa do outro site (%)');
     expect(feeInput).toHaveValue('');
     expect(feeInput).not.toHaveAttribute('placeholder');
-    expect(screen.getByText('Confira no site que vocês estão avaliando')).toBeInTheDocument();
+    expect(screen.getByText('Confiram no site que vocês estão avaliando')).toBeInTheDocument();
 
     expect(
       screen.getByText('Preencham quanto esperam receber em presentes e a taxa do outro site.'),
@@ -93,7 +93,7 @@ describe('Site Institucional: /precos e /comparar (RN01 a RN03, RN07, RN08; deci
     );
 
     const referralCheckbox = screen.getByRole('checkbox', {
-      name: 'Tem link de indicação de um cerimonialista?',
+      name: 'Vocês têm link de indicação de quem faz o cerimonial?',
     });
     const eventInput = screen.getByLabelText(/Data do casamento/);
     const endInput = screen.getByLabelText('Até quando o site fica no ar');

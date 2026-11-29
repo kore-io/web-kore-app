@@ -182,7 +182,7 @@
       "endDateHint": "De {{min}} até {{max}}.",
       "eventTooOldError": "Esta data tem mais de {{maxMonths}} meses. Confiram a data do casamento.",
       "endOutOfRangeError": "Escolham uma data de {{min}} até {{max}}.",
-      "referralLabel": "Tem link de indicação de um cerimonialista?",
+      "referralLabel": "Vocês têm link de indicação de quem faz o cerimonial?",
       "referralHint": "Com link de indicação, a ativação sai por {{referralActivation}}."
     },
     "other": {
@@ -191,7 +191,7 @@
       "giftsHint": "Cotas e Pix; presente físico não entra",
       "giftsError": "Informem um valor em reais, como 20.000.",
       "feeRateLabel": "Taxa do outro site (%)",
-      "feeRateHint": "Confira no site que vocês estão avaliando",
+      "feeRateHint": "Confiram no site que vocês estão avaliando",
       "feeRateError": "Informem uma taxa de 0 a 100, como 4 ou 3,89.",
       "feePayerLegend": "Quem paga essa taxa lá",
       "feePayerCouple": "O casal",
