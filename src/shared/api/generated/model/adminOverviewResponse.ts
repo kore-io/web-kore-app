@@ -10,7 +10,10 @@ import type { OverviewRevenueResponse } from './overviewRevenueResponse';
 
 export interface AdminOverviewResponse {
   month: string;
-  /** @nullable */
+  /**
+   * Dos casamentos criados no mês corrente, os que já publicaram (0 a 100).
+   * @nullable
+   */
   activationPercent: number | null;
   /** @nullable */
   rsvpAveragePercent: number | null;

@@ -36,17 +36,27 @@ export function monthAxis(month: string): string {
 }
 
 /**
- * A ativação de um mês, publicados ÷ criados, com uma casa como a API; nula sem casamento
- * criado no mês.
+ * A ativação de um mês (decisão 374(1)): dos casamentos criados nele, quantos já publicaram,
+ * com uma casa como a API; nula sem casamento criado no mês.
  */
 export function activationPercent({
   created,
-  published,
+  activated,
 }: {
   created: number;
-  published: number;
+  activated: number;
 }): number | null {
-  return created > 0 ? Math.round((published / created) * 1000) / 10 : null;
+  return created > 0 ? Math.round((activated / created) * 1000) / 10 : null;
+}
+
+/**
+ * O mês corrente e o anterior seguem "em andamento" na Ativação (decisão 374(1)): quem foi
+ * criado neles ainda pode publicar.
+ */
+export function isInProgress({ month, current }: { month: string; current: string }): boolean {
+  const previous = middleOf(current);
+  previous.setUTCMonth(previous.getUTCMonth() - 1);
+  return month === current || month === previous.toISOString().slice(0, 7);
 }
 
 /** O percentual inteiro, com o x,5 para cima ("63%"); sem dado, "—". */

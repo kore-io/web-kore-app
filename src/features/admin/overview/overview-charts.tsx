@@ -10,6 +10,7 @@ import {
   activationPercent,
   formatCount,
   formatPercent,
+  isInProgress,
   monthAxis,
   monthName,
   monthWithYear,
@@ -99,6 +100,11 @@ function period(points: MonthPointResponse[]) {
   };
 }
 
+/** Os valores de uma série, pelo mês. */
+function byMonth(points: MonthPointResponse[]) {
+  return new Map(points.map((point) => [point.month, point.value]));
+}
+
 /** Os criados e os publicados de cada mês, juntos pelo mês. */
 function joined({
   created,
@@ -107,19 +113,12 @@ function joined({
   created: MonthPointResponse[];
   published: MonthPointResponse[];
 }) {
-  const publishedBy = new Map(published.map((point) => [point.month, point.value]));
+  const publishedBy = byMonth(published);
   return created.map((point) => ({
     month: point.month,
     created: point.value,
     published: publishedBy.get(point.month) ?? 0,
   }));
-}
-
-export interface MonthlyChartsProps {
-  /** O mês corrente ("2026-09"). */
-  current: string;
-  created: MonthPointResponse[];
-  published: MonthPointResponse[];
 }
 
 export function WeddingsChart({
@@ -128,7 +127,14 @@ export function WeddingsChart({
   published,
   createdNow,
   publishedNow,
-}: MonthlyChartsProps & { createdNow: number; publishedNow: number }) {
+}: {
+  /** O mês corrente ("2026-09"). */
+  current: string;
+  created: MonthPointResponse[];
+  published: MonthPointResponse[];
+  createdNow: number;
+  publishedNow: number;
+}) {
   const { t } = useTranslation('admin');
   const months = joined({ created, published });
   const label = t('overview.charts.weddings.label', period(created));
@@ -191,14 +197,32 @@ export function WeddingsChart({
 export function ActivationChart({
   current,
   created,
-  published,
+  activated,
   percentNow,
-}: MonthlyChartsProps & { percentNow: number | null }) {
+}: {
+  current: string;
+  created: MonthPointResponse[];
+  /** Dos criados em cada mês, quantos já publicaram. */
+  activated: MonthPointResponse[];
+  percentNow: number | null;
+}) {
   const { t } = useTranslation('admin');
-  const months = joined({ created, published }).map((item) => ({
-    month: item.month,
-    percent: activationPercent(item),
-  }));
+  const activatedBy = byMonth(activated);
+  const months = created.map((point) => {
+    const percent = activationPercent({
+      created: point.value,
+      activated: activatedBy.get(point.month) ?? 0,
+    });
+    const inProgress = isInProgress({ month: point.month, current });
+    const text = formatPercent(percent);
+    return {
+      month: point.month,
+      percent,
+      inProgress,
+      // A marca vai junto do valor, na dica e na tabela do leitor de tela.
+      text: inProgress ? t('overview.charts.activation.inProgressValue', { value: text }) : text,
+    };
+  });
   const label = t('overview.charts.activation.label', period(created));
 
   return (
@@ -225,11 +249,21 @@ export function ActivationChart({
           axis: monthAxis(item.month),
           tip: t('overview.charts.tip', {
             month: monthName({ month: item.month, current }),
-            value: formatPercent(item.percent),
+            value: item.text,
           }),
           values: [item.percent],
+          inProgress: item.inProgress,
         }))}
       />
+      <ul className="kore-admin-chart__legend">
+        <li className="kore-admin-chart__key">
+          <span
+            className="kore-admin-chart__swatch kore-admin-chart__swatch--progress"
+            aria-hidden
+          />
+          {t('overview.charts.activation.inProgress')}
+        </li>
+      </ul>
       <p className="kore-admin-chart__note">{t('overview.charts.activation.legend')}</p>
       <ChartTable
         label={label}
@@ -237,7 +271,7 @@ export function ActivationChart({
         rows={months.map((item) => ({
           month: item.month,
           name: monthName({ month: item.month, current }),
-          values: [formatPercent(item.percent)],
+          values: [item.text],
         }))}
       />
     </ChartCard>

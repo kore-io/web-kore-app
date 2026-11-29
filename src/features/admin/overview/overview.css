@@ -88,6 +88,11 @@
   @apply fill-primary-dark;
 }
 
+/* O mês em andamento (374(1)): claro por dentro, com o contorno em 3:1 sobre o branco. */
+.kore-admin-chart__bar--progress {
+  @apply fill-primary-tint stroke-primary-dark;
+}
+
 .kore-admin-chart__baseline {
   @apply stroke-gray-300;
 }
@@ -115,6 +120,10 @@
 
 .kore-admin-chart__swatch--main {
   @apply bg-primary-dark;
+}
+
+.kore-admin-chart__swatch--progress {
+  @apply border border-primary-dark bg-primary-tint;
 }
 
 .kore-admin-chart__note {

@@ -89,7 +89,7 @@ describe('a Visão geral do Backoffice (RN04)', () => {
     await waitFor(() => expect(document.title).toBe('Visão geral · Backoffice do Kore'));
     expect(cards(container)).toEqual([
       ['Casamentos criados no mês', '31', '19 publicados'],
-      ['Ativação', '61%', 'publicados no mês ÷ criados no mês'],
+      ['Ativação', '61%', 'Dos casamentos criados no mês, quantos já publicaram'],
       [
         'Receita do mês',
         'R$ 6.760,60',
@@ -155,14 +155,18 @@ describe('a Visão geral do Backoffice (RN04)', () => {
     ]);
   });
 
-  it('a ativação calculada por mês, de 0 a 100%, e a receita em reais', async () => {
+  it('a ativação de cada mês é a dos criados nele, de 0 a 100%, e a receita em reais', async () => {
     api();
     await open();
     expect(screen.getByText('Em setembro, a ativação foi de 61%.')).toBeInTheDocument();
-    expect(screen.getByText('Publicados no mês ÷ criados no mês')).toBeInTheDocument();
-    expect(tips(ACTIVATION)).toContain('setembro: 61%');
+    // A mesma frase no cartão e no gráfico.
+    expect(
+      screen.getAllByText('Dos casamentos criados no mês, quantos já publicaram'),
+    ).toHaveLength(2);
+    expect(tips(ACTIVATION)).toContain('setembro: 61% · em andamento');
     expect(tips(ACTIVATION)).toContain('janeiro: —');
-    expect(rows(ACTIVATION)[1]).toEqual(['outubro de 2025', '54%']);
+    // 16 dos 26 criados em outubro já publicaram (publicados no mês, 14, daria 54%).
+    expect(rows(ACTIVATION)[1]).toEqual(['outubro de 2025', '62%']);
     // A barra é a fração de 100%: 19 de 31 dá 61,3% dos 136 px.
     const bars = chart(ACTIVATION).querySelectorAll('.kore-admin-chart__bar');
     expect(Number(bars[bars.length - 1]?.getAttribute('height'))).toBeCloseTo(136 * 0.613, 1);
@@ -177,6 +181,69 @@ describe('a Visão geral do Backoffice (RN04)', () => {
     expect(rows(REVENUE)[0]).toEqual(['Mês', 'Receita']);
   });
 
+  it('a Ativação marca "em andamento" o mês corrente e o anterior (374(1))', async () => {
+    api();
+    await open();
+    expect(screen.getByText('em andamento')).toBeInTheDocument();
+    expect(tips(ACTIVATION).filter((tip) => tip?.includes('em andamento'))).toEqual([
+      'agosto: 52% · em andamento',
+      'setembro: 61% · em andamento',
+    ]);
+    expect(tips(ACTIVATION)).toContain('julho: 62%');
+    expect(rows(ACTIVATION).slice(-3)).toEqual([
+      ['julho', '62%'],
+      ['agosto', '52% · em andamento'],
+      ['setembro', '61% · em andamento'],
+    ]);
+    const bars = [...chart(ACTIVATION).querySelectorAll('.kore-admin-chart__bar')];
+    const marked = bars.map((bar) => bar.classList.contains('kore-admin-chart__bar--progress'));
+    expect(marked).toEqual([...Array<boolean>(bars.length - 2).fill(false), true, true]);
+    // Só a Ativação tem a marca.
+    for (const name of [WEDDINGS, REVENUE]) {
+      expect(chart(name).querySelector('.kore-admin-chart__bar--progress')).toBeNull();
+      expect(tips(name).join()).not.toContain('em andamento');
+    }
+  });
+
+  it('em janeiro, o mês anterior em andamento é o dezembro do ano passado', async () => {
+    const shifted = (points: AdminOverviewResponse['charts']['created']) => {
+      const months = [
+        '2026-02',
+        '2026-03',
+        '2026-04',
+        '2026-05',
+        '2026-06',
+        '2026-07',
+        '2026-08',
+        '2026-09',
+        '2026-10',
+        '2026-11',
+        '2026-12',
+        '2027-01',
+      ];
+      return points.map((point, index) => ({ ...point, month: months[index] ?? '' }));
+    };
+    const { created, published, activated } = adminOverview.charts;
+    api({
+      overview: () =>
+        Response.json({
+          ...adminOverview,
+          month: '2027-01',
+          charts: {
+            created: shifted(created),
+            published: shifted(published),
+            activated: shifted(activated),
+          },
+        }),
+    });
+    await open();
+    expect(
+      tips(ACTIVATION)
+        .filter((tip) => tip?.includes('em andamento'))
+        .map((tip) => tip?.split(':')[0]),
+    ).toEqual(['dezembro de 2026', 'janeiro']);
+  });
+
   it('sem dado: o vazio em cada gráfico, o "—" e o singular', async () => {
     const zeros = adminOverview.charts.created.map(({ month }) => ({ month, value: 0 }));
     const empty: AdminOverviewResponse = {
@@ -186,7 +253,7 @@ describe('a Visão geral do Backoffice (RN04)', () => {
       activationPercent: null,
       rsvpAveragePercent: null,
       plannersNew: 1,
-      charts: { created: zeros, published: zeros, revenueCents: zeros },
+      charts: { created: zeros, published: zeros, activated: zeros, revenueCents: zeros },
     };
     api({ overview: () => Response.json(empty) });
     const { container } = await open();
@@ -196,7 +263,7 @@ describe('a Visão geral do Backoffice (RN04)', () => {
     expect(cards(container)).toEqual(
       expect.arrayContaining([
         ['Casamentos criados no mês', '0', '0 publicados'],
-        ['Ativação', '—', 'publicados no mês ÷ criados no mês'],
+        ['Ativação', '—', 'Dos casamentos criados no mês, quantos já publicaram'],
         ['Taxa de resposta média', '—', 'média dos casamentos publicados'],
         ['Cerimonialistas ativos', '14', '1 novo no mês'],
       ]),

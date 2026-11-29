@@ -34,6 +34,7 @@ test.afterAll(async () => {
 
 interface Overview {
   weddingsCreated: number;
+  activationPercent: number | null;
   plannersActive: number;
   revenue?: { publicationsCents: number; extensionsCents: number };
   payoutsRequested?: { count: number };
@@ -74,6 +75,19 @@ test('o Admin vê os números do mês, o dinheiro e os 3 gráficos (RN04)', asyn
   await expect(
     page.getByRole('img', { name: /^Gráfico de barras: casamentos criados e publicados/ }),
   ).toBeVisible();
+
+  // A coorte (374(1)): o mês corrente do gráfico dá o mesmo percentual do cartão, e a marca.
+  await expect(page.getByText('Dos casamentos criados no mês, quantos já publicaram')).toHaveCount(
+    2,
+  );
+  await expect(page.getByText('em andamento', { exact: true })).toBeVisible();
+  expect(body.activationPercent).not.toBeNull();
+  await expect(
+    page
+      .getByRole('table', { name: /ativação por mês/ })
+      .getByRole('row')
+      .last(),
+  ).toContainText(`${Math.round(body.activationPercent ?? 0)}% · em andamento`);
 });
 
 test('o suporte não recebe o dinheiro, e as telas só do admin dizem isso (RN02)', async ({

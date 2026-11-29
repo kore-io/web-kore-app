@@ -45,7 +45,7 @@
       },
       "activation": {
         "label": "Ativação",
-        "detail": "publicados no mês ÷ criados no mês"
+        "detail": "Dos casamentos criados no mês, quantos já publicaram"
       },
       "revenue": {
         "label": "Receita do mês",
@@ -97,7 +97,9 @@
       "activation": {
         "title": "Ativação",
         "subtitle": "Em {{month}}, a ativação foi de {{percent}}.",
-        "legend": "Publicados no mês ÷ criados no mês",
+        "legend": "Dos casamentos criados no mês, quantos já publicaram",
+        "inProgress": "em andamento",
+        "inProgressValue": "{{value}} · em andamento",
         "label": "Gráfico: ativação por mês, de 0 a 100%, de {{from}} a {{to}}"
       },
       "revenue": {
