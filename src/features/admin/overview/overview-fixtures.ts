@@ -33,6 +33,7 @@ export const adminOverview: AdminOverviewResponse = {
   charts: {
     created: series([26, 22, 18, 0, 24, 28, 25, 30, 27, 29, 33, 31]),
     published: series([14, 12, 11, 0, 15, 17, 16, 19, 18, 17, 21, 19]),
+    activated: series([16, 13, 12, 0, 15, 18, 16, 20, 19, 18, 17, 19]),
     revenueCents: series([
       498_000, 431_000, 389_000, 0, 520_000, 588_000, 551_000, 649_000, 612_000, 598_000, 702_000,
       676_060,
@@ -52,5 +53,9 @@ export const supportOverview: AdminOverviewResponse = {
   plannersNew: adminOverview.plannersNew,
   rsvpAveragePercent: adminOverview.rsvpAveragePercent,
   openAlerts: adminOverview.openAlerts,
-  charts: { created: adminOverview.charts.created, published: adminOverview.charts.published },
+  charts: {
+    created: adminOverview.charts.created,
+    published: adminOverview.charts.published,
+    activated: adminOverview.charts.activated,
+  },
 };

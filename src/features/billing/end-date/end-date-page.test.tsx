@@ -55,6 +55,7 @@ const pricing = {
   },
   endDateMaxMonthsAfterEvent: 12,
   referralDiscountPercent: 10,
+  referralCommissionPercent: 20,
 };
 
 /** A cotação da extensão: 3 meses (R$ 87,00), o desconto do Pix (R$ 2,61), do periodStart dado. */

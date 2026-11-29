@@ -15,4 +15,6 @@ export interface PricingResponse {
   installments: PricingInstallmentsDto;
   endDateMaxMonthsAfterEvent: number;
   referralDiscountPercent: number;
+  /** A comissão padrão das configurações da indicação (decisão 373); pode ser 0. */
+  referralCommissionPercent: number;
 }

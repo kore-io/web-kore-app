@@ -25,6 +25,7 @@ const pricing: PricingResponse = {
   },
   endDateMaxMonthsAfterEvent: 12,
   referralDiscountPercent: 10,
+  referralCommissionPercent: 20,
 };
 
 /** A cotação do exemplo da RN09: 7 meses, desconto da assessoria, cartão em 8x. */

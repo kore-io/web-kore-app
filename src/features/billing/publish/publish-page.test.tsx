@@ -55,6 +55,7 @@ const pricing = {
   },
   endDateMaxMonthsAfterEvent: 12,
   referralDiscountPercent: 10,
+  referralCommissionPercent: 20,
 };
 
 const LIMITS = { endDateMin: '2026-11-15', endDateMax: '2027-11-14' };

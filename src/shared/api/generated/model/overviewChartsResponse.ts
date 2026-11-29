@@ -9,6 +9,8 @@ import type { MonthPointResponse } from './monthPointResponse';
 export interface OverviewChartsResponse {
   created: MonthPointResponse[];
   published: MonthPointResponse[];
+  /** Dos criados em cada mês, quantos já publicaram: a Ativação é activated ÷ created. */
+  activated: MonthPointResponse[];
   /** Só para o Admin. */
   revenueCents?: MonthPointResponse[];
 }

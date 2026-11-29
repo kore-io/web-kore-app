@@ -186,7 +186,7 @@ describe('a Visão geral do Backoffice (RN04)', () => {
       activationPercent: null,
       rsvpAveragePercent: null,
       plannersNew: 1,
-      charts: { created: zeros, published: zeros, revenueCents: zeros },
+      charts: { created: zeros, published: zeros, activated: zeros, revenueCents: zeros },
     };
     api({ overview: () => Response.json(empty) });
     const { container } = await open();
