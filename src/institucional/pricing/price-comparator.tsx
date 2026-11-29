@@ -58,11 +58,14 @@ export function PriceComparator({
   const endDateErrorId = useId();
   const giftsId = useId();
   const giftsHintId = useId();
+  const giftsErrorId = useId();
   const feeRateId = useId();
   const feeRateHintId = useId();
+  const feeRateErrorId = useId();
   const feePayerName = useId();
   const paidPlanId = useId();
   const paidPlanHintId = useId();
+  const paidPlanErrorId = useId();
 
   const baseValues = pricingTextValues({ pricing });
   const refActivationFormatted = formatRulePrice({
@@ -83,15 +86,32 @@ export function PriceComparator({
 
   const giftsCents = parseMoneyToCents({ raw: giftsRaw });
   const feeRateBasisPoints = parsePercentToBasisPoints({ raw: feeRateRaw });
-  const paidPlanCents = parseMoneyToCents({ raw: paidPlanRaw }) ?? 0;
+  const parsedPaidPlanCents = parseMoneyToCents({ raw: paidPlanRaw });
 
-  const comparison = compareOptions({
+  // Erros dos campos do comparador (decisão 390; Pena I3, nota 2): entrada inválida mostra erro
+  // no campo em vez de tratar como campo vazio.
+  const giftsError =
+    giftsRaw.trim().length > 0 && giftsCents === null ? t('comparator.other.giftsError') : null;
+  const feeRateError =
+    feeRateRaw.trim().length > 0 && feeRateBasisPoints === null
+      ? t('comparator.other.feeRateError')
+      : null;
+  const paidPlanError =
+    paidPlanRaw.trim().length > 0 && parsedPaidPlanCents === null
+      ? t('comparator.other.paidPlanError')
+      : null;
+  const hasOtherFieldError = Boolean(giftsError || feeRateError || paidPlanError);
+
+  const paidPlanCents = parsedPaidPlanCents ?? 0;
+
+  const rawComparison = compareOptions({
     koreCents: koreQuote?.cardTotalCents ?? null,
-    giftsCents,
-    feeRateBasisPoints,
+    giftsCents: hasOtherFieldError ? null : giftsCents,
+    feeRateBasisPoints: hasOtherFieldError ? null : feeRateBasisPoints,
     feePayer,
     paidPlanCents,
   });
+  const comparison = hasOtherFieldError ? { ...rawComparison, verdict: null } : rawComparison;
 
   const eventDateError =
     dateEval.status === 'event_too_old'
@@ -143,13 +163,27 @@ export function PriceComparator({
   })();
 
   const otherBreakdownText = (() => {
-    if (comparison.feeCents === null || giftsCents === null || feeRateBasisPoints === null) {
+    if (
+      hasOtherFieldError ||
+      comparison.feeCents === null ||
+      comparison.otherCoupleCents === null ||
+      giftsCents === null ||
+      feeRateBasisPoints === null
+    ) {
       return null;
     }
     const rate = formatPercent({ percent: feeRateBasisPoints / 100 });
     const gifts = formatRulePrice({ cents: giftsCents });
     const fee = formatRulePrice({ cents: comparison.feeCents });
     if (feePayer === 'guests') {
+      if (paidPlanCents > 0) {
+        return t('comparator.other.breakdownGuestsWithPlan', {
+          plan: formatRulePrice({ cents: paidPlanCents }),
+          rate,
+          gifts,
+          fee,
+        });
+      }
       return t('comparator.other.breakdownGuests', { rate, gifts, fee });
     }
     if (paidPlanCents > 0) {
@@ -158,6 +192,7 @@ export function PriceComparator({
         gifts,
         fee,
         plan: formatRulePrice({ cents: paidPlanCents }),
+        total: formatRulePrice({ cents: comparison.otherCoupleCents }),
       });
     }
     return t('comparator.other.breakdownCouple', { rate, gifts, fee });
@@ -291,11 +326,18 @@ export function PriceComparator({
                 inputMode="decimal"
                 value={giftsRaw}
                 onChange={(event) => setGiftsRaw(event.target.value)}
-                aria-describedby={giftsHintId}
+                invalid={Boolean(giftsError)}
+                aria-describedby={giftsError ? giftsErrorId : giftsHintId}
               />
-              <p id={giftsHintId} className="kore-inst-calc__hint">
-                {t('comparator.other.giftsHint')}
-              </p>
+              {giftsError ? (
+                <p id={giftsErrorId} role="alert" className="kore-inst-calc__error">
+                  {giftsError}
+                </p>
+              ) : (
+                <p id={giftsHintId} className="kore-inst-calc__hint">
+                  {t('comparator.other.giftsHint')}
+                </p>
+              )}
             </div>
 
             <div className="kore-inst-calc__field">
@@ -306,11 +348,18 @@ export function PriceComparator({
                 inputMode="decimal"
                 value={feeRateRaw}
                 onChange={(event) => setFeeRateRaw(event.target.value)}
-                aria-describedby={feeRateHintId}
+                invalid={Boolean(feeRateError)}
+                aria-describedby={feeRateError ? feeRateErrorId : feeRateHintId}
               />
-              <p id={feeRateHintId} className="kore-inst-calc__hint">
-                {t('comparator.other.feeRateHint')}
-              </p>
+              {feeRateError ? (
+                <p id={feeRateErrorId} role="alert" className="kore-inst-calc__error">
+                  {feeRateError}
+                </p>
+              ) : (
+                <p id={feeRateHintId} className="kore-inst-calc__hint">
+                  {t('comparator.other.feeRateHint')}
+                </p>
+              )}
             </div>
 
             <fieldset className="kore-inst-calc__fieldset">
@@ -349,11 +398,18 @@ export function PriceComparator({
                 inputMode="decimal"
                 value={paidPlanRaw}
                 onChange={(event) => setPaidPlanRaw(event.target.value)}
-                aria-describedby={paidPlanHintId}
+                invalid={Boolean(paidPlanError)}
+                aria-describedby={paidPlanError ? paidPlanErrorId : paidPlanHintId}
               />
-              <p id={paidPlanHintId} className="kore-inst-calc__hint">
-                {t('comparator.other.paidPlanHint')}
-              </p>
+              {paidPlanError ? (
+                <p id={paidPlanErrorId} role="alert" className="kore-inst-calc__error">
+                  {paidPlanError}
+                </p>
+              ) : (
+                <p id={paidPlanHintId} className="kore-inst-calc__hint">
+                  {t('comparator.other.paidPlanHint')}
+                </p>
+              )}
             </div>
           </div>
         </section>

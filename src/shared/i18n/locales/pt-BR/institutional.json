@@ -189,16 +189,20 @@
       "title": "Em outro site",
       "giftsLabel": "Quanto esperam receber em presentes em dinheiro",
       "giftsHint": "Cotas e Pix; presente físico não entra",
+      "giftsError": "Informem um valor em reais, como 20.000.",
       "feeRateLabel": "Taxa do outro site (%)",
       "feeRateHint": "Confira no site que vocês estão avaliando",
+      "feeRateError": "Informem uma taxa de 0 a 100, como 4 ou 3,89.",
       "feePayerLegend": "Quem paga essa taxa lá",
       "feePayerCouple": "O casal",
       "feePayerGuests": "Os convidados",
       "paidPlanLabel": "Plano pago no outro site",
       "paidPlanHint": "Valor em reais, somado ao custo de lá",
+      "paidPlanError": "Informem um valor em reais, como 100.",
       "breakdownCouple": "{{rate}} sobre {{gifts}} = {{fee}}.",
-      "breakdownCoupleWithPlan": "{{rate}} sobre {{gifts}} = {{fee}} + {{plan}} do plano pago.",
-      "breakdownGuests": "Taxa paga pelos convidados ({{rate}} sobre {{gifts}}): {{fee}}."
+      "breakdownCoupleWithPlan": "{{fee}} de taxa ({{rate}} sobre {{gifts}}) + {{plan}} do plano pago = {{total}}.",
+      "breakdownGuests": "Taxa paga pelos convidados ({{rate}} sobre {{gifts}}): {{fee}}.",
+      "breakdownGuestsWithPlan": "Para vocês: {{plan}} do plano pago. Taxa paga pelos convidados ({{rate}} sobre {{gifts}}): {{fee}}."
     },
     "verdict": {
       "incomplete": "Preencham quanto esperam receber em presentes e a taxa do outro site.",
@@ -215,8 +219,8 @@
     },
     "howWeCalculate": {
       "title": "Como calculamos",
-      "koreLine": "No Kore: {{activation}} de ativação + {{monthly}} por mês no ar (o mês incompleto conta inteiro), no máximo {{cap}} antes do desconto de indicação. Com link de indicação, a ativação sai por {{referralActivation}}. O Pix tem {{pixDiscount}}% de desconto.",
-      "otherLine": "Em outro site: taxa informada × presentes em dinheiro + plano pago (se houver). Quando os convidados pagam a taxa, só o custo do casal entra no veredito.",
+      "koreLine": "No Kore: {{activation}} de ativação + {{monthly}} por mês no ar, no máximo {{cap}}. O mês incompleto conta como mês inteiro. Com o link de indicação, a ativação sai por {{referralActivation}}, e o desconto vale também no preço máximo. O Pix tem {{pixDiscount}}% de desconto.",
+      "otherLine": "Em outro site: taxa informada × presentes em dinheiro + plano pago (se houver). Quando os convidados pagam a taxa, ela não entra no custo de vocês.",
       "privacyLine": "A conta roda só no navegador. Nada do que vocês digitam é guardado ou enviado."
     }
   }

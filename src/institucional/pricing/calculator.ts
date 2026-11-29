@@ -1,3 +1,4 @@
+import { dayAndTimeIn, DEFAULT_TIMEZONE } from '../../shared/date-texts';
 import type { PublicPricing } from './public-pricing';
 
 /** Margem de empate do comparador (decisão 376(5b)): diferença absoluta menor que R$ 10,00. */
@@ -335,13 +336,18 @@ export function compareOptions({
 
   let breakEven: BreakEvenResult = { kind: 'none' };
   if (safePlan >= koreCents) {
-    breakEven = { kind: 'kore_always_cheaper' };
+    // Decisão 390 (Pena I3, nota 3): no empate, não mostrar frases com "sempre".
+    if (verdict.kind !== 'tie') {
+      breakEven = { kind: 'kore_always_cheaper' };
+    }
   } else if (feePayer === 'couple') {
     if (safeBps === 0) {
-      breakEven =
-        safePlan === 0
-          ? { kind: 'other_always_cheaper_zero_no_plan' }
-          : { kind: 'other_always_cheaper_zero_with_plan' };
+      if (verdict.kind !== 'tie') {
+        breakEven =
+          safePlan === 0
+            ? { kind: 'other_always_cheaper_zero_no_plan' }
+            : { kind: 'other_always_cheaper_zero_with_plan' };
+      }
     } else {
       const amountCents = Math.floor(
         ((koreCents - safePlan) * 10000 + Math.floor(safeBps / 2)) / safeBps,
@@ -398,11 +404,7 @@ export function parsePercentToBasisPoints({ raw }: { raw: string }): number | nu
   return bps;
 }
 
-/** Data local de hoje em `AAAA-MM-DD` (usada só no cliente quando `today` não é injetado). */
+/** Data de hoje em `AAAA-MM-DD` no fuso padrão do Kore (`America/Sao_Paulo`, sugestão 2 do Crivo). */
 export function localTodayIso({ now = new Date() }: { now?: Date } = {}): string {
-  return formatIsoDate({
-    year: now.getFullYear(),
-    month: now.getMonth() + 1,
-    day: now.getDate(),
-  });
+  return dayAndTimeIn({ at: now.toISOString(), timezone: DEFAULT_TIMEZONE }).day;
 }

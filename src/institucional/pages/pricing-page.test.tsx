@@ -228,6 +228,60 @@ describe('Site Institucional: /precos e /comparar (RN01 a RN03, RN07, RN08; deci
       ),
     ).toBeInTheDocument();
 
+    // Plano pago igual ao Kore com taxa 0% → empate sem frase com "sempre" (decisão 390)
+    await user.clear(paidPlanInput);
+    await user.type(paidPlanInput, '449');
+    expect(screen.getByText('Os dois custam praticamente o mesmo para vocês.')).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        'Com esse plano, o Kore sai sempre mais barato para vocês, seja qual for o valor dos presentes.',
+      ),
+    ).not.toBeInTheDocument();
+
+    // Conta aberta com plano pago (casal paga e convidados pagam — Pena I3 #5 e #6b)
+    await user.clear(feeInput);
+    await user.type(feeInput, '4');
+    await user.clear(paidPlanInput);
+    await user.type(paidPlanInput, '100');
+    expect(
+      screen.getByText('R$ 800 de taxa (4% sobre R$ 20.000) + R$ 100 do plano pago = R$ 900.'),
+    ).toBeInTheDocument();
+
+    await user.click(guestsRadio);
+    expect(
+      screen.getByText(
+        'Para vocês: R$ 100 do plano pago. Taxa paga pelos convidados (4% sobre R$ 20.000): R$ 800.',
+      ),
+    ).toBeInTheDocument();
+
+    // Textos atualizados de "Como calculamos" (Pena I3 #9 e #10)
+    expect(
+      screen.getByText(
+        'No Kore: R$ 149 de ativação + R$ 29 por mês no ar, no máximo R$ 449. O mês incompleto conta como mês inteiro. Com o link de indicação, a ativação sai por R$ 134,10, e o desconto vale também no preço máximo. O Pix tem 3% de desconto.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Em outro site: taxa informada × presentes em dinheiro + plano pago (se houver). Quando os convidados pagam a taxa, ela não entra no custo de vocês.',
+      ),
+    ).toBeInTheDocument();
+
+    // Entradas inválidas mostram erro no campo em vez de esvaziar (decisão 390; Pena I3 nota 2)
+    await user.clear(giftsInput);
+    await user.type(giftsInput, 'abc');
+    expect(screen.getByText('Informem um valor em reais, como 20.000.')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Preencham quanto esperam receber em presentes e a taxa do outro site.'),
+    ).not.toBeInTheDocument();
+
+    await user.clear(feeInput);
+    await user.type(feeInput, '101');
+    expect(screen.getByText('Informem uma taxa de 0 a 100, como 4 ou 3,89.')).toBeInTheDocument();
+
+    await user.clear(paidPlanInput);
+    await user.type(paidPlanInput, '-50');
+    expect(screen.getByText('Informem um valor em reais, como 100.')).toBeInTheDocument();
+
     await expectNoA11yViolations({ container });
   });
 });

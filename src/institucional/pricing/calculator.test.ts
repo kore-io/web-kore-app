@@ -6,6 +6,7 @@ import {
   capStartsAtMonths,
   compareOptions,
   evaluateCalculatorDates,
+  localTodayIso,
   monthsCovered,
   parseIsoDate,
   parseMoneyToCents,
@@ -295,16 +296,80 @@ describe('motor da calculadora e do comparador (RN01, RN02, RN03 e decisão 376(
       }).breakEven,
     ).toEqual({ kind: 'other_always_cheaper_zero_no_plan' });
 
-    // Sem equilíbrio: plano pago igual ou maior que o Kore.
+    // Sem equilíbrio: plano pago maior que o Kore → Kore sempre mais barato.
     expect(
       compareOptions({
         koreCents: 44900,
         giftsCents: 0,
         feeRateBasisPoints: 400,
         feePayer: 'couple',
-        paidPlanCents: 44900,
+        paidPlanCents: 50000,
       }).breakEven,
     ).toEqual({ kind: 'kore_always_cheaper' });
+
+    // Decisão 390 (Pena I3, nota 3): no empate, não mostrar frases com "sempre".
+    expect(
+      compareOptions({
+        koreCents: 44900,
+        giftsCents: 0,
+        feeRateBasisPoints: 0,
+        feePayer: 'couple',
+        paidPlanCents: 44900,
+      }),
+    ).toEqual({
+      otherCoupleCents: 44900,
+      feeCents: 0,
+      guestsFeeCents: 0,
+      verdict: { kind: 'tie', diffCents: 0 },
+      breakEven: { kind: 'none' },
+    });
+
+    expect(
+      compareOptions({
+        koreCents: 44900,
+        giftsCents: 2000000,
+        feeRateBasisPoints: 0,
+        feePayer: 'couple',
+        paidPlanCents: 44500,
+      }).breakEven,
+    ).toEqual({ kind: 'none' });
+
+    // Ponto de equilíbrio com plano pago (R$ 20.000,50 a 3,89% + plano R$ 100 → equilíbrio R$ 8.971,72).
+    expect(
+      compareOptions({
+        koreCents: 44900,
+        giftsCents: 2000050,
+        feeRateBasisPoints: 389,
+        feePayer: 'couple',
+        paidPlanCents: 10000,
+      }),
+    ).toEqual({
+      otherCoupleCents: 87802,
+      feeCents: 77802,
+      guestsFeeCents: 0,
+      verdict: { kind: 'kore_cheaper', savingsCents: 42902 },
+      breakEven: { kind: 'amount', cents: 897172 },
+    });
+
+    // Arredondamento meio para cima da taxa (150 * 300 / 10000 = 4,50 → 5; 149 * 300 / 10000 = 4,47 → 4).
+    expect(
+      compareOptions({
+        koreCents: 44900,
+        giftsCents: 150,
+        feeRateBasisPoints: 300,
+        feePayer: 'couple',
+        paidPlanCents: 0,
+      }).feeCents,
+    ).toBe(5);
+    expect(
+      compareOptions({
+        koreCents: 44900,
+        giftsCents: 149,
+        feeRateBasisPoints: 300,
+        feePayer: 'couple',
+        paidPlanCents: 0,
+      }).feeCents,
+    ).toBe(4);
 
     // Sem cotação do Kore (data fora do limite): veredito some.
     expect(
@@ -316,6 +381,12 @@ describe('motor da calculadora e do comparador (RN01, RN02, RN03 e decisão 376(
         paidPlanCents: 0,
       }).verdict,
     ).toBeNull();
+  });
+
+  it('usa o fuso de São Paulo em localTodayIso independentemente do fuso do aparelho', () => {
+    // 01h30 UTC de 27/09/2026 ainda é 22h30 de 26/09/2026 em America/Sao_Paulo.
+    expect(localTodayIso({ now: new Date('2026-09-27T01:30:00Z') })).toBe('2026-09-26');
+    expect(localTodayIso({ now: new Date('2026-09-27T03:00:00Z') })).toBe('2026-09-27');
   });
 
   it('converte entradas monetárias e percentuais em pt-BR sem ponto flutuante', () => {
