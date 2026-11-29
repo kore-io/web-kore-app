@@ -8,3 +8,5 @@
 
 @import './layout/institutional-layout.css' layer(components);
 @import './pages/home-page.css' layer(components);
+@import './pages/how-it-works-page.css' layer(components);
+@import './pages/faq-page.css' layer(components);

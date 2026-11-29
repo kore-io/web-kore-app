@@ -1,0 +1,77 @@
+/*
+ * Página Como funciona do Site Institucional (Navegação; Preço e cotação RN08; decisões
+ * 338(15), 339 e 378): cabeçalho Editorial, 5 passos numerados e cartão do exemplo de 12 meses.
+ */
+.kore-inst-page-header {
+  @apply py-10 md:py-14;
+}
+
+.kore-inst-page-header__copy {
+  @apply flex max-w-2xl flex-col gap-3;
+}
+
+.kore-inst-page-header__title {
+  @apply m-0 font-display type-display-lg text-ink md:type-display-xl;
+}
+
+.kore-inst-page-header__subtitle {
+  @apply m-0 type-body-lg text-gray-700;
+}
+
+.kore-inst-hiw-list {
+  @apply m-0 flex list-none flex-col gap-6 p-0;
+}
+
+.kore-inst-hiw-item {
+  @apply flex flex-col gap-6 rounded-lg border border-gray-300 bg-paper p-6 md:p-8;
+}
+
+.kore-inst-hiw-item--with-example {
+  @apply lg:grid lg:grid-cols-2 lg:items-start lg:gap-8;
+}
+
+.kore-inst-hiw-item__main {
+  @apply flex items-start gap-4;
+}
+
+.kore-inst-hiw-item__number {
+  @apply inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-tint type-label-lg text-primary-dark tabular-nums;
+}
+
+.kore-inst-hiw-item__body {
+  @apply flex flex-col gap-2;
+}
+
+.kore-inst-hiw-item__title {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-inst-hiw-item__description {
+  @apply m-0 type-body-lg text-gray-700 tabular-nums;
+}
+
+/* Cartão do exemplo de 12 meses no passo Publicar (decisões 338(15) e 339) */
+.kore-inst-hiw-example {
+  @apply flex flex-col items-start gap-3 rounded-lg border border-primary-base bg-white p-6 shadow-sm;
+}
+
+.kore-inst-hiw-example__label {
+  @apply m-0 type-overline text-primary-dark;
+}
+
+.kore-inst-hiw-example__title {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-inst-hiw-example__formula {
+  @apply m-0 type-body-md text-gray-700 tabular-nums;
+}
+
+.kore-inst-hiw-example__result {
+  @apply m-0 type-label-lg text-ink tabular-nums;
+}
+
+.kore-inst-hiw-example__link {
+  @apply inline-flex min-h-11 min-w-11 items-center rounded-sm type-link text-primary-dark;
+  @apply focus-visible:shadow-focus-ring focus-visible:outline-2 focus-visible:outline-white;
+}

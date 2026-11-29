@@ -78,6 +78,17 @@ export function InstitutionalLayout({ currentRoute, children, env }: Institution
     };
   }, [menuOpen]);
 
+  // Fecha o drawer automaticamente ao alargar para computador (>= 1024 px, sugestão 2 do Crivo).
+  useEffect(() => {
+    if (!menuOpen || typeof window.matchMedia !== 'function') return undefined;
+    const media = window.matchMedia('(min-width: 1024px)');
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, [menuOpen]);
+
   function handleDrawerKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== 'Tab' || !drawerRef.current) return;
     const focusables = [...drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)];
@@ -95,66 +106,135 @@ export function InstitutionalLayout({ currentRoute, children, env }: Institution
 
   return (
     <div className="kore-inst">
-      <a className="kore-inst__skip" href="#conteudo">
-        {t('skipToContent')}
-      </a>
+      <div className="kore-inst__shell" inert={menuOpen || undefined}>
+        <a className="kore-inst__skip" href="#conteudo">
+          {t('skipToContent')}
+        </a>
 
-      <header className="kore-inst__header">
-        <div className="kore-inst__topbar">
-          <a
-            className="kore-inst__logo-link"
-            href={institutionalPaths.home}
-            aria-current={currentRoute === 'home' ? 'page' : undefined}
-          >
-            <Logo variant="wine" label={t('brand')} />
-          </a>
+        <header className="kore-inst__header">
+          <div className="kore-inst__topbar">
+            <a
+              className="kore-inst__logo-link"
+              href={institutionalPaths.home}
+              aria-current={currentRoute === 'home' ? 'page' : undefined}
+            >
+              <Logo variant="wine" label={t('brand')} />
+            </a>
 
-          <nav className="kore-inst__nav" aria-label={t('nav.label')}>
-            <ul className="kore-inst__nav-list">
-              {NAV_ITEMS.map((item) => {
-                const active = currentRoute === item.route;
-                return (
-                  <li key={item.key}>
-                    <a
-                      className={
-                        active
-                          ? 'kore-inst__nav-link kore-inst__nav-link--current'
-                          : 'kore-inst__nav-link'
-                      }
-                      href={item.href}
-                      aria-current={active ? 'page' : undefined}
-                    >
-                      {t(`nav.${item.key}`)}
+            <nav className="kore-inst__nav" aria-label={t('nav.label')}>
+              <ul className="kore-inst__nav-list">
+                {NAV_ITEMS.map((item) => {
+                  const active = currentRoute === item.route;
+                  return (
+                    <li key={item.key}>
+                      <a
+                        className={
+                          active
+                            ? 'kore-inst__nav-link kore-inst__nav-link--current'
+                            : 'kore-inst__nav-link'
+                        }
+                        href={item.href}
+                        aria-current={active ? 'page' : undefined}
+                      >
+                        {t(`nav.${item.key}`)}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div className="kore-inst__actions">
+              <a className="kore-inst__sign-in" href={signInUrl}>
+                {t('nav.signIn')}
+              </a>
+              <a className="kore-inst__cta" href={createUrl}>
+                {t('nav.createSite')}
+              </a>
+            </div>
+
+            <button
+              ref={triggerRef}
+              type="button"
+              className="kore-inst__menu-trigger"
+              aria-label={t('nav.openMenu')}
+              aria-expanded={menuOpen}
+              aria-controls={drawerId}
+              aria-haspopup="dialog"
+              onClick={() => setMenuOpen(true)}
+            >
+              <Menu aria-hidden="true" strokeWidth={1.75} />
+            </button>
+          </div>
+        </header>
+
+        <main id="conteudo" className="kore-inst__main" tabIndex={-1}>
+          {children}
+        </main>
+
+        <footer className="kore-inst__footer">
+          <div className="kore-inst__footer-inner">
+            <div className="kore-inst__footer-grid">
+              <div className="kore-inst__footer-brand">
+                <Logo variant="white" label={t('brand')} />
+              </div>
+
+              <div className="kore-inst__footer-col">
+                <p className="kore-inst__footer-heading">{t('footer.koreTitle')}</p>
+                <ul className="kore-inst__footer-list">
+                  <li>
+                    <a className="kore-inst__footer-link" href={institutionalPaths.howItWorks}>
+                      {t('nav.howItWorks')}
                     </a>
                   </li>
-                );
-              })}
-            </ul>
-          </nav>
+                  <li>
+                    <a className="kore-inst__footer-link" href={institutionalPaths.pricing}>
+                      {t('nav.pricing')}
+                    </a>
+                  </li>
+                  <li>
+                    <a className="kore-inst__footer-link" href={institutionalPaths.compare}>
+                      {t('footer.compare')}
+                    </a>
+                  </li>
+                  <li>
+                    <a className="kore-inst__footer-link" href={institutionalPaths.faq}>
+                      {t('nav.faq')}
+                    </a>
+                  </li>
+                </ul>
+              </div>
 
-          <div className="kore-inst__actions">
-            <a className="kore-inst__sign-in" href={signInUrl}>
-              {t('nav.signIn')}
-            </a>
-            <a className="kore-inst__cta" href={createUrl}>
-              {t('nav.createSite')}
-            </a>
+              <div className="kore-inst__footer-col">
+                <p className="kore-inst__footer-heading">{t('footer.partnershipTitle')}</p>
+                <ul className="kore-inst__footer-list">
+                  <li>
+                    <a className="kore-inst__footer-link" href={institutionalPaths.planners}>
+                      {t('nav.planners')}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="kore-inst__footer-col">
+                <p className="kore-inst__footer-heading">{t('footer.contactTitle')}</p>
+                <ul className="kore-inst__footer-list">
+                  <li>
+                    <a className="kore-inst__footer-link" href={`mailto:${CONTACT_EMAIL}`}>
+                      {CONTACT_EMAIL}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="kore-inst__footer-bottom">
+              <p className="kore-inst__footer-legal">{t('footer.copyright')}</p>
+              {company && <p className="kore-inst__footer-legal">{company}</p>}
+            </div>
           </div>
-
-          <button
-            ref={triggerRef}
-            type="button"
-            className="kore-inst__menu-trigger"
-            aria-label={t('nav.openMenu')}
-            aria-expanded={menuOpen}
-            aria-controls={drawerId}
-            aria-haspopup="dialog"
-            onClick={() => setMenuOpen(true)}
-          >
-            <Menu aria-hidden="true" strokeWidth={1.75} />
-          </button>
-        </div>
-      </header>
+        </footer>
+      </div>
 
       {menuOpen && (
         <div className="kore-inst-drawer">
@@ -241,73 +321,6 @@ export function InstitutionalLayout({ currentRoute, children, env }: Institution
           </div>
         </div>
       )}
-
-      <main id="conteudo" className="kore-inst__main" tabIndex={-1}>
-        {children}
-      </main>
-
-      <footer className="kore-inst__footer">
-        <div className="kore-inst__footer-inner">
-          <div className="kore-inst__footer-grid">
-            <div className="kore-inst__footer-brand">
-              <Logo variant="white" label={t('brand')} />
-            </div>
-
-            <div className="kore-inst__footer-col">
-              <p className="kore-inst__footer-heading">{t('footer.koreTitle')}</p>
-              <ul className="kore-inst__footer-list">
-                <li>
-                  <a className="kore-inst__footer-link" href={institutionalPaths.howItWorks}>
-                    {t('nav.howItWorks')}
-                  </a>
-                </li>
-                <li>
-                  <a className="kore-inst__footer-link" href={institutionalPaths.pricing}>
-                    {t('nav.pricing')}
-                  </a>
-                </li>
-                <li>
-                  <a className="kore-inst__footer-link" href={institutionalPaths.compare}>
-                    {t('footer.compare')}
-                  </a>
-                </li>
-                <li>
-                  <a className="kore-inst__footer-link" href={institutionalPaths.faq}>
-                    {t('nav.faq')}
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div className="kore-inst__footer-col">
-              <p className="kore-inst__footer-heading">{t('footer.partnershipTitle')}</p>
-              <ul className="kore-inst__footer-list">
-                <li>
-                  <a className="kore-inst__footer-link" href={institutionalPaths.planners}>
-                    {t('nav.planners')}
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div className="kore-inst__footer-col">
-              <p className="kore-inst__footer-heading">{t('footer.contactTitle')}</p>
-              <ul className="kore-inst__footer-list">
-                <li>
-                  <a className="kore-inst__footer-link" href={`mailto:${CONTACT_EMAIL}`}>
-                    {CONTACT_EMAIL}
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="kore-inst__footer-bottom">
-            <p className="kore-inst__footer-legal">{t('footer.copyright')}</p>
-            {company && <p className="kore-inst__footer-legal">{company}</p>}
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

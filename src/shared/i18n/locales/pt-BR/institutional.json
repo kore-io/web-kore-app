@@ -29,7 +29,7 @@
       },
       "publish": {
         "title": "Publicar o site",
-        "description": "Escolham até quando o site fica no ar e paguem uma vez só: R$\u00a0149 + R$\u00a029 por mês, no máximo R$\u00a0449. Vocês podem desistir em até 7 dias depois de pagar."
+        "description": "Escolham até quando o site fica no ar e paguem uma vez só: {{activation}} + {{monthly}} por mês, no máximo {{cap}}. Vocês podem desistir em até 7 dias depois de pagar."
       },
       "send": {
         "title": "Enviar pelo WhatsApp",
@@ -43,6 +43,14 @@
         "title": "Receber presentes por Pix direto",
         "description": "O Pix vai direto para a chave de vocês, sem taxa do Kore. Quem entra pelo link do grupo pode informar o presente e deixar uma mensagem. O Kore não confirma o pagamento: confiram no extrato."
       }
+    },
+    "example": {
+      "title": "Publiquem quando tudo estiver pronto",
+      "label": "12 meses no ar",
+      "formula": "{{activation}} de ativação + 12 meses × {{monthly}} = {{exampleTable}}.",
+      "resultCapped": "Com o preço máximo, vocês pagam {{exampleTotal}}, uma vez só, ao publicar. No Pix, {{examplePix}}.",
+      "resultUncapped": "Vocês pagam {{exampleTotal}}, uma vez só, ao publicar. No Pix, {{examplePix}}.",
+      "link": "Calcular o valor de vocês"
     }
   },
   "faq": {
@@ -50,19 +58,31 @@
     "items": {
       "price": {
         "question": "Quanto custa?",
-        "answer": "R$\u00a0149 de ativação + R$\u00a029 por mês no ar, no máximo R$\u00a0449, pagos uma vez só, quando vocês publicarem. Montar é grátis."
+        "answer": "{{activation}} de ativação + {{monthly}} por mês no ar, no máximo {{cap}}, pagos uma vez só, quando vocês publicarem. Montar é grátis."
       },
       "pixDirect": {
         "question": "O dinheiro dos presentes passa pelo Kore?",
         "answer": "Não. O convidado paga o Pix no app do banco, direto para a chave de vocês. O Kore gera o código com o valor e não cobra taxa. Ele não recebe, não guarda nem confirma o dinheiro: confiram no extrato."
       },
+      "pixSecurity": {
+        "question": "Como a chave Pix é protegida?",
+        "answer": "Só o casal cadastra e troca a chave. A troca pede novo login e confirmação por e-mail. O casal é avisado por e-mail e pode cancelar, e a nova chave só vale 48 horas depois da confirmação. No site, o convidado vê o nome de quem recebe, para conferir no banco."
+      },
+      "afterWedding": {
+        "question": "O que acontece depois do casamento?",
+        "answer": "O site fica no ar até a data que vocês escolheram, no máximo {{maxMonths}} meses depois do casamento. Depois dessa data, ele fica mais 7 dias no ar, com avisos, e então sai do ar. Dá para adiar a data por {{monthly}} por mês a mais, mesmo depois que o site saiu do ar, até o mesmo limite de {{maxMonths}} meses."
+      },
       "installments": {
         "question": "Dá para parcelar?",
-        "answer": "Sim. Pix à vista, com 3% de desconto, ou cartão em até 12x. Até 6x, sem juros. De 7x a 12x, o cartão cobra juros (3,99% + R$\u00a00,49 sobre o valor), e vocês veem o total antes de pagar."
+        "answer": "Sim. Pix à vista, com {{pixDiscount}}% de desconto, ou cartão em até {{maxInstallments}}x. Até {{interestFreeUpTo}}x, sem juros. De {{interestFrom}}x a {{maxInstallments}}x, o cartão cobra juros ({{interestPercent}} + {{interestFixed}} sobre o valor), e vocês veem o total antes de pagar."
       },
       "refund": {
         "question": "E se a gente desistir?",
         "answer": "Vocês podem desistir em até 7 dias depois de pagar a publicação ou uma extensão, pelo app, em Pagamentos › Desistir e pedir reembolso. Devolvemos tudo, inclusive os juros do cartão, pela mesma forma de pagamento. Se desistirem da publicação, o site volta a ser rascunho."
+      },
+      "guestData": {
+        "question": "O que o Kore faz com os dados dos convidados?",
+        "answerBeforeEmail": "Na lista, só o nome é obrigatório para cada convidado. Telefone, e-mail, faixa etária e restrição alimentar são opcionais. Os dados servem para o convite, a confirmação de presença e a contagem para o buffet. O Kore não envia e-mail nem mensagem aos convidados. Vocês podem editar, excluir e exportar a lista. Dúvidas sobre privacidade: "
       }
     }
   },

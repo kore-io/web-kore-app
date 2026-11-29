@@ -1,0 +1,45 @@
+/*
+ * Página FAQ do Site Institucional (Navegação; Preço e cotação RN08; decisão 378):
+ * acordeão nativo em <details>/<summary>, sem JS obrigatório e sem injeção de <style>.
+ */
+.kore-inst-faq-list {
+  @apply flex max-w-3xl flex-col gap-4;
+}
+
+.kore-inst-faq-item {
+  @apply rounded-lg border border-gray-300 bg-paper;
+}
+
+.kore-inst-faq-item__summary {
+  @apply flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-5 py-4 text-left;
+  @apply focus-visible:shadow-focus-ring focus-visible:outline-2 focus-visible:outline-paper;
+}
+
+.kore-inst-faq-item__summary::-webkit-details-marker {
+  @apply hidden;
+}
+
+.kore-inst-faq-item__question {
+  @apply type-heading text-ink;
+}
+
+.kore-inst-faq-item__icon {
+  @apply shrink-0 text-gray-700 transition-transform duration-150 motion-reduce:transition-none;
+}
+
+.kore-inst-faq-item[open] .kore-inst-faq-item__icon {
+  @apply rotate-180 text-primary-dark;
+}
+
+.kore-inst-faq-item__content {
+  @apply rounded-b-lg border-t border-gray-300 bg-white px-5 py-4;
+}
+
+.kore-inst-faq-item__answer {
+  @apply m-0 type-body-lg text-gray-700 tabular-nums;
+}
+
+.kore-inst-faq-item__email {
+  @apply inline-flex min-h-11 items-center rounded-sm type-link text-primary-dark;
+  @apply focus-visible:shadow-focus-ring focus-visible:outline-2 focus-visible:outline-white;
+}
