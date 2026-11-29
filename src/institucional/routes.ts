@@ -34,13 +34,13 @@ export const PRERENDER_ROUTES: readonly string[] = [
   institutionalPaths.faq,
 ];
 
-/** Normaliza o caminho (minúsculas, sem barra final fora da raiz) e devolve a rota ou `notFound`. */
+/** Normaliza o caminho (sem barra final fora da raiz, sensível a maiúsculas como a Pages) e devolve a rota ou `notFound`. */
 export function parseInstitutionalRoute({
   pathname,
 }: {
   pathname: string;
 }): InstitutionalRouteKind {
-  const normalized = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  const normalized = pathname.replace(/\/+$/, '') || '/';
   switch (normalized) {
     case institutionalPaths.home:
       return 'home';

@@ -392,6 +392,15 @@ test.describe('Site Institucional do Kore (card 76)', () => {
 
     await expectNoAxeViolations({ page });
 
+    // Caminho com maiúsculas (/PRECOS): o servidor responde 404 e o cliente mantém a página 404.
+    const upperResponse = await page.goto('/PRECOS', { waitUntil: 'networkidle' });
+    expect(upperResponse?.status()).toBe(404);
+    await expect(page).toHaveTitle('Página não encontrada · Kore');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Não encontramos esta página' }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Preços' })).toBeHidden();
+
     // O botão "Ir para o Início" devolve ao Início (/).
     await page.getByRole('link', { name: 'Ir para o Início' }).click();
     await expect(page).toHaveURL(/\/$/);

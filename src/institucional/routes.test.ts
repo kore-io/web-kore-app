@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { institutionalPaths, pageMeta, parseInstitutionalRoute, PRERENDER_ROUTES } from './routes';
 
 describe('rotas do Site Institucional (decisão 372)', () => {
-  it('resolve cada página conhecida, normaliza barra final/maiúsculas e devolve notFound para desconhecidas', () => {
+  it('resolve cada página conhecida, normaliza barra final e devolve notFound para desconhecidas ou maiúsculas', () => {
     expect(parseInstitutionalRoute({ pathname: '/' })).toBe('home');
     expect(parseInstitutionalRoute({ pathname: '/como-funciona/' })).toBe('howItWorks');
-    expect(parseInstitutionalRoute({ pathname: '/PRECOS' })).toBe('pricing');
+    expect(parseInstitutionalRoute({ pathname: '/precos' })).toBe('pricing');
     expect(parseInstitutionalRoute({ pathname: '/comparar/' })).toBe('compare');
     expect(parseInstitutionalRoute({ pathname: '/cerimonialistas' })).toBe('planners');
     expect(parseInstitutionalRoute({ pathname: '/faq/' })).toBe('faq');
+    expect(parseInstitutionalRoute({ pathname: '/PRECOS' })).toBe('notFound');
+    expect(parseInstitutionalRoute({ pathname: '/Como-Funciona' })).toBe('notFound');
     expect(parseInstitutionalRoute({ pathname: '/desconhecido' })).toBe('notFound');
     expect(parseInstitutionalRoute({ pathname: '/como-funciona/extra' })).toBe('notFound');
     expect(parseInstitutionalRoute({ pathname: '/404' })).toBe('notFound');
