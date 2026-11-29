@@ -2,10 +2,16 @@ import { Divider, Progress } from '@kore-io/design';
 import { MessageCircle, ShieldCheck, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { isSimulatorEnabled, startSiteHref } from '../links';
+import {
+  DEFAULT_PUBLIC_PRICING,
+  pricingTextValues,
+  type PublicPricing,
+} from '../pricing/public-pricing';
 import { institutionalPaths } from '../routes';
 
 export interface HomePageProps {
   env?: Partial<ImportMetaEnv> | undefined;
+  pricing?: PublicPricing | undefined;
 }
 
 const STEP_KEYS = ['build', 'publish', 'send', 'track', 'gifts'] as const;
@@ -15,12 +21,13 @@ const FAQ_SUMMARY_KEYS = ['price', 'pixDirect', 'installments', 'refund'] as con
  * Início do Site Institucional (Navegação; Preço e cotação RN08; Dados de exemplo; textos da
  * Pena aceitos na decisão 378). Sem casal fictício: mostra só pedaços do produto sem nomes.
  */
-export function HomePage({ env }: HomePageProps) {
+export function HomePage({ env, pricing = DEFAULT_PUBLIC_PRICING }: HomePageProps) {
   const { t } = useTranslation('institutional');
   const simulatorOn = isSimulatorEnabled(env);
   const startUrl = startSiteHref(env);
   // Decisão 378 (nota 1 da Pena): com o Simule desligado, o botão vira "Criar nosso site".
   const primaryCtaLabel = simulatorOn ? t('home.hero.cta') : t('nav.createSite');
+  const values = pricingTextValues({ pricing });
 
   return (
     <>
@@ -169,7 +176,7 @@ export function HomePage({ env }: HomePageProps) {
                 </span>
                 <h3 className="kore-inst-step__title">{t(`howItWorks.steps.${key}.title`)}</h3>
                 <p className="kore-inst-step__description">
-                  {t(`howItWorks.steps.${key}.description`)}
+                  {t(`howItWorks.steps.${key}.description`, values)}
                 </p>
               </li>
             ))}
@@ -195,7 +202,9 @@ export function HomePage({ env }: HomePageProps) {
                 <dt className="kore-inst-faq-summary__question">
                   {t(`faq.items.${key}.question`)}
                 </dt>
-                <dd className="kore-inst-faq-summary__answer">{t(`faq.items.${key}.answer`)}</dd>
+                <dd className="kore-inst-faq-summary__answer">
+                  {t(`faq.items.${key}.answer`, values)}
+                </dd>
               </div>
             ))}
           </dl>

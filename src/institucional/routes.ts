@@ -25,7 +25,11 @@ export const INSTITUTIONAL_RESERVED_ROOTS = [
 export type InstitutionalRouteKind = keyof typeof institutionalPaths;
 
 /** Rotas pré-renderizadas em HTML no build (decisão 372). Cresce conforme cada PR entra. */
-export const PRERENDER_ROUTES: readonly string[] = [institutionalPaths.home];
+export const PRERENDER_ROUTES: readonly string[] = [
+  institutionalPaths.home,
+  institutionalPaths.howItWorks,
+  institutionalPaths.faq,
+];
 
 /** Normaliza o caminho (minúsculas, sem barra final fora da raiz) e devolve a rota. */
 export function parseInstitutionalRoute({

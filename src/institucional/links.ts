@@ -6,6 +6,9 @@ export const KORE_ORIGIN = 'https://kore.com.br';
 /** Contato institucional exibido no rodapé (Navegação do Site Institucional). */
 export const CONTACT_EMAIL = 'contato@kore.com.br';
 
+/** Contato de privacidade exibido no FAQ (Segurança & Privacidade; Pena, decisão 378). */
+export const PRIVACY_EMAIL = 'privacidade@kore.com.br';
+
 function stripTrailingSlash(value: string): string {
   return value.replace(/\/+$/, '');
 }

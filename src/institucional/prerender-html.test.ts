@@ -68,6 +68,39 @@ describe('pré-renderização e artefatos por ambiente do Site Institucional (de
     expect(html).not.toContain('noindex');
   });
 
+  it('pré-renderiza Como funciona e FAQ com conteúdo completo, SEO da Pena e canonical', () => {
+    const howItWorksHtml = renderInstitutionalPage({
+      template: BASE_TEMPLATE,
+      pathname: '/como-funciona',
+      indexable: true,
+    });
+
+    expect(howItWorksHtml).toContain('<title>Como funciona · Kore</title>');
+    expect(howItWorksHtml).toContain(
+      '<link rel="canonical" href="https://kore.com.br/como-funciona" />',
+    );
+    expect(howItWorksHtml).toContain('Montar de graça');
+    expect(howItWorksHtml).toContain('Publicar o site');
+    expect(howItWorksHtml).toContain('Publiquem quando tudo estiver pronto');
+    expect(howItWorksHtml).toContain('12 meses no ar');
+    expect(howItWorksHtml).toContain('R$\u00a0435,53');
+    expect(howItWorksHtml).toContain('Receber presentes por Pix direto');
+
+    const faqHtml = renderInstitutionalPage({
+      template: BASE_TEMPLATE,
+      pathname: '/faq',
+      indexable: true,
+    });
+
+    expect(faqHtml).toContain('<title>Perguntas frequentes · Kore</title>');
+    expect(faqHtml).toContain('<link rel="canonical" href="https://kore.com.br/faq" />');
+    expect(faqHtml).toContain('Quanto custa?');
+    expect(faqHtml).toContain('Como a chave Pix é protegida?');
+    expect(faqHtml).toContain('O que acontece depois do casamento?');
+    expect(faqHtml).toContain('O que o Kore faz com os dados dos convidados?');
+    expect(faqHtml).toContain('mailto:privacidade@kore.com.br');
+  });
+
   it('falha quando o template não tem #root ou <title>', () => {
     expect(() =>
       applyPrerenderHtml({
@@ -97,8 +130,15 @@ describe('pré-renderização e artefatos por ambiente do Site Institucional (de
     });
     expect(homologHeaders).toContain('X-Robots-Tag: noindex, nofollow');
     expect(homologHeaders).toContain("connect-src 'self' https://api-homolog.kore.com.br");
-    expect(homologHeaders).toContain("style-src 'self'");
     expect(homologHeaders).toContain("style-src-attr 'unsafe-inline'");
+
+    // Sugestão 1 do Crivo: style-src é estritamente 'self' (nunca 'unsafe-inline').
+    const cspDirectives = institutionalCsp({ apiUrl: 'https://api-homolog.kore.com.br' })
+      .split(';')
+      .map((part) => part.trim())
+      .filter(Boolean);
+    expect(cspDirectives).toContain("style-src 'self'");
+    expect(cspDirectives.find((part) => part.startsWith('style-src '))).toBe("style-src 'self'");
 
     const prodHeaders = buildHeadersFile({
       apiUrl: 'https://api.kore.com.br',

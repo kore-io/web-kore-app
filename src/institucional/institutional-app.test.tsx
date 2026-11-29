@@ -1,10 +1,11 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../tests/a11y';
 import { InstitutionalApp } from './institutional-app';
+import { DEFAULT_PUBLIC_PRICING, type PublicPricing } from './pricing/public-pricing';
 
-describe('Site Institucional: moldura e Início (decisões 372, 376 e 378)', () => {
+describe('Site Institucional: moldura, Início, Como funciona e FAQ (decisões 372, 376, 377 e 378)', () => {
   const baseEnv: Partial<ImportMetaEnv> = {
     VITE_APP_URL: 'http://localhost:5173',
     VITE_SITE_URL: 'http://localhost:5174',
@@ -15,7 +16,9 @@ describe('Site Institucional: moldura e Início (decisões 372, 376 e 378)', () 
   };
 
   it('renderiza a Topbar, o Início completo da Pena (378) e o rodapé sem Termos nem Privacidade (376(3))', async () => {
-    const { container } = render(<InstitutionalApp pathname="/" env={baseEnv} />);
+    const { container } = render(
+      <InstitutionalApp pathname="/" env={baseEnv} initialPricing={DEFAULT_PUBLIC_PRICING} />,
+    );
 
     expect(
       screen.getByRole('heading', {
@@ -100,7 +103,13 @@ describe('Site Institucional: moldura e Início (decisões 372, 376 e 378)', () 
   });
 
   it('com o Simule desligado, os botões viram Criar nosso site e levam ao cadastro (376(4) e 378)', () => {
-    render(<InstitutionalApp pathname="/" env={{ ...baseEnv, VITE_SIMULATOR_ENABLED: 'false' }} />);
+    render(
+      <InstitutionalApp
+        pathname="/"
+        env={{ ...baseEnv, VITE_SIMULATOR_ENABLED: 'false' }}
+        initialPricing={DEFAULT_PUBLIC_PRICING}
+      />,
+    );
 
     expect(screen.queryByRole('link', { name: 'Simular nosso site' })).not.toBeInTheDocument();
     const createLinks = screen.getAllByRole('link', { name: 'Criar nosso site' });
@@ -115,27 +124,211 @@ describe('Site Institucional: moldura e Início (decisões 372, 376 e 378)', () 
     ).toBeInTheDocument();
   });
 
-  it('abre e fecha o menu drawer acessível no celular e tablet sem injetar <style>', async () => {
+  it('abre e fecha o menu drawer sem injetar <style>, aplica inert no fundo e fecha ao passar de 1024 px', async () => {
+    const listeners: Array<(event: MediaQueryListEvent) => void> = [];
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      configurable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+          listeners.push(listener);
+        },
+        removeEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+          const index = listeners.indexOf(listener);
+          if (index >= 0) listeners.splice(index, 1);
+        },
+      })),
+    });
+
+    try {
+      const user = userEvent.setup();
+      const { container } = render(
+        <InstitutionalApp pathname="/" env={baseEnv} initialPricing={DEFAULT_PUBLIC_PRICING} />,
+      );
+      const shell = container.querySelector('.kore-inst__shell');
+      expect(shell).not.toBeNull();
+      expect(shell).not.toHaveAttribute('inert');
+
+      const trigger = screen.getByRole('button', { name: 'Abrir menu' });
+      await user.click(trigger);
+
+      const dialog = screen.getByRole('dialog', { name: 'Menu principal' });
+      expect(document.body).toHaveClass('kore-inst-scroll-lock');
+      expect(document.querySelectorAll('style')).toHaveLength(0);
+      expect(shell).toHaveAttribute('inert');
+      expect(within(dialog).getByRole('link', { name: 'Como funciona' })).toBeInTheDocument();
+      expect(within(dialog).getByRole('link', { name: 'Preços' })).toBeInTheDocument();
+      expect(
+        within(dialog).getByRole('link', { name: 'Para cerimonialistas' }),
+      ).toBeInTheDocument();
+      expect(within(dialog).getByRole('link', { name: 'FAQ' })).toBeInTheDocument();
+      expect(within(dialog).getByRole('link', { name: 'Entrar' })).toBeInTheDocument();
+      expect(within(dialog).getByRole('link', { name: 'Criar nosso site' })).toBeInTheDocument();
+
+      await expectNoA11yViolations({ container: dialog, disabledRules: ['region'] });
+
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(document.body).not.toHaveClass('kore-inst-scroll-lock');
+      expect(shell).not.toHaveAttribute('inert');
+
+      // Alargar para >= 1024 px com o drawer aberto fecha o drawer e destrava a rolagem.
+      await user.click(trigger);
+      expect(screen.getByRole('dialog', { name: 'Menu principal' })).toBeInTheDocument();
+      act(() => {
+        for (const listener of [...listeners]) {
+          listener({ matches: true, media: '(min-width: 1024px)' } as MediaQueryListEvent);
+        }
+      });
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(document.body).not.toHaveClass('kore-inst-scroll-lock');
+      expect(shell).not.toHaveAttribute('inert');
+    } finally {
+      Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        configurable: true,
+        value: originalMatchMedia,
+      });
+    }
+  });
+
+  it('renderiza /como-funciona com os 5 passos, o cartão de 12 meses (338(15), 339) e acessibilidade limpa', async () => {
+    const { container } = render(
+      <InstitutionalApp
+        pathname="/como-funciona"
+        env={baseEnv}
+        initialPricing={DEFAULT_PUBLIC_PRICING}
+      />,
+    );
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Como funciona' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Cinco passos, da montagem do site aos presentes por Pix.'),
+    ).toBeInTheDocument();
+
+    const banner = screen.getByRole('banner');
+    expect(within(banner).getByRole('link', { name: 'Como funciona' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    const stepHeadings = [
+      'Montar de graça',
+      'Publicar o site',
+      'Enviar pelo WhatsApp',
+      'Acompanhar no dashboard',
+      'Receber presentes por Pix direto',
+    ];
+    for (const heading of stepHeadings) {
+      expect(screen.getByRole('heading', { level: 2, name: heading })).toBeInTheDocument();
+    }
+
+    expect(
+      screen.getByText(
+        'Escolham até quando o site fica no ar e paguem uma vez só: R$ 149 + R$ 29 por mês, no máximo R$ 449. Vocês podem desistir em até 7 dias depois de pagar.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('12 meses no ar')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Publiquem quando tudo estiver pronto' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('R$ 149 de ativação + 12 meses × R$ 29 = R$ 497.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Com o preço máximo, vocês pagam R$ 449, uma vez só, ao publicar. No Pix, R$ 435,53.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Calcular o valor de vocês' })).toHaveAttribute(
+      'href',
+      '/precos',
+    );
+
+    await expectNoA11yViolations({ container });
+  });
+
+  it('renderiza /faq com as 7 perguntas aprovadas, privacidade@kore.com.br clicável e acordeão acessível', async () => {
     const user = userEvent.setup();
-    render(<InstitutionalApp pathname="/" env={baseEnv} />);
+    const { container } = render(
+      <InstitutionalApp pathname="/faq" env={baseEnv} initialPricing={DEFAULT_PUBLIC_PRICING} />,
+    );
 
-    const trigger = screen.getByRole('button', { name: 'Abrir menu' });
-    await user.click(trigger);
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Perguntas frequentes' }),
+    ).toBeInTheDocument();
 
-    const dialog = screen.getByRole('dialog', { name: 'Menu principal' });
-    expect(document.body).toHaveClass('kore-inst-scroll-lock');
-    expect(document.querySelectorAll('style')).toHaveLength(0);
-    expect(within(dialog).getByRole('link', { name: 'Como funciona' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('link', { name: 'Preços' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('link', { name: 'Para cerimonialistas' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('link', { name: 'FAQ' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('link', { name: 'Entrar' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('link', { name: 'Criar nosso site' })).toBeInTheDocument();
+    const banner = screen.getByRole('banner');
+    expect(within(banner).getByRole('link', { name: 'FAQ' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
 
-    await expectNoA11yViolations({ container: dialog, disabledRules: ['region'] });
+    const questions = [
+      'Quanto custa?',
+      'O dinheiro dos presentes passa pelo Kore?',
+      'Como a chave Pix é protegida?',
+      'O que acontece depois do casamento?',
+      'Dá para parcelar?',
+      'E se a gente desistir?',
+      'O que o Kore faz com os dados dos convidados?',
+    ];
+    for (const question of questions) {
+      expect(screen.getByText(question)).toBeInTheDocument();
+    }
 
-    await user.keyboard('{Escape}');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(document.body).not.toHaveClass('kore-inst-scroll-lock');
+    await expectNoA11yViolations({ container });
+
+    // Abre uma pergunta (incluindo a de privacidade) e confere o link de e-mail e a acessibilidade.
+    await user.click(screen.getByText('O que o Kore faz com os dados dos convidados?'));
+    const privacyLink = screen.getByRole('link', { name: 'privacidade@kore.com.br' });
+    expect(privacyLink).toHaveAttribute('href', 'mailto:privacidade@kore.com.br');
+
+    await user.click(screen.getByText('O que acontece depois do casamento?'));
+    expect(
+      screen.getByText(
+        'O site fica no ar até a data que vocês escolheram, no máximo 12 meses depois do casamento. Depois dessa data, ele fica mais 7 dias no ar, com avisos, e então sai do ar. Dá para adiar a data por R$ 29 por mês a mais, mesmo depois que o site saiu do ar, até o mesmo limite de 12 meses.',
+      ),
+    ).toBeInTheDocument();
+
+    await expectNoA11yViolations({ container });
+  });
+
+  it('atualiza valores de /como-funciona e /faq a partir do GET /v1/pricing sem credenciais (RN07; 377)', async () => {
+    const customPricing: PublicPricing = {
+      ...DEFAULT_PUBLIC_PRICING,
+      activationCents: 12000,
+      monthlyCents: 2500,
+      capCents: 60000,
+      pixDiscountPercent: 5,
+    };
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify(customPricing), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    render(
+      <InstitutionalApp
+        pathname="/como-funciona"
+        env={{ ...baseEnv, VITE_API_URL: 'http://localhost:3000' }}
+        fetchImpl={fetchMock}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('R$ 120 de ativação + 12 meses × R$ 25 = R$ 420.'),
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.getByText('Vocês pagam R$ 420, uma vez só, ao publicar. No Pix, R$ 399,00.'),
+    ).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:3000/v1/pricing',
+      expect.objectContaining({ credentials: 'omit' }),
+    );
   });
 });
