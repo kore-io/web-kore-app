@@ -133,6 +133,15 @@ describe('a moldura do Backoffice (RN02, RN03)', () => {
     },
   );
 
+  it('um endereço que não existe dentro de /admin volta à Visão geral (369)', async () => {
+    api({ role: 'support' });
+    const { router } = renderRoute({ url: '/admin/nao-existe/aqui' });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin'));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Visão geral' }),
+    ).toBeInTheDocument();
+  });
+
   it('o título da aba é o da tela e volta a "Kore" fora do Backoffice (decisão 370)', async () => {
     api();
     const { router } = renderRoute({ url: '/admin' });

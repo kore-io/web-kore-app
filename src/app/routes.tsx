@@ -237,6 +237,8 @@ export const routes: RouteObject[] = [
               </AdminOnly>
             ),
           },
+          // Um endereço que não existe dentro de /admin volta à Visão geral (369).
+          { id: 'admin-unknown', path: '*', element: <Navigate to={paths.adminArea} replace /> },
         ],
       },
       {
