@@ -11,6 +11,7 @@ export type DeliveriesControllerGetQueueV1Params = {
   /**
    * Ids separados por vírgula, até 200.
    * @minItems 1
+   * @maxItems 200
    */
   partyIds: string;
 };

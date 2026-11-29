@@ -7,7 +7,10 @@
 import type { QrCodesBodyFormat } from './qrCodesBodyFormat';
 
 export interface QrCodesBody {
-  format: QrCodesBodyFormat;
-  /** @minItems 1 */
+  /**
+   * @minItems 1
+   * @maxItems 200
+   */
   partyIds: string[];
+  format: QrCodesBodyFormat;
 }

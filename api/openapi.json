@@ -5331,7 +5331,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    }
+                  ]
                 }
               }
             }
@@ -7644,6 +7651,7 @@
             "description": "Ids separados por vírgula, até 200.",
             "schema": {
               "minItems": 1,
+              "maxItems": 200,
               "format": "uuid",
               "type": "string"
             }
@@ -8176,6 +8184,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
                     }
                   ]
                 }
@@ -14050,6 +14061,7 @@
             "schema": {
               "minLength": 2,
               "maxLength": 100,
+              "pattern": "^\\P{Cc}*$",
               "type": "string"
             }
           }
@@ -14660,7 +14672,21 @@
             "schema": {
               "minLength": 1,
               "maxLength": 80,
+              "pattern": "^\\P{Cc}*$",
               "example": "Campinas",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Um trecho do nome ou do e-mail, sem diferenciar acento e maiúsculas (decisão 388).",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 100,
+              "pattern": "^\\P{Cc}*$",
+              "example": "juliana",
               "type": "string"
             }
           }
@@ -23024,6 +23050,15 @@
       "MarkDeliveriesBody": {
         "type": "object",
         "properties": {
+          "partyIds": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           "kind": {
             "enum": [
               "invite",
@@ -23040,20 +23075,12 @@
               "qr"
             ],
             "type": "string"
-          },
-          "partyIds": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
           }
         },
         "required": [
+          "partyIds",
           "kind",
-          "channel",
-          "partyIds"
+          "channel"
         ]
       },
       "DeliveredPartyResponse": {
@@ -23124,25 +23151,26 @@
       "QrCodesBody": {
         "type": "object",
         "properties": {
+          "partyIds": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           "format": {
             "enum": [
               "png",
               "pdf"
             ],
             "type": "string"
-          },
-          "partyIds": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
           }
         },
         "required": [
-          "format",
-          "partyIds"
+          "partyIds",
+          "format"
         ]
       },
       "SongQuestionDisabledErrorBody": {
