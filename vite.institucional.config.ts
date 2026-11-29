@@ -1,6 +1,6 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { join } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
@@ -26,12 +26,16 @@ const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 const outDir = fileURLToPath(new URL('./dist-institucional', import.meta.url));
 
 /**
- * Replica no `vite preview` o comportamento da Cloudflare Pages para rotas pré-renderizadas:
- * `/como-funciona` (sem barra final) serve `dist-institucional/como-funciona/index.html` em
- * vez de cair no fallback SPA de `/index.html`.
+ * Replica no `vite preview` o comportamento da Cloudflare Pages para rotas pré-renderizadas
+ * e página 404 (decisão 393):
+ * - `/como-funciona` (sem barra final) serve `dist-institucional/como-funciona.html` (200);
+ * - arquivos estáticos existentes em `dist-institucional` seguem para o servidor de estáticos;
+ * - qualquer outro endereço responde 404 com `dist-institucional/404.html`.
  */
 function createPrerenderStaticMiddleware() {
-  return (req: IncomingMessage, _res: ServerResponse, next: () => void) => {
+  const outPrefix = outDir.endsWith(sep) ? outDir : `${outDir}${sep}`;
+
+  return (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     const method = req.method?.toUpperCase();
     if ((method !== 'GET' && method !== 'HEAD') || !req.url) {
       next();
@@ -39,13 +43,47 @@ function createPrerenderStaticMiddleware() {
     }
     const parsed = new URL(req.url, 'http://localhost:5175');
     const cleanPath = parsed.pathname.replace(/\/+$/, '');
-    if (!cleanPath || cleanPath.includes('.') || cleanPath.includes('..')) {
+    if (!cleanPath) {
       next();
       return;
     }
-    const candidate = join(outDir, cleanPath.slice(1), 'index.html');
-    if (existsSync(candidate)) {
-      req.url = `${cleanPath}/index.html${parsed.search}`;
+
+    if (!cleanPath.includes('.') && !cleanPath.includes('..') && cleanPath !== '/404') {
+      const candidate = resolve(outDir, `${cleanPath.slice(1)}.html`);
+      if (candidate.startsWith(outPrefix) && existsSync(candidate)) {
+        req.url = `${cleanPath}.html${parsed.search}`;
+        next();
+        return;
+      }
+    }
+
+    let decodedPath: string | null = null;
+    try {
+      decodedPath = decodeURIComponent(parsed.pathname);
+    } catch {
+      // Caminho malformado segue direto para o 404.
+    }
+    if (decodedPath && !decodedPath.includes('..') && decodedPath !== '/404.html') {
+      const staticFile = resolve(outDir, decodedPath.replace(/^\/+/, ''));
+      if (
+        staticFile.startsWith(outPrefix) &&
+        existsSync(staticFile) &&
+        statSync(staticFile).isFile()
+      ) {
+        next();
+        return;
+      }
+    }
+
+    const notFoundPath = join(outDir, '404.html');
+    if (existsSync(notFoundPath)) {
+      const html = readFileSync(notFoundPath);
+      res.writeHead(404, {
+        'Content-Type': 'text/html; charset=utf-8',
+        ...institutionalHeaders,
+      });
+      res.end(method === 'HEAD' ? undefined : html);
+      return;
     }
     next();
   };

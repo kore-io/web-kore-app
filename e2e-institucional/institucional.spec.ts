@@ -59,11 +59,11 @@ async function expectNoAxeViolations({ page }: { page: Page }) {
 }
 
 test.describe('Site Institucional do Kore (card 76)', () => {
-  test('1. pré-render e SEO: HTML cru das 6 rotas traz h1, title, description e nenhum link interno 404', async ({
+  test('1. pré-render e SEO: HTML cru das 6 rotas responde 200 direto com h1, title, description e sem link interno 404', async ({
     request,
   }) => {
     for (const entry of PRERENDER_PAGES) {
-      const response = await request.get(entry.path);
+      const response = await request.get(entry.path, { maxRedirects: 0 });
       expect(response.status()).toBe(200);
       const html = await response.text();
       expect(html).toContain(`<title>${entry.title}</title>`);
@@ -78,14 +78,20 @@ test.describe('Site Institucional do Kore (card 76)', () => {
         expect(html).not.toContain('86,82');
       }
 
-      // Decisão 384(1): nenhum link interno da moldura ou das páginas devolve 404.
+      // Decisão 384(1): nenhum link interno do Institucional devolve 404 ou redireciona.
+      // `/simule` pertence ao bundle do Site do Convidado (porta 5174 no local; mesmo domínio
+      // em produção quando VITE_SITE_URL fica vazio), fora do `dist-institucional`.
       const internalHrefs = [...html.matchAll(/href="(\/[^"#]*)"/g)]
         .map((match) => match[1] ?? '')
         .filter(
-          (href) => href.startsWith('/') && !href.startsWith('/assets/') && !href.endsWith('.svg'),
+          (href) =>
+            href.startsWith('/') &&
+            !href.startsWith('/assets/') &&
+            !href.endsWith('.svg') &&
+            href !== '/simule',
         );
       for (const href of new Set(internalHrefs)) {
-        const linkRes = await request.get(href);
+        const linkRes = await request.get(href, { maxRedirects: 0 });
         expect(linkRes.status(), `link interno ${href} em ${entry.path}`).toBe(200);
       }
     }
@@ -349,5 +355,64 @@ test.describe('Site Institucional do Kore (card 76)', () => {
       }
       await expectNoAxeViolations({ page });
     }
+  });
+
+  test('7. endereço inexistente responde 404 com o 404.html da Pena, sem erro no console e acessível', async ({
+    page,
+    request,
+  }) => {
+    for (const missingPath of ['/nao-existe', '/como-funciona/extra', '/404']) {
+      const res = await request.get(missingPath, { maxRedirects: 0 });
+      expect(res.status(), `status em ${missingPath}`).toBe(404);
+      const html = await res.text();
+      expect(html).toContain('<title>Página não encontrada · Kore</title>');
+      expect(html).toContain('<meta name="robots" content="noindex, nofollow" />');
+      expect(html).not.toContain('rel="canonical"');
+      expect(html).toContain('Não encontramos esta página');
+    }
+
+    const consoleErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => consoleErrors.push(err.message));
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const response = await page.goto('/nao-existe', { waitUntil: 'networkidle' });
+    expect(response?.status()).toBe(404);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Não encontramos esta página' }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        'O endereço pode estar incompleto ou com um erro de digitação. Se procuram o site de um casal, peçam o link ao casal.',
+      ),
+    ).toBeVisible();
+    expect(await page.locator('style').count()).toBe(0);
+
+    await expectNoAxeViolations({ page });
+
+    // Caminho com maiúsculas (/PRECOS): o servidor responde 404 e o cliente mantém a página 404.
+    const upperResponse = await page.goto('/PRECOS', { waitUntil: 'networkidle' });
+    expect(upperResponse?.status()).toBe(404);
+    await expect(page).toHaveTitle('Página não encontrada · Kore');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Não encontramos esta página' }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Preços' })).toBeHidden();
+
+    // O botão "Ir para o Início" devolve ao Início (/).
+    await page.getByRole('link', { name: 'Ir para o Início' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForLoadState('networkidle');
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Seu casamento, organizado. Seus presentes, inteiros.',
+      }),
+    ).toBeVisible();
+    // Ignora apenas o erro nativo do navegador de recurso 404 no próprio documento.
+    const unexpectedErrors = consoleErrors.filter((text) => !text.includes('404'));
+    expect(unexpectedErrors).toEqual([]);
   });
 });

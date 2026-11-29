@@ -1,7 +1,8 @@
-// Pré-renderização estática e artefatos por ambiente do Site Institucional (decisões 372 e 384).
+// Pré-renderização estática e artefatos por ambiente do Site Institucional (decisões 372, 384 e 393).
 // Compila `src/institucional/entry-server.tsx` em SSR via Vite, gera o HTML de cada rota
-// em `dist-institucional/<rota>/index.html`, escreve `_headers`, `robots.txt` e (só em
-// production) `sitemap.xml`, e remove o diretório temporário `.ssr`.
+// como arquivo plano em `dist-institucional/<rota>.html` (para a Cloudflare Pages responder
+// 200 direto em `/<rota>` sem redirecionar 308 para `/<rota>/`), escreve `_headers`,
+// `robots.txt` e (só em production) `sitemap.xml`, e remove o diretório temporário `.ssr`.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -47,10 +48,18 @@ try {
   for (const pathname of prerenderRoutes) {
     const html = renderInstitutionalPage({ template, pathname, indexable: production });
     const targetPath =
-      pathname === '/' ? templatePath : resolve(outDir, pathname.replace(/^\/+/, ''), 'index.html');
+      pathname === '/' ? templatePath : resolve(outDir, `${pathname.replace(/^\/+/, '')}.html`);
     mkdirSync(dirname(targetPath), { recursive: true });
     writeFileSync(targetPath, html, 'utf8');
   }
+
+  // Decisão 393(2): `404.html` servido pela Cloudflare Pages para endereços inexistentes
+  // (sempre noindex e fora do sitemap.xml).
+  writeFileSync(
+    resolve(outDir, '404.html'),
+    renderInstitutionalPage({ template, pathname: '/404', indexable: false }),
+    'utf8',
+  );
 
   writeFileSync(
     resolve(outDir, '_headers'),
@@ -69,7 +78,7 @@ try {
   }
 
   console.log(
-    `Pré-renderização concluída (${production ? 'production/indexável' : 'noindex'}): ${prerenderRoutes.join(', ')}`,
+    `Pré-renderização concluída (${production ? 'production/indexável' : 'noindex'}): ${prerenderRoutes.join(', ')} + 404.html`,
   );
 } finally {
   rmSync(ssrOutDir, { recursive: true, force: true });

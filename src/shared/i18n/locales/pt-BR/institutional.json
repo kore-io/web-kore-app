@@ -271,5 +271,10 @@
         }
       }
     }
+  },
+  "notFound": {
+    "title": "Não encontramos esta página",
+    "support": "O endereço pode estar incompleto ou com um erro de digitação. Se procuram o site de um casal, peçam o link ao casal.",
+    "cta": "Ir para o Início"
   }
 }

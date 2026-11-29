@@ -22,7 +22,7 @@ export const INSTITUTIONAL_RESERVED_ROOTS = [
   'i',
 ] as const;
 
-export type InstitutionalRouteKind = keyof typeof institutionalPaths;
+export type InstitutionalRouteKind = keyof typeof institutionalPaths | 'notFound';
 
 /** Rotas pré-renderizadas em HTML no build (decisão 372). */
 export const PRERENDER_ROUTES: readonly string[] = [
@@ -34,14 +34,16 @@ export const PRERENDER_ROUTES: readonly string[] = [
   institutionalPaths.faq,
 ];
 
-/** Normaliza o caminho (minúsculas, sem barra final fora da raiz) e devolve a rota. */
+/** Normaliza o caminho (sem barra final fora da raiz, sensível a maiúsculas como a Pages) e devolve a rota ou `notFound`. */
 export function parseInstitutionalRoute({
   pathname,
 }: {
   pathname: string;
 }): InstitutionalRouteKind {
-  const normalized = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  const normalized = pathname.replace(/\/+$/, '') || '/';
   switch (normalized) {
+    case institutionalPaths.home:
+      return 'home';
     case institutionalPaths.howItWorks:
       return 'howItWorks';
     case institutionalPaths.pricing:
@@ -52,9 +54,8 @@ export function parseInstitutionalRoute({
       return 'planners';
     case institutionalPaths.faq:
       return 'faq';
-    case institutionalPaths.home:
     default:
-      return 'home';
+      return 'notFound';
   }
 }
 
@@ -111,6 +112,13 @@ export function pageMeta({ route }: { route: InstitutionalRouteKind }): PageMeta
         description:
           'Montem o site do casamento, convidem pelo WhatsApp e acompanhem quem confirmou. Presentes por Pix direto, com 0% de taxa do Kore.',
         canonicalPath: institutionalPaths.home,
+      };
+    case 'notFound':
+      return {
+        title: 'Página não encontrada · Kore',
+        description:
+          'O endereço pode estar incompleto ou com um erro de digitação. Se procuram o site de um casal, peçam o link ao casal.',
+        canonicalPath: '/404',
       };
   }
 }

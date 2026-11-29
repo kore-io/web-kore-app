@@ -13,3 +13,4 @@
 @import './pages/pricing-page.css' layer(components);
 @import './pricing/price-comparator.css' layer(components);
 @import './pages/planners-page.css' layer(components);
+@import './pages/not-found-page.css' layer(components);

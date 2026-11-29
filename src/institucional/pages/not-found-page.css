@@ -1,0 +1,11 @@
+/*
+ * Página 404 do Site Institucional (decisão 393): bloco centralizado com largura de leitura
+ * confortável, sem código técnico e com ação principal de volta ao Início.
+ */
+.kore-inst-not-found {
+  @apply py-16 md:py-24;
+}
+
+.kore-inst-not-found__content {
+  @apply mx-auto flex max-w-xl flex-col items-center gap-6 text-center;
+}

@@ -151,6 +151,27 @@ describe('pré-renderização e artefatos por ambiente do Site Institucional (de
     expect(plannersHtml).not.toContain('termo de parceria');
   });
 
+  it('pré-renderiza 404.html sempre com noindex, sem canonical e com o texto exato da Pena (393)', () => {
+    // Mesmo passando indexable: true, a página 404 nunca emite canonical/og:url nem libera indexação.
+    const notFoundHtml = renderInstitutionalPage({
+      template: BASE_TEMPLATE,
+      pathname: '/404',
+      indexable: true,
+    });
+
+    expect(notFoundHtml).toContain('<title>Página não encontrada · Kore</title>');
+    expect(notFoundHtml).toContain('<meta name="robots" content="noindex, nofollow" />');
+    expect(notFoundHtml).not.toContain('rel="canonical"');
+    expect(notFoundHtml).not.toContain('property="og:url"');
+    expect(notFoundHtml).toContain('Não encontramos esta página');
+    expect(notFoundHtml).toContain(
+      'O endereço pode estar incompleto ou com um erro de digitação. Se procuram o site de um casal, peçam o link ao casal.',
+    );
+    expect(notFoundHtml).toContain('Ir para o Início');
+    expect(notFoundHtml).toContain('href="/"');
+    expect(notFoundHtml).not.toContain('>404<');
+  });
+
   it('falha quando o template não tem #root ou <title>', () => {
     expect(() =>
       applyPrerenderHtml({
