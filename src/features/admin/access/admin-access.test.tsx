@@ -66,14 +66,23 @@ describe('o acesso ao Backoffice (RN01)', () => {
     await expectNoA11yViolations({ container });
   });
 
-  it('o Entrar não aceita um next fora do Backoffice', async () => {
-    const user = userEvent.setup();
+  it.each(['%2Fapp', '%2Fadmin%2F..%2Fapp'])(
+    'o Entrar não aceita um next fora do Backoffice (%s)',
+    async (next) => {
+      const user = userEvent.setup();
+      api({ meResponse: () => apiError({ status: 401, body: { error: 'SESSION_EXPIRED' } }) });
+      renderRoute({ url: `/admin/entrar?next=${next}` });
+      await user.click(await screen.findByRole('button', { name: 'Entrar com o Google' }));
+      expect(redirectTo).toHaveBeenCalledWith({
+        url: 'http://api.test/v1/auth/google?next=%2Fadmin',
+      });
+    },
+  );
+
+  it('o staff que já entrou e abre o Entrar vai direto ao Backoffice (sugestão do Crivo no E22)', async () => {
     api();
-    renderRoute({ url: '/admin/entrar?next=%2Fapp' });
-    await user.click(await screen.findByRole('button', { name: 'Entrar com o Google' }));
-    expect(redirectTo).toHaveBeenCalledWith({
-      url: 'http://api.test/v1/auth/google?next=%2Fadmin',
-    });
+    const { router } = renderRoute({ url: '/admin/entrar?next=%2Fadmin%2Flog' });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/log'));
   });
 
   it('sem papel de plataforma: o Sem acesso, que não diz o motivo; Entrar com outra conta sai e volta ao Entrar', async () => {
@@ -82,6 +91,9 @@ describe('o acesso ao Backoffice (RN01)', () => {
     const { router, container } = renderRoute({ url: '/admin' });
     expect(await screen.findByText('Esta conta não tem acesso ao Backoffice.')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/admin/sem-acesso');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Backoffice do Kore' }),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(
         'Use a conta Google da empresa. Se o problema continuar, escreva para suporte@kore.com.br.',
@@ -104,8 +116,8 @@ describe('o acesso ao Backoffice (RN01)', () => {
 
   it('o staff entra: a área do Backoffice, sem o Sem acesso', async () => {
     api({ meResponse: () => Response.json(me('support')) });
-    const { router, container } = renderRoute({ url: '/admin' });
-    await waitFor(() => expect(container.querySelector('.kore-admin-blank')).not.toBeNull());
+    const { router } = renderRoute({ url: '/admin' });
+    expect(await screen.findByRole('navigation', { name: 'Menu principal' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/admin');
   });
 

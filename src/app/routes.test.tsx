@@ -41,6 +41,16 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       adminArea: '/admin',
       adminSignIn: '/admin/entrar',
       adminNoAccess: '/admin/sem-acesso',
+      adminWeddings: '/admin/casamentos',
+      adminWedding: '/admin/casamentos/:id',
+      adminBilling: '/admin/cobranca',
+      adminPayment: '/admin/cobranca/:id',
+      adminPlanners: '/admin/cerimonialistas',
+      adminPlanner: '/admin/cerimonialistas/:id',
+      adminPayouts: '/admin/cerimonialistas/repasses',
+      adminLog: '/admin/log',
+      adminAlerts: '/admin/alertas',
+      adminSettings: '/admin/configuracoes',
     });
   });
 

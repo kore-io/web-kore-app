@@ -48,6 +48,7 @@ import { paths } from './paths';
 import { WeddingSettingsPage } from '../features/billing/deletion/wedding-settings-page';
 import { CommissionsPage } from '../features/planner/commissions/commissions-page';
 import { AdminGuard } from '../features/admin/access/admin-guard';
+import { AdminBlank } from '../features/admin/layout/admin-blank';
 import { AdminNoAccessPage } from '../features/admin/access/admin-no-access-page';
 import { AdminSignInPage } from '../features/admin/access/admin-sign-in-page';
 import { PayoutDataPage } from '../features/planner/payout-data/payout-data-page';
@@ -188,8 +189,19 @@ export const routes: RouteObject[] = [
         id: 'admin',
         path: paths.adminArea,
         element: <AdminGuard />,
+        // As telas chegam do E24 ao E34; até lá, cada rota fica em branco dentro da moldura.
         children: [
-          { id: 'admin-home', index: true, element: <main className="kore-admin-blank" /> },
+          { id: 'admin-overview', index: true, element: <AdminBlank /> },
+          { id: 'admin-weddings', path: 'casamentos', element: <AdminBlank /> },
+          { id: 'admin-wedding', path: 'casamentos/:id', element: <AdminBlank /> },
+          { id: 'admin-billing', path: 'cobranca', element: <AdminBlank /> },
+          { id: 'admin-payment', path: 'cobranca/:id', element: <AdminBlank /> },
+          { id: 'admin-planners', path: 'cerimonialistas', element: <AdminBlank /> },
+          { id: 'admin-payouts', path: 'cerimonialistas/repasses', element: <AdminBlank /> },
+          { id: 'admin-planner', path: 'cerimonialistas/:id', element: <AdminBlank /> },
+          { id: 'admin-log', path: 'log', element: <AdminBlank /> },
+          { id: 'admin-alerts', path: 'alertas', element: <AdminBlank /> },
+          { id: 'admin-settings', path: 'configuracoes', element: <AdminBlank /> },
         ],
       },
       {

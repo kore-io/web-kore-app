@@ -68,6 +68,17 @@ export const paths = {
   adminArea: '/admin',
   adminSignIn: '/admin/entrar',
   adminNoAccess: '/admin/sem-acesso',
+  /** As telas do Backoffice (decisão 316(2)); chegam do E24 ao E34, em branco até lá. */
+  adminWeddings: '/admin/casamentos',
+  adminWedding: '/admin/casamentos/:id',
+  adminBilling: '/admin/cobranca',
+  adminPayment: '/admin/cobranca/:id',
+  adminPlanners: '/admin/cerimonialistas',
+  adminPlanner: '/admin/cerimonialistas/:id',
+  adminPayouts: '/admin/cerimonialistas/repasses',
+  adminLog: '/admin/log',
+  adminAlerts: '/admin/alertas',
+  adminSettings: '/admin/configuracoes',
   /** Cadastro do cerimonialista (Cadastro e perfil RN01): o Fazer parceria do app. */
   plannerSignUp: '/cerimonialista/cadastro',
 } as const;
