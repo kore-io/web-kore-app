@@ -77,7 +77,13 @@ function Numbers({ data }: { data: AdminOverviewResponse }) {
       <StatCard
         label={t('overview.cards.activation.label')}
         value={formatPercent(data.activationPercent)}
-        detail={t('overview.cards.activation.detail')}
+        detail={
+          // O mês corrente é sempre uma coorte ainda aberta (decisão 387).
+          <span className="kore-admin-overview__lines">
+            <span>{t('overview.cards.activation.detail')}</span>
+            <span>{t('overview.charts.activation.inProgress')}</span>
+          </span>
+        }
       />
       {revenue && (
         <StatCard

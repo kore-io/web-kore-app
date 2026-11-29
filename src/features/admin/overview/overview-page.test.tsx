@@ -89,7 +89,7 @@ describe('a Visão geral do Backoffice (RN04)', () => {
     await waitFor(() => expect(document.title).toBe('Visão geral · Backoffice do Kore'));
     expect(cards(container)).toEqual([
       ['Casamentos criados no mês', '31', '19 publicados'],
-      ['Ativação', '61%', 'Dos casamentos criados no mês, quantos já publicaram'],
+      ['Ativação', '61%', 'Dos casamentos criados no mês, quantos já publicaram', 'em andamento'],
       [
         'Receita do mês',
         'R$ 6.760,60',
@@ -184,7 +184,8 @@ describe('a Visão geral do Backoffice (RN04)', () => {
   it('a Ativação marca "em andamento" o mês corrente e o anterior (374(1))', async () => {
     api();
     await open();
-    expect(screen.getByText('em andamento')).toBeInTheDocument();
+    // No cartão (decisão 387) e na legenda do gráfico.
+    expect(screen.getAllByText('em andamento')).toHaveLength(2);
     expect(tips(ACTIVATION).filter((tip) => tip?.includes('em andamento'))).toEqual([
       'agosto: 52% · em andamento',
       'setembro: 61% · em andamento',
@@ -263,7 +264,7 @@ describe('a Visão geral do Backoffice (RN04)', () => {
     expect(cards(container)).toEqual(
       expect.arrayContaining([
         ['Casamentos criados no mês', '0', '0 publicados'],
-        ['Ativação', '—', 'Dos casamentos criados no mês, quantos já publicaram'],
+        ['Ativação', '—', 'Dos casamentos criados no mês, quantos já publicaram', 'em andamento'],
         ['Taxa de resposta média', '—', 'média dos casamentos publicados'],
         ['Cerimonialistas ativos', '14', '1 novo no mês'],
       ]),
