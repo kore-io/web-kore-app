@@ -15,6 +15,17 @@ import { createStaff, signInStaff, type StaffRole } from './support/staff';
  * cria o seu casamento numa data própria, e o filtro de data o separa dos outros.
  */
 
+const STATUSES = [
+  'awaiting_couple',
+  'draft',
+  'awaiting_payment',
+  'published',
+  'grace',
+  'post_event',
+  'expired',
+  'blocked',
+];
+
 let db: Db;
 test.beforeAll(async () => {
   db = await connectBackoffice();
@@ -122,6 +133,57 @@ for (const role of ['admin', 'support'] as const) {
     expect(await blockedAt(wedding.weddingId)).toBeNull();
   });
 }
+
+test('na tabela, cada selo de status cabe na sua coluna', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // Os 8 status de uma vez, com um nome longo: a resposta é trocada.
+  const items = STATUSES.map((status, index) => ({
+    id: `w${index}`,
+    coupleNames: 'Maria Aparecida & Francisco Wanderley',
+    slug: 'maria-aparecida-e-francisco-wanderley-2027',
+    eventDate: '2027-11-14',
+    status: status === 'blocked' ? 'published' : status,
+    displayStatus: status,
+    blocked: status === 'blocked',
+    origin: 'planner',
+    referralSource: null,
+    referrer: null,
+    rsvpPercent: 100,
+    endDate: '2028-02-14',
+  }));
+  await page.route('**/v1/admin/weddings?*', (route) =>
+    route.fulfill({ json: { items, page: 1, pageSize: 25, total: items.length } }),
+  );
+  await openWeddings({ page, role: 'admin' });
+  const table = page.getByRole('table', { name: 'Casamentos' });
+  await expect(table.getByText('Aguardando pagamento')).toBeVisible();
+  for (const width of [1280, 1366, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    // Quanto o conteúdo mais largo passa da sua célula, e o quanto a tabela rola.
+    await expect
+      .poll(
+        () =>
+          table.evaluate((element) => {
+            const cells = [...element.querySelectorAll<HTMLElement>('.kore-data-table__cell')];
+            const over = cells.map((cell) => {
+              const text = document.createRange();
+              text.selectNodeContents(cell);
+              const right = Math.max(
+                text.getBoundingClientRect().right,
+                ...[...cell.querySelectorAll('*')].map(
+                  (item) => item.getBoundingClientRect().right,
+                ),
+              );
+              return Math.ceil(right - cell.getBoundingClientRect().right - 0.5);
+            });
+            const frame = element.parentElement as HTMLElement;
+            return { over: Math.max(0, ...over), scroll: frame.scrollWidth - frame.clientWidth };
+          }),
+        { message: `em ${width} px` },
+      )
+      .toEqual({ over: 0, scroll: 0 });
+  }
+});
 
 test('as páginas e o Ver detalhes', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
