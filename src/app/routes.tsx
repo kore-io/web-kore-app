@@ -51,6 +51,7 @@ import { AdminGuard } from '../features/admin/access/admin-guard';
 import { AdminBlank } from '../features/admin/layout/admin-blank';
 import { AdminNoAccessPage } from '../features/admin/access/admin-no-access-page';
 import { AdminSignInPage } from '../features/admin/access/admin-sign-in-page';
+import { AdminOverviewPage } from '../features/admin/overview/overview-page';
 import { PayoutDataPage } from '../features/planner/payout-data/payout-data-page';
 import {
   NeutralPixKeyConfirmRedirect,
@@ -191,7 +192,7 @@ export const routes: RouteObject[] = [
         element: <AdminGuard />,
         // As telas chegam do E24 ao E34; até lá, cada rota fica em branco dentro da moldura.
         children: [
-          { id: 'admin-overview', index: true, element: <AdminBlank /> },
+          { id: 'admin-overview', index: true, element: <AdminOverviewPage /> },
           { id: 'admin-weddings', path: 'casamentos', element: <AdminBlank /> },
           { id: 'admin-wedding', path: 'casamentos/:id', element: <AdminBlank /> },
           { id: 'admin-billing', path: 'cobranca', element: <AdminBlank /> },

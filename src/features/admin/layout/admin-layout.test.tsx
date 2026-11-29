@@ -1,8 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
 import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
+import { adminOverview, supportOverview } from '../overview/overview-fixtures';
 
 /*
  * A moldura do Backoffice (Backoffice - acesso RN02 e RN03; Voz, Backoffice): a Sidebar por
@@ -29,7 +30,9 @@ function api({ role = 'admin' as 'admin' | 'support', openCount = 3 } = {}) {
   const posts: string[] = [];
   mockApi(({ method, path }) => {
     if (path === '/v1/me') return Response.json(me(role));
-    if (path === '/v1/admin/overview') return Response.json({});
+    if (path === '/v1/admin/overview') {
+      return Response.json(role === 'admin' ? adminOverview : supportOverview);
+    }
     if (path.startsWith('/v1/admin/alerts')) {
       return Response.json({ items: [], page: 1, pageSize: 25, total: openCount, openCount });
     }
@@ -104,6 +107,14 @@ describe('a moldura do Backoffice (RN02, RN03)', () => {
     api({ openCount: 0 });
     renderRoute({ url: '/admin' });
     expect(await screen.findByRole('button', { name: 'Alertas' })).toBeInTheDocument();
+  });
+
+  it('o título da aba é o da tela e volta a "Kore" fora do Backoffice (decisão 370)', async () => {
+    api();
+    const { router } = renderRoute({ url: '/admin' });
+    await waitFor(() => expect(document.title).toBe('Visão geral · Backoffice do Kore'));
+    await act(() => router.navigate('/privacidade'));
+    await waitFor(() => expect(document.title).toBe('Kore'));
   });
 
   it('o Menu do usuário com o papel e Sair, que volta ao Entrar do Backoffice', async () => {
