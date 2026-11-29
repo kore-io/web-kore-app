@@ -119,7 +119,7 @@ describe('a moldura do Backoffice (RN02, RN03)', () => {
     const { container } = renderRoute({ url });
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
     expect(screen.getByText(text)).toBeInTheDocument();
-    expect(document.title).toBe(`${title} · Backoffice do Kore`);
+    await waitFor(() => expect(document.title).toBe(`${title} · Backoffice do Kore`));
     await expectNoA11yViolations({ container });
   });
 

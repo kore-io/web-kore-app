@@ -61,7 +61,7 @@ describe('o acesso ao Backoffice (RN01)', () => {
     expect(router.state.location.pathname).toBe('/admin/entrar');
     expect(router.state.location.search).toBe('?next=%2Fadmin');
     expect(screen.getByText('Entre com a conta Google da empresa.')).toBeInTheDocument();
-    expect(document.title).toBe('Backoffice do Kore');
+    await waitFor(() => expect(document.title).toBe('Backoffice do Kore'));
     await user.click(screen.getByRole('button', { name: 'Entrar com o Google' }));
     expect(redirectTo).toHaveBeenCalledWith({
       url: 'http://api.test/v1/auth/google?next=%2Fadmin',

@@ -86,7 +86,7 @@ describe('a Visão geral do Backoffice (RN04)', () => {
     const { container } = await open();
     expect(screen.getByRole('heading', { level: 1, name: 'Visão geral' })).toBeInTheDocument();
     expect(screen.getByText('Setembro de 2026')).toBeInTheDocument();
-    expect(document.title).toBe('Visão geral · Backoffice do Kore');
+    await waitFor(() => expect(document.title).toBe('Visão geral · Backoffice do Kore'));
     expect(cards(container)).toEqual([
       ['Casamentos criados no mês', '31', '19 publicados'],
       ['Ativação', '61%', 'publicados no mês ÷ criados no mês'],
