@@ -60,6 +60,22 @@
   @apply type-body-md m-0 text-ink wrap-anywhere;
 }
 
+.kore-admin-wedding__action {
+  @apply flex flex-col items-start gap-2;
+}
+
+/*
+ * O Reatribuir: os campos um abaixo do outro; a lista do Novo indicador abre dentro do Dialog,
+ * empurrando o resto, para não ficar cortada.
+ */
+.kore-admin-reassign__form {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-reassign .kore-combobox__popup {
+  @apply static;
+}
+
 .kore-admin-wedding__list {
   @apply m-0 flex list-none flex-col gap-3 p-0;
 }

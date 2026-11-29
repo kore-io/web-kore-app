@@ -286,6 +286,20 @@
       },
       "confirm": "Remover dados",
       "done": "Dados removidos."
+    },
+    "reassign": {
+      "button": "Reatribuir indicador",
+      "title": "Reatribuir o indicador de {{couple}}",
+      "field": "Novo indicador",
+      "none": "Sem indicador",
+      "notice": "Os dois indicadores recebem um aviso.",
+      "confirm": "Reatribuir",
+      "done": "Indicador reatribuído.",
+      "paid": "Indisponível: a publicação foi paga em {{date}}.",
+      "pending": "Indisponível: há um pagamento aguardando confirmação.",
+      "notActive": "Este indicador não está ativo. Escolha outro ou Sem indicador.",
+      "self": "Este indicador é dono do casamento. Escolha outro ou Sem indicador.",
+      "history": "Reatribuído em {{date}} · antes: {{name}}"
     }
   },
   "logActions": {

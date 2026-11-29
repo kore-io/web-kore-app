@@ -1,5 +1,7 @@
-import { Alert } from '@kore-io/design';
+import { Alert, Button } from '@kore-io/design';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import type {
   AdminPendingPaymentResponse,
   AdminWeddingGeneralResponse,
@@ -8,6 +10,7 @@ import { Panel } from '../../../shared/components/panel';
 import { ValueList, ValueRow } from '../../../shared/components/value-list';
 import { numericDate } from '../../../shared/date-texts';
 import { formatCents } from '../../../shared/money';
+import { ReassignDialog } from './reassign-dialog';
 import { fullDay, hourOf, NO_DATA, shortDay } from './wedding-texts';
 
 /**
@@ -109,6 +112,7 @@ function Referrer({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
   const { t } = useTranslation('admin');
   const { referrer, referralSource } = wedding;
   const origin = ORIGINS.find((item) => item === referralSource);
+  const { reassignment } = wedding;
   return (
     <Panel title={t('wedding.referrer.title')}>
       <p className="kore-admin-wedding__text">
@@ -121,7 +125,64 @@ function Referrer({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
               })
             : referrer.name}
       </p>
+      {/* A API só manda a reatribuição ao Admin. */}
+      {reassignment && (
+        <p className="kore-admin-wedding__meta">
+          {t('wedding.reassign.history', {
+            date: fullDay(reassignment.at),
+            name: reassignment.previousName ?? t('wedding.reassign.none'),
+          })}
+        </p>
+      )}
+      <Reassign wedding={wedding} />
     </Panel>
+  );
+}
+
+/**
+ * O Reatribuir indicador, que só o Admin vê (RN07; decisão 316(11)(a)): desabilitado, com o
+ * motivo, depois da publicação paga ou com um pagamento aguardando confirmação (395(4)).
+ */
+function Reassign({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
+  const { t } = useTranslation('admin');
+  const me = useMeControllerMeV1();
+  const button = useRef<HTMLButtonElement>(null);
+  const reasonId = useId();
+  const [open, setOpen] = useState(false);
+  if (me.data?.user.platformRole !== 'admin') return null;
+  const reason = wedding.publicationPaidAt
+    ? t('wedding.reassign.paid', {
+        date: shortDay({ at: wedding.publicationPaidAt, now: new Date() }),
+      })
+    : wedding.pendingPayment
+      ? t('wedding.reassign.pending')
+      : null;
+  return (
+    <div className="kore-admin-wedding__action">
+      <Button
+        ref={button}
+        variant="secondary"
+        disabled={reason !== null}
+        {...(reason !== null && { 'aria-describedby': reasonId })}
+        onClick={() => setOpen(true)}
+      >
+        {t('wedding.reassign.button')}
+      </Button>
+      {reason !== null && (
+        <p id={reasonId} className="kore-admin-wedding__meta">
+          {reason}
+        </p>
+      )}
+      {open && (
+        <ReassignDialog
+          weddingId={wedding.id}
+          coupleNames={wedding.coupleNames ?? NO_DATA}
+          currentId={wedding.referrer?.id ?? null}
+          returnFocusRef={button}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </div>
   );
 }
 
