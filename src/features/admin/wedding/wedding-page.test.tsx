@@ -298,3 +298,86 @@ describe('o detalhe: o cabeçalho e o Geral (RN06)', () => {
     await waitFor(() => expect(router.state.location.search).toBe('?status=published'));
   });
 });
+
+const numbers: AdminWeddingDetailResponse = {
+  tab: 'numbers',
+  numbers: {
+    rsvpPercent: 80,
+    guestsTotal: 1420,
+    confirmed: 96,
+    declined: 18,
+    pending: 28,
+    adultsConfirmed: 80,
+    childrenConfirmed: 14,
+    babiesConfirmed: 2,
+    partiesPending: 9,
+  },
+};
+
+const byTab =
+  (answers: Partial<Record<string, () => Response | Promise<Response>>>) =>
+  (query: URLSearchParams) =>
+    answers[query.get('tab') ?? '']?.() ?? Response.json(generalDetail());
+
+const tabLinks = () =>
+  within(screen.getByRole('navigation', { name: 'Seção' })).getAllByRole('link');
+
+describe('o detalhe: as abas e os Números', () => {
+  it('as abas pelo ?tab=, cada uma lida só quando aberta', async () => {
+    const user = userEvent.setup();
+    const { reads } = api({ detail: byTab({ numbers: () => Response.json(numbers) }) });
+    const { router, container } = await open();
+    expect(tabLinks().map((link) => link.textContent)).toEqual(['Geral', 'Números']);
+    expect(tabLinks()[0]).toHaveAttribute('aria-current', 'page');
+    expect(reads).toEqual(['?tab=general']);
+    await user.click(screen.getByRole('link', { name: 'Números' }));
+    expect(router.state.location.search).toBe('?tab=numbers');
+    expect(router.state.historyAction).toBe('REPLACE');
+    await screen.findByText('Para ver os convidados, use Ver como o casal.');
+    expect(reads).toEqual(['?tab=general', '?tab=numbers']);
+    expect(
+      [...container.querySelectorAll('.kore-stat-card')].map((card) =>
+        [...card.querySelectorAll('*')]
+          .filter((element) => element.children.length === 0)
+          .map((element) => element.textContent),
+      ),
+    ).toEqual([
+      ['Convidados', '1.420'],
+      ['Confirmados', '96'],
+      ['Recusados', '18'],
+      ['Pendentes', '28'],
+    ]);
+    expect(screen.queryByRole('region', { name: 'Datas' })).not.toBeInTheDocument();
+    await expectNoA11yViolations({ container });
+    // O Select do celular troca a aba também.
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Seção' }), 'Geral');
+    expect(router.state.location.search).toBe('');
+    expect(screen.getByRole('region', { name: 'Datas' })).toBeInTheDocument();
+  });
+
+  it('uma aba que não existe é o Geral', async () => {
+    api();
+    await open(`${URL_}?tab=billing`);
+    expect(screen.getByRole('region', { name: 'Datas' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Seção' })).toHaveValue('general');
+  });
+
+  it('a falha da aba mostra o aviso dentro da página, e Tentar de novo carrega', async () => {
+    const user = userEvent.setup();
+    let count = 0;
+    api({
+      detail: byTab({
+        numbers: () => {
+          count += 1;
+          return count > 1
+            ? Response.json(numbers)
+            : apiError({ status: 503, body: { error: 'UNAVAILABLE' } });
+        },
+      }),
+    });
+    await open(`${URL_}?tab=numbers`);
+    await user.click(await screen.findByRole('button', { name: 'Tentar de novo' }));
+    expect(await screen.findByText('1.420')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ana & Marcos');
+  });
+});

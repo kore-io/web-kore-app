@@ -23,6 +23,23 @@
   @apply flex flex-wrap items-center gap-2;
 }
 
+/* No celular, as abas viram um Select. */
+.kore-admin-wedding__tabs {
+  @apply hidden md:flex;
+}
+
+.kore-admin-wedding__tab-select {
+  @apply md:hidden;
+}
+
+.kore-admin-wedding__numbers {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-wedding__cards {
+  @apply grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4;
+}
+
 .kore-admin-wedding__general {
   @apply flex flex-col gap-4;
 }

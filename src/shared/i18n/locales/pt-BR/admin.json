@@ -245,6 +245,18 @@
         "owner": "Casal",
         "collaborator": "Cerimonialista (colaboração)"
       }
+    },
+    "tabs": {
+      "label": "Seção",
+      "general": "Geral",
+      "numbers": "Números"
+    },
+    "numbers": {
+      "guests": "Convidados",
+      "confirmed": "Confirmados",
+      "declined": "Recusados",
+      "pending": "Pendentes",
+      "note": "Para ver os convidados, use Ver como o casal."
     }
   }
 }

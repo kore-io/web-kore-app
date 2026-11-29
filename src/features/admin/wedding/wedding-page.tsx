@@ -2,7 +2,7 @@ import { Button, EmptyState, PageHeader, Spinner } from '@kore-io/design';
 import { ArrowLeft, Heart } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { paths } from '../../../app/paths';
 import { useAdminWeddingsControllerDetailV1 } from '../../../shared/api/generated/admin/admin';
 import type { AdminWeddingGeneralResponse } from '../../../shared/api/generated/model';
@@ -14,16 +14,20 @@ import { useRefetchFailureToast } from '../layout/use-refetch-failure-toast';
 import { AdminWeddingBadge } from '../weddings/wedding-badge';
 import { WeddingBlockDialog } from '../weddings/wedding-block-dialog';
 import { GeneralTab } from './general-tab';
+import { NumbersTab } from './numbers-tab';
+import { readTab, WeddingTabs } from './wedding-tabs';
 import { fullDay, NO_DATA } from './wedding-texts';
 
 /**
  * O detalhe de um casamento no Backoffice (`/admin/casamentos/:id`; Backoffice - acesso RN06;
- * Voz, página 07; decisões 316(2) e 395): o cabeçalho com Bloquear ou Desbloquear e a aba
- * Geral. O Ver como o casal chega no E28. Admin e suporte; cada leitura vai ao log.
+ * Voz, página 07; decisões 316(2) e 395): o cabeçalho com Bloquear ou Desbloquear e as abas
+ * Geral e Números. O Ver como o casal chega no E28. Admin e suporte; cada leitura vai ao log.
  */
 export function AdminWeddingPage() {
   const { t } = useTranslation('admin');
   const { id = '' } = useParams();
+  const [search] = useSearchParams();
+  const tab = readTab(search.get('tab'));
   const detail = useAdminWeddingsControllerDetailV1(id, { tab: 'general' });
   useRefetchFailureToast(detail);
   const wedding = detail.data?.general;
@@ -72,7 +76,9 @@ export function AdminWeddingPage() {
     <div className="kore-admin-wedding">
       <BackLink />
       <Header wedding={wedding} />
-      <GeneralTab wedding={wedding} />
+      <WeddingTabs current={tab} />
+      {tab === 'general' && <GeneralTab wedding={wedding} />}
+      {tab === 'numbers' && <NumbersTab weddingId={id} />}
     </div>
   );
 }
