@@ -856,9 +856,7 @@ export const getSiteLinkPreviewControllerPreviewV1QueryKey = (slug: string) => {
 
 export const getSiteLinkPreviewControllerPreviewV1QueryOptions = <
   TData = Awaited<ReturnType<typeof siteLinkPreviewControllerPreviewV1>>,
-  TError = ErrorType<
-    ValidationErrorBody | SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
-  >,
+  TError = ErrorType<SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody>,
 >(
   slug: string,
   options?: {
@@ -892,14 +890,12 @@ export type SiteLinkPreviewControllerPreviewV1QueryResult = NonNullable<
   Awaited<ReturnType<typeof siteLinkPreviewControllerPreviewV1>>
 >;
 export type SiteLinkPreviewControllerPreviewV1QueryError = ErrorType<
-  ValidationErrorBody | SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
+  SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
 >;
 
 export function useSiteLinkPreviewControllerPreviewV1<
   TData = Awaited<ReturnType<typeof siteLinkPreviewControllerPreviewV1>>,
-  TError = ErrorType<
-    ValidationErrorBody | SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
-  >,
+  TError = ErrorType<SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody>,
 >(
   slug: string,
   options: {
@@ -920,9 +916,7 @@ export function useSiteLinkPreviewControllerPreviewV1<
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useSiteLinkPreviewControllerPreviewV1<
   TData = Awaited<ReturnType<typeof siteLinkPreviewControllerPreviewV1>>,
-  TError = ErrorType<
-    ValidationErrorBody | SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
-  >,
+  TError = ErrorType<SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody>,
 >(
   slug: string,
   options?: {
@@ -943,9 +937,7 @@ export function useSiteLinkPreviewControllerPreviewV1<
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useSiteLinkPreviewControllerPreviewV1<
   TData = Awaited<ReturnType<typeof siteLinkPreviewControllerPreviewV1>>,
-  TError = ErrorType<
-    ValidationErrorBody | SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
-  >,
+  TError = ErrorType<SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody>,
 >(
   slug: string,
   options?: {
@@ -962,9 +954,7 @@ export function useSiteLinkPreviewControllerPreviewV1<
 
 export function useSiteLinkPreviewControllerPreviewV1<
   TData = Awaited<ReturnType<typeof siteLinkPreviewControllerPreviewV1>>,
-  TError = ErrorType<
-    ValidationErrorBody | SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
-  >,
+  TError = ErrorType<SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody>,
 >(
   slug: string,
   options?: {

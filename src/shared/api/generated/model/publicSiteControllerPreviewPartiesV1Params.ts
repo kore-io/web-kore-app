@@ -9,6 +9,7 @@ export type PublicSiteControllerPreviewPartiesV1Params = {
   /**
    * Busca pelo nome, sem acento e sem diferenciar maiúsculas (decisão 186(2)).
    * @maxLength 80
+   * @pattern ^\P{Cc}*$
    */
   q?: string;
 };
