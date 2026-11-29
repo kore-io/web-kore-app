@@ -11,6 +11,11 @@
   @apply flex min-h-dvh items-center justify-center;
 }
 
+/* Uma tela do Backoffice: o título e o conteúdo, com 24 px entre eles. */
+.kore-admin-page {
+  @apply flex flex-col gap-6;
+}
+
 /*
  * A Topbar do Backoffice (Voz): "Backoffice" só em texto no computador e com o logo antes no
  * tablet; no celular, só o texto, porque o logo, o ☰, a busca, os Alertas e o Menu não cabem

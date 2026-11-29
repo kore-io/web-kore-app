@@ -107,5 +107,11 @@
         "label": "Gráfico: receita por mês, de {{from}} a {{to}}"
       }
     }
+  },
+  "adminOnly": {
+    "billing": "Só o admin acessa a cobrança.",
+    "payouts": "Só o admin acessa os repasses.",
+    "payoutsTitle": "Repasses",
+    "settings": "Só o admin acessa as configurações."
   }
 }

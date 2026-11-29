@@ -109,6 +109,30 @@ describe('a moldura do Backoffice (RN02, RN03)', () => {
     expect(await screen.findByRole('button', { name: 'Alertas' })).toBeInTheDocument();
   });
 
+  it.each([
+    ['/admin/cobranca', 'Cobrança', 'Só o admin acessa a cobrança.'],
+    ['/admin/cobranca/p1', 'Cobrança', 'Só o admin acessa a cobrança.'],
+    ['/admin/cerimonialistas/repasses', 'Repasses', 'Só o admin acessa os repasses.'],
+    ['/admin/configuracoes', 'Configurações', 'Só o admin acessa as configurações.'],
+  ])('o suporte em %s pela URL: o título e o "Só o admin acessa…"', async (url, title, text) => {
+    api({ role: 'support' });
+    const { container } = renderRoute({ url });
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    expect(screen.getByText(text)).toBeInTheDocument();
+    expect(document.title).toBe(`${title} · Backoffice do Kore`);
+    await expectNoA11yViolations({ container });
+  });
+
+  it.each(['/admin/cobranca', '/admin/cerimonialistas/repasses', '/admin/configuracoes'])(
+    'o Admin em %s não vê o aviso',
+    async (url) => {
+      api();
+      renderRoute({ url });
+      await screen.findByRole('navigation', { name: 'Menu principal' });
+      expect(screen.queryByText(/Só o admin acessa/)).not.toBeInTheDocument();
+    },
+  );
+
   it('o título da aba é o da tela e volta a "Kore" fora do Backoffice (decisão 370)', async () => {
     api();
     const { router } = renderRoute({ url: '/admin' });
