@@ -15,6 +15,7 @@ import { AdminWeddingBadge } from '../weddings/wedding-badge';
 import { WeddingBlockDialog } from '../weddings/wedding-block-dialog';
 import { GeneralTab } from './general-tab';
 import { GuestsTab } from './guests-tab';
+import { LogTab } from './log-tab';
 import { NumbersTab } from './numbers-tab';
 import { readTab, WeddingTabs } from './wedding-tabs';
 import { fullDay, NO_DATA } from './wedding-texts';
@@ -22,7 +23,7 @@ import { fullDay, NO_DATA } from './wedding-texts';
 /**
  * O detalhe de um casamento no Backoffice (`/admin/casamentos/:id`; Backoffice - acesso RN06;
  * Voz, página 07; decisões 316(2) e 395): o cabeçalho com Bloquear ou Desbloquear e as abas
- * Geral, Números e Convidados. O Ver como o casal chega no E28. Admin e suporte; cada leitura vai ao log.
+ * Geral, Números, Convidados e Log. O Ver como o casal chega no E28. Admin e suporte; cada leitura vai ao log.
  */
 export function AdminWeddingPage() {
   const { t } = useTranslation('admin');
@@ -81,6 +82,7 @@ export function AdminWeddingPage() {
       {tab === 'general' && <GeneralTab wedding={wedding} />}
       {tab === 'numbers' && <NumbersTab weddingId={id} />}
       {tab === 'guests' && <GuestsTab weddingId={id} />}
+      {tab === 'log' && <LogTab weddingId={id} />}
     </div>
   );
 }

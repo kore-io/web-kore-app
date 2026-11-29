@@ -1,0 +1,21 @@
+/* As linhas do Log no Backoffice (Backoffice - acesso RN06 e RN11). */
+/*
+ * O código técnico na fonte de código do navegador (o `code`), numa linha só (340(8)): o que
+ * não cabe na coluna termina em "…", com o código inteiro na dica.
+ */
+.kore-admin-log__code {
+  @apply inline-block max-w-full truncate align-bottom text-ink;
+}
+
+.kore-admin-log__who {
+  @apply inline-flex flex-col;
+}
+
+.kore-admin-log__role {
+  @apply type-caption text-gray-700;
+}
+
+/* O motivo numa linha só, cortado em "…" (Voz). */
+.kore-admin-log__detail {
+  @apply inline-block max-w-full truncate align-bottom;
+}

@@ -6,7 +6,7 @@ import type { AdminWeddingDetailResponse } from '../../../shared/api/generated/m
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { useRefetchFailureToast } from '../layout/use-refetch-failure-toast';
 
-type TabName = 'numbers' | 'guests';
+type TabName = 'numbers' | 'guests' | 'log';
 
 /**
  * Uma aba do detalhe, lida pelo `?tab=` da API só quando aberta: o carregamento, a falha com

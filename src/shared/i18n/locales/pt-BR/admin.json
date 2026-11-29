@@ -250,7 +250,8 @@
       "label": "Seção",
       "general": "Geral",
       "numbers": "Números",
-      "guests": "Convidados"
+      "guests": "Convidados",
+      "log": "Log"
     },
     "numbers": {
       "guests": "Convidados",
@@ -286,5 +287,186 @@
       "confirm": "Remover dados",
       "done": "Dados removidos."
     }
+  },
+  "logActions": {
+    "access_cleanup": {
+      "purged": "Acessos encerrados apagados"
+    },
+    "access_ip_log": {
+      "purged": "Registros de IP apagados"
+    },
+    "admin": {
+      "access_email_unlocked": "Liberar trava da troca de e-mail",
+      "guests_listed": "Ver convidados do casamento",
+      "referrer_viewed": "Ver indicador",
+      "search": "Buscar",
+      "wedding_viewed": "Ver casamento"
+    },
+    "alert": {
+      "resolved": "Resolver alerta"
+    },
+    "application_log": {
+      "purged": "Log antigo apagado"
+    },
+    "commission": {
+      "adjusted": "Ajustar comissão",
+      "available": "Comissão disponível",
+      "blocked": "Bloquear comissão",
+      "created": "Comissão criada",
+      "held": "Comissão retida",
+      "reversed": "Comissão estornada",
+      "unblocked": "Desbloquear comissão"
+    },
+    "guest": {
+      "deleted": "Excluir convidado",
+      "erased_on_request": "Remover dados a pedido do titular",
+      "moved": "Mover convidado",
+      "response_changed": "Alterar resposta do convidado",
+      "restored": "Restaurar convidado",
+      "updated": "Editar convidado"
+    },
+    "guests": {
+      "exported": "Exportar convidados",
+      "purged": "Itens da lixeira apagados"
+    },
+    "integration": {
+      "tested": "Testar conexão"
+    },
+    "login": {
+      "code_failed": "Código de entrada recusado"
+    },
+    "membership": {
+      "left": "Sair do casamento",
+      "removed": "Remover colaborador"
+    },
+    "notification": {
+      "email_failed": "E-mail não enviado"
+    },
+    "party": {
+      "deleted": "Excluir grupo",
+      "link_regenerated": "Regenerar link do grupo",
+      "restored": "Restaurar grupo"
+    },
+    "payment": {
+      "applied_by_admin": "Aplicar pagamento mesmo assim",
+      "canceled": "Pagamento cancelado",
+      "created": "Criar pagamento",
+      "dispute_lost": "Contestação perdida",
+      "dispute_won": "Contestação ganha",
+      "disputed": "Pagamento contestado",
+      "failed": "Pagamento falhou",
+      "paid": "Pagamento confirmado",
+      "refund_failed": "Reembolso falhou",
+      "refund_recorded_manually": "Registrar reembolso feito por fora",
+      "refund_requested": "Reembolso pedido",
+      "refund_retried": "Tentar o estorno de novo",
+      "refunded": "Reembolso concluído"
+    },
+    "payments": {
+      "exported": "Exportar pagamentos"
+    },
+    "payout": {
+      "failed": "Repasse falhou",
+      "held": "Repasse retido",
+      "paid": "Repasse pago",
+      "processing": "Pagar repasse",
+      "rejected": "Recusar repasse",
+      "released": "Liberar repasse",
+      "requested": "Pedir repasse",
+      "retried": "Tentar o Pix de novo"
+    },
+    "pix_key": {
+      "changed": "Troca de chave Pix"
+    },
+    "planner": {
+      "created": "Criar conta de cerimonialista",
+      "credit_name_changed": "Alterar nome do crédito da assessoria"
+    },
+    "product_event": {
+      "purged": "Eventos de uso apagados"
+    },
+    "referrer": {
+      "blocked": "Bloquear indicador",
+      "tax_id_corrected": "Corrigir CPF ou CNPJ",
+      "tax_id_set": "Cadastrar CPF ou CNPJ",
+      "unblocked": "Desbloquear indicador"
+    },
+    "settings": {
+      "referral_updated": "Alterar configurações da indicação"
+    },
+    "site_images": {
+      "cleaned": "Imagens do site limpas"
+    },
+    "site_preview_tokens": {
+      "cleaned": "Links de prévia do site limpos"
+    },
+    "support_session": {
+      "ended": "Ver como o casal (fim)",
+      "request": "Pedir para ver como o casal",
+      "started": "Ver como o casal (início)"
+    },
+    "tag": {
+      "deleted": "Excluir tag",
+      "restored": "Restaurar tag"
+    },
+    "user": {
+      "access_email_changed": "Trocar e-mail de acesso",
+      "access_email_checks_failed": "Conferência do e-mail de acesso falhou",
+      "platform_role_changed": "Cargo na plataforma alterado"
+    },
+    "wedding": {
+      "awaiting_couple_reverted": "Voltar para Rascunho",
+      "blocked": "Bloquear casamento",
+      "courtesy_extended": "Estender como cortesia",
+      "deleted_by_creator": "Excluir casamento (por quem criou)",
+      "deletion_canceled": "Cancelar a exclusão do casamento",
+      "deletion_requested": "Pedir a exclusão do casamento",
+      "end_date_brought_forward": "Antecipar a data de saída do ar",
+      "end_date_restored": "Restaurar a data de saída do ar",
+      "expired": "Casamento expirado",
+      "extended": "Data de saída do ar estendida",
+      "grace": "Casamento em carência",
+      "identity_changed": "Alterar data, estado ou endereço do site",
+      "planner_credit_changed": "Alterar crédito da assessoria no casamento",
+      "post_event": "Casamento em pós-evento",
+      "published": "Publicar o casamento",
+      "purge_notice_failed": "Aviso de exclusão não enviado",
+      "purge_notice_sent": "Aviso de exclusão enviado",
+      "purged": "Casamento apagado",
+      "referrer_reassigned": "Reatribuir indicador",
+      "unblocked": "Desbloquear casamento"
+    },
+    "wedding_stats": {
+      "recomputed": "Números do casamento recalculados"
+    }
+  },
+  "log": {
+    "loading": "Carregando o log",
+    "empty": "Nenhum registro ainda.",
+    "when": "{{date}} às {{time}}",
+    "columns": {
+      "when": "Data e hora",
+      "who": "Quem",
+      "action": "Ação",
+      "detail": "Detalhe",
+      "ip": "IP"
+    },
+    "roles": {
+      "admin": "Admin",
+      "support": "Suporte",
+      "owner": "Casal",
+      "collaborator": "Cerimonialista (colaboração)",
+      "planner": "Cerimonialista",
+      "seller": "Vendedor"
+    },
+    "system": {
+      "name": "Kore",
+      "role": "Automático"
+    },
+    "party": {
+      "name": "Convidado",
+      "role": "Site do casal"
+    },
+    "pagination": "Páginas do log"
   }
 }
