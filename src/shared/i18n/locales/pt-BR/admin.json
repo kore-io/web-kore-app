@@ -115,5 +115,61 @@
     "payouts": "Só o admin acessa os repasses.",
     "payoutsTitle": "Repasses",
     "settings": "Só o admin acessa as configurações."
+  },
+  "weddings": {
+    "count_zero": "{{count, number}} casamentos",
+    "count_one": "{{count, number}} casamento",
+    "count_other": "{{count, number}} casamentos",
+    "loading": "Carregando os casamentos",
+    "empty": "Nenhum casamento ainda.",
+    "noResults": "Nenhum casamento com esses filtros.",
+    "clear": "Limpar filtros",
+    "filters": {
+      "status": "Status",
+      "eventDate": "Data do evento",
+      "rsvp": "RSVP",
+      "all": "Todos",
+      "below_50": "Abaixo de 50%",
+      "from_50": "A partir de 50%"
+    },
+    "status": {
+      "awaiting_couple": "Aguardando o casal",
+      "draft": "Rascunho",
+      "awaiting_payment": "Aguardando pagamento",
+      "published": "Publicado",
+      "grace": "Em carência",
+      "post_event": "Pós-evento",
+      "expired": "Expirado",
+      "blocked": "Bloqueado"
+    },
+    "origin": {
+      "couple": "Casal",
+      "planner": "Cerimonialista",
+      "seller": "Vendedor"
+    },
+    "columns": {
+      "couple": "Casal",
+      "slug": "Slug",
+      "date": "Data",
+      "status": "Status",
+      "origin": "Origem",
+      "rsvp": "RSVP",
+      "endDate": "Saída do ar",
+      "actions": "Ações"
+    },
+    "card": {
+      "meta": "{{slug}} · {{date}}",
+      "summary": "{{origin}} · RSVP {{rsvp}} · Sai do ar em {{endDate}}"
+    },
+    "menu": {
+      "label": "Ações de {{couple}}",
+      "details": "Ver detalhes"
+    },
+    "pagination": {
+      "navigation": "Páginas dos casamentos",
+      "summary": "Mostrando {{from, number}} a {{to, number}} de {{total, number}}",
+      "previous": "Página anterior",
+      "next": "Próxima página"
+    }
   }
 }

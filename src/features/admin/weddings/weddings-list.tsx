@@ -1,0 +1,138 @@
+import { ActionMenu, Badge, type BadgeTone } from '@kore-io/design';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { paths } from '../../../app/paths';
+import type {
+  AdminWeddingRowResponse,
+  AdminWeddingRowResponseDisplayStatus,
+} from '../../../shared/api/generated/model';
+import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
+import { numericDate } from '../../../shared/date-texts';
+import { formatRsvpPercent } from '../../../shared/rsvp-percent';
+
+/** As cores dos selos de casamento (Voz; Navegação do Backoffice): o Bloqueado em vermelho. */
+const TONES: Record<AdminWeddingRowResponseDisplayStatus, BadgeTone> = {
+  awaiting_couple: 'warning',
+  draft: 'neutral',
+  awaiting_payment: 'warning',
+  published: 'success',
+  grace: 'warning',
+  post_event: 'info',
+  expired: 'neutral',
+  blocked: 'danger',
+};
+
+const NO_DATA = '—';
+
+/**
+ * A lista de Casamentos (Backoffice - acesso RN05; Voz, página 05): Casal · Slug · Data ·
+ * Status · Origem · RSVP · Saída do ar e o ⋮. Até 1279, cartões: o casal e o selo, "slug ·
+ * data" e "Origem · RSVP · Sai do ar em".
+ */
+export function WeddingsList({ weddings }: { weddings: AdminWeddingRowResponse[] }) {
+  const { t } = useTranslation('admin');
+  const header = {
+    couple: t('weddings.columns.couple'),
+    slug: t('weddings.columns.slug'),
+    date: t('weddings.columns.date'),
+    status: t('weddings.columns.status'),
+    origin: t('weddings.columns.origin'),
+    rsvp: t('weddings.columns.rsvp'),
+    endDate: t('weddings.columns.endDate'),
+  };
+  const columns = [
+    { id: 'couple', header: header.couple },
+    { id: 'slug', header: header.slug },
+    { id: 'date', header: header.date, size: 'sm' as const },
+    { id: 'status', header: header.status, size: 'md' as const },
+    { id: 'origin', header: header.origin, size: 'sm' as const },
+    { id: 'rsvp', header: header.rsvp, size: 'xs' as const },
+    { id: 'endDate', header: header.endDate, size: 'sm' as const },
+    {
+      id: 'actions',
+      header: t('weddings.columns.actions'),
+      size: 'xs' as const,
+      hideHeader: true,
+      actions: true,
+    },
+  ];
+  return (
+    <DataTable
+      label={t('nav.weddings')}
+      columns={columns}
+      wide
+      className="kore-admin-weddings__table"
+    >
+      {weddings.map((wedding) => {
+        const date = wedding.eventDate ? numericDate(wedding.eventDate) : null;
+        const endDate = wedding.endDate ? numericDate(wedding.endDate) : null;
+        const rsvp =
+          wedding.rsvpPercent === null ? null : formatRsvpPercent({ percent: wedding.rsvpPercent });
+        const origin = t(`weddings.origin.${wedding.origin}`);
+        return (
+          <DataTableRow key={wedding.id}>
+            <DataTableCell primary>{wedding.coupleNames}</DataTableCell>
+            <DataTableCell
+              label={header.slug}
+              className="kore-admin-weddings__meta"
+              cardText={t('weddings.card.meta', {
+                slug: wedding.slug ?? NO_DATA,
+                date: date ?? NO_DATA,
+              })}
+            >
+              {wedding.slug}
+            </DataTableCell>
+            <DataTableCell label={header.date} className="kore-admin-weddings__table-only">
+              {date}
+            </DataTableCell>
+            <DataTableCell>
+              <Badge tone={TONES[wedding.displayStatus]}>
+                {t(`weddings.status.${wedding.displayStatus}`)}
+              </Badge>
+            </DataTableCell>
+            <DataTableCell
+              label={header.origin}
+              className="kore-admin-weddings__meta"
+              cardText={t('weddings.card.summary', {
+                origin,
+                rsvp: rsvp ?? NO_DATA,
+                endDate: endDate ?? NO_DATA,
+              })}
+            >
+              {origin}
+            </DataTableCell>
+            <DataTableCell label={header.rsvp} className="kore-admin-weddings__table-only">
+              {rsvp}
+            </DataTableCell>
+            <DataTableCell label={header.endDate} className="kore-admin-weddings__table-only">
+              {endDate}
+            </DataTableCell>
+            <DataTableCell actions>
+              <RowMenu wedding={wedding} />
+            </DataTableCell>
+          </DataTableRow>
+        );
+      })}
+    </DataTable>
+  );
+}
+
+/** O ⋮ da linha: Ver detalhes. O Ver como o casal chega no E28 (decisão 388(6)). */
+function RowMenu({ wedding }: { wedding: AdminWeddingRowResponse }) {
+  const { t } = useTranslation('admin');
+  const navigate = useNavigate();
+  return (
+    <ActionMenu
+      label={t('weddings.menu.label', { couple: wedding.coupleNames })}
+      groups={[
+        [
+          {
+            id: 'details',
+            label: t('weddings.menu.details'),
+            onSelect: () => void navigate(paths.adminWedding.replace(':id', wedding.id)),
+          },
+        ],
+      ]}
+    />
+  );
+}
