@@ -333,4 +333,29 @@ describe('Site Institucional: moldura, Início, Como funciona e FAQ (decisões 3
       expect.objectContaining({ credentials: 'omit' }),
     );
   });
+
+  it('redireciona no cliente em /i/{código} como fallback quando o servidor não devolveu 302', () => {
+    const onRedirect = vi.fn();
+    render(
+      <InstitutionalApp
+        pathname="/i/Juliana-Prado"
+        search="?utm_source=whatsapp&evil=1"
+        env={baseEnv}
+        initialPricing={DEFAULT_PUBLIC_PRICING}
+        onRedirect={onRedirect}
+      />,
+    );
+
+    expect(onRedirect).toHaveBeenCalledWith(
+      'http://localhost:5173/cadastro?indicacao=juliana-prado&utm_source=whatsapp',
+    );
+    const fallbackLink = screen.getAllByRole('link', { name: 'Criar nosso site' });
+    expect(
+      fallbackLink.some(
+        (link) =>
+          link.getAttribute('href') ===
+          'http://localhost:5173/cadastro?indicacao=juliana-prado&utm_source=whatsapp',
+      ),
+    ).toBe(true);
+  });
 });
