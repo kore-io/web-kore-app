@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { paths } from '../../../app/paths';
 import { AccessLayout } from '../../access/components/access-layout';
 import { useSignOut } from '../../access/hooks/use-sign-out';
+import { useAdminTitle } from '../layout/use-admin-title';
 
 /**
  * Sem acesso (`/admin/sem-acesso`; Backoffice - acesso RN01; Voz, página 01): a conta fora do
@@ -12,6 +13,7 @@ import { useSignOut } from '../../access/hooks/use-sign-out';
 export function AdminNoAccessPage() {
   const { t } = useTranslation('admin');
   const signOut = useSignOut({ to: paths.adminSignIn });
+  useAdminTitle();
   return (
     <AccessLayout pitch="none" showLegal={false}>
       <div className="kore-admin-access">

@@ -33,5 +33,6 @@
     "log": "Log da aplicação",
     "alerts": "Alertas",
     "settings": "Configurações"
-  }
+  },
+  "tabTitle": "{{screen}} · Backoffice do Kore"
 }
