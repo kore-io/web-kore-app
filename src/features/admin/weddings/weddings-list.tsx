@@ -53,18 +53,20 @@ export function WeddingsList({
     rsvp: t('weddings.columns.rsvp'),
     endDate: t('weddings.columns.endDate'),
   };
+  // As 8 colunas em 1280 com a Sidebar: cada uma na medida do seu conteúdo (o selo "Aguardando
+  // pagamento" é o mais largo), e a sobra vai ao Casal e ao Slug, que quebram linha.
   const columns = [
     { id: 'couple', header: header.couple },
     { id: 'slug', header: header.slug },
-    { id: 'date', header: header.date, size: 'sm' as const },
-    { id: 'status', header: header.status, size: 'md' as const },
-    { id: 'origin', header: header.origin, size: 'sm' as const },
-    { id: 'rsvp', header: header.rsvp, size: 'xs' as const },
-    { id: 'endDate', header: header.endDate, size: 'sm' as const },
+    { id: 'date', header: header.date, size: { minRem: 4.75, maxPx: 96 } },
+    { id: 'status', header: header.status, size: { minRem: 11.5, maxPx: 192 } },
+    { id: 'origin', header: header.origin, size: { minRem: 6, maxPx: 112 } },
+    { id: 'rsvp', header: header.rsvp, size: { minRem: 3, maxPx: 56 } },
+    { id: 'endDate', header: header.endDate, size: { minRem: 5.75, maxPx: 104 } },
     {
       id: 'actions',
       header: t('weddings.columns.actions'),
-      size: 'xs' as const,
+      size: { minRem: 2.5, maxPx: 48 },
       hideHeader: true,
       actions: true,
     },
