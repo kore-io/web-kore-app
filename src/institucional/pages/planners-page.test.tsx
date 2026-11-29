@@ -185,5 +185,22 @@ describe('Site Institucional: /cerimonialistas (decisões 28, 339(2), 371, 373, 
       }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Total para você/)).not.toBeInTheDocument();
+
+    // Sugestão 1 do Crivo no I4: acima de 100% recusa e cai na versão sem número.
+    const above100Fetch = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ ...DEFAULT_PUBLIC_PRICING, referralCommissionPercent: 150 }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    const { unmount: unmountAbove100 } = render(
+      <InstitutionalApp pathname="/cerimonialistas" env={BASE_ENV} fetchImpl={above100Fetch} />,
+    );
+    await waitFor(() => {
+      expect(above100Fetch).toHaveBeenCalledTimes(1);
+    });
+    expect(screen.queryByText(/150%/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Total para você/)).not.toBeInTheDocument();
+    unmountAbove100();
   });
 });

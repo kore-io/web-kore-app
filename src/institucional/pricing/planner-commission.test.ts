@@ -59,6 +59,17 @@ describe('comissão de Para cerimonialistas (Comissões RN01; Preço RN08; decis
         pricing: { ...DEFAULT_PUBLIC_PRICING, referralCommissionPercent: Number.NaN },
       }),
     ).toBeNull();
+    // Sugestão 1 do Crivo no I4: acima de 100% recusa e cai na versão sem número; 100% vale.
+    expect(
+      calculatePlannerCommissionExample({
+        pricing: { ...DEFAULT_PUBLIC_PRICING, referralCommissionPercent: 150 },
+      }),
+    ).toBeNull();
+    expect(
+      calculatePlannerCommissionExample({
+        pricing: { ...DEFAULT_PUBLIC_PRICING, referralCommissionPercent: 100 },
+      })?.totalCommissionCents,
+    ).toBe(52110);
   });
 
   it('calcula o desconto de indicação na ativação (10% = R$ 14,90; 0% = 0)', () => {
