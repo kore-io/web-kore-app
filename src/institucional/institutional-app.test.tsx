@@ -24,6 +24,10 @@ describe('Site Institucional: moldura e Início (decisões 372, 376 e 378)', () 
       }),
     ).toBeInTheDocument();
 
+    const skipLink = screen.getByRole('link', { name: 'Pular para o conteúdo' });
+    expect(skipLink).toHaveAttribute('href', '#conteudo');
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'conteudo');
+
     const banner = screen.getByRole('banner');
     expect(within(banner).getByRole('link', { name: 'Como funciona' })).toHaveAttribute(
       'href',
@@ -111,7 +115,7 @@ describe('Site Institucional: moldura e Início (decisões 372, 376 e 378)', () 
     ).toBeInTheDocument();
   });
 
-  it('abre e fecha o menu drawer acessível no celular e tablet', async () => {
+  it('abre e fecha o menu drawer acessível no celular e tablet sem injetar <style>', async () => {
     const user = userEvent.setup();
     render(<InstitutionalApp pathname="/" env={baseEnv} />);
 
@@ -119,6 +123,8 @@ describe('Site Institucional: moldura e Início (decisões 372, 376 e 378)', () 
     await user.click(trigger);
 
     const dialog = screen.getByRole('dialog', { name: 'Menu principal' });
+    expect(document.body).toHaveClass('kore-inst-scroll-lock');
+    expect(document.querySelectorAll('style')).toHaveLength(0);
     expect(within(dialog).getByRole('link', { name: 'Como funciona' })).toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: 'Preços' })).toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: 'Para cerimonialistas' })).toBeInTheDocument();
@@ -128,7 +134,8 @@ describe('Site Institucional: moldura e Início (decisões 372, 376 e 378)', () 
 
     await expectNoA11yViolations({ container: dialog, disabledRules: ['region'] });
 
-    await user.click(within(dialog).getByRole('button', { name: 'Fechar menu' }));
+    await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.body).not.toHaveClass('kore-inst-scroll-lock');
   });
 });
