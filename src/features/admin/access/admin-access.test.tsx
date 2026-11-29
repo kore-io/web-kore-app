@@ -130,13 +130,16 @@ describe('o acesso ao Backoffice (RN01)', () => {
     expect(await screen.findByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
   });
 
-  it('uma releitura que falha não derruba o Backoffice', async () => {
+  it.each([
+    ['dos alertas', 'alertsResponse', alerts],
+    ['do /me', 'meResponse', me('admin')],
+  ] as const)('uma releitura %s que falha não derruba o Backoffice', async (_, source, body) => {
     let reads = 0;
     api({
-      alertsResponse: () => {
+      [source]: () => {
         reads += 1;
         return reads === 1
-          ? Response.json(alerts)
+          ? Response.json(body)
           : apiError({ status: 503, body: { error: 'UNAVAILABLE' } });
       },
     });
