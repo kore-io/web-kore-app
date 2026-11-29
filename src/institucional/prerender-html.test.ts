@@ -129,6 +129,26 @@ describe('pré-renderização e artefatos por ambiente do Site Institucional (de
       'Preencham quanto esperam receber em presentes e a taxa do outro site.',
     );
     expect(compareHtml).toContain('Como calculamos');
+
+    // Para cerimonialistas: HTML pré-renderizado SEM o número da comissão nem exemplo (374(2)).
+    const plannersHtml = renderInstitutionalPage({
+      template: BASE_TEMPLATE,
+      pathname: '/cerimonialistas',
+      indexable: true,
+    });
+
+    expect(plannersHtml).toContain('<title>Para cerimonialistas · Kore</title>');
+    expect(plannersHtml).toContain(
+      '<link rel="canonical" href="https://kore.com.br/cerimonialistas" />',
+    );
+    expect(plannersHtml).toContain('Todos os seus casamentos num só painel');
+    expect(plannersHtml).toContain(
+      'Ganhe uma comissão sobre o que o casal pagar pelo site, sem os juros do cartão, e sobre cada extensão.',
+    );
+    expect(plannersHtml).not.toContain('20%');
+    expect(plannersHtml).not.toContain('86,82');
+    expect(plannersHtml).not.toContain('30 dias');
+    expect(plannersHtml).not.toContain('termo de parceria');
   });
 
   it('falha quando o template não tem #root ou <title>', () => {

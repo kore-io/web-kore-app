@@ -223,5 +223,53 @@
       "otherLine": "Em outro site: taxa informada × presentes em dinheiro + plano pago (se houver). Quando os convidados pagam a taxa, ela não entra no custo de vocês.",
       "privacyLine": "A conta roda só no navegador. Nada do que vocês digitam é guardado ou enviado."
     }
+  },
+  "planners": {
+    "hero": {
+      "title": "Todos os seus casamentos num só painel",
+      "subtitle": "Use o Kore de graça: monte o site e a lista dos seus clientes e acompanhe as respostas de cada casamento.",
+      "cta": "Quero fazer parceria"
+    },
+    "benefits": {
+      "panel": {
+        "title": "Todos os seus casamentos num painel",
+        "description": "Veja quem respondeu em cada casamento sem abrir um por um."
+      },
+      "site": {
+        "title": "O site e a lista dos seus clientes",
+        "description": "Monte tudo antes do casal entrar; o casal só confere e publica."
+      },
+      "commission": {
+        "title": "Comissão na publicação e nas extensões",
+        "description": "Você acompanha quando cada comissão fica disponível. Peça o repasse por Pix a partir de R$\u00a050."
+      }
+    },
+    "commission": {
+      "headlineWithRate": "Ganhe {{rate}}% do que o casal pagar pelo site, sem os juros do cartão, e de cada extensão.",
+      "headlineNeutral": "Ganhe uma comissão sobre o que o casal pagar pelo site, sem os juros do cartão, e sobre cada extensão.",
+      "discountLine": "Seu link de indicação dá ao casal {{discountPercent}}% de desconto na ativação ({{discountAmount}}).",
+      "exampleSite": "Um site de 12 meses com o seu link ({{siteBase}}) rende {{siteCommission}} para você.",
+      "exampleExtensionLabel": "Uma extensão de 3 meses ({{extensionBase}})",
+      "exampleTotalLabel": "Total para você"
+    },
+    "howItWorks": {
+      "title": "Como funciona",
+      "subtitle": "Três passos, do primeiro casamento ao repasse.",
+      "steps": {
+        "bring": {
+          "title": "Trazer o casal",
+          "description": "Mande o seu link de indicação ou crie o casamento no painel e convide o casal para conferir."
+        },
+        "publish": {
+          "title": "O casal publica o site",
+          "description": "O casal escolhe até quando o site fica no ar e paga uma vez só, na publicação. Você continua ajudando no site e na lista."
+        },
+        "commission": {
+          "title": "Receber a comissão",
+          "descriptionWithRate": "A cada casal que publicar o site, você ganha {{rate}}% do pagamento da publicação e de cada extensão, sem os juros do cartão.",
+          "descriptionNeutral": "A cada casal que publicar o site, você ganha comissão no pagamento da publicação e em cada extensão, sem os juros do cartão."
+        }
+      }
+    }
   }
 }

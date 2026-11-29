@@ -5,6 +5,7 @@ import { ComparePage } from './pages/compare-page';
 import { FaqPage } from './pages/faq-page';
 import { HomePage } from './pages/home-page';
 import { HowItWorksPage } from './pages/how-it-works-page';
+import { PlannersPage } from './pages/planners-page';
 import { PricingPage } from './pages/pricing-page';
 import { usePublicPricing, type PublicPricing } from './pricing/public-pricing';
 import { parseInstitutionalRoute, type InstitutionalRouteKind } from './routes';
@@ -38,6 +39,8 @@ function renderRoutePage({
       return <PricingPage env={env} pricing={pricing} today={today} />;
     case 'compare':
       return <ComparePage env={env} pricing={pricing} today={today} />;
+    case 'planners':
+      return <PlannersPage env={env} pricing={pricing} />;
     case 'faq':
       return <FaqPage env={env} pricing={pricing} />;
     case 'home':

@@ -1,0 +1,52 @@
+/*
+ * Página Para cerimonialistas do Site Institucional (Navegação; Preço e cotação RN08;
+ * decisões 28, 339(2), 371, 373, 374(2) e 378): Hero editorial, 3 cartões de benefícios,
+ * faixa da comissão com exemplo condicional ao `referralCommissionPercent` e 3 passos.
+ */
+.kore-inst-planners-hero {
+  @apply flex max-w-2xl flex-col items-start gap-5;
+}
+
+.kore-inst-planners-commission {
+  @apply grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12;
+}
+
+.kore-inst-planners-commission__copy {
+  @apply flex flex-col gap-4;
+}
+
+.kore-inst-planners-example {
+  @apply flex flex-col gap-4 rounded-lg border border-primary-base bg-white p-6 shadow-sm;
+}
+
+.kore-inst-planners-example__lead {
+  @apply m-0 type-label-lg text-ink tabular-nums;
+}
+
+.kore-inst-planners-example__rows {
+  @apply m-0 flex flex-col gap-3 border-t border-gray-300 pt-4;
+}
+
+.kore-inst-planners-example__row {
+  @apply flex items-baseline justify-between gap-4;
+}
+
+.kore-inst-planners-example__row--total {
+  @apply border-t border-gray-300 pt-3;
+}
+
+.kore-inst-planners-example__term {
+  @apply m-0 type-body-md text-gray-700 tabular-nums;
+}
+
+.kore-inst-planners-example__value {
+  @apply m-0 shrink-0 type-label-lg text-ink tabular-nums;
+}
+
+.kore-inst-planners-example__total-term {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-inst-planners-example__total-value {
+  @apply m-0 shrink-0 type-number text-primary-dark tabular-nums;
+}

@@ -24,12 +24,13 @@ export const INSTITUTIONAL_RESERVED_ROOTS = [
 
 export type InstitutionalRouteKind = keyof typeof institutionalPaths;
 
-/** Rotas pré-renderizadas em HTML no build (decisão 372). Cresce conforme cada PR entra. */
+/** Rotas pré-renderizadas em HTML no build (decisão 372). */
 export const PRERENDER_ROUTES: readonly string[] = [
   institutionalPaths.home,
   institutionalPaths.howItWorks,
   institutionalPaths.pricing,
   institutionalPaths.compare,
+  institutionalPaths.planners,
   institutionalPaths.faq,
 ];
 
