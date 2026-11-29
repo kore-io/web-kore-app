@@ -53,9 +53,7 @@ test('o Admin que entra pelo código por e-mail: o Sem acesso, e a API responde 
   await page.keyboard.type(code);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).not.toHaveURL(/\/entrar/);
-  const staffOnly = page.waitForResponse((response) =>
-    response.url().endsWith('/v1/admin/overview'),
-  );
+  const staffOnly = page.waitForResponse((response) => response.url().includes('/v1/admin/alerts'));
   await page.goto('/admin');
   const response = await staffOnly;
   expect(response.status()).toBe(403);

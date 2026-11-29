@@ -1,3 +1,4 @@
+import { focusManager } from '@tanstack/react-query';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -14,6 +15,7 @@ vi.mock('../../../shared/browser/redirect', () => ({ redirectTo: vi.fn() }));
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  focusManager.setFocused(undefined);
   vi.mocked(redirectTo).mockClear();
 });
 
@@ -29,16 +31,16 @@ const me = (platformRole: string) => ({
   plannerSignupEnabled: true,
 });
 
-const overview = { weddings: { total: 0 } };
+const alerts = { items: [], page: 1, pageSize: 25, total: 0, openCount: 0 };
 
 function api({
   meResponse = () => Response.json(me('admin')),
-  overviewResponse = () => Response.json(overview),
-}: { meResponse?: () => Response; overviewResponse?: () => Response } = {}) {
+  alertsResponse = () => Response.json(alerts),
+}: { meResponse?: () => Response; alertsResponse?: () => Response } = {}) {
   const posts: string[] = [];
   mockApi(({ method, path }) => {
     if (path === '/v1/me') return meResponse();
-    if (path === '/v1/admin/overview') return overviewResponse();
+    if (path.startsWith('/v1/admin/alerts')) return alertsResponse();
     if (method === 'POST') {
       posts.push(path);
       return new Response(null, { status: 204 });
@@ -107,7 +109,7 @@ describe('o acesso ao Backoffice (RN01)', () => {
 
   it('com papel, mas a API recusa com 403 STAFF_ONLY (sem o Google da empresa): o Sem acesso', async () => {
     api({
-      overviewResponse: () => apiError({ status: 403, body: { error: 'STAFF_ONLY' } }),
+      alertsResponse: () => apiError({ status: 403, body: { error: 'STAFF_ONLY' } }),
     });
     const { router } = renderRoute({ url: '/admin' });
     expect(await screen.findByText('Esta conta não tem acesso ao Backoffice.')).toBeInTheDocument();
@@ -122,8 +124,29 @@ describe('o acesso ao Backoffice (RN01)', () => {
   });
 
   it('a falha por rede ou 5xx: o aviso com o Tentar de novo', async () => {
-    api({ overviewResponse: () => apiError({ status: 503, body: { error: 'UNAVAILABLE' } }) });
+    api({ alertsResponse: () => apiError({ status: 503, body: { error: 'UNAVAILABLE' } }) });
     renderRoute({ url: '/admin' });
     expect(await screen.findByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
+  });
+
+  it('uma releitura que falha não derruba o Backoffice', async () => {
+    let reads = 0;
+    api({
+      alertsResponse: () => {
+        reads += 1;
+        return reads === 1
+          ? Response.json(alerts)
+          : apiError({ status: 503, body: { error: 'UNAVAILABLE' } });
+      },
+    });
+    renderRoute({ url: '/admin/log' });
+    await screen.findByRole('navigation', { name: 'Menu principal' });
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+    await waitFor(() => expect(reads).toBeGreaterThan(1));
+    // Dá tempo de a resposta com erro chegar à tela.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole('navigation', { name: 'Menu principal' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).not.toBeInTheDocument();
   });
 });
