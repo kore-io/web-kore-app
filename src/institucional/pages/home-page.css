@@ -1,0 +1,215 @@
+/*
+ * Página Início do Site Institucional (Navegação; Brand Kit; Mapa do Penpot; decisão 378):
+ * faixas de largura total em contêiner de 1120 px, sem casal fictício, números em Nunito Sans.
+ */
+.kore-inst-band {
+  @apply py-12 md:py-16 lg:py-20;
+}
+
+.kore-inst-band--paper {
+  @apply bg-paper;
+}
+
+.kore-inst-band--white {
+  @apply border-y border-gray-300 bg-white;
+}
+
+.kore-inst-band--muted {
+  @apply bg-gray-100;
+}
+
+.kore-inst-band--champagne {
+  @apply bg-accent-tint;
+}
+
+.kore-inst-band__inner {
+  @apply mx-auto flex max-w-280 flex-col gap-8 px-4 md:px-6 lg:px-8;
+}
+
+.kore-inst-band__inner--center {
+  @apply items-center text-center;
+}
+
+/* Hero */
+.kore-inst-hero {
+  @apply grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-12;
+}
+
+.kore-inst-hero__copy {
+  @apply flex flex-col items-start gap-5;
+}
+
+.kore-inst-hero__title {
+  @apply m-0 font-display type-display-lg text-ink md:type-display-xl;
+}
+
+.kore-inst-hero__subtitle {
+  @apply m-0 type-body-lg text-gray-700;
+}
+
+.kore-inst-hero__preview {
+  @apply flex flex-col gap-4 rounded-lg border border-gray-300 bg-white p-6 shadow-sm;
+}
+
+.kore-inst-hero__piece {
+  @apply flex flex-col gap-2;
+}
+
+.kore-inst-hero__piece-label {
+  @apply m-0 type-overline text-gray-700;
+}
+
+.kore-inst-hero__balloon {
+  @apply m-0 rounded-md border border-gray-300 bg-paper px-4 py-3 type-body-md text-ink;
+}
+
+.kore-inst-hero__metric-value {
+  @apply m-0 type-label-lg text-ink tabular-nums;
+}
+
+.kore-inst-hero__pix {
+  @apply flex items-center gap-3 rounded-md bg-accent-tint px-4 py-3 text-ink;
+}
+
+.kore-inst-hero__pix-icon {
+  @apply shrink-0 text-primary-dark;
+}
+
+.kore-inst-hero__pix-text {
+  @apply m-0 type-label text-ink;
+}
+
+/* Cabeçalhos de seção */
+.kore-inst-section__header {
+  @apply flex max-w-2xl flex-col gap-3;
+}
+
+.kore-inst-section__header--center {
+  @apply mx-auto items-center text-center;
+}
+
+.kore-inst-section__title {
+  @apply m-0 font-display type-display-md text-ink;
+}
+
+.kore-inst-section__description {
+  @apply m-0 type-body-lg text-gray-700;
+}
+
+.kore-inst-section__footer {
+  @apply flex justify-start;
+}
+
+.kore-inst-section__link {
+  @apply inline-flex min-h-11 min-w-11 items-center rounded-sm type-link text-primary-dark;
+  @apply focus-visible:shadow-focus-ring focus-visible:outline-2 focus-visible:outline-paper;
+}
+
+/* 3 diferenciais */
+.kore-inst-diff-grid {
+  @apply grid gap-6 md:grid-cols-3;
+}
+
+.kore-inst-diff-card {
+  @apply flex flex-col items-start gap-3 rounded-lg border border-gray-300 bg-paper p-6;
+}
+
+.kore-inst-diff-card__icon {
+  @apply flex size-11 items-center justify-center rounded-md bg-primary-tint text-primary-dark;
+}
+
+.kore-inst-diff-card__title {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-inst-diff-card__description {
+  @apply m-0 type-body-md text-gray-700;
+}
+
+/* Bloco do comparador exemplo */
+.kore-inst-compare-grid {
+  @apply grid gap-6 md:grid-cols-2;
+}
+
+.kore-inst-compare-card {
+  @apply flex flex-col gap-3 rounded-lg border border-gray-300 bg-white p-6 shadow-sm;
+}
+
+.kore-inst-compare-card--kore {
+  @apply border-primary-base;
+}
+
+.kore-inst-compare-card__title {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-inst-compare-card__price {
+  @apply m-0 type-number text-ink tabular-nums;
+}
+
+.kore-inst-compare-card__price--kore {
+  @apply text-primary-dark;
+}
+
+.kore-inst-compare-card__detail {
+  @apply m-0 type-body-md text-gray-700;
+}
+
+.kore-inst-compare-card__meta {
+  @apply m-0 flex items-baseline justify-between gap-4 border-t border-gray-300 pt-3 type-body-md text-gray-700 tabular-nums;
+}
+
+.kore-inst-compare-card__meta-value {
+  @apply type-label text-ink;
+}
+
+.kore-inst-compare-verdict {
+  @apply flex flex-col items-start justify-between gap-4 rounded-lg border border-success-base bg-success-tint p-5 md:flex-row md:items-center;
+}
+
+.kore-inst-compare-verdict__text {
+  @apply m-0 type-label-lg text-success-text tabular-nums;
+}
+
+.kore-inst-compare-verdict__link {
+  @apply inline-flex min-h-11 min-w-11 shrink-0 items-center rounded-sm type-link text-primary-dark;
+  @apply focus-visible:shadow-focus-ring focus-visible:outline-2 focus-visible:outline-paper;
+}
+
+/* Resumo Como funciona */
+.kore-inst-steps {
+  @apply m-0 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3;
+}
+
+.kore-inst-step {
+  @apply flex flex-col gap-3 rounded-lg border border-gray-300 bg-white p-6 shadow-sm;
+}
+
+.kore-inst-step__number {
+  @apply inline-flex size-8 items-center justify-center rounded-full bg-primary-tint type-label text-primary-dark tabular-nums;
+}
+
+.kore-inst-step__title {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-inst-step__description {
+  @apply m-0 type-body-md text-gray-700;
+}
+
+/* Resumo FAQ */
+.kore-inst-faq-summary {
+  @apply m-0 grid gap-6 md:grid-cols-2;
+}
+
+.kore-inst-faq-summary__item {
+  @apply flex flex-col gap-2 rounded-lg border border-gray-300 bg-white p-6 shadow-sm;
+}
+
+.kore-inst-faq-summary__question {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-inst-faq-summary__answer {
+  @apply m-0 type-body-md text-gray-700;
+}

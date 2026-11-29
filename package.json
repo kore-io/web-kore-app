@@ -6,9 +6,12 @@
   "scripts": {
     "dev": "vite",
     "dev:site": "vite --config vite.site.config.ts",
+    "dev:institucional": "vite --config vite.institucional.config.ts",
     "build": "tsc --noEmit && tsc --noEmit -p src/sw && vite build",
     "build:site": "tsc --noEmit && vite build --config vite.site.config.ts",
+    "build:institucional": "tsc --noEmit && vite build --config vite.institucional.config.ts && node scripts/prerender-institucional.mjs",
     "preview": "vite preview",
+    "preview:institucional": "vite preview --config vite.institucional.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

@@ -1,0 +1,120 @@
+{
+  "skipToContent": "Pular para o conteúdo",
+  "brand": "Kore",
+  "nav": {
+    "label": "Menu principal",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "howItWorks": "Como funciona",
+    "pricing": "Preços",
+    "planners": "Para cerimonialistas",
+    "faq": "FAQ",
+    "signIn": "Entrar",
+    "createSite": "Criar nosso site"
+  },
+  "footer": {
+    "koreTitle": "Kore",
+    "compare": "Quanto custa cada opção?",
+    "partnershipTitle": "Parceria",
+    "contactTitle": "Contato",
+    "copyright": "© 2026 Kore. Feito no Brasil."
+  },
+  "howItWorks": {
+    "title": "Como funciona",
+    "subtitle": "Cinco passos, da montagem do site aos presentes por Pix.",
+    "steps": {
+      "build": {
+        "title": "Montar de graça",
+        "description": "Montem o site e a lista de convidados, à mão ou pela planilha. Vocês só pagam quando publicarem."
+      },
+      "publish": {
+        "title": "Publicar o site",
+        "description": "Escolham até quando o site fica no ar e paguem uma vez só: R$\u00a0149 + R$\u00a029 por mês, no máximo R$\u00a0449. Vocês podem desistir em até 7 dias depois de pagar."
+      },
+      "send": {
+        "title": "Enviar pelo WhatsApp",
+        "description": "Com o site no ar, o Kore prepara a mensagem com o link de cada grupo, e o envio sai do WhatsApp de vocês. Também dá para usar e-mail, copiar o link ou imprimir o QR code."
+      },
+      "track": {
+        "title": "Acompanhar no dashboard",
+        "description": "Vejam quem confirmou, quem recusou e quem falta responder. O Kore conta adultos, crianças e bebês para o buffet e prepara o lembrete para quem falta."
+      },
+      "gifts": {
+        "title": "Receber presentes por Pix direto",
+        "description": "O Pix vai direto para a chave de vocês, sem taxa do Kore. Quem entra pelo link do grupo pode informar o presente e deixar uma mensagem. O Kore não confirma o pagamento: confiram no extrato."
+      }
+    }
+  },
+  "faq": {
+    "title": "Perguntas frequentes",
+    "items": {
+      "price": {
+        "question": "Quanto custa?",
+        "answer": "R$\u00a0149 de ativação + R$\u00a029 por mês no ar, no máximo R$\u00a0449, pagos uma vez só, quando vocês publicarem. Montar é grátis."
+      },
+      "pixDirect": {
+        "question": "O dinheiro dos presentes passa pelo Kore?",
+        "answer": "Não. O convidado paga o Pix no app do banco, direto para a chave de vocês. O Kore gera o código com o valor e não cobra taxa. Ele não recebe, não guarda nem confirma o dinheiro: confiram no extrato."
+      },
+      "installments": {
+        "question": "Dá para parcelar?",
+        "answer": "Sim. Pix à vista, com 3% de desconto, ou cartão em até 12x. Até 6x, sem juros. De 7x a 12x, o cartão cobra juros (3,99% + R$\u00a00,49 sobre o valor), e vocês veem o total antes de pagar."
+      },
+      "refund": {
+        "question": "E se a gente desistir?",
+        "answer": "Vocês podem desistir em até 7 dias depois de pagar a publicação ou uma extensão, pelo app, em Pagamentos › Desistir e pedir reembolso. Devolvemos tudo, inclusive os juros do cartão, pela mesma forma de pagamento. Se desistirem da publicação, o site volta a ser rascunho."
+      }
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "Seu casamento, organizado. Seus presentes, inteiros.",
+      "subtitle": "Montem o site e a lista, enviem o convite pelo WhatsApp de vocês e vejam quem confirmou. O Pix dos presentes vai direto para vocês, sem taxa do Kore.",
+      "cta": "Simular nosso site",
+      "previewInviteLabel": "Convite pelo WhatsApp",
+      "previewInviteBalloon": "Oi! Vamos nos casar e contamos com a sua presença. A confirmação é por este link.",
+      "previewConfirmedLabel": "Confirmações",
+      "previewConfirmedValue": "96 de 142 confirmados",
+      "previewPixLabel": "Presente por Pix",
+      "previewPixText": "0% de taxa sobre os presentes"
+    },
+    "differentials": {
+      "rsvp": {
+        "title": "Confirmação por pessoa",
+        "description": "Um link por grupo, e a família responde por cada pessoa. Vocês veem o número real de convidados sem perguntar para ninguém."
+      },
+      "whatsapp": {
+        "title": "Convite pelo WhatsApp de vocês",
+        "description": "O Kore prepara a mensagem com o link de cada grupo. Quem envia são vocês, do próprio número."
+      },
+      "zeroFee": {
+        "title": "0% de taxa sobre os presentes",
+        "description": "O Pix vai direto para a chave de vocês. O dinheiro não passa pelo Kore."
+      }
+    },
+    "compare": {
+      "title": "Quanto custa cada opção?",
+      "description": "Vocês pagam a ativação e R$\u00a029 por mês no ar, uma vez só, quando publicam.",
+      "koreCardTitle": "No Kore (12 meses, com o preço máximo)",
+      "korePrice": "R$\u00a0449",
+      "koreDetail": "Preço máximo de R$\u00a0449, a partir de 11 meses. No Pix, 3% de desconto.",
+      "otherCardTitle": "Em outro site com 4% de taxa (exemplo)",
+      "otherPrice": "R$\u00a0800",
+      "otherDetailLabel": "Presentes em dinheiro",
+      "otherDetailValue": "R$\u00a020.000",
+      "verdict": "Com esses números, vocês economizam R$\u00a0351 no Kore.",
+      "link": "Calcular o valor de vocês"
+    },
+    "simulator": {
+      "title": "Vejam como fica o site de vocês",
+      "descriptionSimulatorOn": "Montem uma prévia com os nomes, a data e as cores de vocês. Não precisa criar conta.",
+      "descriptionSimulatorOff": "Criem a conta, escolham as cores e as fontes e vejam a prévia do site. Montar é grátis.",
+      "cta": "Simular nosso site"
+    },
+    "finalCta": {
+      "title": "Vocês publicam quando tudo estiver pronto",
+      "description": "Montar é grátis; vocês só pagam quando publicarem.",
+      "cta": "Criar nosso site"
+    }
+  }
+}

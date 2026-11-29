@@ -1,0 +1,21 @@
+import { renderToString } from 'react-dom/server';
+import { InstitutionalApp } from './institutional-app';
+import { applyPrerenderHtml } from './prerender-html';
+import { pageMeta, parseInstitutionalRoute, PRERENDER_ROUTES } from './routes';
+
+/** Lista de rotas que o build pré-renderiza em HTML estático (decisão 372). */
+export const prerenderRoutes = PRERENDER_ROUTES;
+
+/** Gera o HTML completo de uma rota do Institucional com conteúdo e metadados de SEO. */
+export function renderInstitutionalPage({
+  template,
+  pathname,
+}: {
+  template: string;
+  pathname: string;
+}): string {
+  const route = parseInstitutionalRoute({ pathname });
+  const appHtml = renderToString(<InstitutionalApp pathname={pathname} />);
+  const meta = pageMeta({ route });
+  return applyPrerenderHtml({ template, appHtml, meta });
+}
