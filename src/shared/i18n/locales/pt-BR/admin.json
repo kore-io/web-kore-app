@@ -199,5 +199,52 @@
       "count_one": "{{count, number}} indicador",
       "count_other": "{{count, number}} indicadores"
     }
+  },
+  "wedding": {
+    "back": "Voltar a Casamentos",
+    "loading": "Carregando o casamento",
+    "notFound": "Casamento não encontrado.",
+    "tombstone": {
+      "title": "Casamento apagado",
+      "text": "Casamento apagado em {{date}}. Ficam só os pagamentos e as comissões."
+    },
+    "blocked": {
+      "by": "Casamento bloqueado em {{date}} às {{time}} por {{name}}.",
+      "alone": "Casamento bloqueado em {{date}} às {{time}}.",
+      "reason": "Motivo: {{reason}}",
+      "before": "Status antes do bloqueio: {{status}}"
+    },
+    "pending": {
+      "pix": "Pix de {{amount}} gerado em {{date}}, aguardando pagamento.",
+      "card": "Cartão de {{amount}} em {{date}}, em análise."
+    },
+    "couple": "Casal",
+    "dates": {
+      "title": "Datas",
+      "published": "Publicação",
+      "endDate": "Saída do ar",
+      "graceUntil": "Carência até",
+      "purgeAt": "Expurgo previsto"
+    },
+    "referrer": {
+      "title": "Indicador",
+      "none": "Sem indicador · Casal",
+      "value": "{{name}} · {{origin}}",
+      "origin": {
+        "referral_link": "Link de indicação",
+        "admin_reassigned": "Indicação alterada",
+        "invited_before_payment": "Convite do casal",
+        "created_by_planner": "Criado pelo indicador",
+        "created_by_seller": "Criado pelo indicador"
+      }
+    },
+    "people": {
+      "title": "Pessoas com acesso",
+      "since": "{{role}} · desde {{date}}",
+      "role": {
+        "owner": "Casal",
+        "collaborator": "Cerimonialista (colaboração)"
+      }
+    }
   }
 }

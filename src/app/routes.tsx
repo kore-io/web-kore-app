@@ -53,6 +53,7 @@ import { AdminNoAccessPage } from '../features/admin/access/admin-no-access-page
 import { AdminSignInPage } from '../features/admin/access/admin-sign-in-page';
 import { AdminOnly } from '../features/admin/layout/admin-only';
 import { AdminOverviewPage } from '../features/admin/overview/overview-page';
+import { AdminWeddingPage } from '../features/admin/wedding/wedding-page';
 import { AdminWeddingsPage } from '../features/admin/weddings/weddings-page';
 import { PayoutDataPage } from '../features/planner/payout-data/payout-data-page';
 import {
@@ -197,7 +198,7 @@ export const routes: RouteObject[] = [
         children: [
           { id: 'admin-overview', index: true, element: <AdminOverviewPage /> },
           { id: 'admin-weddings', path: 'casamentos', element: <AdminWeddingsPage /> },
-          { id: 'admin-wedding', path: 'casamentos/:id', element: <AdminBlank /> },
+          { id: 'admin-wedding', path: 'casamentos/:id', element: <AdminWeddingPage /> },
           {
             id: 'admin-billing',
             path: 'cobranca',
