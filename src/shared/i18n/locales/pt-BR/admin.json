@@ -163,13 +163,32 @@
     },
     "menu": {
       "label": "Ações de {{couple}}",
-      "details": "Ver detalhes"
+      "details": "Ver detalhes",
+      "block": "Bloquear",
+      "unblock": "Desbloquear"
     },
     "pagination": {
       "navigation": "Páginas dos casamentos",
       "summary": "Mostrando {{from, number}} a {{to, number}} de {{total, number}}",
       "previous": "Página anterior",
       "next": "Próxima página"
+    },
+    "block": {
+      "title": "Bloquear o casamento de {{couple}}?",
+      "description": "O site sai do ar e mostra uma página neutra. O casal entra no app e não consegue editar. Rotinas de expurgo e avisos param; a data de saída do ar continua correndo.",
+      "confirm": "Bloquear",
+      "done": "Casamento bloqueado."
+    },
+    "unblock": {
+      "title": "Desbloquear o casamento de {{couple}}?",
+      "description": "O site volta ao status anterior ({{status}}) e o casal volta a editar.",
+      "confirm": "Desbloquear",
+      "done": "Casamento desbloqueado."
+    },
+    "reason": {
+      "label": "Motivo",
+      "hint": "Fica no log da aplicação.",
+      "cancel": "Cancelar"
     }
   }
 }

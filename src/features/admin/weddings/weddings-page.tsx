@@ -1,22 +1,24 @@
 import { Button, EmptyState, PageHeader, Spinner } from '@kore-io/design';
 import { keepPreviousData } from '@tanstack/react-query';
 import { Heart } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useAdminWeddingsControllerListV1 } from '../../../shared/api/generated/admin/admin';
+import type { AdminWeddingRowResponse } from '../../../shared/api/generated/model';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { Pagination, paginationRange } from '../../../shared/components/pagination';
 import { useAdminTitle } from '../layout/use-admin-title';
 import { useRefetchFailureToast } from '../layout/use-refetch-failure-toast';
+import { WeddingBlockDialog } from './wedding-block-dialog';
 import { WeddingsFilters } from './weddings-filters';
 import { WeddingsList } from './weddings-list';
 import { isFiltering, listParams, readView, writeView, type WeddingsView } from './weddings-params';
 
 /**
  * Casamentos no Backoffice (`/admin/casamentos`; Backoffice - acesso RN05; Voz, página 05;
- * decisões 251, 258 e 388): os filtros e a lista com 25 por página, do mais novo ao mais
- * antigo. Admin e suporte.
+ * decisões 251, 258 e 388): os filtros, a lista com 25 por página, do mais novo ao mais
+ * antigo, e o Bloquear e Desbloquear. Admin e suporte.
  */
 export function AdminWeddingsPage() {
   const { t } = useTranslation('admin');
@@ -29,9 +31,15 @@ export function AdminWeddingsPage() {
   });
   useRefetchFailureToast(list);
   const data = list.data;
+  const [target, setTarget] = useState<{
+    wedding: AdminWeddingRowResponse;
+    trigger: { current: HTMLElement | null };
+  } | null>(null);
+
   const change = (next: WeddingsView) => setSearch(writeView(next), { replace: true });
 
-  // A página além do fim (um endereço antigo, ou a lista que encolheu) volta à última.
+  // A página que ficou vazia (um bloqueio tirou o último dela, ou um endereço antigo) volta
+  // à última.
   const pages = data ? paginationRange({ ...data, page: view.page }).pages : 1;
   const beyond =
     data !== undefined && !list.isPlaceholderData && data.total > 0 && view.page > pages;
@@ -67,7 +75,12 @@ export function AdminWeddingsPage() {
         )
       ) : (
         <div className="kore-admin-weddings__results" aria-busy={list.isPlaceholderData}>
-          <WeddingsList weddings={data.items} />
+          <WeddingsList
+            weddings={data.items}
+            onToggleBlock={({ wedding, trigger }) =>
+              setTarget({ wedding, trigger: { current: trigger } })
+            }
+          />
           <Pagination
             page={data.page}
             pageSize={data.pageSize}
@@ -81,6 +94,13 @@ export function AdminWeddingsPage() {
             }}
           />
         </div>
+      )}
+      {target && (
+        <WeddingBlockDialog
+          wedding={target.wedding}
+          returnFocusRef={target.trigger}
+          onClose={() => setTarget(null)}
+        />
       )}
     </div>
   );

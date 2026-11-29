@@ -1,4 +1,5 @@
 import { ActionMenu, Badge, type BadgeTone } from '@kore-io/design';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { paths } from '../../../app/paths';
@@ -24,12 +25,24 @@ const TONES: Record<AdminWeddingRowResponseDisplayStatus, BadgeTone> = {
 
 const NO_DATA = '—';
 
+/** Quem abriu um Dialog pelo ⋮ recebe o foco de volta. */
+export type OnToggleBlock = (input: {
+  wedding: AdminWeddingRowResponse;
+  trigger: HTMLElement | null;
+}) => void;
+
 /**
  * A lista de Casamentos (Backoffice - acesso RN05; Voz, página 05): Casal · Slug · Data ·
  * Status · Origem · RSVP · Saída do ar e o ⋮. Até 1279, cartões: o casal e o selo, "slug ·
  * data" e "Origem · RSVP · Sai do ar em".
  */
-export function WeddingsList({ weddings }: { weddings: AdminWeddingRowResponse[] }) {
+export function WeddingsList({
+  weddings,
+  onToggleBlock,
+}: {
+  weddings: AdminWeddingRowResponse[];
+  onToggleBlock: OnToggleBlock;
+}) {
   const { t } = useTranslation('admin');
   const header = {
     couple: t('weddings.columns.couple'),
@@ -108,7 +121,7 @@ export function WeddingsList({ weddings }: { weddings: AdminWeddingRowResponse[]
               {endDate}
             </DataTableCell>
             <DataTableCell actions>
-              <RowMenu wedding={wedding} />
+              <RowMenu wedding={wedding} onToggleBlock={onToggleBlock} />
             </DataTableCell>
           </DataTableRow>
         );
@@ -117,22 +130,46 @@ export function WeddingsList({ weddings }: { weddings: AdminWeddingRowResponse[]
   );
 }
 
-/** O ⋮ da linha: Ver detalhes. O Ver como o casal chega no E28 (decisão 388(6)). */
-function RowMenu({ wedding }: { wedding: AdminWeddingRowResponse }) {
+/**
+ * O ⋮ da linha: Ver detalhes e Bloquear ou Desbloquear, para o Admin e o suporte (RN02). O
+ * Ver como o casal chega no E28 (decisão 388(6)).
+ */
+function RowMenu({
+  wedding,
+  onToggleBlock,
+}: {
+  wedding: AdminWeddingRowResponse;
+  onToggleBlock: OnToggleBlock;
+}) {
   const { t } = useTranslation('admin');
   const navigate = useNavigate();
+  const wrapper = useRef<HTMLSpanElement>(null);
   return (
-    <ActionMenu
-      label={t('weddings.menu.label', { couple: wedding.coupleNames })}
-      groups={[
-        [
-          {
-            id: 'details',
-            label: t('weddings.menu.details'),
-            onSelect: () => void navigate(paths.adminWedding.replace(':id', wedding.id)),
-          },
-        ],
-      ]}
-    />
+    <span ref={wrapper}>
+      <ActionMenu
+        label={t('weddings.menu.label', { couple: wedding.coupleNames })}
+        groups={[
+          [
+            {
+              id: 'details',
+              label: t('weddings.menu.details'),
+              onSelect: () => void navigate(paths.adminWedding.replace(':id', wedding.id)),
+            },
+          ],
+          [
+            {
+              id: 'block',
+              label: t(wedding.blocked ? 'weddings.menu.unblock' : 'weddings.menu.block'),
+              destructive: !wedding.blocked,
+              onSelect: () =>
+                onToggleBlock({
+                  wedding,
+                  trigger: wrapper.current?.querySelector('button') ?? null,
+                }),
+            },
+          ],
+        ]}
+      />
+    </span>
   );
 }

@@ -3,11 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
 import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
-import { weddingRows, weddingsPage } from './weddings-fixtures';
+import { weddingRow, weddingRows, weddingsPage } from './weddings-fixtures';
 
 /*
  * Casamentos no Backoffice (Backoffice - acesso RN05; Voz, Backoffice, página 05; decisões
- * 251, 258 e 388): a lista, os filtros e as 25 por página.
+ * 251, 258 e 388): a lista, os filtros, as 25 por página e o Bloquear e Desbloquear.
  */
 
 afterEach(() => {
@@ -29,13 +29,16 @@ const me = (platformRole: 'admin' | 'support') => ({
 function api({
   role = 'admin',
   list = () => Response.json(weddingsPage()),
+  act = () => Response.json({ blocked: true }),
 }: {
   role?: 'admin' | 'support';
   list?: (query: URLSearchParams) => Response | Promise<Response>;
+  act?: () => Response | Promise<Response>;
 } = {}) {
   /** A query de cada leitura da lista, na ordem. */
   const reads: string[] = [];
-  mockApi(({ method, path }) => {
+  const posts: { path: string; body: unknown }[] = [];
+  mockApi(({ method, path, body }) => {
     const url = new URL(path, 'http://api.test');
     if (path === '/v1/me') return Response.json(me(role));
     if (path.startsWith('/v1/admin/alerts')) {
@@ -45,9 +48,13 @@ function api({
       reads.push(url.search);
       return list(url.searchParams);
     }
+    if (method === 'POST') {
+      posts.push({ path, body });
+      return act();
+    }
     return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
   });
-  return { reads };
+  return { reads, posts };
 }
 
 const open = async (url = '/admin/casamentos') => {
@@ -77,6 +84,8 @@ const cards = () =>
 const openMenu = async (user: ReturnType<typeof userEvent.setup>, couple: string) => {
   await user.click(screen.getByRole('button', { name: `Ações de ${couple}` }));
 };
+
+const dialog = () => screen.getByRole('dialog');
 
 describe('a lista de Casamentos (RN05)', () => {
   it('o título, o total, as colunas e cada linha, com "—" sem dado', async () => {
@@ -278,8 +287,166 @@ describe('a lista de Casamentos (RN05)', () => {
     await openMenu(user, 'Ana & Marcos');
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
       'Ver detalhes',
+      'Bloquear',
     ]);
     await user.click(screen.getByRole('menuitem', { name: 'Ver detalhes' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/casamentos/w1'));
+  });
+});
+
+describe('Bloquear e Desbloquear (RN05)', () => {
+  it.each(['admin', 'support'] as const)(
+    '%s bloqueia com o motivo: o botão só com 10 caracteres, o Toast e a lista relida',
+    async (role) => {
+      const user = userEvent.setup();
+      let blocked = false;
+      const { reads, posts } = api({
+        role,
+        list: () =>
+          Response.json(
+            weddingsPage({
+              items: [weddingRow(blocked ? { blocked, displayStatus: 'blocked' } : {})],
+            }),
+          ),
+        act: () => {
+          blocked = true;
+          return Response.json({ blocked });
+        },
+      });
+      await open();
+      await openMenu(user, 'Ana & Marcos');
+      await user.click(screen.getByRole('menuitem', { name: 'Bloquear' }));
+      expect(
+        screen.getByRole('dialog', { name: 'Bloquear o casamento de Ana & Marcos?' }),
+      ).toHaveAccessibleDescription(
+        'O site sai do ar e mostra uma página neutra. O casal entra no app e não consegue editar. Rotinas de expurgo e avisos param; a data de saída do ar continua correndo.',
+      );
+      const reason = within(dialog()).getByRole('textbox', { name: 'Motivo' });
+      expect(reason).toHaveAccessibleDescription('Fica no log da aplicação.');
+      expect(reason).toHaveAttribute('maxlength', '500');
+      await expectNoA11yViolations({ container: dialog() });
+      const confirm = within(dialog()).getByRole('button', { name: 'Bloquear' });
+      expect(confirm).toBeDisabled();
+      await user.type(reason, 'spam');
+      expect(confirm).toBeDisabled();
+      // Os espaços das pontas não contam, como na API.
+      await user.type(reason, '          ');
+      expect(confirm).toBeDisabled();
+      await user.clear(reason);
+      await user.type(reason, '  Denúncia de conteúdo ');
+      await user.click(confirm);
+      expect(await screen.findByText('Casamento bloqueado.')).toBeInTheDocument();
+      expect(posts).toEqual([
+        { path: '/v1/admin/weddings/w1/block', body: { reason: 'Denúncia de conteúdo' } },
+      ]);
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      await waitFor(() => expect(rows()[0]).toContain('Bloqueado'));
+      expect(reads).toHaveLength(2);
+    },
+  );
+
+  it('desbloqueia: diz para qual status volta', async () => {
+    const user = userEvent.setup();
+    const { posts } = api({ act: () => Response.json({ blocked: false }) });
+    await open();
+    await openMenu(user, 'Yasmin & Ricardo');
+    await user.click(screen.getByRole('menuitem', { name: 'Desbloquear' }));
+    expect(
+      screen.getByRole('dialog', { name: 'Desbloquear o casamento de Yasmin & Ricardo?' }),
+    ).toHaveAccessibleDescription(
+      'O site volta ao status anterior (Publicado) e o casal volta a editar.',
+    );
+    await user.type(
+      within(dialog()).getByRole('textbox', { name: 'Motivo' }),
+      'Fraude descartada pelo telefone.',
+    );
+    await user.click(within(dialog()).getByRole('button', { name: 'Desbloquear' }));
+    expect(await screen.findByText('Casamento desbloqueado.')).toBeInTheDocument();
+    expect(posts).toEqual([
+      {
+        path: '/v1/admin/weddings/w2/unblock',
+        body: { reason: 'Fraude descartada pelo telefone.' },
+      },
+    ]);
+  });
+
+  it('Cancelar fecha sem chamar a API, e o foco volta ao ⋮', async () => {
+    const user = userEvent.setup();
+    const { posts } = api();
+    await open();
+    await openMenu(user, 'Ana & Marcos');
+    await user.click(screen.getByRole('menuitem', { name: 'Bloquear' }));
+    await user.click(within(dialog()).getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Ações de Ana & Marcos' })).toHaveFocus(),
+    );
+    expect(posts).toEqual([]);
+  });
+
+  const confirmBlock = async (user: ReturnType<typeof userEvent.setup>) => {
+    await openMenu(user, 'Ana & Marcos');
+    await user.click(screen.getByRole('menuitem', { name: 'Bloquear' }));
+    await user.type(
+      within(dialog()).getByRole('textbox', { name: 'Motivo' }),
+      'Denúncia de conteúdo',
+    );
+    await user.click(within(dialog()).getByRole('button', { name: 'Bloquear' }));
+  };
+
+  const generic = 'Não foi possível continuar. Confira sua conexão e tente de novo.';
+
+  it.each([
+    [409, 'ALREADY_BLOCKED'],
+    [404, 'WEDDING_NOT_FOUND'],
+  ])('%i %s: o aviso genérico, o Dialog fecha e a lista é relida', async (status, error) => {
+    const user = userEvent.setup();
+    const { reads } = api({ act: () => apiError({ status, body: { error } }) });
+    await open();
+    await confirmBlock(user);
+    expect((await screen.findAllByText(generic)).length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(reads).toHaveLength(2));
+  });
+
+  it('a falha da API: o aviso, e o Dialog fica com o motivo para tentar de novo', async () => {
+    const user = userEvent.setup();
+    const { reads, posts } = api({
+      act: () => apiError({ status: 503, body: { error: 'UNAVAILABLE' } }),
+    });
+    await open();
+    await confirmBlock(user);
+    expect((await screen.findAllByText(generic)).length).toBeGreaterThan(0);
+    expect(within(dialog()).getByRole('textbox', { name: 'Motivo' })).toHaveValue(
+      'Denúncia de conteúdo',
+    );
+    await waitFor(() =>
+      expect(within(dialog()).getByRole('button', { name: 'Bloquear' })).toBeEnabled(),
+    );
+    await user.click(within(dialog()).getByRole('button', { name: 'Bloquear' }));
+    await waitFor(() => expect(posts).toHaveLength(2));
+    expect(reads).toHaveLength(1);
+  });
+
+  it('enquanto envia, o botão não envia de novo e o Dialog não fecha', async () => {
+    const user = userEvent.setup();
+    let release: (response: Response) => void = () => {};
+    const { posts } = api({
+      act: () =>
+        new Promise<Response>((resolve) => {
+          release = resolve;
+        }),
+    });
+    await open();
+    await confirmBlock(user);
+    await waitFor(() =>
+      expect(within(dialog()).getByRole('button', { name: 'Bloquear' })).toBeDisabled(),
+    );
+    expect(within(dialog()).getByRole('button', { name: 'Cancelar' })).toBeDisabled();
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(posts).toHaveLength(1);
+    release(Response.json({ blocked: true }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 });
