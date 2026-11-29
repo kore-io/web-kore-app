@@ -64,7 +64,15 @@
   @apply focus-visible:shadow-focus-ring focus-visible:outline-2 focus-visible:outline-paper;
 }
 
-/* Drawer mobile/tablet (< 1024 px), no padrão do SidebarDrawer do DS. */
+/* Drawer mobile/tablet (< 1024 px), no padrão do SidebarDrawer do DS, sem injetar <style>. */
+.kore-inst-scroll-lock {
+  @apply overflow-hidden;
+}
+
+.kore-inst-drawer {
+  @apply fixed inset-0 z-40;
+}
+
 .kore-inst-drawer__overlay {
   @apply fixed inset-0 z-40 bg-overlay;
 }

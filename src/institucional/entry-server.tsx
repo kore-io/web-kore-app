@@ -1,4 +1,10 @@
 import { renderToString } from 'react-dom/server';
+import {
+  buildHeadersFile,
+  buildRobotsTxt,
+  buildSitemapXml,
+  isProductionBuild,
+} from './build-artifacts';
 import { InstitutionalApp } from './institutional-app';
 import { applyPrerenderHtml } from './prerender-html';
 import { pageMeta, parseInstitutionalRoute, PRERENDER_ROUTES } from './routes';
@@ -10,12 +16,16 @@ export const prerenderRoutes = PRERENDER_ROUTES;
 export function renderInstitutionalPage({
   template,
   pathname,
+  indexable = false,
 }: {
   template: string;
   pathname: string;
+  indexable?: boolean;
 }): string {
   const route = parseInstitutionalRoute({ pathname });
   const appHtml = renderToString(<InstitutionalApp pathname={pathname} />);
   const meta = pageMeta({ route });
-  return applyPrerenderHtml({ template, appHtml, meta });
+  return applyPrerenderHtml({ template, appHtml, meta, indexable });
 }
+
+export { buildHeadersFile, buildRobotsTxt, buildSitemapXml, isProductionBuild };

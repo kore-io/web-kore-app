@@ -1,7 +1,0 @@
-# Site Institucional do Kore (decisão 372; ADR-10): única parte indexável do Kore (sem
-# X-Robots-Tag: noindex). CSP estrita sem unsafe-inline em script nem em <style>;
-# style-src-attr libera apenas o atributo inline `width` do Progress do @kore-io/design.
-/*
-  Referrer-Policy: no-referrer
-  X-Content-Type-Options: nosniff
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.kore.com.br; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
