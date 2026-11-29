@@ -89,7 +89,7 @@ describe('a Visão geral do Backoffice (RN04)', () => {
     await waitFor(() => expect(document.title).toBe('Visão geral · Backoffice do Kore'));
     expect(cards(container)).toEqual([
       ['Casamentos criados no mês', '31', '19 publicados'],
-      ['Ativação', '61%', 'publicados no mês ÷ criados no mês'],
+      ['Ativação', '61%', 'Dos casamentos criados no mês, quantos já publicaram'],
       [
         'Receita do mês',
         'R$ 6.760,60',
@@ -155,14 +155,18 @@ describe('a Visão geral do Backoffice (RN04)', () => {
     ]);
   });
 
-  it('a ativação calculada por mês, de 0 a 100%, e a receita em reais', async () => {
+  it('a ativação de cada mês é a dos criados nele, de 0 a 100%, e a receita em reais', async () => {
     api();
     await open();
     expect(screen.getByText('Em setembro, a ativação foi de 61%.')).toBeInTheDocument();
-    expect(screen.getByText('Publicados no mês ÷ criados no mês')).toBeInTheDocument();
+    // A mesma frase no cartão e no gráfico.
+    expect(
+      screen.getAllByText('Dos casamentos criados no mês, quantos já publicaram'),
+    ).toHaveLength(2);
     expect(tips(ACTIVATION)).toContain('setembro: 61%');
     expect(tips(ACTIVATION)).toContain('janeiro: —');
-    expect(rows(ACTIVATION)[1]).toEqual(['outubro de 2025', '54%']);
+    // 16 dos 26 criados em outubro já publicaram (publicados no mês, 14, daria 54%).
+    expect(rows(ACTIVATION)[1]).toEqual(['outubro de 2025', '62%']);
     // A barra é a fração de 100%: 19 de 31 dá 61,3% dos 136 px.
     const bars = chart(ACTIVATION).querySelectorAll('.kore-admin-chart__bar');
     expect(Number(bars[bars.length - 1]?.getAttribute('height'))).toBeCloseTo(136 * 0.613, 1);
@@ -196,7 +200,7 @@ describe('a Visão geral do Backoffice (RN04)', () => {
     expect(cards(container)).toEqual(
       expect.arrayContaining([
         ['Casamentos criados no mês', '0', '0 publicados'],
-        ['Ativação', '—', 'publicados no mês ÷ criados no mês'],
+        ['Ativação', '—', 'Dos casamentos criados no mês, quantos já publicaram'],
         ['Taxa de resposta média', '—', 'média dos casamentos publicados'],
         ['Cerimonialistas ativos', '14', '1 novo no mês'],
       ]),

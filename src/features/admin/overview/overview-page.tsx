@@ -134,7 +134,7 @@ function Numbers({ data }: { data: AdminOverviewResponse }) {
 function Charts({ data }: { data: AdminOverviewResponse }) {
   const { t } = useTranslation('admin');
   const { month: current, revenue } = data;
-  const { created, published, revenueCents } = data.charts;
+  const { created, published, activated, revenueCents } = data.charts;
   return (
     <section className="kore-admin-overview__charts" aria-labelledby="kore-admin-charts">
       <h2 id="kore-admin-charts" className="kore-admin-overview__title">
@@ -151,7 +151,7 @@ function Charts({ data }: { data: AdminOverviewResponse }) {
         <ActivationChart
           current={current}
           created={created}
-          published={published}
+          activated={activated}
           percentNow={data.activationPercent}
         />
         {revenueCents && revenue && (

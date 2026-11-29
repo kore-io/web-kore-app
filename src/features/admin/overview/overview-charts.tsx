@@ -99,6 +99,11 @@ function period(points: MonthPointResponse[]) {
   };
 }
 
+/** Os valores de uma série, pelo mês. */
+function byMonth(points: MonthPointResponse[]) {
+  return new Map(points.map((point) => [point.month, point.value]));
+}
+
 /** Os criados e os publicados de cada mês, juntos pelo mês. */
 function joined({
   created,
@@ -107,19 +112,12 @@ function joined({
   created: MonthPointResponse[];
   published: MonthPointResponse[];
 }) {
-  const publishedBy = new Map(published.map((point) => [point.month, point.value]));
+  const publishedBy = byMonth(published);
   return created.map((point) => ({
     month: point.month,
     created: point.value,
     published: publishedBy.get(point.month) ?? 0,
   }));
-}
-
-export interface MonthlyChartsProps {
-  /** O mês corrente ("2026-09"). */
-  current: string;
-  created: MonthPointResponse[];
-  published: MonthPointResponse[];
 }
 
 export function WeddingsChart({
@@ -128,7 +126,14 @@ export function WeddingsChart({
   published,
   createdNow,
   publishedNow,
-}: MonthlyChartsProps & { createdNow: number; publishedNow: number }) {
+}: {
+  /** O mês corrente ("2026-09"). */
+  current: string;
+  created: MonthPointResponse[];
+  published: MonthPointResponse[];
+  createdNow: number;
+  publishedNow: number;
+}) {
   const { t } = useTranslation('admin');
   const months = joined({ created, published });
   const label = t('overview.charts.weddings.label', period(created));
@@ -191,13 +196,23 @@ export function WeddingsChart({
 export function ActivationChart({
   current,
   created,
-  published,
+  activated,
   percentNow,
-}: MonthlyChartsProps & { percentNow: number | null }) {
+}: {
+  current: string;
+  created: MonthPointResponse[];
+  /** Dos criados em cada mês, quantos já publicaram. */
+  activated: MonthPointResponse[];
+  percentNow: number | null;
+}) {
   const { t } = useTranslation('admin');
-  const months = joined({ created, published }).map((item) => ({
-    month: item.month,
-    percent: activationPercent(item),
+  const activatedBy = byMonth(activated);
+  const months = created.map((point) => ({
+    month: point.month,
+    percent: activationPercent({
+      created: point.value,
+      activated: activatedBy.get(point.month) ?? 0,
+    }),
   }));
   const label = t('overview.charts.activation.label', period(created));
 
