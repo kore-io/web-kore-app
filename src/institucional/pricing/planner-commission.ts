@@ -36,7 +36,13 @@ export function calculatePlannerCommissionExample({
   pricing: PublicPricing;
 }): PlannerCommissionExample | null {
   const ratePercent = pricing.referralCommissionPercent;
-  if (typeof ratePercent !== 'number' || !Number.isFinite(ratePercent) || ratePercent <= 0) {
+  // Sugestão 1 do Crivo no I4: recusar percentual acima de 100% e cair na versão sem número.
+  if (
+    typeof ratePercent !== 'number' ||
+    !Number.isFinite(ratePercent) ||
+    ratePercent <= 0 ||
+    ratePercent > 100
+  ) {
     return null;
   }
 
