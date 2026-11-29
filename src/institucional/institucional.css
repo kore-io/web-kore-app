@@ -1,0 +1,10 @@
+/*
+ * Entrada do CSS do Site Institucional (decisões 131 e 372): Tailwind, preset e
+ * componentes do @kore-io/design. O CSS das telas entra por @import em `layer(components)`.
+ */
+@import 'tailwindcss';
+@import '@kore-io/design/tailwind.css';
+@import '@kore-io/design/components.css';
+
+@import './layout/institutional-layout.css' layer(components);
+@import './pages/home-page.css' layer(components);

@@ -1,0 +1,128 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  buildHeadersFile,
+  buildRobotsTxt,
+  buildSitemapXml,
+  institutionalCsp,
+  isProductionBuild,
+} from './build-artifacts';
+import { renderInstitutionalPage } from './entry-server';
+import { applyPrerenderHtml } from './prerender-html';
+
+const BASE_TEMPLATE =
+  '<!doctype html><html lang="pt-BR"><head><title>Kore</title></head><body><div id="root"></div></body></html>';
+
+describe('pré-renderização e artefatos por ambiente do Site Institucional (decisões 372 e 384)', () => {
+  it('em production: injeta canonical, og:url e Open Graph sem noindex, escapando HTML', () => {
+    const output = applyPrerenderHtml({
+      template: BASE_TEMPLATE,
+      appHtml: '<main><h1>Olá</h1></main>',
+      meta: {
+        title: 'Kore & "Teste"',
+        description: 'Descrição <segura>',
+        canonicalPath: '/precos',
+      },
+      origin: 'https://kore.com.br',
+      indexable: true,
+    });
+
+    expect(output).toContain('<title>Kore &amp; &quot;Teste&quot;</title>');
+    expect(output).toContain('<meta name="description" content="Descrição &lt;segura&gt;" />');
+    expect(output).toContain('<link rel="canonical" href="https://kore.com.br/precos" />');
+    expect(output).toContain('<meta property="og:url" content="https://kore.com.br/precos" />');
+    expect(output).toContain(
+      '<meta property="og:image" content="https://kore.com.br/og-kore.jpg" />',
+    );
+    expect(output).not.toContain('noindex');
+    expect(output).toContain('<div id="root"><main><h1>Olá</h1></main></div>');
+  });
+
+  it('fora de production: injeta noindex e omite canonical e og:url (384(2))', () => {
+    const html = renderInstitutionalPage({
+      template: BASE_TEMPLATE,
+      pathname: '/',
+      indexable: false,
+    });
+
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow" />');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).not.toContain('property="og:url"');
+    expect(html).toContain('Seu casamento, organizado. Seus presentes, inteiros.');
+  });
+
+  it('pré-renderiza o Início em production com h1, textos aprovados e canonical', () => {
+    const html = renderInstitutionalPage({
+      template: BASE_TEMPLATE,
+      pathname: '/',
+      indexable: true,
+    });
+
+    expect(html).toContain('<title>Kore · Site de casamento e lista de convidados</title>');
+    expect(html).toContain('Seu casamento, organizado. Seus presentes, inteiros.');
+    expect(html).toContain('Quanto custa cada opção?');
+    expect(html).toContain('Calcular o valor de vocês');
+    expect(html).toContain('<link rel="canonical" href="https://kore.com.br/" />');
+    expect(html).not.toContain('noindex');
+  });
+
+  it('falha quando o template não tem #root ou <title>', () => {
+    expect(() =>
+      applyPrerenderHtml({
+        template: '<html><head><title>Kore</title></head><body></body></html>',
+        appHtml: '',
+        meta: { title: 'Kore', description: 'Desc', canonicalPath: '/' },
+      }),
+    ).toThrow(/id="root"/);
+
+    expect(() =>
+      applyPrerenderHtml({
+        template: '<html><head></head><body><div id="root"></div></body></html>',
+        appHtml: '',
+        meta: { title: 'Kore', description: 'Desc', canonicalPath: '/' },
+      }),
+    ).toThrow(/<title>/);
+  });
+
+  it('gera _headers, CSP e robots.txt conforme o ambiente e a URL da API (384(2)(4))', () => {
+    expect(isProductionBuild({ env: { VITE_APP_ENV: 'production' } })).toBe(true);
+    expect(isProductionBuild({ env: { VITE_APP_ENV: 'homolog' } })).toBe(false);
+    expect(isProductionBuild({ env: {} })).toBe(false);
+
+    const homologHeaders = buildHeadersFile({
+      apiUrl: 'https://api-homolog.kore.com.br/v1',
+      production: false,
+    });
+    expect(homologHeaders).toContain('X-Robots-Tag: noindex, nofollow');
+    expect(homologHeaders).toContain("connect-src 'self' https://api-homolog.kore.com.br");
+    expect(homologHeaders).toContain("style-src 'self'");
+    expect(homologHeaders).toContain("style-src-attr 'unsafe-inline'");
+
+    const prodHeaders = buildHeadersFile({
+      apiUrl: 'https://api.kore.com.br',
+      production: true,
+    });
+    expect(prodHeaders).not.toContain('noindex');
+    expect(prodHeaders).toContain("connect-src 'self' https://api.kore.com.br");
+
+    expect(institutionalCsp({ apiUrl: 'não é url' })).toContain("connect-src 'self';");
+
+    expect(buildRobotsTxt({ production: false })).toBe('User-agent: *\nDisallow: /\n');
+    expect(buildRobotsTxt({ production: true })).toContain('Allow: /\nDisallow: /i/');
+    expect(buildRobotsTxt({ production: true })).toContain(
+      'Sitemap: https://kore.com.br/sitemap.xml',
+    );
+
+    const sitemap = buildSitemapXml({ routes: ['/', '/precos'] });
+    expect(sitemap).toContain('<loc>https://kore.com.br/</loc>');
+    expect(sitemap).toContain('<loc>https://kore.com.br/precos</loc>');
+  });
+
+  it('mantém index.html com Referrer-Policy e sem noindex fixo', () => {
+    const indexHtml = readFileSync(resolve('institucional/index.html'), 'utf8');
+    expect(indexHtml).toContain('<meta name="referrer" content="no-referrer" />');
+    expect(indexHtml).not.toContain('noindex');
+  });
+});

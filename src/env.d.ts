@@ -12,6 +12,10 @@ interface ImportMetaEnv {
   readonly VITE_SIMULATOR_ENABLED?: string;
   /** O endereço do app, para os botões do Pronto do Simule (RN08; ex.: http://localhost:5173). */
   readonly VITE_APP_URL?: string;
+  /** O endereço do bundle do site do casal (Simule na 5174 no local; vazio usa o mesmo domínio). */
+  readonly VITE_SITE_URL?: string;
+  /** Ambiente do build (`production` libera indexação e canonical do Institucional; 384(2)). */
+  readonly VITE_APP_ENV?: string;
 }
 
 interface ImportMeta {

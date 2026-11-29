@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { INSTITUTIONAL_RESERVED_ROOTS, institutionalPaths } from '../institucional/routes';
 import { parseSiteRoute } from '../site/route';
 import { paths } from './paths';
 
@@ -47,5 +48,21 @@ describe('palavras reservadas do endereço do site (Dados básicos RN07)', () =>
     expect(staticRoots).toEqual(['assets']);
     expect(parseSiteRoute('/simule', true)).toEqual({ kind: 'simulator' });
     expect(['simule', ...staticRoots].filter((root) => !reserved.includes(root))).toEqual([]);
+  });
+
+  it('as rotas de raiz do Site Institucional também estão no ReservedSlugs (RN07; decisão 372)', () => {
+    const spec = JSON.parse(readFileSync(resolve('api/openapi.json'), 'utf8')) as {
+      components: { schemas: { ReservedSlugs?: { enum?: string[] } } };
+    };
+    const reserved = spec.components.schemas.ReservedSlugs?.enum ?? [];
+    const pathRoots = [
+      ...new Set(
+        Object.values(institutionalPaths)
+          .map((path) => path.split('/')[1])
+          .filter((segment): segment is string => Boolean(segment)),
+      ),
+    ];
+    expect(INSTITUTIONAL_RESERVED_ROOTS).toEqual(expect.arrayContaining([...pathRoots, 'i']));
+    expect(INSTITUTIONAL_RESERVED_ROOTS.filter((root) => !reserved.includes(root))).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 node_modules
 dist
 dist-site
+dist-institucional
 dev-dist
 coverage
 *.log
