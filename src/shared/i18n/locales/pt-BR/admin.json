@@ -249,7 +249,8 @@
     "tabs": {
       "label": "Seção",
       "general": "Geral",
-      "numbers": "Números"
+      "numbers": "Números",
+      "guests": "Convidados"
     },
     "numbers": {
       "guests": "Convidados",
@@ -257,6 +258,33 @@
       "declined": "Recusados",
       "pending": "Pendentes",
       "note": "Para ver os convidados, use Ver como o casal."
+    },
+    "guests": {
+      "loading": "Carregando os convidados",
+      "empty": "Nenhum convidado ainda.",
+      "inTrash": "Na lixeira",
+      "menu": "Ações de {{name}}",
+      "columns": {
+        "group": "Grupo",
+        "name": "Nome"
+      },
+      "pagination": "Páginas dos convidados"
+    },
+    "erase": {
+      "menu": "Remover dados a pedido do titular",
+      "title": "Remover os dados de {{name}}?",
+      "description": "Apagamos nome, telefone, respostas e recados desta pessoa. O casal deixa de vê-la na lista. Não dá para desfazer.",
+      "channel": "Como o pedido chegou",
+      "channelMissing": "Escolha como o pedido chegou.",
+      "channels": {
+        "email": "E-mail",
+        "whatsapp": "WhatsApp",
+        "phone": "Telefone",
+        "couple": "Repassado pelo casal",
+        "other": "Outro meio"
+      },
+      "confirm": "Remover dados",
+      "done": "Dados removidos."
     }
   }
 }

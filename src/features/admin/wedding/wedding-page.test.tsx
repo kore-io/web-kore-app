@@ -327,7 +327,7 @@ describe('o detalhe: as abas e os Números', () => {
     const user = userEvent.setup();
     const { reads } = api({ detail: byTab({ numbers: () => Response.json(numbers) }) });
     const { router, container } = await open();
-    expect(tabLinks().map((link) => link.textContent)).toEqual(['Geral', 'Números']);
+    expect(tabLinks().map((link) => link.textContent)).toEqual(['Geral', 'Números', 'Convidados']);
     expect(tabLinks()[0]).toHaveAttribute('aria-current', 'page');
     expect(reads).toEqual(['?tab=general']);
     await user.click(screen.getByRole('link', { name: 'Números' }));

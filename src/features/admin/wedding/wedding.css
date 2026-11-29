@@ -40,6 +40,14 @@
   @apply grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4;
 }
 
+.kore-admin-wedding__results {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-wedding__guest {
+  @apply inline-flex flex-wrap items-center gap-2 wrap-anywhere;
+}
+
 .kore-admin-wedding__general {
   @apply flex flex-col gap-4;
 }

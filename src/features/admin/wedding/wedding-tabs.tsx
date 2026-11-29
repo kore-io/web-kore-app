@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 
 /** As abas, pelo `?tab=` da API (decisão 316(2)); a Cobrança chega no E31. */
-export const WEDDING_TABS = ['general', 'numbers'] as const;
+export const WEDDING_TABS = ['general', 'numbers', 'guests'] as const;
 export type WeddingTab = (typeof WEDDING_TABS)[number];
 
 export const readTab = (value: string | null): WeddingTab =>
