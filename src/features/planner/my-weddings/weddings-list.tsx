@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import type { MyWeddingItemResponse } from '../../../shared/api/generated/model';
 import { formatRsvpPercent } from '../../../shared/rsvp-percent';
-import { coupleName, displayStatus, shortDate } from './my-weddings-filters';
+import { numericDate } from '../../../shared/date-texts';
+import { coupleName, displayStatus } from './my-weddings-filters';
 import { WeddingStatusBadge } from './wedding-status-badge';
 
 /**
@@ -21,7 +22,7 @@ export function WeddingsList({
   const { t } = useTranslation('planner');
   const navigate = useNavigate();
   const date = (wedding: MyWeddingItemResponse) =>
-    wedding.eventDate ? shortDate({ date: wedding.eventDate }) : t('myWeddings.noDate');
+    wedding.eventDate ? numericDate(wedding.eventDate) : t('myWeddings.noDate');
   // Sem convidados, "—" (RN02).
   const responses = (wedding: MyWeddingItemResponse) =>
     wedding.guestsTotal > 0 ? formatRsvpPercent({ percent: wedding.rsvpPercent }) : '—';

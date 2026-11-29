@@ -1,5 +1,4 @@
-import { PageHeader, Spinner, StatCard, useToast } from '@kore-io/design';
-import { useEffect, useRef } from 'react';
+import { PageHeader, Spinner, StatCard } from '@kore-io/design';
 import { useTranslation } from 'react-i18next';
 import { useAdminInsightsControllerOverviewV1 } from '../../../shared/api/generated/admin/admin';
 import type { AdminOverviewResponse } from '../../../shared/api/generated/model';
@@ -7,6 +6,7 @@ import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { formatCents } from '../../../shared/money';
 import { formatRsvpPercent } from '../../../shared/rsvp-percent';
 import { useAdminTitle } from '../layout/use-admin-title';
+import { useRefetchFailureToast } from '../layout/use-refetch-failure-toast';
 import { ActivationChart, RevenueChart, WeddingsChart } from './overview-charts';
 import { formatCount, formatPercent, monthHeading } from './overview-texts';
 
@@ -18,23 +18,12 @@ import { formatCount, formatPercent, monthHeading } from './overview-texts';
  */
 export function AdminOverviewPage() {
   const { t } = useTranslation('admin');
-  const { t: tAccess } = useTranslation('access');
-  const { showToast } = useToast();
   useAdminTitle(t('nav.overview'));
   const overview = useAdminInsightsControllerOverviewV1();
   const data = overview.data;
 
-  // A releitura que falha mantém os números na tela e avisa (318(30)); cada falha, uma vez.
-  const failedAt = overview.isError && data ? overview.errorUpdatedAt : null;
-  const warned = useRef<number | null>(null);
-  useEffect(() => {
-    if (failedAt === null || warned.current === failedAt) return;
-    warned.current = failedAt;
-    showToast({
-      tone: 'danger',
-      message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
-    });
-  }, [failedAt, showToast, tAccess]);
+  // A releitura que falha mantém os números na tela e avisa (318(30)).
+  useRefetchFailureToast(overview);
 
   return (
     <div className="kore-admin-overview">

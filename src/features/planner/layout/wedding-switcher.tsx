@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { plannerWeddingBase } from '../../../app/area';
 import type { MeMembershipResponse } from '../../../shared/api/generated/model';
-import { shortDate } from '../my-weddings/my-weddings-filters';
+import { numericDate } from '../../../shared/date-texts';
 
 /** Sem acento e sem diferenciar maiúsculas, como a busca de Meus casamentos. */
 function normalize(text: string): string {
@@ -183,7 +183,7 @@ export function WeddingSwitcher({
                           <span className="kore-wedding-switcher__date">
                             {' · '}
                             {wedding.eventDate
-                              ? shortDate({ date: wedding.eventDate })
+                              ? numericDate(wedding.eventDate)
                               : t('weddingArea.switcher.noDate')}
                           </span>
                         </span>
