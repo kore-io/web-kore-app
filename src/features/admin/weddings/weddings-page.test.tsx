@@ -26,18 +26,36 @@ const me = (platformRole: 'admin' | 'support') => ({
   plannerSignupEnabled: true,
 });
 
+const juliana = {
+  id: '11111111-1111-4111-8111-111111111111',
+  kind: 'planner',
+  name: 'Juliana Prado',
+  creditName: 'Prado Assessoria',
+  email: 'juliana@pradoassessoria.com.br',
+  cities: ['Campinas'],
+  status: 'active',
+  couplesCount: 4,
+  balances: { availableCents: 0, pendingCents: 0, receivedCents: 0, inPayoutCents: 0 },
+};
+
+const referrersPage = (items: (typeof juliana)[], total = items.length) =>
+  Response.json({ items, page: 1, pageSize: 25, total });
+
 function api({
   role = 'admin',
   list = () => Response.json(weddingsPage()),
+  referrers = () => referrersPage([juliana]),
   act = () => Response.json({ blocked: true }),
 }: {
   role?: 'admin' | 'support';
   list?: (query: URLSearchParams) => Response | Promise<Response>;
+  referrers?: (query: URLSearchParams) => Response | Promise<Response>;
   act?: () => Response | Promise<Response>;
 } = {}) {
   /** A query de cada leitura da lista, na ordem. */
   const reads: string[] = [];
   const posts: { path: string; body: unknown }[] = [];
+  const searches: string[] = [];
   mockApi(({ method, path, body }) => {
     const url = new URL(path, 'http://api.test');
     if (path === '/v1/me') return Response.json(me(role));
@@ -48,13 +66,17 @@ function api({
       reads.push(url.search);
       return list(url.searchParams);
     }
+    if (method === 'GET' && url.pathname === '/v1/admin/referrers') {
+      searches.push(url.search);
+      return referrers(url.searchParams);
+    }
     if (method === 'POST') {
       posts.push({ path, body });
       return act();
     }
     return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
   });
-  return { reads, posts };
+  return { reads, posts, searches };
 }
 
 const open = async (url = '/admin/casamentos') => {
@@ -293,6 +315,125 @@ describe('a lista de Casamentos (RN05)', () => {
     ]);
     await user.click(screen.getByRole('menuitem', { name: 'Ver detalhes' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/casamentos/w1'));
+  });
+});
+
+describe('o filtro Indicador (388(1) e 393)', () => {
+  const field = () => screen.getByRole('combobox', { name: 'Indicador' });
+  const heard = () =>
+    within(field().closest('.kore-form-field') as HTMLElement).getByRole('status');
+  const FILTER = `referrerId=${juliana.id}`;
+  // O "e-mail" não quebra no hífen (o U+2060 do app).
+  const HINT = 'Digite 2 letras ou mais do nome ou do e-\u2060mail.';
+
+  it('busca com 2 letras ou mais, pelo nome e o e-mail, e filtra a lista', async () => {
+    const user = userEvent.setup();
+    const { reads, searches } = api();
+    const { router, container } = await open('/admin/casamentos?page=2&status=published');
+    expect(field()).toHaveAttribute('placeholder', 'Todos');
+    expect(field()).toHaveAttribute('maxlength', '100');
+    await user.click(field());
+    expect(heard()).toHaveTextContent(HINT);
+    await user.type(field(), 'j');
+    expect(heard()).toHaveTextContent(HINT);
+    await user.type(field(), 'ul ');
+    const option = await screen.findByRole('option', { name: /Juliana Prado/ });
+    expect(option).toHaveTextContent('juliana@pradoassessoria.com.br');
+    expect(heard()).toHaveTextContent(/^1 indicador$/);
+    // Uma busca só, sem os espaços das pontas.
+    expect(searches).toEqual(['?q=jul']);
+    await expectNoA11yViolations({ container });
+    await user.click(option);
+    expect(field()).toHaveValue('Juliana Prado');
+    await waitFor(() => expect(reads.at(-1)).toBe(`?page=1&status=published&${FILTER}`));
+    expect(router.state.location.search).toBe(`?status=published&${FILTER}`);
+    // O nome segue no campo quando outro filtro muda.
+    await user.selectOptions(screen.getByRole('combobox', { name: 'RSVP' }), 'A partir de 50%');
+    await waitFor(() => expect(reads.at(-1)).toContain('rsvp=from_50'));
+    expect(reads.at(-1)).toContain(FILTER);
+    expect(field()).toHaveValue('Juliana Prado');
+  });
+
+  it('apagar o texto tira o filtro; sair sem escolher devolve o nome', async () => {
+    const user = userEvent.setup();
+    const { reads } = api();
+    const { router } = await open();
+    await user.type(field(), 'juli');
+    await user.click(await screen.findByRole('option', { name: /Juliana Prado/ }));
+    await waitFor(() => expect(router.state.location.search).toBe(`?${FILTER}`));
+    await user.clear(field());
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    await waitFor(() => expect(reads.at(-1)).toBe('?page=1'));
+    await user.type(field(), 'juli');
+    await user.click(await screen.findByRole('option', { name: /Juliana Prado/ }));
+    await user.type(field(), 'xx', { initialSelectionStart: 0, initialSelectionEnd: 99 });
+    await user.tab();
+    expect(field()).toHaveValue('Juliana Prado');
+    expect(router.state.location.search).toBe(`?${FILTER}`);
+  });
+
+  it('carregando só para o leitor de tela; sem resultado; a falha', async () => {
+    const user = userEvent.setup();
+    let release: (response: Response) => void = () => {};
+    const { searches } = api({
+      referrers: (query) => {
+        if (query.get('q') === 'zz') return apiError({ status: 503, body: { error: 'X' } });
+        return new Promise<Response>((resolve) => {
+          release = resolve;
+        });
+      },
+    });
+    await open();
+    await user.type(field(), 'carla');
+    await waitFor(() => expect(heard()).toHaveTextContent('Carregando os indicadores'));
+    expect(screen.getAllByText('Carregando os indicadores')).toHaveLength(1);
+    await waitFor(() => expect(searches).toEqual(['?q=carla']));
+    release(referrersPage([]));
+    await waitFor(() => expect(heard()).toHaveTextContent('Nenhum resultado para "carla".'));
+    // À vista e para o leitor de tela.
+    expect(screen.getAllByText('Nenhum resultado para "carla".')).toHaveLength(2);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    await user.clear(field());
+    await user.type(field(), 'zz');
+    await waitFor(() =>
+      expect(heard()).toHaveTextContent(
+        'Não foi possível continuar. Confira sua conexão e tente de novo.',
+      ),
+    );
+  });
+
+  it('o total passa dos 25 mostrados', async () => {
+    const user = userEvent.setup();
+    api({ referrers: () => referrersPage([juliana], 1758) });
+    await open();
+    await user.type(field(), 'ana');
+    await waitFor(() => expect(heard()).toHaveTextContent('1.758 indicadores'));
+  });
+
+  it('o endereço aberto de fora: o nome vem das linhas, e o sem resultado limpa', async () => {
+    const user = userEvent.setup();
+    const { reads } = api({
+      list: (query) =>
+        Response.json(
+          query.get('status') === 'expired'
+            ? weddingsPage({ items: [], total: 0 })
+            : weddingsPage({
+                items: [
+                  weddingRow({
+                    referrer: { id: juliana.id, kind: 'planner', name: 'Juliana Prado' },
+                  }),
+                ],
+              }),
+        ),
+    });
+    const { router } = await open(`/admin/casamentos?${FILTER}`);
+    expect(reads[0]).toBe(`?page=1&${FILTER}`);
+    expect(field()).toHaveValue('Juliana Prado');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'Expirado');
+    expect(await screen.findByText('Nenhum casamento com esses filtros.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    expect(field()).toHaveValue('');
   });
 });
 

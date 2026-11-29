@@ -2,19 +2,23 @@ import { DateField, Select } from '@kore-io/design';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '../../../shared/components/form-field';
+import { ReferrerFilter, type ChosenReferrer } from './referrer-filter';
 import { isDay, RSVP_OPTIONS, STATUS_OPTIONS, type WeddingsView } from './weddings-params';
 
 /**
  * Os filtros de Casamentos (Backoffice - acesso RN05; Voz, página 05; decisões 251 e 388):
- * Status, Data do evento e RSVP. O Indicador chega com a busca de indicadores (388(1)).
+ * Status, Data do evento, RSVP e Indicador.
  */
 export function WeddingsFilters({
   view,
+  referrer,
   onChange,
 }: {
   view: WeddingsView;
-  /** O filtro mudado; a lista volta à 1ª página. */
-  onChange: (patch: Partial<WeddingsView>) => void;
+  /** O indicador do filtro, com o nome. */
+  referrer: ChosenReferrer | undefined;
+  /** O filtro mudado (e o indicador escolhido, quando é ele); a lista volta à 1ª página. */
+  onChange: (patch: Partial<WeddingsView>, referrer?: ChosenReferrer) => void;
 }) {
   const { t } = useTranslation('admin');
   return (
@@ -59,6 +63,10 @@ export function WeddingsFilters({
           </Select>
         )}
       </FormField>
+      <ReferrerFilter
+        selected={referrer}
+        onSelect={(chosen) => onChange({ referrerId: chosen?.id }, chosen)}
+      />
     </div>
   );
 }
