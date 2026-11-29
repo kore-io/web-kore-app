@@ -58,19 +58,31 @@ export function normalizeReferralCode({
   return REFERRAL_CODE_PATTERN.test(normalized) ? normalized : null;
 }
 
-/** Garante origem `http:`/`https:` limpa para o app (impede open-redirect por env torta). */
-export function sanitizeAppOrigin({ appUrl }: { appUrl?: string | undefined }): string {
+/**
+ * Valida e devolve a origem `http:`/`https:` configurada em `APP_URL`, ou `null` se faltar
+ * ou for inválida (decisão 392(1): a Function não usa padrão de production).
+ */
+export function resolveConfiguredAppOrigin({
+  appUrl,
+}: {
+  appUrl?: string | undefined;
+}): string | null {
   const trimmed = appUrl?.trim();
-  if (!trimmed) return DEFAULT_APP_ORIGIN;
+  if (!trimmed) return null;
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return DEFAULT_APP_ORIGIN;
+      return null;
     }
     return parsed.origin;
   } catch {
-    return DEFAULT_APP_ORIGIN;
+    return null;
   }
+}
+
+/** Garante origem `http:`/`https:` limpa para o fallback no cliente (impede open-redirect). */
+export function sanitizeAppOrigin({ appUrl }: { appUrl?: string | undefined }): string {
+  return resolveConfiguredAppOrigin({ appUrl }) ?? DEFAULT_APP_ORIGIN;
 }
 
 function sanitizeUtmValue({ value }: { value: string }): string | null {
@@ -116,20 +128,40 @@ export function buildReferralRedirectUrl({
   return target.toString();
 }
 
-/** Handler compartilhado pela Cloudflare Pages Function de `/i` e `/i/{código}`. */
+/**
+ * Handler compartilhado pela Cloudflare Pages Function de `/i` e `/i/{código}` (decisão 392(1)):
+ * exige `APP_URL` (ou `VITE_APP_URL`) válida no ambiente de execução; sem ela, registra o erro
+ * e devolve `503` (nunca cai para o app de production).
+ */
 export function handleReferralRedirect({
   request,
   env,
+  onError = console.error,
 }: {
   request: Request;
   env?: ReferralRedirectEnv | undefined;
+  onError?: ((message: string) => void) | undefined;
 }): Response {
+  const configuredOrigin = resolveConfiguredAppOrigin({
+    appUrl: env?.APP_URL ?? env?.VITE_APP_URL,
+  });
+  if (!configuredOrigin) {
+    onError('[kore-institucional] APP_URL ausente ou inválida na Function de /i/{código}');
+    return new Response('Service Unavailable', {
+      status: 503,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        ...REFERRAL_REDIRECT_HEADERS,
+      },
+    });
+  }
+
   const url = new URL(request.url);
   const rawCode = extractRawReferralSegment({ pathname: url.pathname });
   const location = buildReferralRedirectUrl({
     rawCode,
     searchParams: url.searchParams,
-    appUrl: env?.APP_URL ?? env?.VITE_APP_URL,
+    appUrl: configuredOrigin,
   });
 
   return new Response(null, {
