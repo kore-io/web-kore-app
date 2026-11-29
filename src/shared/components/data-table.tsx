@@ -13,12 +13,21 @@ import { useHorizontalOverflow } from '../hooks/use-horizontal-overflow';
  */
 export type DataTableColumnSize = 'fill' | 'xs' | 'sm' | 'md' | 'lg';
 
+/**
+ * A largura própria de uma coluna, quando os passos da GroupTable não servem ao conteúdo
+ * (ex.: um selo longo, que não quebra): o mínimo em rem e o máximo em px.
+ */
+export interface DataTableColumnWidth {
+  minRem: number;
+  maxPx: number;
+}
+
 export interface DataTableColumn {
   /** A chave da coluna. */
   id: string;
   /** O rótulo do cabeçalho (texto do app). No cartão, vira o rótulo da célula. */
   header: string;
-  size?: DataTableColumnSize;
+  size?: DataTableColumnSize | DataTableColumnWidth;
   /** Valores em dinheiro e números alinham à direita na tabela. */
   align?: 'start' | 'end';
   /** Só para o leitor de tela (ex.: a coluna do ⋮); o cabeçalho não mostra. */
@@ -52,13 +61,21 @@ const TRACKS: Record<DataTableColumnSize, string> = {
   lg: `minmax(${MINIMUMS_REM.lg}rem, 300px)`,
 };
 
+function minimumRem({ size = 'fill' }: DataTableColumn): number {
+  return typeof size === 'object' ? size.minRem : MINIMUMS_REM[size];
+}
+
+function track({ size = 'fill' }: DataTableColumn): string {
+  return typeof size === 'object' ? `minmax(${size.minRem}rem, ${size.maxPx}px)` : TRACKS[size];
+}
+
 /**
  * A largura mínima do cabeçalho e das linhas (decisão 348): os mínimos das colunas, os 16 px
  * entre elas e os 16 px de respiro em cada ponta. Abaixo dela, o quadro rola na horizontal,
  * e nenhuma coluna encolhe além do seu mínimo.
  */
 function minimumWidth({ columns }: { columns: DataTableColumn[] }): string {
-  const rem = columns.reduce((sum, column) => sum + MINIMUMS_REM[column.size ?? 'fill'], 0);
+  const rem = columns.reduce((sum, column) => sum + minimumRem(column), 0);
   const gapsRem = Math.max(columns.length - 1, 0) + 2;
   return `${rem + gapsRem}rem`;
 }
@@ -99,7 +116,7 @@ export function DataTable({ label, columns, children, className, wide = false }:
   const { ref, overflow } = useHorizontalOverflow<HTMLDivElement>();
   const tableId = useId();
   const style = {
-    '--kore-data-table-columns': columns.map((column) => TRACKS[column.size ?? 'fill']).join(' '),
+    '--kore-data-table-columns': columns.map(track).join(' '),
     '--kore-data-table-min-width': minimumWidth({ columns }),
   } as CSSProperties;
   return (

@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MyWeddingItemResponse } from '../../../shared/api/generated/model';
-import {
-  coupleName,
-  filterWeddings,
-  hasFilters,
-  NO_FILTERS,
-  shortDate,
-} from './my-weddings-filters';
+import { coupleName, filterWeddings, hasFilters, NO_FILTERS } from './my-weddings-filters';
 
 const wedding = (overrides: Partial<MyWeddingItemResponse>): MyWeddingItemResponse => ({
   partnerNames: ['Ana', 'Marcos'],
@@ -40,9 +34,8 @@ const list = [
 ];
 
 describe('Meus casamentos: os nomes, as datas e os filtros (RN02)', () => {
-  it('junta os primeiros nomes e escreve a data curta', () => {
+  it('junta os primeiros nomes', () => {
     expect(coupleName({ partnerNames: ['Ana', 'Marcos'] })).toBe('Ana e Marcos');
-    expect(shortDate({ date: '2026-11-14' })).toBe('14/11/2026');
   });
 
   it('a busca ignora acento e maiúsculas', () => {

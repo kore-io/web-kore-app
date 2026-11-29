@@ -3,6 +3,7 @@ import {
   dayAndTimeIn,
   dayMonthIn,
   dayMonthTimeIn,
+  numericDate,
   oneDot,
   shortDate,
   shortDayMonth,
@@ -17,6 +18,11 @@ describe('as datas por extenso curto', () => {
 
   it('a data sempre com o ano: "14 de nov. de 2027"', () => {
     expect(shortDate('2027-11-14')).toBe('14 de nov. de 2027');
+  });
+
+  it('a data das listas: "14/11/2026", mesmo de um instante', () => {
+    expect(numericDate('2026-11-14')).toBe('14/11/2026');
+    expect(numericDate('2026-03-05T23:30:00.000Z')).toBe('05/03/2026');
   });
 
   it('um ponto só no fim da frase', () => {

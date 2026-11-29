@@ -33,6 +33,7 @@
 @import '../features/planner/payout-data/payout-data.css' layer(components);
 @import '../features/admin/admin.css' layer(components);
 @import '../features/admin/overview/overview.css' layer(components);
+@import '../features/admin/weddings/weddings.css' layer(components);
 @import '../features/planner/templates/templates.css' layer(components);
 @import '../features/guests/pages/guests-page.css' layer(components);
 @import '../features/guests/pages/party-panel-page.css' layer(components);

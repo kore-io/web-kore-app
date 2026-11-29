@@ -22,6 +22,12 @@ export function shortDate(day: string): string {
   return SHORT_YEAR.format(new Date(`${day}T12:00:00Z`));
 }
 
+/** "14/11/2026" a partir do aaaa-mm-dd (as listas), sem passar por fuso. */
+export function numericDate(day: string): string {
+  const [year, month, date] = day.slice(0, 10).split('-');
+  return `${date}/${month}/${year}`;
+}
+
 /** O fuso de quando o casamento não tem um (o padrão das telas e do .xlsx). */
 export const DEFAULT_TIMEZONE = 'America/Sao_Paulo';
 

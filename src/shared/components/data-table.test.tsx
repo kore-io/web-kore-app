@@ -66,6 +66,26 @@ describe('DataTable (no molde da GroupTable do DS v0.18)', () => {
     );
   });
 
+  it('a coluna com largura própria entra no grid e na soma dos mínimos', () => {
+    render(
+      <DataTable
+        label="Casamentos"
+        columns={[
+          { id: 'couple', header: 'Casal' },
+          { id: 'status', header: 'Status', size: { minRem: 11.5, maxPx: 192 } },
+        ]}
+      >
+        {null}
+      </DataTable>,
+    );
+    const table = screen.getByRole('table', { name: 'Casamentos' });
+    expect(table.style.getPropertyValue('--kore-data-table-columns')).toBe(
+      'minmax(7.5rem, 1fr) minmax(11.5rem, 192px)',
+    );
+    // 19 rem dos mínimos, 1 espaço entre as colunas e as 2 pontas.
+    expect(table.style.getPropertyValue('--kore-data-table-min-width')).toBe('22rem');
+  });
+
   it('a tabela larga (wide) ganha a classe que mantém os cartões até 1280 px', () => {
     const { rerender } = renderTable();
     const frame = () => screen.getByRole('table').parentElement;

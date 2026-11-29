@@ -5,12 +5,6 @@ export function coupleName({ partnerNames }: { partnerNames: readonly string[] }
   return partnerNames.filter(Boolean).join(' e ');
 }
 
-/** "14/11/2026" a partir do aaaa-mm-dd do casamento, sem passar por fuso. */
-export function shortDate({ date }: { date: string }): string {
-  const [year, month, day] = date.slice(0, 10).split('-');
-  return `${day}/${month}/${year}`;
-}
-
 /**
  * O status que a tela mostra (RN02; Comissões RN08; decisão 316(15)): o rascunho com o Pix
  * pendente aparece como "Aguardando pagamento", no lugar de Rascunho.

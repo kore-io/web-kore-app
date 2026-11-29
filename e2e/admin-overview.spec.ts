@@ -80,7 +80,9 @@ test('o Admin vê os números do mês, o dinheiro e os 3 gráficos (RN04)', asyn
   await expect(page.getByText('Dos casamentos criados no mês, quantos já publicaram')).toHaveCount(
     2,
   );
-  await expect(page.getByText('em andamento', { exact: true })).toBeVisible();
+  // A marca no cartão (387) e na legenda do gráfico.
+  await expect(card(page, 'Ativação')).toContainText('em andamento');
+  await expect(page.getByText('em andamento', { exact: true })).toHaveCount(2);
   expect(body.activationPercent).not.toBeNull();
   await expect(
     page
