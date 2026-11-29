@@ -49,6 +49,16 @@ export function activationPercent({
   return created > 0 ? Math.round((activated / created) * 1000) / 10 : null;
 }
 
+/**
+ * O mês corrente e o anterior seguem "em andamento" na Ativação (decisão 374(1)): quem foi
+ * criado neles ainda pode publicar.
+ */
+export function isInProgress({ month, current }: { month: string; current: string }): boolean {
+  const previous = middleOf(current);
+  previous.setUTCMonth(previous.getUTCMonth() - 1);
+  return month === current || month === previous.toISOString().slice(0, 7);
+}
+
 /** O percentual inteiro, com o x,5 para cima ("63%"); sem dado, "—". */
 export function formatPercent(percent: number | null): string {
   return percent === null ? NO_DATA : PERCENT.format(Math.round(percent) / 100);

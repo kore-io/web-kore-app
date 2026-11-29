@@ -10,6 +10,7 @@ import {
   activationPercent,
   formatCount,
   formatPercent,
+  isInProgress,
   monthAxis,
   monthName,
   monthWithYear,
@@ -207,13 +208,21 @@ export function ActivationChart({
 }) {
   const { t } = useTranslation('admin');
   const activatedBy = byMonth(activated);
-  const months = created.map((point) => ({
-    month: point.month,
-    percent: activationPercent({
+  const months = created.map((point) => {
+    const percent = activationPercent({
       created: point.value,
       activated: activatedBy.get(point.month) ?? 0,
-    }),
-  }));
+    });
+    const inProgress = isInProgress({ month: point.month, current });
+    const text = formatPercent(percent);
+    return {
+      month: point.month,
+      percent,
+      inProgress,
+      // A marca vai junto do valor, na dica e na tabela do leitor de tela.
+      text: inProgress ? t('overview.charts.activation.inProgressValue', { value: text }) : text,
+    };
+  });
   const label = t('overview.charts.activation.label', period(created));
 
   return (
@@ -240,11 +249,21 @@ export function ActivationChart({
           axis: monthAxis(item.month),
           tip: t('overview.charts.tip', {
             month: monthName({ month: item.month, current }),
-            value: formatPercent(item.percent),
+            value: item.text,
           }),
           values: [item.percent],
+          inProgress: item.inProgress,
         }))}
       />
+      <ul className="kore-admin-chart__legend">
+        <li className="kore-admin-chart__key">
+          <span
+            className="kore-admin-chart__swatch kore-admin-chart__swatch--progress"
+            aria-hidden
+          />
+          {t('overview.charts.activation.inProgress')}
+        </li>
+      </ul>
       <p className="kore-admin-chart__note">{t('overview.charts.activation.legend')}</p>
       <ChartTable
         label={label}
@@ -252,7 +271,7 @@ export function ActivationChart({
         rows={months.map((item) => ({
           month: item.month,
           name: monthName({ month: item.month, current }),
-          values: [formatPercent(item.percent)],
+          values: [item.text],
         }))}
       />
     </ChartCard>

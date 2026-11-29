@@ -4,6 +4,8 @@ export interface BarColumn {
   axis: string;
   tip: string;
   values: (number | null)[];
+  /** O mês ainda em andamento: as barras dele são claras, com contorno. */
+  inProgress?: boolean;
 }
 
 /** As cores das séries: `muted` é a dos criados; `main`, a primária escura. */
@@ -64,7 +66,9 @@ export function BarChart({
             return (
               <rect
                 key={kind}
-                className={`kore-admin-chart__bar kore-admin-chart__bar--${kind}`}
+                className={`kore-admin-chart__bar kore-admin-chart__bar--${kind}${
+                  item.inProgress ? ' kore-admin-chart__bar--progress' : ''
+                }`}
                 x={percent(index * column + (column - bar * series.length) / 2 + position * bar)}
                 y={BASELINE - height}
                 width={percent(bar)}

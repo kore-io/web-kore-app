@@ -98,6 +98,8 @@
         "title": "Ativação",
         "subtitle": "Em {{month}}, a ativação foi de {{percent}}.",
         "legend": "Dos casamentos criados no mês, quantos já publicaram",
+        "inProgress": "em andamento",
+        "inProgressValue": "{{value}} · em andamento",
         "label": "Gráfico: ativação por mês, de 0 a 100%, de {{from}} a {{to}}"
       },
       "revenue": {
