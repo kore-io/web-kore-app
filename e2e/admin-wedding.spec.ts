@@ -158,6 +158,49 @@ for (const { role, label, name } of [
   });
 }
 
+test('o Admin reatribui o indicador, e o suporte não vê o botão (RN07)', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const wedding = await newWedding();
+  const suffix = unique();
+  const name = `Fabiana ${suffix}`;
+  const userId = await createUser({ db, email: `e2e-${suffix}@exemplo.com`, name });
+  const referrerId = await createPlanner({ db, userId, creditName: `Soares ${suffix}` });
+
+  const admin = await createStaff({ db, role: 'admin', name: 'Renata Lima' });
+  await signInStaff({ page, email: admin.email });
+  await page.goto(`/admin/casamentos/${wedding.weddingId}`);
+  const panel = page.getByRole('region', { name: 'Indicador' });
+  await panel.getByRole('button', { name: 'Reatribuir indicador' }).click();
+  const dialog = page.getByRole('dialog', {
+    name: `Reatribuir o indicador de ${wedding.couple}`,
+  });
+  const confirm = dialog.getByRole('button', { name: 'Reatribuir', exact: true });
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole('combobox', { name: 'Novo indicador' }).fill(name);
+  await dialog.getByRole('option', { name: new RegExp(name) }).click();
+  await dialog.getByRole('textbox', { name: 'Motivo' }).fill('Indicação feita por engano (E2E)');
+  await confirm.click();
+  await expect(page.getByText('Indicador reatribuído.', { exact: true })).toBeVisible();
+  await expect(panel).toContainText(`Soares ${suffix} · Indicação alterada`);
+  await expect(panel).toContainText(
+    new RegExp(`Reatribuído em \\d{2}/\\d{2}/\\d{4} · antes: ${wedding.planner}`),
+  );
+  const row = await db.query<{ referrer_id: string; referral_source: string }>(
+    'select referrer_id, referral_source from weddings where id = $1',
+    [wedding.weddingId],
+  );
+  expect(row.rows[0]).toEqual({ referrer_id: referrerId, referral_source: 'admin_reassigned' });
+
+  await page.context().clearCookies();
+  const support = await createStaff({ db, role: 'support', name: 'Bruno Tavares' });
+  await signInStaff({ page, email: support.email });
+  await page.goto(`/admin/casamentos/${wedding.weddingId}`);
+  await expect(panel).toContainText(`Soares ${suffix} · Indicação alterada`);
+  await expect(panel).not.toContainText('Reatribuído em');
+  await expect(page.getByRole('button', { name: 'Reatribuir indicador' })).toHaveCount(0);
+});
+
 test('um endereço que não é de um casamento', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const { email } = await createStaff({ db, role: 'admin' });
