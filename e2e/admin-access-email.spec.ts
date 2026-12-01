@@ -136,7 +136,7 @@ test('a trava das 3 falhas, a liberação do Admin, a troca e a 2ª troca', asyn
   await failThreeTimes({ page, email: newEmail });
   const again = await unlock(page);
   await expect(again.getByRole('alert')).toContainText(
-    /já foi liberada nas últimas 24 h\. Tente de novo a partir de \d+ de \p{L}+\.?.* às \d+h/u,
+    /já foi liberada nas últimas 24\sh\. Tente de novo a partir de \d+ de \p{L}+\.?.* às \d+h/u,
   );
   await again.getByRole('button', { name: 'Cancelar' }).click();
 

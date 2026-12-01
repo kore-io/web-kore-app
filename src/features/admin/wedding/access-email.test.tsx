@@ -28,6 +28,9 @@ type Wedding = Partial<AdminWeddingGeneralResponse>;
 /** O app não quebra a palavra "e-mail" (U+2060 depois do hífen). */
 const wj = (text: string) => text.replace(/([eE])-mail/g, '$1-\u2060mail');
 
+/** O "24 h" não quebra de linha (a descrição acessível guarda o espaço). */
+const nb = (text: string) => text.replaceAll('24 h', '24\u00a0h');
+
 const me = (platformRole: Role) => ({
   user: { id: 'u1', name: 'Renata Lima', email: 'renata.lima@kore.com.br', platformRole },
   activeProfile: null,
@@ -161,7 +164,7 @@ describe('Ajudar a recuperar o acesso, na ficha (RN09)', () => {
     await open();
     expect(within(panel()).getByText(lockedFull)).toBeInTheDocument();
     for (const button of buttons()) expect(button).toBeDisabled();
-    expect(anaButton()).toHaveAccessibleDescription(`Ana Moreira ${lockedFull}`);
+    expect(anaButton()).toHaveAccessibleDescription(nb(`Ana Moreira ${lockedFull}`));
     expect(
       within(panel()).queryByRole('button', { name: 'Liberar trava' }),
     ).not.toBeInTheDocument();
@@ -316,7 +319,8 @@ describe('Trocar o e-mail de acesso (RN09)', () => {
     await fill(user);
     await user.click(confirm());
     expect(await inDialog().findByRole('alert')).toHaveTextContent(text);
-    expect(inDialog().getByRole('alert').textContent).toBe(text);
+    // O texto inteiro, e nada além; o "24 h" não quebra de linha.
+    expect(inDialog().getByRole('alert').textContent?.replaceAll('\u00a0', ' ')).toBe(text);
     expect(confirm()).toBeDisabled();
   });
 
@@ -392,7 +396,9 @@ describe('Liberar a trava (RN09; decisão 400)', () => {
     expect(
       screen.getByRole('dialog', { name: wj('Liberar a trava da troca de e-mail?') }),
     ).toHaveAccessibleDescription(
-      'A troca ganha mais 3 tentativas, com as mesmas conferências. Uma nova liberação só é possível depois de 24 h.',
+      nb(
+        'A troca ganha mais 3 tentativas, com as mesmas conferências. Uma nova liberação só é possível depois de 24 h.',
+      ),
     );
     expect(reasonField()).toHaveAccessibleDescription('Fica no log da aplicação.');
     expect(reasonField()).toHaveAttribute(
