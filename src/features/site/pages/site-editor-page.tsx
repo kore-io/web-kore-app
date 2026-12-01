@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useBlocker, useNavigate, useParams } from 'react-router';
 import type { SiteEditorAppearanceResponse } from '../../../shared/api/generated/model';
+import { usePixKeyControllerReadV1 } from '../../../shared/api/generated/gifts/gifts';
 import { useSiteControllerGetV1 } from '../../../shared/api/generated/site/site';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { useActiveWedding, type Audience } from '../../guests/hooks/use-active-wedding';
@@ -15,6 +16,7 @@ import {
   FaqSection,
   LodgingSection,
 } from '../sections/section-forms';
+import { GiftsSection } from '../sections/gifts-section';
 import { SongQuestionSection } from '../sections/song-question-section';
 import { StorySection } from '../sections/story-section';
 import { useOpenPreview } from '../preview/use-open-preview';
@@ -30,6 +32,7 @@ import {
 } from '../sections';
 import { savedAtText, siteStatus } from '../site-texts';
 import { useAreaPaths } from '../../../app/area';
+import { giftKeyState } from '../../gifts/list/gift-key-state';
 import { canOpenPublish, publishWaitsCouple } from '../../billing/publish/publish-entry';
 import { lockedProps, useWriteLock, WriteLockReason } from '../../billing/lifecycle/blocked';
 
@@ -60,6 +63,10 @@ function SiteEditor({
   const navigate = useNavigate();
   const lock = useWriteLock();
   const site = useSiteControllerGetV1(weddingId);
+  // A chave Pix só para o estado da seção Presentes na lista, quando ela está ligada (G2 RN08).
+  const giftsOn = site.data?.sections.some((item) => item.type === 'gifts' && item.enabled);
+  const pixKey = usePixKeyControllerReadV1(weddingId, { query: { enabled: giftsOn === true } });
+  const keyState = giftKeyState({ pixKey: pixKey.data });
   const [form, setForm] = useState<SectionForm | null>(null);
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<MobileTab>('edit');
@@ -139,6 +146,7 @@ function SiteEditor({
                     key,
                     sections: data.sections,
                     songQuestionEnabled: data.songQuestion.enabled,
+                    hasActiveKey: keyState === 'unknown' ? undefined : keyState === 'active',
                   })}`,
                 )}
               </span>
@@ -275,6 +283,7 @@ function SiteEditor({
                     if (section.type === 'lodging') return <LodgingSection {...props} />;
                     if (section.type === 'dress_code') return <DressCodeSection {...props} />;
                     if (section.type === 'faq') return <FaqSection {...props} />;
+                    if (section.type === 'gifts') return <GiftsSection {...props} />;
                     return null;
                   })()}
                 </fieldset>

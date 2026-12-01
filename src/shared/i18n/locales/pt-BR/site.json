@@ -26,12 +26,14 @@
       "lodging": "Hospedagem e transporte",
       "dress_code": "Dress code",
       "faq": "FAQ",
-      "song_question": "Pergunta de música"
+      "song_question": "Pergunta de música",
+      "gifts": "Presentes"
     },
     "state": {
       "on": "ligada",
       "off": "desligada",
-      "empty": "vazia"
+      "empty": "vazia",
+      "noKey": "ligada sem chave"
     }
   },
   "tabs": {
@@ -146,8 +148,8 @@
         "planner": "Não foi possível enviar a foto. Confira a conexão e tente de novo."
       },
       "limit": {
-        "couple": "Muitas fotos foram trocadas neste site hoje. Tentem de novo amanhã.",
-        "planner": "Muitas fotos foram trocadas neste site hoje. Tente de novo amanhã."
+        "couple": "Limite de fotos atingido, contando as trocadas e as dos presentes na lixeira. Tentem de novo amanhã ou salvem sem foto.",
+        "planner": "Limite de fotos atingido, contando as trocadas e as dos presentes na lixeira. Tente de novo amanhã ou salve sem foto."
       },
       "rate": {
         "couple": "Muitas fotos ao mesmo tempo. Esperem um minuto e tentem de novo.",
@@ -302,6 +304,10 @@
       "text": "Texto da pergunta",
       "help": "Aparece no RSVP, depois da resposta de presença.",
       "off": "A pergunta não aparece no RSVP. As sugestões que já chegaram continuam guardadas."
+    },
+    "gifts": {
+      "help": "Os presentes ficam em Presentes.",
+      "link": "Ver a lista de presentes"
     }
   },
   "previewSite": {
