@@ -28,12 +28,6 @@ import { paths } from '../paths';
 import { AppShell } from './app-shell';
 import { WeddingNavigation } from './wedding-navigation';
 
-/**
- * A sessão como a área precisa. TODO(api:sync): o `supportSessionId` no /me é o item 11 das
- * dúvidas do E28; sem ele, o Sair não tem como pedir o fim.
- */
-type ViewedSession = MeSupportSessionResponse & { supportSessionId: string };
-
 /** A leitura do casamento recusada: a sessão pode ter acabado em outra aba. */
 function mayHaveEnded(error: unknown): boolean {
   const code = apiErrorCode({ error });
@@ -62,7 +56,7 @@ export function SupportWeddingArea() {
   const role = me.data?.user.platformRole;
   const staff = role === 'admin' || role === 'support';
   const session = me.data?.supportSession;
-  const open = staff && session?.weddingId === weddingId ? (session as ViewedSession) : null;
+  const open = staff && session?.weddingId === weddingId ? session : null;
   const detail = paths.adminWedding.replace(':id', encodeURIComponent(weddingId));
   /** A área já mostrou a sessão: se ela sumir, acabou em outro lugar. */
   const seen = useRef(false);
@@ -143,7 +137,7 @@ function SupportShell({
   onEnded,
 }: {
   user: MeResponse['user'];
-  session: ViewedSession;
+  session: MeSupportSessionResponse;
   /** Antes do logout, que limpa o /me: a área não trata isso como o fim da sessão. */
   onLeave: () => void;
   onEnded: () => void;

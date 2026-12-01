@@ -7,6 +7,8 @@
 import type { MeLifecycleResponse } from './meLifecycleResponse';
 
 export interface MeSupportSessionResponse {
+  /** Para o Sair encerrar esta sessão (decisão 403(11)). */
+  supportSessionId: string;
   weddingId: string;
   coupleNames: string;
   /** Os primeiros nomes, como na central: a faixa diz "Ana e Marcos" (decisão 316(12)). */
