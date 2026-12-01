@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
 import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
+import { plannerMe } from '../../gifts/list/gifts-test-fixtures';
 
 const em = (text: string) => text.replaceAll('-mail', '-\u2060mail');
 
@@ -101,5 +102,20 @@ describe('CoupleAccessSettingsPage (/app/configuracoes/acesso)', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
     expect(calls.some((call) => call.path === '/v1/auth/logout-all')).toBe(true);
+  });
+
+  it('na área da cerimonialista, o caminho do casal leva às Configurações dela, não à tela do casal', async () => {
+    mockApi((req) => {
+      if (req.method === 'GET' && req.path === '/v1/me') return Response.json(plannerMe());
+      if (req.method === 'GET' && req.path.startsWith('/v1/me/notifications')) {
+        return Response.json({ unreadCount: 0 });
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+    const { router } = renderRoute({ url: '/cerimonialista/casamentos/w1/configuracoes/acesso' });
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/cerimonialista/configuracoes/acesso'),
+    );
+    expect(screen.queryByRole('link', { name: 'Casamento' })).not.toBeInTheDocument();
   });
 });
