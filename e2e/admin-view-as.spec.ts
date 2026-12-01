@@ -23,14 +23,14 @@ test.afterAll(async () => {
 });
 
 /** Um casamento publicado, com dono e um grupo de 2 pessoas. */
-async function ownedWedding() {
+async function ownedWedding({ eventDate = '2031-05-15' }: { eventDate?: string } = {}) {
   const suffix = unique();
   const couple = await createUser({ db, email: `e2e-${suffix}@exemplo.com`, name: 'Ana Moreira' });
   const partner = `Noivo${suffix}`;
   const weddingId = await createWedding({
     db,
     partners: ['Ana', partner],
-    eventDate: '2031-05-15',
+    eventDate,
     city: 'Campinas',
     status: 'published',
     createdByUserId: couple,
@@ -47,7 +47,7 @@ async function ownedWedding() {
      values (gen_random_uuid(), $1, $2, 'Carla Moreira', 'confirmed', now())`,
     [weddingId, partyId],
   );
-  return { weddingId, partner };
+  return { weddingId, partner, userId: couple };
 }
 
 test('o suporte abre pelo detalhe, lê as telas sem escrever e sai', async ({ page }) => {
@@ -96,5 +96,40 @@ test('o suporte abre pelo detalhe, lê as telas sem escrever e sai', async ({ pa
   await expect(page.getByText('Sessão de suporte encerrada.', { exact: true })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/admin/casamentos/${wedding.weddingId}$`));
   await page.goto(base);
+  await expect(page).toHaveURL(new RegExp(`/admin/casamentos/${wedding.weddingId}$`));
+});
+
+test('o Admin abre pelo ⋮ da lista, e sem dono o item fica desabilitado', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const wedding = await ownedWedding({ eventDate: '2031-06-21' });
+  const groom = `Murilo${unique()}`;
+  await createWedding({
+    db,
+    partners: ['Helena', groom],
+    eventDate: '2031-06-21',
+    city: 'Campinas',
+    status: 'awaiting_couple',
+    createdByUserId: wedding.userId,
+  });
+  const { email } = await createStaff({ db, role: 'admin', name: 'Renata Lima' });
+  await signInStaff({ page, email });
+  await page.goto('/admin/casamentos?eventDate=2031-06-21');
+
+  await page.getByRole('button', { name: `Ações de Helena & ${groom}` }).click();
+  await expect(page.getByRole('menuitem', { name: 'Ver como o casal' })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: `Ações de Ana & ${wedding.partner}` }).click();
+  await page.getByRole('menuitem', { name: 'Ver como o casal' }).click();
+  const dialog = page.getByRole('dialog', { name: `Ver como Ana e ${wedding.partner}` });
+  await dialog.getByRole('textbox', { name: 'Motivo' }).fill('Conferir o site (E2E)');
+  await dialog.getByRole('button', { name: 'Abrir' }).click();
+  await expect(
+    page.getByText(`Você está vendo como Ana e ${wedding.partner} · Somente leitura`),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Sair', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/admin/casamentos/${wedding.weddingId}$`));
 });
