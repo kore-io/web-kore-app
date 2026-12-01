@@ -255,7 +255,9 @@ function PlannerCollaborators({ weddingId }: { weddingId: string }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { members, timezone } = useMembers({ weddingId });
-  const detail = useMyWeddingsControllerDetailV1(weddingId);
+  // O nome do casal para o Sair, que o staff não tem (a API recusa a leitura dele).
+  const { support } = useArea();
+  const detail = useMyWeddingsControllerDetailV1(weddingId, { query: { enabled: !support } });
   const leave = useWeddingMembersControllerRemoveV1();
   const [leaving, setLeaving] = useState(false);
   const ownersId = useId();

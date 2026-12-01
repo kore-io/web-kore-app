@@ -534,8 +534,11 @@ function LinkCard({
         <Button
           variant="secondary"
           size="sm"
-          disabled={url === null}
-          {...(url === null && { 'aria-describedby': helpId })}
+          // No Ver como o casal, a prévia cria um link, que é escrita (RN08).
+          disabled={url === null || lock.kind === 'support'}
+          {...(lock.kind === 'support'
+            ? { 'aria-describedby': `${trashHelpId}-locked` }
+            : url === null && { 'aria-describedby': helpId })}
           onClick={onPreview}
         >
           {t('panel.link.preview')}

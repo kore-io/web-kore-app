@@ -129,7 +129,14 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
       }
       actions={
         <div className="kore-dashboard__actions">
-          <Button variant="secondary" onClick={() => void navigate(area.site)}>
+          {/* No Ver como o casal, o Editar site é ação de edição (Voz, página 09). */}
+          <Button
+            variant="secondary"
+            disabled={lock.kind === 'support'}
+            {...(lock.kind === 'support' &&
+              data && { 'aria-describedby': 'kore-dashboard-closed' })}
+            onClick={() => void navigate(area.site)}
+          >
             {t('actions.editSite')}
           </Button>
           <Button
@@ -383,7 +390,7 @@ function SiteCard({
       {beforePublish && (
         <p className="kore-dashboard__card-caption">{t(`site.freeToBuild.${audience}`)}</p>
       )}
-      {beforePublish && lock.reason && (
+      {(beforePublish || lock.kind === 'support') && lock.reason && (
         <p id="kore-dashboard-site-locked" className="kore-dashboard__card-text">
           {lock.reason}
         </p>
@@ -417,7 +424,13 @@ function SiteCard({
             {lifecycleActionLabel({ label: action.label, t: tBilling })}
           </Button>
         ) : (
-          <Button size="sm" variant="secondary" onClick={() => void navigate(area.site)}>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={lock.kind === 'support'}
+            {...(lock.kind === 'support' && { 'aria-describedby': 'kore-dashboard-site-locked' })}
+            onClick={() => void navigate(area.site)}
+          >
             {t('site.edit')}
           </Button>
         )}

@@ -83,12 +83,19 @@ function Payments({ weddingId, owner }: { weddingId: string; owner: boolean }) {
             canOpenPublish(data.status) && (
               <div className="kore-payments__actions">
                 <Button
-                  disabled={waits}
-                  {...(waits && { 'aria-describedby': 'kore-payments-waits' })}
+                  disabled={waits || lock.kind === 'support'}
+                  {...(lock.kind === 'support'
+                    ? { 'aria-describedby': 'kore-payments-locked' }
+                    : waits && { 'aria-describedby': 'kore-payments-waits' })}
                   onClick={() => void navigate(paths.billingPublish)}
                 >
                   {t('payments.publish')}
                 </Button>
+                {lock.kind === 'support' && (
+                  <p id="kore-payments-locked" className="kore-payments__help">
+                    {lock.reason}
+                  </p>
+                )}
                 {waits && (
                   <p id="kore-payments-waits" className="kore-payments__help">
                     {tSite('publishWaitsCouple')}

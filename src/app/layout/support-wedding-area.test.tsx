@@ -286,6 +286,8 @@ describe('as telas em leitura (RN08; decisão 403(6))', () => {
   };
 
   it.each([
+    ['', 'Editar site'],
+    ['site/dados-basicos', 'Pré-visualizar'],
     ['convidados/exportar', /Exportar 3/],
     ['colaboradores', 'Convidar cerimonialista'],
     ['colaboradores', 'Remover'],
@@ -294,9 +296,58 @@ describe('as telas em leitura (RN08; decisão 403(6))', () => {
   ])('%s: "%s" desabilitado, com o motivo do Ver como', async (path, name) => {
     api({ wedding: reads });
     await open(`${BASE}/${path}`);
-    const button = await screen.findByRole('button', { name });
-    expect(button).toBeDisabled();
-    expect(button).toHaveAccessibleDescription(READ_ONLY);
+    // No Dashboard, o Editar site está no cabeçalho e no cartão Status do site.
+    await screen.findAllByRole('button', { name });
+    await waitFor(() => {
+      for (const button of screen.getAllByRole('button', { name })) {
+        expect(button).toBeDisabled();
+        expect(button).toHaveAccessibleDescription(READ_ONLY);
+      }
+    });
     expect(screen.queryByRole('button', { name: /Sair deste casamento/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('o Painel do grupo e a Cobrança em leitura (RN08)', () => {
+  const party = {
+    id: 'p1',
+    name: 'Família Moreira',
+    contactGuestId: null,
+    internalNote: null,
+    tags: [],
+    deliveryStatus: 'not_sent',
+    plusOneSlots: 0,
+    history: [],
+    version: 1,
+    link: { url: 'http://localhost:5174/ana-e-marcos/grupo/abc', regeneratedAt: null },
+    guests: [],
+  };
+
+  it('Ver como este grupo, que cria um link de prévia, fica desabilitado', async () => {
+    api({
+      wedding: (path) =>
+        path.endsWith('/parties/p1')
+          ? json(party)
+          : apiError({ status: 404, body: { error: 'NOT_FOUND' } }),
+    });
+    await open(`${BASE}/convidados/grupos/p1`);
+    const preview = await screen.findByRole('button', { name: 'Ver como este grupo' });
+    expect(preview).toBeDisabled();
+    expect(preview).toHaveAccessibleDescription(READ_ONLY);
+    expect(screen.getByRole('button', { name: 'Copiar link' })).toBeEnabled();
+  });
+
+  it('no rascunho, o Publicar o site da Cobrança fica desabilitado', async () => {
+    api({
+      view: () => me({ supportSession: session({ lifecycle: { ...lifecycle, status: 'draft' } }) }),
+      wedding: (path) =>
+        path.endsWith('/billing')
+          ? json({ status: 'draft', publishedAt: null, endDate: null, awaitingPayment: false })
+          : apiError({ status: 404, body: { error: 'NOT_FOUND' } }),
+    });
+    await open(`${BASE}/cobranca`);
+    const publish = await screen.findByRole('button', { name: 'Publicar o site' });
+    expect(publish).toBeDisabled();
+    expect(publish).toHaveAccessibleDescription(READ_ONLY);
   });
 });
