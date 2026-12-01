@@ -93,7 +93,12 @@ describe('o detalhe: o cabeçalho e o Geral (RN06)', () => {
     expect(screen.getByText('Publicado')).toBeInTheDocument();
     expect(reads).toEqual(['?tab=general']);
     await waitFor(() => expect(document.title).toBe('Ana & Marcos · Backoffice do Kore'));
-    expect(lines('Casal')).toEqual([
+    // Cada pessoa do casal, com a ajuda para recuperar o acesso (access-email.test).
+    expect(
+      within(block('Casal'))
+        .getAllByRole('listitem')
+        .map((item) => [...item.querySelectorAll(':scope > span')].map((part) => part.textContent)),
+    ).toEqual([
       ['Ana Moreira', 'ana@exemplo.com'],
       ['—', 'marcos@exemplo.com'],
     ]);

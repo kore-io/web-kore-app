@@ -238,6 +238,34 @@
         "created_by_seller": "Criado pelo indicador"
       }
     },
+    "accessEmail": {
+      "button": "Ajudar a recuperar o acesso",
+      "title": "Trocar o e-mail de acesso de {{name}}",
+      "description": "Confira com o casal, pelo e-mail:",
+      "dateAndCity": "Data e cidade do casamento",
+      "partnerName": "Nome da outra pessoa do casal",
+      "digits": "Últimos 4 dígitos do CPF de quem pagou",
+      "noPayment": "Sem pagamento, não há CPF para conferir.",
+      "newEmail": "Novo e-mail",
+      "confirm": "Trocar e-mail",
+      "done": "E-mail de acesso trocado. Enviamos o link para o novo e-mail.",
+      "inUse": "Este e-mail já é de outra conta do Kore. Peça ao casal outro endereço.",
+      "checksFailed": "Os dados não conferem. Confira com o casal, pelo e-mail, e tente de novo.",
+      "locked": "A troca está travada neste casamento: 3 conferências falharam em 24 h. Peça ao Admin para liberar.",
+      "limit": "Você chegou ao limite de trocas de e-mail de acesso de hoje. Peça a troca ao Admin ou tente de novo amanhã.",
+      "adminOnly": "O e-mail de acesso desta conta já foi trocado nos últimos 7 dias. Só o Admin pode fazer outra troca. Peça ao Admin.",
+      "until": "Chave Pix e remoção de pessoas travadas até {{when}}.",
+      "lockedAdmin": "A troca está travada neste casamento: 3 conferências falharam em 24 h.",
+      "unlock": {
+        "button": "Liberar trava",
+        "title": "Liberar a trava da troca de e-mail?",
+        "description": "A troca ganha mais 3 tentativas, com as mesmas conferências. Uma nova liberação só é possível depois de 24 h.",
+        "example": "Identidade confirmada com o casal por telefone.",
+        "done": "Trava liberada.",
+        "tooSoon": "A trava deste casamento já foi liberada nas últimas 24 h. Tente de novo a partir de {{when}}.",
+        "notLocked": "Este casamento não está com a troca travada. Atualize a tela."
+      }
+    },
     "people": {
       "title": "Pessoas com acesso",
       "since": "{{role}} · desde {{date}}",

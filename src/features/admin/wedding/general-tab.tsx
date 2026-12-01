@@ -10,6 +10,7 @@ import { Panel } from '../../../shared/components/panel';
 import { ValueList, ValueRow } from '../../../shared/components/value-list';
 import { numericDate } from '../../../shared/date-texts';
 import { formatCents } from '../../../shared/money';
+import { CouplePanel } from './couple-panel';
 import { ReassignDialog } from './reassign-dialog';
 import { fullDay, hourOf, NO_DATA, shortDay } from './wedding-texts';
 
@@ -24,7 +25,7 @@ export function GeneralTab({ wedding }: { wedding: AdminWeddingGeneralResponse }
       <BlockNotice wedding={wedding} />
       {wedding.pendingPayment && <PendingNotice payment={wedding.pendingPayment} />}
       <div className="kore-admin-wedding__blocks">
-        <Couple wedding={wedding} />
+        <CouplePanel wedding={wedding} />
         <Dates wedding={wedding} />
         <Referrer wedding={wedding} />
         <People wedding={wedding} />
@@ -65,28 +66,6 @@ function PendingNotice({ payment }: { payment: AdminPendingPaymentResponse }) {
         date: shortDay({ at: payment.createdAt, now: new Date() }),
       })}
     </Alert>
-  );
-}
-
-/** O casal: quem é dono, com o nome e o e-mail (395(10)). */
-function Couple({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
-  const { t } = useTranslation('admin');
-  const owners = (wedding.people ?? []).filter((person) => person.role === 'owner');
-  return (
-    <Panel title={t('wedding.couple')}>
-      {owners.length === 0 ? (
-        <p className="kore-admin-wedding__text">{NO_DATA}</p>
-      ) : (
-        <ul className="kore-admin-wedding__list">
-          {owners.map((person) => (
-            <li key={person.userId} className="kore-admin-wedding__person">
-              <span className="kore-admin-wedding__name">{person.name ?? NO_DATA}</span>
-              <span className="kore-admin-wedding__meta">{person.email}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
   );
 }
 
