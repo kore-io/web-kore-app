@@ -40,6 +40,7 @@ import {
   lifecycleActionLabel,
   lifecycleText,
 } from '../../billing/lifecycle/lifecycle-banner';
+import { useMembership } from '../../guests/hooks/use-membership';
 
 /** O caminho de cada item do Checklist (RN03), na área da tela. */
 function checklistPaths(area: AreaPaths): Record<ChecklistItemResponse['key'], string> {
@@ -78,11 +79,12 @@ export function DashboardPage() {
 
 function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audience }) {
   const area = useAreaPaths();
-  const { kind } = useArea();
+  const { kind, support } = useArea();
   const { t } = useTranslation('dashboard');
   const { t: tDeliveries } = useTranslation('deliveries');
   const navigate = useNavigate();
   const { data: me } = useMeControllerMeV1();
+  const membership = useMembership({ weddingId });
   const dashboard = useDashboardControllerGetV1(weddingId, {
     query: { refetchOnWindowFocus: true },
   });
@@ -93,7 +95,7 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
   const closedKind = data
     ? deliveriesClosed({
         status: data.site.status,
-        membership: me?.memberships.find((item) => item.weddingId === weddingId),
+        membership,
         now,
       })
     : null;
@@ -113,7 +115,8 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
 
   const header = (
     <PageHeader
-      title={firstName ? t('header.greeting', { name: firstName }) : t('title')}
+      // No Ver como o casal, o nome seria o do staff (decisão 403(3)).
+      title={firstName && !support ? t('header.greeting', { name: firstName }) : t('title')}
       description={
         data
           ? (countdownLine({
@@ -237,12 +240,7 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
             />
           </>
         )}
-        <SiteCard
-          data={data}
-          now={now}
-          audience={audience}
-          membership={me?.memberships.find((item) => item.weddingId === weddingId)}
-        />
+        <SiteCard data={data} now={now} audience={audience} membership={membership} />
         <ChecklistCard items={data.checklist} publishWaits={publishWaitsCouple(data.site.status)} />
         {!empty && <ActivityCard weddingId={weddingId} items={data.recentActivity} now={now} />}
       </div>

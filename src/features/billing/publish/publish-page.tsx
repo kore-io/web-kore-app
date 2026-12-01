@@ -8,7 +8,6 @@ import {
   useBillingQuoteControllerGetQuoteV1,
   usePricingControllerPricingV1,
 } from '../../../shared/api/generated/billing/billing';
-import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import type {
   BillingQuoteResponse,
   MeMembershipResponse,
@@ -25,6 +24,7 @@ import { useDebouncedValue } from '../../../shared/hooks/use-debounced-value';
 import { formatCents, formatRulePrice } from '../../../shared/money';
 import { TERMS_URL } from '../../../site/links';
 import { useActiveWedding } from '../../guests/hooks/use-active-wedding';
+import { useWriteLock } from '../lifecycle/blocked';
 import { usePublishPayment } from './use-publish-payment';
 import {
   CardFields,
@@ -47,6 +47,7 @@ import {
 } from './quote-view';
 
 import { MethodPanel, type Method } from './method-panel';
+import { useMembership } from '../../guests/hooks/use-membership';
 
 /**
  * O Publicar aberto pela tela do Pix (Gerar novo Pix, Pagar com cartão; decisão 324): a forma,
@@ -79,8 +80,7 @@ const PUBLISHED = new Set(['published', 'post_event', 'grace', 'expired']);
  */
 export function PublishPage() {
   const { weddingId, role } = useActiveWedding();
-  const { data: me } = useMeControllerMeV1();
-  const membership = me?.memberships.find((item) => item.weddingId === weddingId);
+  const membership = useMembership({ weddingId });
   if (!weddingId || !membership) return null;
   // A colaboradora (e quem não é dono) vê a versão mínima (decisão 323).
   if (role !== 'owner') return <PlannerPublish />;
@@ -174,12 +174,16 @@ function PublishActions({
 /** A colaboradora: o cabeçalho, o contrato sem o preço e o botão com o motivo (decisão 323). */
 function PlannerPublish() {
   const { t } = useTranslation('billing');
+  const lock = useWriteLock();
   return (
     <div className="kore-publish">
       <PublishHeader withDescription={false} />
       <div className="kore-publish__planner">
         <ContractPanel />
-        <PublishActions reason={t('publish.reason.planner')} />
+        {/* No Ver como o casal, a causa é a leitura (decisão 403(6)). */}
+        <PublishActions
+          reason={lock.kind === 'support' ? (lock.reason ?? '') : t('publish.reason.planner')}
+        />
       </div>
     </div>
   );

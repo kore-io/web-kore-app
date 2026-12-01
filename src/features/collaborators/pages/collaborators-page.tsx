@@ -261,6 +261,7 @@ function PlannerCollaborators({ weddingId }: { weddingId: string }) {
   const ownersId = useId();
   const plannersId = useId();
   const reasonId = useId();
+  const lock = useWriteLock();
 
   const all = members.data?.members ?? [];
   const { owners, planners } = memberGroups({ members: all });
@@ -342,7 +343,7 @@ function PlannerCollaborators({ weddingId }: { weddingId: string }) {
                 </Button>
               </div>
               <p id={reasonId} className="kore-collaborators__help">
-                {t('planner.onlyCouple')}
+                {lock.kind === 'support' ? lock.reason : t('planner.onlyCouple')}
               </p>
             </section>
           </div>

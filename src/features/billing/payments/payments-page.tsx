@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useAreaPaths } from '../../../app/area';
 import { usePaymentsControllerBillingV1 } from '../../../shared/api/generated/billing/billing';
-import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import type { BillingPaymentDto, BillingResponse } from '../../../shared/api/generated/model';
 import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
@@ -20,6 +19,7 @@ import { canChangeEndDate } from '../end-date/end-date';
 import { lifecycleView } from '../lifecycle/lifecycle';
 import { graceLabel } from '../lifecycle/lifecycle-banner';
 import { useWriteLock } from '../lifecycle/blocked';
+import { useMembership } from '../../guests/hooks/use-membership';
 
 /** O Selo de pagamento do DS (Penpot 04 e 21, A9), por situação. */
 const STATUS_TONES: Record<VisibleStatus, BadgeTone> = {
@@ -47,8 +47,7 @@ function Payments({ weddingId, owner }: { weddingId: string; owner: boolean }) {
   const { t: tSite } = useTranslation('site');
   const navigate = useNavigate();
   const paths = useAreaPaths();
-  const { data: me } = useMeControllerMeV1();
-  const membership = me?.memberships.find((item) => item.weddingId === weddingId);
+  const membership = useMembership({ weddingId });
   const lock = useWriteLock();
   const timezone = membership?.timezone ?? null;
   const billing = usePaymentsControllerBillingV1(weddingId);

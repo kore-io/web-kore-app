@@ -56,6 +56,7 @@ import {
   type EndDateSource,
 } from './end-date';
 import { useBlockedToast, useWriteLock } from '../lifecycle/blocked';
+import { useMembership } from '../../guests/hooks/use-membership';
 
 /** O tempo de espera da data digitada antes de pedir a cotação (o mesmo do Publicar). */
 const QUOTE_DEBOUNCE_MS = 300;
@@ -72,8 +73,8 @@ export function EndDatePage() {
   const { weddingId, role } = useActiveWedding();
   const paths = useAreaPaths();
   const { data: me } = useMeControllerMeV1();
+  const membership = useMembership({ weddingId });
   if (!weddingId || !me) return null;
-  const membership = me.memberships.find((item) => item.weddingId === weddingId);
   if (role !== 'owner' || !membership?.lifecycle) {
     return <Navigate to={paths.billing} replace />;
   }
