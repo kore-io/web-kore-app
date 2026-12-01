@@ -76,12 +76,29 @@
   @apply static;
 }
 
+.kore-admin-wedding__couple {
+  @apply flex flex-col gap-3;
+}
+
+/* A troca do e-mail de acesso e a liberação da trava: os campos um abaixo do outro. */
+.kore-admin-access-email {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-access-email__checks {
+  @apply flex flex-col;
+}
+
 .kore-admin-wedding__list {
   @apply m-0 flex list-none flex-col gap-3 p-0;
 }
 
 .kore-admin-wedding__person {
   @apply flex flex-col;
+}
+
+.kore-admin-wedding__person > .kore-admin-wedding__action {
+  @apply mt-2;
 }
 
 .kore-admin-wedding__name {
