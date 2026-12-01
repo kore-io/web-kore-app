@@ -532,6 +532,26 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     ).toBeInTheDocument();
   });
 
+  it('sessão de 2 horas pede novo login ao abrir Mudar nome ou cidade, sem abrir o Dialog (RN04, RN05)', async () => {
+    const user = userEvent.setup();
+    const staleAt = new Date(Date.now() - 2 * 60 * 60_000).toISOString();
+    setupApi({
+      me: coupleMe({}, { authenticatedAt: staleAt }),
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+    });
+    const { router } = renderRoute({ url: PIX_KEY_URL });
+
+    await user.click(await screen.findByRole('button', { name: 'Mudar nome ou cidade' }));
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/entrar');
+    });
+    expect(
+      await screen.findByText('Por segurança, entrem de novo para mudar o nome ou a cidade.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('fallback 403 REAUTH_REQUIRED na prévia redireciona ao Entrar (RN05)', async () => {
     const user = userEvent.setup();
     setupApi({
@@ -907,7 +927,7 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
 
   it('RN05/RN08 Dialog Mudar nome ou cidade exibe trava 409 RECENT_ACCESS_CHANGE e erro 400 por errors[].path', async () => {
     const user = userEvent.setup();
-    let mode: 'lock' | 'validation' = 'lock';
+    let mode: 'lock' | 'validation' | 'other' = 'lock';
     setupApi({
       pixKeyState: { ...emptyPixState(), current: activeKey },
       requestHolder: () =>
@@ -922,7 +942,11 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
             })
           : apiError({
               status: 400,
-              body: { errors: [{ path: 'city', code: 'CUSTOM', params: {} }] },
+              body: {
+                errors: [
+                  { path: mode === 'validation' ? 'city' : 'outro', code: 'CUSTOM', params: {} },
+                ],
+              },
             }),
     });
     renderRoute({ url: PIX_KEY_URL });
@@ -939,6 +963,16 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     expect(
       await within(dialog).findByText('Escrevam a cidade com letras, sem símbolos.'),
     ).toBeInTheDocument();
+
+    // Um 400 que não é do titular nem da cidade mostra o aviso genérico no alto do Dialog.
+    mode = 'other';
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+    expect(
+      await within(dialog).findByText(
+        'Não foi possível continuar. Confira sua conexão e tente de novo.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Essa chave não parece válida/)).not.toBeInTheDocument();
   });
 
   it('RN04/RN07 Deu certo trata 409 PIX_KEY_CHANGE_PENDING e 429, e O nome está errado reabre Trocar chave preservando campos', async () => {
@@ -969,11 +1003,13 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     expect(within(reopened).getByLabelText('Nome do titular')).toHaveValue('Marcos Silva');
     expect(within(reopened).getByLabelText('Cidade')).toHaveValue('Campinas');
 
-    // 2) Volta ao Teste o QR: 429 mantém a tela e mostra o erro.
+    // 2) Volta ao Teste o QR: 429 mantém a tela e mostra o erro (decisão 398(3)).
     await user.click(within(reopened).getByRole('button', { name: 'Testar o QR' }));
     await user.click(await screen.findByRole('button', { name: 'Deu certo' }));
     expect(
-      await screen.findByText('Muitas tentativas seguidas. Esperem um pouco e tentem de novo.'),
+      await screen.findByText(
+        'Vocês fizeram muitos pedidos seguidos. Esperem até uma hora e tentem de novo.',
+      ),
     ).toBeInTheDocument();
 
     // 3) 409 PIX_KEY_CHANGE_PENDING fecha o teste e exibe o Toast.
@@ -1021,7 +1057,7 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
             activeFrom: '2026-09-01T14:00:00Z',
             requestedAt: '2026-09-01T14:00:00Z',
             requestedByName: null,
-            previousKeyMasked: null,
+            previousKeyMasked: 'ana***@antigo.com',
             canceledAt: null,
             cancelReason: null,
           },
@@ -1031,7 +1067,11 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     const third = renderRoute({ url: HISTORY_URL });
     const row = (await screen.findAllByRole('row'))[1];
     expect(row).toBeDefined();
-    expect(within(row as HTMLElement).getAllByText('—').length).toBeGreaterThanOrEqual(2);
+    // Só "Quem pediu" fica sem nome: a chave antiga tem valor, então o "—" é o dessa célula.
+    const cells = within(row as HTMLElement).getAllByRole('cell');
+    expect(within(cells[1] as HTMLElement).getByText('—')).toBeInTheDocument();
+    expect(within(row as HTMLElement).getAllByText('—')).toHaveLength(1);
+    expect(within(row as HTMLElement).getByText('ana***@antigo.com')).toBeInTheDocument();
     third.unmount();
 
     // 4) Colaboradora acessando o endereço do Histórico não vê tabela.

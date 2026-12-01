@@ -236,6 +236,15 @@ function OwnerPixKeyView({
     requestReauth({ message: t('pixKey.reauth.first') });
   }, [needsFirstKeyReauth, requestReauth, t]);
 
+  // G1 RN04 e RN05: os Dialogs que mexem na chave também pedem o novo login ao abrir.
+  function openWithRecentSession({ message, open }: { message: string; open: () => void }) {
+    if (me.data && !isSessionRecent({ authenticatedAt: me.data.authenticatedAt })) {
+      requestReauth({ message });
+      return;
+    }
+    open();
+  }
+
   function handleFirstPreview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const { data: valid, errors } = validateCouplePixKey({ values: firstValues, t });
@@ -372,13 +381,8 @@ function OwnerPixKeyView({
     );
   }
 
-  if (needsFirstKeyReauth) {
-    return (
-      <div className="kore-pix-key__loading">
-        <Spinner label={t('pixKey.loading')} />
-      </div>
-    );
-  }
+  // A caminho do Entrar, nada na tela: não há o que carregar, e o formulário não aparece.
+  if (needsFirstKeyReauth) return null;
 
   const hasHistory = (history?.length ?? 0) > 0;
 
@@ -505,26 +509,28 @@ function OwnerPixKeyView({
                 <>
                   <Button
                     variant="secondary"
-                    onClick={() => {
-                      // G1 RN04: pede novo login ao abrir o Dialog Trocar chave.
-                      if (
-                        me.data &&
-                        !isSessionRecent({ authenticatedAt: me.data.authenticatedAt })
-                      ) {
-                        requestReauth({ message: t('pixKey.reauth.change') });
-                        return;
-                      }
-                      setChangeValues(EMPTY_COUPLE_PIX_KEY);
-                      setChangeQrFilled(false);
-                      setChangeOpen(true);
-                    }}
+                    onClick={() =>
+                      openWithRecentSession({
+                        message: t('pixKey.reauth.change'),
+                        open: () => {
+                          setChangeValues(EMPTY_COUPLE_PIX_KEY);
+                          setChangeQrFilled(false);
+                          setChangeOpen(true);
+                        },
+                      })
+                    }
                     {...lockedProps({ locked: lock.locked, id: LOCK_ID })}
                   >
                     {t('pixKey.actions.changeKey')}
                   </Button>
                   <Button
                     variant="secondary"
-                    onClick={() => setHolderOpen(true)}
+                    onClick={() =>
+                      openWithRecentSession({
+                        message: t('pixKey.reauth.holder'),
+                        open: () => setHolderOpen(true),
+                      })
+                    }
                     {...lockedProps({ locked: lock.locked, id: LOCK_ID })}
                   >
                     {t('pixKey.actions.changeHolder')}

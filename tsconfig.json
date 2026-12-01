@@ -21,6 +21,7 @@
     "institucional",
     "tests",
     "e2e",
+    "e2e-f7",
     "e2e-institucional",
     "config",
     "*.config.ts"

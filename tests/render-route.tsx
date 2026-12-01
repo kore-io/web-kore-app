@@ -70,7 +70,7 @@ function findRoute(list: RouteObject[], id: string): RouteObject | undefined {
 
 function splitUrl(url: string) {
   const parsed = new URL(url, 'http://app.test');
-  return { pathname: parsed.pathname, search: parsed.search };
+  return { pathname: parsed.pathname, search: parsed.search, hash: parsed.hash };
 }
 
 type Handler = (request: {

@@ -56,7 +56,7 @@
       "cityNoLatin": "Escrevam a cidade com letras, sem símbolos.",
       "changePending": "Já há um pedido em andamento. Vejam a situação em Chave Pix.",
       "cancelNotFound": "Este pedido não está mais em andamento. Atualizem a tela.",
-      "rateLimited": "Muitas tentativas seguidas. Esperem um pouco e tentem de novo.",
+      "rateLimited": "Vocês fizeram muitos pedidos seguidos. Esperem até uma hora e tentem de novo.",
       "previewRateLimited": "Vocês fizeram muitos testes seguidos. Esperem um pouco e tentem de novo."
     },
     "qrReader": {
@@ -183,6 +183,47 @@
       "sameKey": "Mesma chave",
       "holderChange": "Nome ou cidade: {{holder}} · {{city}}",
       "empty": "Nenhuma troca registrada."
+    },
+    "confirmLink": {
+      "title": {
+        "first": "Confirmar a chave Pix",
+        "change": "Confirmar a troca da chave Pix",
+        "holder": "Confirmar a mudança na chave Pix"
+      },
+      "button": {
+        "first": "Confirmar chave Pix",
+        "change": "Confirmar a troca",
+        "holder": "Confirmar a mudança"
+      },
+      "firstDone": "Chave Pix confirmada.",
+      "changeDone": "Troca confirmada. A nova chave vale a partir de {{date}}. Até lá, o site usa a chave atual.",
+      "holderDone": "Mudança confirmada.",
+      "expired": "Este link venceu. Façam o pedido de novo em Chave Pix.",
+      "notFound": {
+        "title": "Este link não confirma nenhum pedido",
+        "text": "Ele pode já ter sido usado ou cancelado, ou o pedido é da outra pessoa do casal. Vejam a situação em Chave Pix."
+      },
+      "goTo": "Ir para Chave Pix"
+    },
+    "cancelLink": {
+      "change": {
+        "title": "Cancelar a troca da chave Pix",
+        "text": "A chave atual continua valendo.",
+        "button": "Cancelar a troca",
+        "doneTitle": "Troca cancelada",
+        "doneText": "A chave atual continua valendo.",
+        "invalid": "Este link não vale mais. Se você não reconhecer a chave Pix no Kore, escreva para suporte@kore.com.br."
+      },
+      "first": {
+        "title": "Cancelar o cadastro da chave Pix",
+        "text": "A chave deste pedido não vai para o site.",
+        "button": "Cancelar o cadastro",
+        "doneTitle": "Cadastro cancelado",
+        "doneText": "A chave deste pedido não vai para o site.",
+        "invalid": "Este link não vale mais. Se a chave já foi confirmada e você não a reconhece, desligue a seção Presentes no Editor do site, salve e escreva para suporte@kore.com.br."
+      },
+      "rateLimited": "Muitas tentativas seguidas. Espere um pouco e tente de novo.",
+      "networkError": "Não foi possível cancelar. Confira sua conexão e tente de novo."
     }
   }
 }

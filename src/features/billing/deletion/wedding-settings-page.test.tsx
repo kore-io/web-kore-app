@@ -136,6 +136,10 @@ describe('Configurações › Casamento (Retenção RN05 e RN06)', () => {
     const calls = mockSettings();
     const { container } = renderRoute({ url: URL });
     expect(await screen.findByRole('link', { name: 'Casamento' })).toHaveAttribute('href', URL);
+    expect(screen.getByRole('link', { name: 'Acesso' })).toHaveAttribute(
+      'href',
+      '/app/configuracoes/acesso',
+    );
     expect(
       await screen.findByText(
         'O site sai do ar na hora. Os convidados, as respostas e o site são apagados em 7 dias, e até lá vocês podem cancelar. Os registros de pagamento ficam guardados pelo prazo da lei.',

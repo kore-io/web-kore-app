@@ -65,6 +65,8 @@ export function areaPaths(base: string) {
     settingsNotifications: `${base}/configuracoes/notificacoes`,
     /** Configurações › Casamento, a rota do e-mail da exclusão (Retenção RN05; A11; E14). */
     settingsWedding: `${base}/configuracoes/casamento`,
+    /** Configurações › Acesso do casal (G1 RN10; decisão 396(3)). */
+    settingsAccess: `${base}/configuracoes/acesso`,
     /** Cobrança e publicação › Pagamentos (Pagamentos e arrependimento RN01; decisão 326). */
     billing: `${base}/cobranca`,
     /** Cobrança e publicação › Publicar o site (Publicar e pagar RN01; decisão 316(2)). */

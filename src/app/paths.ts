@@ -53,6 +53,9 @@ export const paths = {
    */
   payoutData: '/dados-para-receber',
   payoutDataConfirm: '/dados-para-receber/confirmar',
+  /** Confirmação e cancelamento sem login da chave Pix do casal (G1 RN06–RN10; 381(11), 382(3)). */
+  pixKeyConfirm: '/chave-pix/confirmar',
+  pixKeyCancel: '/cancelar-troca-pix',
   /** Notificações da cerimonialista, pelo sino (D9; decisão 254(2)). */
   plannerNotifications: '/cerimonialista/notificacoes',
   /** Meu perfil (Cadastro e perfil RN09). */

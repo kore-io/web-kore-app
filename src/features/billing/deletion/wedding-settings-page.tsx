@@ -94,6 +94,7 @@ function WeddingSettings({
 }) {
   const { t } = useTranslation('billing');
   const { t: tNotifications } = useTranslation('notifications');
+  const { t: tPlanner } = useTranslation('planner');
   const area = useAreaPaths();
   const { kind } = useArea();
   const { data: me } = useMeControllerMeV1();
@@ -108,6 +109,9 @@ function WeddingSettings({
           </Tab>
           <Tab asChild current>
             <Link to={area.settingsWedding}>{t('weddingSettings.tab')}</Link>
+          </Tab>
+          <Tab asChild>
+            <Link to={area.settingsAccess}>{tPlanner('settings.access')}</Link>
           </Tab>
         </Tabs>
       )}
