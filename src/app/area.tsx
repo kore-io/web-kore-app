@@ -75,6 +75,10 @@ export function areaPaths(base: string) {
     billingPix: `${base}/cobranca/pix`,
     /** Site › Editor (decisão 214): abre os Dados básicos. */
     site: `${base}/site`,
+    /** Presentes (F7; decisão 381(11) e 396(4)). */
+    gifts: `${base}/presentes`,
+    giftsPixKey: `${base}/presentes/chave-pix`,
+    giftsPixKeyHistory: `${base}/presentes/chave-pix/historico`,
     /** O Painel de um grupo: link próprio, para compartilhar e para o voltar (198). */
     guestParty: ({ partyId }: { partyId: string }) =>
       `${base}/convidados/grupos/${encodeURIComponent(partyId)}`,

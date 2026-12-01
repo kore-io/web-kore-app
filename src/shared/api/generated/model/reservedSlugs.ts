@@ -37,6 +37,8 @@ export const ReservedSlugs = {
   perfis: 'perfis',
   'sessao-expirada': 'sessao-expirada',
   'dados-para-receber': 'dados-para-receber',
+  'chave-pix': 'chave-pix',
+  'cancelar-troca-pix': 'cancelar-troca-pix',
   kore: 'kore',
   www: 'www',
   assets: 'assets',

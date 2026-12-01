@@ -220,7 +220,7 @@ export const useSiteControllerSongQuestionV1 = <
 };
 export const getSiteControllerSectionV1Url = (
   weddingId: string,
-  type: 'faq' | 'story' | 'countdown' | 'ceremony' | 'lodging' | 'dress_code',
+  type: 'gifts' | 'faq' | 'story' | 'countdown' | 'ceremony' | 'lodging' | 'dress_code',
 ) => {
   return `/v1/weddings/${weddingId}/site/sections/${type}`;
 };
@@ -230,7 +230,7 @@ export const getSiteControllerSectionV1Url = (
  */
 export const siteControllerSectionV1 = async (
   weddingId: string,
-  type: 'faq' | 'story' | 'countdown' | 'ceremony' | 'lodging' | 'dress_code',
+  type: 'gifts' | 'faq' | 'story' | 'countdown' | 'ceremony' | 'lodging' | 'dress_code',
   updateSiteSectionBody: UpdateSiteSectionBody,
   options?: Parameters<typeof httpClient>[1],
 ): Promise<SiteSectionResponse> => {
@@ -330,7 +330,7 @@ export type SiteControllerSectionV1MutationError = ErrorType<
 >;
 export type SiteControllerSectionV1MutationVariables = {
   weddingId: string;
-  type: 'faq' | 'story' | 'countdown' | 'ceremony' | 'lodging' | 'dress_code';
+  type: 'gifts' | 'faq' | 'story' | 'countdown' | 'ceremony' | 'lodging' | 'dress_code';
   data: UpdateSiteSectionBody;
 };
 

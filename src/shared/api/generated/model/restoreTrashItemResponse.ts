@@ -11,6 +11,8 @@ export interface RestoreTrashItemResponse {
   type: RestoreTrashItemResponseType;
   /** Só quando o grupo voltou junto com o convidado. */
   restoredParty?: RestoredPartyRef;
+  /** Só no presente: voltou para os Encerrados. */
+  closed?: boolean;
   id: string;
   name: string;
 }

@@ -4,11 +4,12 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { TrashGiftItem } from './trashGiftItem';
 import type { TrashGuestItem } from './trashGuestItem';
 import type { TrashPartyItem } from './trashPartyItem';
 import type { TrashTagItem } from './trashTagItem';
 
 export interface TrashListResponse {
   /** Do mais novo para o mais antigo (RN08). */
-  data: (TrashPartyItem | TrashGuestItem | TrashTagItem)[];
+  data: (TrashPartyItem | TrashGuestItem | TrashTagItem | TrashGiftItem)[];
 }

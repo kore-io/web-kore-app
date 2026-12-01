@@ -12,4 +12,5 @@ export const RestoreTrashItemResponseType = {
   party: 'party',
   guest: 'guest',
   tag: 'tag',
+  gift: 'gift',
 } as const;

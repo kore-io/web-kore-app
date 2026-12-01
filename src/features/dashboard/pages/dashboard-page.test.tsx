@@ -149,7 +149,7 @@ describe('Dashboard do casal (RN01 a RN08)', () => {
     expect(screen.getByText('82 adultos, 11 crianças e 3 bebês confirmados')).toBeInTheDocument();
     expect(screen.getByText('80%')).toBeInTheDocument();
     expect(screen.getByText('114 de 142 responderam · sem prazo')).toBeInTheDocument();
-    expect(screen.queryByText(/Presentes|Recados|chave Pix/)).toBeNull();
+    expect(within(screen.getByRole('main')).queryByText(/Presentes|Recados|chave Pix/)).toBeNull();
     // Os cartões levam às telas deles.
     expect(screen.getByRole('link', { name: /^Convidados142/ })).toHaveAttribute(
       'href',
