@@ -83,13 +83,16 @@ test('o Admin vê os números do mês, o dinheiro e os 3 gráficos (RN04)', asyn
   // A marca no cartão (387) e na legenda do gráfico.
   await expect(card(page, 'Ativação')).toContainText('em andamento');
   await expect(page.getByText('em andamento', { exact: true })).toHaveCount(2);
-  expect(body.activationPercent).not.toBeNull();
+  // No dia 1º, a Visão geral guardada (5 min, RN04) pode ser de antes do 1º casamento do mês:
+  // sem coorte, o percentual vem nulo e a tela mostra "—".
+  const percent = body.activationPercent === null ? '—' : `${Math.round(body.activationPercent)}%`;
+  await expect(card(page, 'Ativação').locator('.kore-stat-card__value')).toHaveText(percent);
   await expect(
     page
       .getByRole('table', { name: /ativação por mês/ })
       .getByRole('row')
       .last(),
-  ).toContainText(`${Math.round(body.activationPercent ?? 0)}% · em andamento`);
+  ).toContainText(`${percent} · em andamento`);
 });
 
 test('o suporte não recebe o dinheiro, e as telas só do admin dizem isso (RN02)', async ({
