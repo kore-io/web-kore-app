@@ -1,0 +1,302 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { expectNoA11yViolations } from '../../../tests/a11y';
+import { apiError, mockApi, renderRoute } from '../../../tests/render-route';
+import { siteWith } from '../../features/site/sections/section-test-fixtures';
+
+/*
+ * O Ver como o casal (Backoffice - acesso RN08; Voz, página 09; decisões 316(12) e 403).
+ */
+
+afterEach(() => vi.unstubAllGlobals());
+
+const WEDDING = '22222222-2222-4222-8222-222222222222';
+const BASE = `/admin/ver-como/${WEDDING}`;
+const DETAIL = `/admin/casamentos/${WEDDING}`;
+const READ_ONLY = 'Somente leitura no Ver como o casal.';
+const ENDED = 'Sessão de suporte encerrada.';
+
+const lifecycle = {
+  status: 'published',
+  blocked: false,
+  endDate: '2027-02-14',
+  graceUntil: null,
+  expiredAt: null,
+  paidThrough: '2027-02-14',
+  deletionScheduledFor: null,
+};
+
+const session = (overrides: object = {}) => ({
+  supportSessionId: 's1',
+  weddingId: WEDDING,
+  coupleNames: 'Ana & Marcos',
+  partnerNames: ['Ana', 'Marcos'],
+  lifecycle,
+  startedAt: '2026-11-14T17:00:00.000Z',
+  expiresAt: '2026-11-14T17:30:00.000Z',
+  ...overrides,
+});
+
+const me = ({
+  role = 'support',
+  supportSession = session(),
+}: { role?: string; supportSession?: object | null } = {}) => ({
+  user: { id: 'u1', name: 'Bruno Tavares', email: 'bruno@kore.com.br', platformRole: role },
+  activeProfile: null,
+  authenticatedAt: '2026-11-14T12:00:00Z',
+  memberships: [],
+  profiles: [],
+  lastProfileOnDevice: null,
+  planner: null,
+  referrer: null,
+  plannerSignupEnabled: true,
+  supportSession,
+});
+
+const dashboard = {
+  role: 'collaborator',
+  stats: {
+    guestsTotal: 0,
+    confirmed: 0,
+    declined: 0,
+    pending: 0,
+    adultsConfirmed: 0,
+    childrenConfirmed: 0,
+    babiesConfirmed: 0,
+    partiesPending: 0,
+    rsvpPercent: null,
+    partiesTotal: 0,
+  },
+  delivery: { notSent: 0, sent: 0, viewed: 0, responded: 0 },
+  reminderQueue: { parties: 0, guests: 0, notReminded: 0 },
+  site: { slug: 'ana-e-marcos', publishedAt: null, endDate: '2027-02-14', status: 'published' },
+  rsvpDeadline: null,
+  eventDate: '2027-05-15',
+  daysUntilEvent: 182,
+  checklist: [],
+  recentActivity: [],
+};
+
+const json = (body: unknown) => Response.json(body);
+
+function api({
+  view = () => me(),
+  wedding = () => json({ summary: {}, total: 0, data: [], nextCursor: null }),
+  end = () => json({ status: 'ended' }),
+}: {
+  view?: () => object;
+  /** As outras leituras do casamento. */
+  wedding?: (path: string) => Response;
+  end?: () => Response;
+} = {}) {
+  const calls: { method: string; path: string }[] = [];
+  mockApi(({ method, path }) => {
+    calls.push({ method, path });
+    const { pathname } = new URL(path, 'http://api.test');
+    if (pathname === '/v1/me') return json(view());
+    if (pathname === '/v1/auth/logout') return new Response(null, { status: 204 });
+    if (pathname.startsWith('/v1/admin/support-sessions/')) return end();
+    if (pathname.startsWith('/v1/admin')) {
+      return apiError({ status: 404, body: { error: 'WEDDING_NOT_FOUND' } });
+    }
+    if (pathname === `/v1/weddings/${WEDDING}/site`) return json(siteWith());
+    if (pathname === `/v1/weddings/${WEDDING}/dashboard`) return json(dashboard);
+    if (pathname.startsWith(`/v1/weddings/${WEDDING}/`)) return wedding(pathname);
+    return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+  });
+  return calls;
+}
+
+const open = async (url = BASE) => {
+  const view = renderRoute({ url });
+  await screen.findByText('Você está vendo como Ana e Marcos · Somente leitura');
+  return view;
+};
+
+describe('a moldura do Ver como o casal (RN08)', () => {
+  it('a faixa, o casal na Topbar sem sino, o menu do casal e o Dashboard em leitura', async () => {
+    const calls = api();
+    const { container } = await open();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeEnabled();
+    expect(screen.getByText('Ana & Marcos')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
+    expect(screen.queryByText(/Olá, Bruno/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Notificações/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Você colabora neste casamento.')).not.toBeInTheDocument();
+    const menu = screen.getAllByRole('navigation', { name: 'Menu principal' })[0] as HTMLElement;
+    expect(
+      within(menu)
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['Dashboard', BASE],
+      ['Convidados', `${BASE}/convidados`],
+      ['Envios', `${BASE}/envios`],
+      ['Site', `${BASE}/site`],
+      ['Cobrança e publicação', `${BASE}/cobranca`],
+      ['Colaboradores', `${BASE}/colaboradores`],
+      ['Configurações', `${BASE}/configuracoes/casamento`],
+    ]);
+    const send = await screen.findByRole('button', { name: 'Enviar convites' });
+    expect(send).toBeDisabled();
+    expect(send).toHaveAccessibleDescription(READ_ONLY);
+    // Nada pessoal é lido: nem central, nem preferências.
+    expect(calls.filter((call) => call.path.includes('notification'))).toEqual([]);
+    await expectNoA11yViolations({ container });
+  });
+
+  it('o Menu do usuário é o do staff, só com Sair, que sai do Kore', async () => {
+    const calls = api();
+    const user = userEvent.setup();
+    const { router } = await open();
+    await user.click(screen.getByRole('button', { name: /Menu do usuário/ }));
+    const items = screen.getAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual(['Sair']);
+    await user.click(items[0] as HTMLElement);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/entrar'));
+    expect(calls).toContainEqual({ method: 'POST', path: '/v1/auth/logout' });
+    expect(screen.queryByText(ENDED)).not.toBeInTheDocument();
+  });
+
+  it.each([null, session({ weddingId: 'outro' })])(
+    'sem a sessão deste casamento (%j): o detalhe, sem aviso',
+    async (supportSession) => {
+      api({ view: () => me({ supportSession }) });
+      const { router } = renderRoute({ url: `${BASE}/convidados` });
+      await waitFor(() => expect(router.state.location.pathname).toBe(DETAIL));
+      expect(screen.queryByText(ENDED)).not.toBeInTheDocument();
+    },
+  );
+
+  it('quem não é da equipe vai ao Sem acesso', async () => {
+    api({ view: () => me({ role: 'none', supportSession: null }) });
+    const { router } = renderRoute({ url: BASE });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/sem-acesso'));
+  });
+
+  it('sem sessão de login, o Entrar do Backoffice com a volta', async () => {
+    mockApi(() => apiError({ status: 401, body: { error: 'SESSION_EXPIRED' } }));
+    const { router } = renderRoute({ url: BASE });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/entrar'));
+    expect(router.state.location.search).toBe(`?next=${encodeURIComponent(BASE)}`);
+  });
+
+  it.each(['notificacoes', 'configuracoes/notificacoes', 'nao-existe'])(
+    '/%s vai ao Dashboard do casal visto',
+    async (path) => {
+      api();
+      const { router } = await open(`${BASE}/${path}`);
+      await waitFor(() => expect(router.state.location.pathname).toBe(BASE));
+    },
+  );
+
+  it('o bloqueado mostra a faixa dele, e o motivo dos botões segue o do Ver como', async () => {
+    api({
+      view: () => me({ supportSession: session({ lifecycle: { ...lifecycle, blocked: true } }) }),
+    });
+    await open();
+    expect(screen.getByText(/O site foi bloqueado/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Enviar convites' }),
+    ).toHaveAccessibleDescription(READ_ONLY);
+  });
+});
+
+describe('o fim da sessão (RN08; decisão 403(8))', () => {
+  it.each([
+    ['a resposta', () => json({ status: 'ended' })],
+    ['já encerrada', () => apiError({ status: 404, body: { error: 'SUPPORT_SESSION_NOT_FOUND' } })],
+  ])('Sair (%s): o aviso e a volta ao detalhe', async (_, end) => {
+    const calls = api({ end });
+    const user = userEvent.setup();
+    const { router } = await open();
+    await user.click(screen.getByRole('button', { name: 'Sair' }));
+    expect(await screen.findByText(ENDED)).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).toBe(DETAIL));
+    expect(calls).toContainEqual({ method: 'POST', path: '/v1/admin/support-sessions/s1/end' });
+    expect(screen.getAllByText(ENDED)).toHaveLength(1);
+  });
+
+  it('o Sair que falha mantém a tela, com o aviso genérico', async () => {
+    api({ end: () => apiError({ status: 500, body: { error: 'INTERNAL_ERROR' } }) });
+    const user = userEvent.setup();
+    const { router } = await open();
+    await user.click(screen.getByRole('button', { name: 'Sair' }));
+    expect(await screen.findByText(/Não foi possível continuar/)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(BASE);
+  });
+
+  it.each([
+    ['idle', 'Sessão de suporte encerrada depois de 30 minutos sem uso.'],
+    ['max_duration', 'Sessão de suporte encerrada: o limite é de 2 horas.'],
+  ])('o fim automático (%s): o aviso e a volta ao detalhe', async (reason, text) => {
+    api({
+      wedding: () => apiError({ status: 403, body: { error: 'SUPPORT_SESSION_ENDED', reason } }),
+    });
+    const { router } = renderRoute({ url: `${BASE}/convidados` });
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).toBe(DETAIL));
+    expect(screen.queryByText(ENDED)).not.toBeInTheDocument();
+  });
+
+  it('encerrada em outra aba: a leitura recusada relê o /me, avisa e volta', async () => {
+    let ended = false;
+    api({
+      view: () => me(ended ? { supportSession: null } : {}),
+      wedding: () => {
+        ended = true;
+        return apiError({ status: 404, body: { error: 'WEDDING_NOT_FOUND' } });
+      },
+    });
+    const { router } = renderRoute({ url: `${BASE}/convidados` });
+    expect(await screen.findByText(ENDED)).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).toBe(DETAIL));
+  });
+});
+
+describe('as telas em leitura (RN08; decisão 403(6))', () => {
+  const reads = (path: string) => {
+    if (path.endsWith('/tags')) return json({ limit: 10, data: [] });
+    if (path.endsWith('/parties')) {
+      return json({
+        summary: { guests: 3, namedGuests: 3, parties: 1, confirmed: 0, declined: 0, pending: 3 },
+        total: 0,
+        data: [],
+        nextCursor: null,
+      });
+    }
+    if (path.endsWith('/memberships')) {
+      return json({
+        members: [
+          {
+            id: 'm1',
+            userId: 'u9',
+            name: 'Ana Moreira',
+            role: 'owner',
+            kind: null,
+            since: '2026-08-05T12:00:00Z',
+            isMe: false,
+          },
+        ],
+        pendingInvitations: [],
+      });
+    }
+    return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+  };
+
+  it.each([
+    ['convidados/exportar', /Exportar 3/],
+    ['colaboradores', 'Convidar cerimonialista'],
+    ['colaboradores', 'Remover'],
+    ['cobranca/publicar', 'Pagar e publicar'],
+    ['configuracoes/casamento', 'Excluir o casamento'],
+  ])('%s: "%s" desabilitado, com o motivo do Ver como', async (path, name) => {
+    api({ wedding: reads });
+    await open(`${BASE}/${path}`);
+    const button = await screen.findByRole('button', { name });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription(READ_ONLY);
+    expect(screen.queryByRole('button', { name: /Sair deste casamento/ })).not.toBeInTheDocument();
+  });
+});

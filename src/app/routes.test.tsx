@@ -43,6 +43,7 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       adminNoAccess: '/admin/sem-acesso',
       adminWeddings: '/admin/casamentos',
       adminWedding: '/admin/casamentos/:id',
+      adminViewAs: '/admin/ver-como/:weddingId',
       adminBilling: '/admin/cobranca',
       adminPayment: '/admin/cobranca/:id',
       adminPlanners: '/admin/cerimonialistas',

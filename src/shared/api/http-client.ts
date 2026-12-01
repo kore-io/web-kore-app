@@ -37,6 +37,22 @@ export function onWeddingBlocked(listener: Listener): () => void {
   };
 }
 
+/** Por que a sessão de suporte acabou sozinha (Backoffice - acesso RN08). */
+export type SupportEndReason = 'idle' | 'max_duration';
+
+const supportEndedListeners = new Set<(reason: SupportEndReason) => void>();
+
+/**
+ * Avisa quando uma resposta da API traz o `403 SUPPORT_SESSION_ENDED`, que vem uma vez, no
+ * pedido que encontrou o Ver como o casal vencido. Devolve a função que desliga o aviso.
+ */
+export function onSupportSessionEnded(listener: (reason: SupportEndReason) => void): () => void {
+  supportEndedListeners.add(listener);
+  return () => {
+    supportEndedListeners.delete(listener);
+  };
+}
+
 /** Código do erro no corpo da API (`error`), quando houver. */
 export function apiErrorCode({ error }: { error: unknown }): string | undefined {
   if (!(error instanceof ApiError)) return undefined;
@@ -74,6 +90,10 @@ export async function httpClient<T>(path: string, init: RequestInit = {}): Promi
     const code = apiErrorCode({ error });
     if (code === 'WEDDING_BLOCKED' || code === 'WEDDING_DELETION_SCHEDULED') {
       weddingBlockedListeners.forEach((listener) => listener());
+    }
+    if (code === 'SUPPORT_SESSION_ENDED') {
+      const reason = (body as { reason?: unknown }).reason === 'idle' ? 'idle' : 'max_duration';
+      supportEndedListeners.forEach((listener) => listener(reason));
     }
     throw error;
   }
