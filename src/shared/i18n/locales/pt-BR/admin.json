@@ -260,7 +260,7 @@
         "button": "Liberar trava",
         "title": "Liberar a trava da troca de e-mail?",
         "description": "A troca ganha mais 3 tentativas, com as mesmas conferências. Uma nova liberação só é possível depois de 24 h.",
-        "example": "Identidade confirmada com o casal por telefone.",
+        "hint": "Fica no log da aplicação. Por exemplo: identidade confirmada com o casal por telefone.",
         "done": "Trava liberada.",
         "tooSoon": "A trava deste casamento já foi liberada nas últimas 24 h. Tente de novo a partir de {{when}}.",
         "notLocked": "Este casamento não está com a troca travada. Atualize a tela."
