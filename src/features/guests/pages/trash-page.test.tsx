@@ -232,6 +232,8 @@ describe('Convidados › Lixeira (Lixeira de convidados, RN08 e RN09)', () => {
     renderRoute({ url: '/app/convidados/lixeira' });
     expect(await screen.findByText('Grupo · Amigos do vôlei')).toBeInTheDocument();
     expect(screen.queryByText(/Jogo de panelas/)).toBeNull();
+    // Um item por convidado, grupo ou tag: o presente não vira uma linha sem nome.
+    expect(screen.getAllByRole('button', { name: 'Restaurar' })).toHaveLength(items.length);
   });
 
   it('é acessível', async () => {

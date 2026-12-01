@@ -1057,7 +1057,7 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
             activeFrom: '2026-09-01T14:00:00Z',
             requestedAt: '2026-09-01T14:00:00Z',
             requestedByName: null,
-            previousKeyMasked: null,
+            previousKeyMasked: 'ana***@antigo.com',
             canceledAt: null,
             cancelReason: null,
           },
@@ -1067,7 +1067,11 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     const third = renderRoute({ url: HISTORY_URL });
     const row = (await screen.findAllByRole('row'))[1];
     expect(row).toBeDefined();
-    expect(within(row as HTMLElement).getAllByText('—').length).toBeGreaterThanOrEqual(2);
+    // Só "Quem pediu" fica sem nome: a chave antiga tem valor, então o "—" é o dessa célula.
+    const cells = within(row as HTMLElement).getAllByRole('cell');
+    expect(within(cells[1] as HTMLElement).getByText('—')).toBeInTheDocument();
+    expect(within(row as HTMLElement).getAllByText('—')).toHaveLength(1);
+    expect(within(row as HTMLElement).getByText('ana***@antigo.com')).toBeInTheDocument();
     third.unmount();
 
     // 4) Colaboradora acessando o endereço do Histórico não vê tabela.
