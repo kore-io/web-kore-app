@@ -7,14 +7,13 @@ import { useActiveWedding } from '../hooks/use-active-wedding';
 import { summaryText } from '../party-texts';
 import { useAreaPaths } from '../../../app/area';
 import { lockedProps, useWriteLock, WriteLockReason } from '../../billing/lifecycle/blocked';
+import { GUESTS_LOCK_ID } from '../guests-lock-id';
 
 /**
  * Convidados (IA da Área do Casal): o título, o resumo do casamento (RN13) e as abas
  * Grupos e convidados · Importar · Exportar · Tags · n de 10 (Tags RN04) · Lixeira, em volta
  * da aba aberta, e o Importar planilha (Importação RN01) e o Novo grupo (RN03) no topo.
  */
-/** O motivo dos botões de escrita do cabeçalho, com o bloqueio (Bloqueado RN04). */
-const LOCK_ID = 'kore-guests-locked';
 
 export function GuestsLayout() {
   const { weddingId } = useActiveWedding();
@@ -47,17 +46,17 @@ function GuestsFrame({ weddingId }: { weddingId: string }) {
             <Button
               variant="secondary"
               onClick={() => void navigate(area.guestImport)}
-              {...lockedProps({ locked: lock.locked, id: LOCK_ID })}
+              {...lockedProps({ locked: lock.locked, id: GUESTS_LOCK_ID })}
             >
               {t('importSheet.headerButton')}
             </Button>
             <Button
               onClick={() => void navigate(area.guestNew)}
-              {...lockedProps({ locked: lock.locked, id: LOCK_ID })}
+              {...lockedProps({ locked: lock.locked, id: GUESTS_LOCK_ID })}
             >
               {t('partyForm.newButton')}
             </Button>
-            <WriteLockReason id={LOCK_ID} className="kore-guests__lock" />
+            <WriteLockReason id={GUESTS_LOCK_ID} className="kore-guests__lock" />
           </div>
         }
       />

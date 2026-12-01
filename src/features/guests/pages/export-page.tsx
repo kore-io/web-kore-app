@@ -11,7 +11,8 @@ import { useTagsControllerListV1 } from '../../../shared/api/generated/tags/tags
 import { FormField } from '../../../shared/components/form-field';
 import { downloadExport } from '../export-download';
 import { useActiveWedding } from '../hooks/use-active-wedding';
-import { useWriteLock, WriteLockReason } from '../../billing/lifecycle/blocked';
+import { useWriteLock } from '../../billing/lifecycle/blocked';
+import { GUESTS_LOCK_ID } from '../guests-lock-id';
 
 /** As colunas na ordem do Penpot e do arquivo (RN04). */
 const COLUMNS = [
@@ -198,11 +199,11 @@ function ExportForm({ weddingId }: { weddingId: string }) {
         <Button
           type="submit"
           disabled={!canExport}
-          {...(support && { 'aria-describedby': 'kore-export-locked' })}
+          // O motivo já está no cabeçalho de Convidados.
+          {...(support && { 'aria-describedby': GUESTS_LOCK_ID })}
         >
           {t('exportList.export', { count })}
         </Button>
-        {support && <WriteLockReason id="kore-export-locked" />}
       </div>
     </form>
   );
