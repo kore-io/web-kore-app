@@ -1,0 +1,266 @@
+import { Alert, Button, Dialog, EmptyState, Spinner, useToast } from '@kore-io/design';
+import { useQueryClient } from '@tanstack/react-query';
+import { Gift } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { useAreaPaths } from '../../../app/area';
+import {
+  getGiftsControllerListV1QueryKey,
+  useGiftsControllerCloseV1,
+  useGiftsControllerListV1,
+  useGiftsControllerMoveV1,
+  useGiftsControllerReopenV1,
+  usePixKeyControllerReadV1,
+} from '../../../shared/api/generated/gifts/gifts';
+import type { GiftListResponse, GiftResponse } from '../../../shared/api/generated/model';
+import { apiErrorCode } from '../../../shared/api/http-client';
+import { LoadErrorNotice } from '../../../shared/components/load-error';
+import {
+  lockedProps,
+  useErrorMessage,
+  useWriteLock,
+  WriteLockReason,
+} from '../../billing/lifecycle/blocked';
+import { useActiveWedding, type Audience } from '../../guests/hooks/use-active-wedding';
+import { GIFTS_LOCK_ID, GiftCard, type GiftAction } from './gift-card';
+import { giftKeyState } from './gift-key-state';
+
+const LIMIT_ID = 'kore-gifts-limit';
+
+/**
+ * Presentes › Lista de presentes (`/app/presentes`; G2 RN01 a RN06 e RN09; decisões 375, 379,
+ * 380, 396 e 398): os cartões na ordem, Subir e Descer no ⋮ (o resultado anunciado), Encerrar
+ * e Reabrir, o limite de 100 e os avisos da chave Pix.
+ */
+export function GiftsListPage() {
+  const { weddingId, audience } = useActiveWedding();
+  if (!weddingId) return null;
+  return <GiftsList weddingId={weddingId} audience={audience} />;
+}
+
+function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audience }) {
+  const { t } = useTranslation('gifts');
+  const area = useAreaPaths();
+  const navigate = useNavigate();
+  const { showToast } = useToast();
+  const queryClient = useQueryClient();
+  const errorMessage = useErrorMessage();
+  const lock = useWriteLock();
+  const gifts = useGiftsControllerListV1(weddingId);
+  const pixKey = usePixKeyControllerReadV1(weddingId);
+  const move = useGiftsControllerMoveV1();
+  const close = useGiftsControllerCloseV1();
+  const reopen = useGiftsControllerReopenV1();
+  const [closing, setClosing] = useState<GiftResponse | null>(null);
+  const [announcement, setAnnouncement] = useState('');
+  const trigger = useRef<HTMLElement | null>(null);
+
+  const listKey = getGiftsControllerListV1QueryKey(weddingId);
+
+  function refresh() {
+    return queryClient.invalidateQueries({ queryKey: listKey });
+  }
+
+  function failed(error: unknown) {
+    if (apiErrorCode({ error }) === 'GIFT_NOT_FOUND') {
+      showToast({ tone: 'danger', message: t(`form.errors.notFound.${audience}`) });
+      void refresh();
+      return;
+    }
+    showToast({ tone: 'danger', message: errorMessage(error) });
+  }
+
+  function announcePosition(giftId: string) {
+    const list = queryClient.getQueryData<GiftListResponse>(listKey)?.data ?? [];
+    const open = list.filter((item) => item.closedAt === null);
+    const index = open.findIndex((item) => item.id === giftId);
+    const current = open[index];
+    if (!current) return;
+    // Um aviso igual ao anterior não é relido: o espaço no fim troca o texto sem mudar a fala.
+    setAnnouncement((previous) => {
+      const text = t('list.position', {
+        title: current.title,
+        position: index + 1,
+        total: open.length,
+      });
+      return previous === text ? `${text} ` : text;
+    });
+  }
+
+  function onAction({
+    action,
+    gift,
+    trigger: opener,
+  }: {
+    action: GiftAction;
+    gift: GiftResponse;
+    trigger: HTMLElement | null;
+  }) {
+    trigger.current = opener;
+    if (action === 'edit') {
+      void navigate(area.giftsEdit({ giftId: gift.id }));
+    } else if (action === 'close') {
+      setClosing(gift);
+    } else if (action === 'reopen') {
+      reopen.mutate(
+        { weddingId, giftId: gift.id },
+        {
+          onSuccess: () => {
+            void refresh();
+            showToast({ tone: 'success', message: t('list.toasts.reopened') });
+          },
+          onError: failed,
+        },
+      );
+    } else {
+      move.mutate(
+        { weddingId, giftId: gift.id, data: { direction: action } },
+        {
+          onSuccess: async () => {
+            await refresh();
+            announcePosition(gift.id);
+          },
+          onError: failed,
+        },
+      );
+    }
+  }
+
+  function confirmClose() {
+    const gift = closing;
+    if (!gift) return;
+    close.mutate(
+      { weddingId, giftId: gift.id },
+      {
+        onSuccess: () => {
+          setClosing(null);
+          void refresh();
+          showToast({ tone: 'success', message: t('list.toasts.closed') });
+        },
+        onError: (error) => {
+          setClosing(null);
+          failed(error);
+        },
+      },
+    );
+  }
+
+  if (gifts.isError) return <LoadErrorNotice onRetry={() => void gifts.refetch()} />;
+  if (!gifts.data) {
+    return (
+      <div className="kore-gifts-list" aria-busy="true">
+        <Spinner label={t('list.loading')} className="kore-gifts-list__spinner" />
+        <ul className="kore-gifts-grid" aria-hidden="true">
+          {[0, 1, 2].map((item) => (
+            <li key={item} className="kore-gift-card kore-gift-card--skeleton" />
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
+  const { data: items, count, limit } = gifts.data;
+  const open = items.filter((item) => item.closedAt === null);
+  const closed = items.filter((item) => item.closedAt !== null);
+  const atLimit = count >= limit;
+  const keyState = giftKeyState({ pixKey: pixKey.data });
+  const addDescription = lock.locked ? GIFTS_LOCK_ID : atLimit ? LIMIT_ID : undefined;
+  const addButton = (
+    <Button
+      onClick={() => void navigate(area.giftsNew)}
+      disabled={atLimit}
+      {...(addDescription && { 'aria-describedby': addDescription })}
+      {...lockedProps({ locked: lock.locked, id: GIFTS_LOCK_ID })}
+    >
+      {t('list.add')}
+    </Button>
+  );
+
+  return (
+    <div className="kore-gifts-list">
+      {keyState === 'missing' && (
+        <Alert tone="warning" className="kore-gifts-list__notice">
+          <p>{t(`list.noKey.text.${audience}`)}</p>
+          {audience === 'couple' && (
+            <Button variant="secondary" size="sm" onClick={() => void navigate(area.giftsPixKey)}>
+              {t('list.noKey.action')}
+            </Button>
+          )}
+        </Alert>
+      )}
+      {keyState === 'pending' && (
+        <Alert tone="info" className="kore-gifts-list__notice">
+          <p>{t('list.pendingKey.text')}</p>
+          <Button variant="secondary" size="sm" onClick={() => void navigate(area.giftsPixKey)}>
+            {t('list.pendingKey.action')}
+          </Button>
+        </Alert>
+      )}
+
+      {items.length === 0 ? (
+        <EmptyState
+          icon={<Gift />}
+          title={t(`list.empty.${audience}.title`)}
+          description={t(`list.empty.${audience}.description`)}
+          action={addButton}
+        />
+      ) : (
+        <>
+          <div className="kore-gifts-list__toolbar">
+            {addButton}
+            {atLimit && (
+              <p id={LIMIT_ID} className="kore-gifts-list__limit">
+                {t(`list.limit.${audience}`)}
+              </p>
+            )}
+          </div>
+          <ul className="kore-gifts-grid">
+            {open.map((gift) => (
+              <GiftCard key={gift.id} gift={gift} onAction={onAction} />
+            ))}
+          </ul>
+          {closed.length > 0 && (
+            <details className="kore-gifts-closed">
+              <summary className="kore-gifts-closed__summary">
+                {t('list.closed', { count: closed.length })}
+              </summary>
+              <ul className="kore-gifts-grid">
+                {closed.map((gift) => (
+                  <GiftCard key={gift.id} gift={gift} onAction={onAction} />
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
+      )}
+
+      <WriteLockReason id={GIFTS_LOCK_ID} className="kore-gifts-list__limit" />
+      <p className="kore-gifts-list__live" role="status" aria-live="polite">
+        {announcement}
+      </p>
+
+      <Dialog
+        open={closing !== null}
+        onOpenChange={(next) => !next && setClosing(null)}
+        title={t('list.closeDialog.title')}
+        description={t('list.closeDialog.description')}
+        returnFocusRef={trigger}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setClosing(null)}>
+              {t('list.closeDialog.cancel')}
+            </Button>
+            <Button
+              onClick={confirmClose}
+              disabled={close.isPending}
+              aria-busy={close.isPending || undefined}
+            >
+              {t('list.closeDialog.confirm')}
+            </Button>
+          </>
+        }
+      />
+    </div>
+  );
+}

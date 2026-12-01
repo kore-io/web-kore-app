@@ -154,3 +154,158 @@
 .kore-pix-key__link-preview {
   @apply flex flex-col gap-1 rounded-lg border border-gray-300 bg-paper p-4 break-words;
 }
+
+/* Lista de presentes (G2; molde de guests-page.css e payout-data.css). */
+.kore-gifts-list {
+  @apply flex flex-col gap-6;
+}
+
+.kore-gifts-list__spinner {
+  @apply self-start;
+}
+
+.kore-gifts-list__notice {
+  @apply max-w-160;
+}
+
+.kore-gifts-list__toolbar {
+  @apply flex flex-col items-start gap-2;
+}
+
+.kore-gifts-list__limit {
+  @apply m-0 max-w-160 type-caption text-gray-700;
+}
+
+.kore-gifts-list__live {
+  @apply sr-only;
+}
+
+.kore-gifts-grid {
+  @apply m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 xl:grid-cols-3;
+}
+
+.kore-gift-card {
+  @apply flex min-w-0 flex-col overflow-hidden rounded-lg border border-gray-300 bg-card;
+}
+
+.kore-gift-card--skeleton {
+  @apply h-64 animate-pulse bg-gray-100;
+}
+
+.kore-gift-card[data-closed] {
+  @apply bg-paper;
+}
+
+.kore-gift-card__media {
+  @apply aspect-video w-full overflow-hidden bg-gray-100 text-gray-700;
+}
+
+.kore-gift-card__image {
+  @apply block h-full w-full object-cover;
+}
+
+.kore-gift-card__body {
+  @apply flex flex-1 flex-col gap-2 p-4;
+}
+
+.kore-gift-card__head {
+  @apply flex items-start justify-between gap-2;
+}
+
+.kore-gift-card__title {
+  @apply m-0 min-w-0 flex-1 type-title wrap-anywhere text-ink;
+}
+
+.kore-gift-card__description {
+  @apply m-0 line-clamp-3 type-body-md wrap-anywhere text-gray-700;
+}
+
+.kore-gift-card__value {
+  @apply m-0 type-label text-ink;
+}
+
+.kore-gift-card__footer {
+  @apply mt-auto flex items-center justify-between gap-2 pt-2;
+}
+
+.kore-gifts-closed {
+  @apply flex flex-col gap-4;
+}
+
+.kore-gifts-closed__summary {
+  @apply inline-flex min-h-11 cursor-pointer items-center type-label text-ink;
+}
+
+.kore-gifts-closed[open] > .kore-gifts-closed__summary {
+  @apply mb-4;
+}
+
+/* Formulário do presente (uma página; molde do formulário de grupo). */
+.kore-gift-form-page {
+  @apply flex max-w-160 flex-col gap-6;
+}
+
+.kore-gift-form__back {
+  @apply inline-flex min-h-11 items-center self-start type-label text-primary underline underline-offset-2;
+}
+
+.kore-gift-form__loading {
+  @apply flex justify-center py-10;
+}
+
+.kore-gift-form {
+  @apply flex flex-col gap-6;
+}
+
+.kore-gift-form__kind {
+  @apply self-start;
+}
+
+.kore-gift-form__money {
+  @apply relative;
+}
+
+.kore-gift-form__currency {
+  @apply pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 type-body-md text-gray-700;
+}
+
+.kore-gift-form__money input {
+  @apply pl-10;
+}
+
+.kore-gift-form__suggestions {
+  @apply m-0 flex min-w-0 flex-col gap-4 border-0 p-0;
+}
+
+.kore-gift-form__legend {
+  @apply mb-1 p-0 type-label text-ink;
+}
+
+.kore-gift-form__help {
+  @apply m-0 type-caption text-gray-700;
+}
+
+.kore-gift-form__error {
+  @apply m-0 type-caption text-danger;
+}
+
+.kore-gift-form__suggestion {
+  @apply flex items-start gap-2;
+}
+
+.kore-gift-form__suggestion > :first-child {
+  @apply min-w-0 flex-1;
+}
+
+/* A lixeira do campo fica alinhada ao input, abaixo do rótulo. */
+.kore-gift-form__suggestion > button {
+  @apply mt-7;
+}
+
+.kore-gift-form__add {
+  @apply self-start;
+}
+
+.kore-gift-form__actions {
+  @apply flex flex-wrap items-center gap-3;
+}
