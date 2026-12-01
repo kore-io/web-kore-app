@@ -381,13 +381,8 @@ function OwnerPixKeyView({
     );
   }
 
-  if (needsFirstKeyReauth) {
-    return (
-      <div className="kore-pix-key__loading">
-        <Spinner label={t('pixKey.loading')} />
-      </div>
-    );
-  }
+  // A caminho do Entrar, nada na tela: não há o que carregar, e o formulário não aparece.
+  if (needsFirstKeyReauth) return null;
 
   const hasHistory = (history?.length ?? 0) > 0;
 
