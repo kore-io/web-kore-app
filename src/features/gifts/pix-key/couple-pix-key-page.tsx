@@ -212,15 +212,23 @@ function OwnerPixKeyView({
     now,
   });
 
-  // G1 RN04: pede novo login ao abrir o formulário de cadastro, antes de digitar, para nada se perder.
-  const needsFirstKeyReauth =
-    !current &&
-    !pending &&
-    !testState &&
-    !lock.locked &&
-    !firstKeyAccessLocked &&
-    me.data !== undefined &&
-    !isSessionRecent({ authenticatedAt: me.data.authenticatedAt, now });
+  // G1 RN04: o novo login é pedido ao abrir o formulário de cadastro, antes de digitar. A
+  // decisão vale para a abertura inteira (o Teste o QR volta ao mesmo formulário): se a sessão
+  // passar dos 10 minutos com a pessoa digitando, quem segura é o `403 REAUTH_REQUIRED`.
+  const noKey = !current && !pending;
+  const [reauthOnOpen, setReauthOnOpen] = useState<boolean | null>(null);
+
+  if (!noKey && reauthOnOpen !== null) {
+    setReauthOnOpen(null);
+  } else if (noKey && reauthOnOpen === null && me.data) {
+    setReauthOnOpen(
+      !lock.locked &&
+        !firstKeyAccessLocked &&
+        !isSessionRecent({ authenticatedAt: me.data.authenticatedAt, now }),
+    );
+  }
+
+  const needsFirstKeyReauth = noKey && reauthOnOpen === true;
 
   useEffect(() => {
     if (!needsFirstKeyReauth || firstReauthSent.current) return;

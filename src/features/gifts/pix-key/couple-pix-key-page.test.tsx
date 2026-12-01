@@ -123,6 +123,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -459,6 +460,49 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     setupApi({
       me: coupleMe({}, { authenticatedAt: staleAt }),
     });
+    const { router } = renderRoute({ url: PIX_KEY_URL });
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/entrar');
+    });
+    expect(
+      await screen.findByText('Por segurança, entrem de novo para cadastrar a chave.'),
+    ).toBeInTheDocument();
+  });
+
+  it('cadastro aberto com 9 minutos segue no formulário quando a sessão passa dos 10 (RN04)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-09-27T14:00:00Z'));
+    const user = userEvent.setup();
+    setupApi({
+      me: coupleMe({}, { authenticatedAt: '2026-09-27T13:51:00Z' }),
+      preview: () => apiError({ status: 403, body: { error: 'REAUTH_REQUIRED' } }),
+    });
+    const { router } = renderRoute({ url: PIX_KEY_URL });
+
+    await user.type(await screen.findByLabelText('Chave'), '123e4567-e12b-12d1-a456-426655440000');
+    await user.type(screen.getByLabelText('Nome do titular'), 'Ana Moreira');
+
+    // A sessão completa 11 minutos no meio da digitação: nada se perde.
+    vi.setSystemTime(new Date('2026-09-27T14:02:00Z'));
+    await user.type(screen.getByLabelText('Cidade'), 'São Paulo');
+
+    expect(router.state.location.pathname).toBe(PIX_KEY_URL);
+    expect(screen.getByLabelText('Chave')).toHaveValue('123e4567-e12b-12d1-a456-426655440000');
+    expect(screen.getByLabelText('Nome do titular')).toHaveValue('Ana Moreira');
+    expect(screen.getByLabelText('Cidade')).toHaveValue('São Paulo');
+
+    // Daí em diante, quem pede o novo login é o `403` do servidor (RN05).
+    await user.click(screen.getByRole('button', { name: 'Testar o QR' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/entrar');
+    });
+  });
+
+  it('cadastro aberto com a sessão de exatos 10 minutos pede o novo login (RN04, RN05)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-09-27T14:00:00Z'));
+    setupApi({ me: coupleMe({}, { authenticatedAt: '2026-09-27T13:50:00Z' }) });
     const { router } = renderRoute({ url: PIX_KEY_URL });
 
     await waitFor(() => {
