@@ -141,3 +141,16 @@
 .kore-pix-key__typed-name {
   @apply m-0 type-label-lg text-ink;
 }
+
+/* Rotas de link do e-mail (/chave-pix/confirmar e /cancelar-troca-pix; G1 RN07 e RN10). */
+.kore-pix-key__link-card {
+  @apply flex flex-col gap-5;
+}
+
+.kore-pix-key__link-title {
+  @apply m-0 type-display-md text-ink;
+}
+
+.kore-pix-key__link-preview {
+  @apply flex flex-col gap-1 rounded-lg border border-gray-300 bg-paper p-4 break-words;
+}

@@ -16,6 +16,9 @@ import { PlannerSignUpPage } from '../features/planner/pages/planner-sign-up-pag
 import { ReferralLinkPage } from '../features/planner/referral/referral-link-page';
 import { TemplatesPage } from '../features/planner/templates/templates-page';
 import { CollaboratorsPage } from '../features/collaborators/pages/collaborators-page';
+import { CoupleAccessSettingsPage } from '../features/access/pages/couple-access-settings-page';
+import { CancelPixKeyLinkPage } from '../features/gifts/pix-key/cancel-pix-key-link-page';
+import { CouplePixKeyConfirmPage } from '../features/gifts/pix-key/couple-pix-key-confirm-page';
 import { CouplePixKeyHistoryPage } from '../features/gifts/pix-key/couple-pix-key-history-page';
 import { CouplePixKeyPage } from '../features/gifts/pix-key/couple-pix-key-page';
 import { PresentesLayout } from '../features/gifts/presentes-layout';
@@ -149,6 +152,17 @@ function areaRoutes({ prefix }: { prefix: 'couple' | 'planner' }): RouteObject[]
     // Configurações › Casamento (Retenção RN05; A11; E14): o casal exclui; a colaboradora lê
     // que só o casal pode excluir.
     { id: 'settings-wedding', path: 'configuracoes/casamento', element: <WeddingSettingsPage /> },
+    // Configurações › Acesso (G1 RN10; decisão 396(3)): aba do casal para Sair de todos os aparelhos.
+    {
+      id: 'settings-access',
+      path: 'configuracoes/acesso',
+      element:
+        prefix === 'couple' ? (
+          <CoupleAccessSettingsPage />
+        ) : (
+          <Navigate to={paths.plannerSettingsAccess} replace />
+        ),
+    },
     {
       path: 'envios',
       element: <DeliveriesLayout />,
@@ -268,6 +282,17 @@ export const routes: RouteObject[] = [
         id: 'payout-data-confirm',
         path: paths.payoutDataConfirm,
         element: <NeutralPixKeyConfirmRedirect />,
+      },
+      // Rotas de e-mail da chave Pix do casal (G1 RN06–RN10; decisões 381(11), 382(3) e 383(1)).
+      {
+        id: 'pix-key-confirm',
+        path: paths.pixKeyConfirm,
+        element: <CouplePixKeyConfirmPage />,
+      },
+      {
+        id: 'pix-key-cancel',
+        path: paths.pixKeyCancel,
+        element: <CancelPixKeyLinkPage />,
       },
       {
         // A Área do cerimonialista (Cadastro e perfil RN07): a moldura, o Meu perfil e as

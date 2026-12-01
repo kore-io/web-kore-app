@@ -79,4 +79,13 @@ describe('destino depois do login (RN06; decisões 142 e 157(4))', () => {
       path: '/perfis',
     });
   });
+
+  it('o link de confirmar a chave Pix volta à confirmação mesmo com mais de um perfil (G1 RN07)', () => {
+    for (const next of ['home', 'choose_profile'] as const) {
+      expect(destinationAfterLogin({ next, returnPath: '/chave-pix/confirmar' })).toEqual({
+        kind: 'route',
+        path: '/chave-pix/confirmar',
+      });
+    }
+  });
 });

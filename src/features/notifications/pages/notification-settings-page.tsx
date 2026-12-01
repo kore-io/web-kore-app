@@ -39,6 +39,7 @@ function NotificationSettings({ weddingId }: { weddingId: string }) {
   const { t } = useTranslation('notifications');
   const { t: tAccess } = useTranslation('access');
   const { t: tBilling } = useTranslation('billing');
+  const { t: tPlanner } = useTranslation('planner');
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const emailId = useId();
@@ -111,6 +112,10 @@ function NotificationSettings({ weddingId }: { weddingId: string }) {
         {/* Configurações › Casamento (Retenção RN05; A11; E14). */}
         <Tab asChild>
           <Link to={area.settingsWedding}>{tBilling('weddingSettings.tab')}</Link>
+        </Tab>
+        {/* Configurações › Acesso (G1 RN10; decisão 396(3)). */}
+        <Tab asChild>
+          <Link to={area.settingsAccess}>{tPlanner('settings.access')}</Link>
         </Tab>
       </Tabs>
       {preferences.isError ? (

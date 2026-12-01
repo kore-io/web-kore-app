@@ -28,7 +28,16 @@ describe('palavras reservadas do endereço do site (Dados básicos RN07)', () =>
       ),
     ];
     expect(roots).toEqual(
-      expect.arrayContaining(['entrar', 'convite', 'perfis', 'cadastro', 'sessao-expirada', 'app']),
+      expect.arrayContaining([
+        'entrar',
+        'convite',
+        'perfis',
+        'cadastro',
+        'sessao-expirada',
+        'app',
+        'chave-pix',
+        'cancelar-troca-pix',
+      ]),
     );
     expect(roots.filter((root) => !reserved.includes(root))).toEqual([]);
   });

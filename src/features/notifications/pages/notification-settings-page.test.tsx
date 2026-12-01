@@ -104,6 +104,10 @@ describe('Configurações › Notificações (Central RN07; decisão 221)', () =
       'aria-current',
       'page',
     );
+    expect(screen.getByRole('link', { name: 'Acesso' })).toHaveAttribute(
+      'href',
+      '/app/configuracoes/acesso',
+    );
     expect(await screen.findByText('Respostas do convite')).toBeInTheDocument();
     expect(screen.getByText('Escolha como você quer receber cada aviso.')).toBeInTheDocument();
     const email = screen.getByRole('combobox', { name: /^E.?-.?mail$/u });

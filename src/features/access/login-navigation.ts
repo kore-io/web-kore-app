@@ -75,6 +75,11 @@ export function destinationAfterLogin({
   if (returnPath === paths.signUp && next !== 'invite' && next !== 'planner_signup') {
     return { kind: 'route', path: paths.signUp };
   }
+  // Confirmação de chave Pix pelo link do e-mail (G1 RN07; decisão 381(11)): independe do
+  // perfil ativo na entrada (quem também é cerimonialista volta direto para confirmar).
+  if (returnPath === paths.pixKeyConfirm && (next === 'home' || next === 'choose_profile')) {
+    return { kind: 'route', path: paths.pixKeyConfirm };
+  }
   switch (next) {
     case 'home':
       return { kind: 'route', path: returnPath ?? paths.coupleArea };
