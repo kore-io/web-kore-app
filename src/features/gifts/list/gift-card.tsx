@@ -100,7 +100,6 @@ export function GiftCard({
           <div className="kore-gift-card__footer">
             <Button
               variant="secondary"
-              size="sm"
               onClick={() => select('reopen')}
               {...lockedProps({ locked: lock.locked, id: GIFTS_LOCK_ID })}
             >

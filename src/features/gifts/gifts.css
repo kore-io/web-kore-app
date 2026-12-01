@@ -168,6 +168,14 @@
   @apply max-w-160;
 }
 
+.kore-gifts-notice {
+  @apply flex min-w-0 flex-col items-start gap-3;
+}
+
+.kore-gifts-notice__text {
+  @apply m-0 min-w-0;
+}
+
 .kore-gifts-list__toolbar {
   @apply flex flex-col items-start gap-2;
 }
@@ -181,7 +189,14 @@
 }
 
 .kore-gifts-grid {
-  @apply m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 xl:grid-cols-3;
+  @apply m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2;
+}
+
+/* O app só tem os pontos md e lg; a 3ª coluna entra a partir de 1280, com a Sidebar já aberta. */
+@media (min-width: 80rem) {
+  .kore-gifts-grid {
+    @apply grid-cols-3;
+  }
 }
 
 .kore-gift-card {
@@ -213,7 +228,7 @@
 }
 
 .kore-gift-card__title {
-  @apply m-0 min-w-0 flex-1 type-title wrap-anywhere text-ink;
+  @apply m-0 min-w-0 flex-1 type-heading wrap-anywhere text-ink;
 }
 
 .kore-gift-card__description {
@@ -286,7 +301,7 @@
 }
 
 .kore-gift-form__error {
-  @apply m-0 type-caption text-danger;
+  @apply m-0 type-caption text-danger-text;
 }
 
 .kore-gift-form__suggestion {

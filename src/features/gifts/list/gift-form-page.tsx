@@ -386,7 +386,6 @@ function GiftForm({
           {draft.suggestions.length < GIFT_SUGGESTIONS_MAX && (
             <Button
               variant="secondary"
-              size="sm"
               className="kore-gift-form__add"
               onClick={() =>
                 setDraft((current) => ({ ...current, suggestions: [...current.suggestions, ''] }))

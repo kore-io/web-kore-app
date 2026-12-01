@@ -1,9 +1,9 @@
-import { Alert, Button } from '@kore-io/design';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useAreaPaths } from '../../../app/area';
 import { usePixKeyControllerReadV1 } from '../../../shared/api/generated/gifts/gifts';
 import type { SiteSectionResponse } from '../../../shared/api/generated/model';
+import { GiftKeyNotice } from '../../gifts/list/gift-key-notice';
 import { giftKeyState } from '../../gifts/list/gift-key-state';
 import type { Audience } from '../../guests/hooks/use-active-wedding';
 import { SectionFrame } from './section-forms';
@@ -24,9 +24,7 @@ export function GiftsSection({
   audience: Audience;
 }) {
   const { t } = useTranslation('site');
-  const { t: tGifts } = useTranslation('gifts');
   const area = useAreaPaths();
-  const navigate = useNavigate();
   const state = useSiteSection({
     weddingId,
     section,
@@ -47,28 +45,7 @@ export function GiftsSection({
       empty={false}
       notice={
         <>
-          {keyState === 'missing' && (
-            <Alert tone="warning">
-              <p>{tGifts(`list.noKey.text.${audience}`)}</p>
-              {audience === 'couple' && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void navigate(area.giftsPixKey)}
-                >
-                  {tGifts('list.noKey.action')}
-                </Button>
-              )}
-            </Alert>
-          )}
-          {keyState === 'pending' && (
-            <Alert tone="info">
-              <p>{tGifts('list.pendingKey.text')}</p>
-              <Button variant="secondary" size="sm" onClick={() => void navigate(area.giftsPixKey)}>
-                {tGifts('list.pendingKey.action')}
-              </Button>
-            </Alert>
-          )}
+          <GiftKeyNotice keyState={keyState} audience={audience} />
           <p className="kore-site-section__help">
             {t('section.gifts.help')}{' '}
             <Link to={area.gifts} className="kore-site-section__link">

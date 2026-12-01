@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, EmptyState, Spinner, useToast } from '@kore-io/design';
+import { Button, Dialog, EmptyState, Spinner, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { Gift } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -24,6 +24,7 @@ import {
 } from '../../billing/lifecycle/blocked';
 import { useActiveWedding, type Audience } from '../../guests/hooks/use-active-wedding';
 import { GIFTS_LOCK_ID, GiftCard, type GiftAction } from './gift-card';
+import { GiftKeyNotice } from './gift-key-notice';
 import { giftKeyState } from './gift-key-state';
 
 const LIMIT_ID = 'kore-gifts-limit';
@@ -179,24 +180,7 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
 
   return (
     <div className="kore-gifts-list">
-      {keyState === 'missing' && (
-        <Alert tone="warning" className="kore-gifts-list__notice">
-          <p>{t(`list.noKey.text.${audience}`)}</p>
-          {audience === 'couple' && (
-            <Button variant="secondary" size="sm" onClick={() => void navigate(area.giftsPixKey)}>
-              {t('list.noKey.action')}
-            </Button>
-          )}
-        </Alert>
-      )}
-      {keyState === 'pending' && (
-        <Alert tone="info" className="kore-gifts-list__notice">
-          <p>{t('list.pendingKey.text')}</p>
-          <Button variant="secondary" size="sm" onClick={() => void navigate(area.giftsPixKey)}>
-            {t('list.pendingKey.action')}
-          </Button>
-        </Alert>
-      )}
+      <GiftKeyNotice keyState={keyState} audience={audience} className="kore-gifts-list__notice" />
 
       {items.length === 0 ? (
         <EmptyState
