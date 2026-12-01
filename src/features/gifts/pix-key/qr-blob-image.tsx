@@ -1,10 +1,10 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useRef } from 'react';
 
 /**
  * Renderiza um QR code em SVG vindo da API via `Blob` URL em `<img />` (decisão 396(5)):
  * - sem `dangerouslySetInnerHTML` (evita injeção de script no SVG);
  * - compatível com a CSP `img-src 'self' blob:` (não usa `data:`);
- * - revoga o `ObjectURL` quando o SVG muda ou o componente desmonta.
+ * - cria e revoga o `ObjectURL` no mesmo efeito direto no `<img>`, seguro sob React StrictMode.
  */
 export function QrBlobImage({
   svg,
@@ -15,19 +15,19 @@ export function QrBlobImage({
   alt: string;
   className?: string;
 }) {
-  const url = useMemo(() => {
-    if (!svg) return null;
-    const blob = new Blob([svg], { type: 'image/svg+xml' });
-    return URL.createObjectURL(blob);
-  }, [svg]);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    if (!url) return undefined;
+    const img = imgRef.current;
+    if (!img || !svg) return undefined;
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    img.src = url;
     return () => {
+      img.removeAttribute('src');
       URL.revokeObjectURL(url);
     };
-  }, [url]);
+  }, [svg]);
 
-  if (!url) return null;
-  return <img src={url} alt={alt} className={className} />;
+  if (!svg) return null;
+  return <img ref={imgRef} alt={alt} className={className} />;
 }

@@ -110,13 +110,14 @@ function CouplePixKeyHistoryView({ weddingId, isOwner }: { weddingId: string; is
         <EmptyState icon={<History />} title={t('pixKey.history.empty')} />
       ) : (
         <DataTable
+          className="kore-pix-key__history-table"
           label={t('pixKey.history.title')}
           columns={[
             { id: 'date', header: header.date, size: 'xs' },
             { id: 'requestedBy', header: header.requestedBy },
             { id: 'old', header: header.old },
             { id: 'new', header: header.newKey },
-            { id: 'status', header: header.status, size: 'lg' },
+            { id: 'status', header: header.status, size: { minRem: 13.5, maxPx: 260 } },
           ]}
         >
           {items.map((item) => (

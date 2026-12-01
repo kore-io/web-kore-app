@@ -25,7 +25,10 @@ export const QR_ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] a
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RANDOM_KEY_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** DDDs ativos no Brasil (ANATEL; mesmo conjunto do kernel de Pix da API, G1 RN02). */
+/**
+ * DDDs ativos no Brasil (ANATEL; cópia do kernel da API em
+ * `api-kore-api/src/shared/kernel/pix/pix-key.ts`, G1 RN02).
+ */
 const VALID_BR_DDDS = new Set([
   '11',
   '12',
@@ -348,13 +351,27 @@ export function mapCouplePixKeyError({
     };
   }
   if (error instanceof ApiError && error.status === 400) {
-    const body = error.body as { errors?: Array<{ field?: string }> } | undefined;
-    const firstField = body?.errors?.[0]?.field;
-    if (firstField === 'holderName') {
-      return { kind: 'field', field: 'holderName', message: t('pixKey.errors.holderNoLatin') };
+    const body = error.body as { errors?: Array<{ path?: string; code?: string }> } | undefined;
+    const first = body?.errors?.[0];
+    const firstPath = first?.path;
+    const firstCode = first?.code;
+    if (firstPath === 'holderName') {
+      const message =
+        firstCode === 'MAX_LENGTH'
+          ? t('pixKey.errors.holderTooLong')
+          : firstCode === 'IS_NOT_EMPTY'
+            ? t('pixKey.errors.holderEmpty')
+            : t('pixKey.errors.holderNoLatin');
+      return { kind: 'field', field: 'holderName', message };
     }
-    if (firstField === 'city') {
-      return { kind: 'field', field: 'city', message: t('pixKey.errors.cityNoLatin') };
+    if (firstPath === 'city') {
+      const message =
+        firstCode === 'MAX_LENGTH'
+          ? t('pixKey.errors.cityTooLong')
+          : firstCode === 'IS_NOT_EMPTY'
+            ? t('pixKey.errors.cityEmpty')
+            : t('pixKey.errors.cityNoLatin');
+      return { kind: 'field', field: 'city', message };
     }
     return {
       kind: 'field',
@@ -368,9 +385,11 @@ export function mapCouplePixKeyError({
 /** Mapeia erros da leitura de QR / copia e cola (`POST …/pix-key/read-qr`, G1 RN03; 381(9); 383). */
 export function mapQrReadError({
   error,
+  source = 'image',
   t,
 }: {
   error: unknown;
+  source?: 'image' | 'copyPaste';
   t: TFunction<'gifts'>;
 }): string | null {
   const code = apiErrorCode({ error });
@@ -378,7 +397,9 @@ export function mapQrReadError({
   if (code === 'PIX_QR_UNREADABLE') return t('pixKey.qrReader.unreadable');
   if (code === 'PIX_QR_INVALID') return t('pixKey.qrReader.invalid');
   if (error instanceof ApiError && error.status === 413) return t('pixKey.qrReader.tooLarge');
-  if (error instanceof ApiError && error.status === 400) return t('pixKey.qrReader.format');
+  if (error instanceof ApiError && error.status === 400) {
+    return source === 'copyPaste' ? t('pixKey.qrReader.invalid') : t('pixKey.qrReader.format');
+  }
   if ((error instanceof ApiError && error.status === 429) || code === 'RATE_LIMITED') {
     return t('pixKey.qrReader.rateLimited');
   }

@@ -91,6 +91,11 @@
   @apply flex flex-col gap-0.5;
 }
 
+/* Chave mascarada longa (e-mail de até 77 caracteres) quebra dentro do cartão e da célula (RN15). */
+.kore-pix-key__history-table .kore-data-table__cell-value {
+  @apply wrap-anywhere;
+}
+
 .kore-pix-key__back {
   @apply self-start;
 }

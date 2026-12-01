@@ -230,6 +230,57 @@ describe('validação e erros da Chave Pix do casal (G1 RN02, RN03, RN05; 383)',
     ).toBe(
       'Não foi possível ler o QR desta imagem. Enviem uma imagem mais nítida ou digitem a chave.',
     );
+
+    // Bloqueante 5(a): formato oficial da API usa errors[].path (shared/http/validation-errors.ts).
+    expect(
+      mapCouplePixKeyError({
+        error: new ApiError({
+          status: 400,
+          body: { errors: [{ path: 'holderName', code: 'CUSTOM', params: {} }] },
+        }),
+        t,
+      }),
+    ).toEqual({
+      kind: 'field',
+      field: 'holderName',
+      message: 'Escrevam o nome com letras, sem símbolos.',
+    });
+    expect(
+      mapCouplePixKeyError({
+        error: new ApiError({
+          status: 400,
+          body: { errors: [{ path: 'city', code: 'MAX_LENGTH', params: { max: 60 } }] },
+        }),
+        t,
+      }),
+    ).toEqual({
+      kind: 'field',
+      field: 'city',
+      message: 'A cidade passa de 60 caracteres.',
+    });
+
+    // Bloqueante 5(b): 400 no copia e cola (ex.: > 1000 chars) usa texto de código, não de imagem.
+    expect(
+      mapQrReadError({
+        error: new ApiError({ status: 400, body: { error: 'Bad Request' } }),
+        source: 'copyPaste',
+        t,
+      }),
+    ).toBe('Este código não é um Pix. Copiem o código inteiro no app do banco ou digitem a chave.');
+    expect(
+      mapQrReadError({
+        error: new ApiError({ status: 400, body: { error: 'Bad Request' } }),
+        source: 'image',
+        t,
+      }),
+    ).toBe('Usem uma imagem JPG, PNG ou WebP.');
+    expect(
+      mapQrReadError({
+        error: new ApiError({ status: 413, body: { error: 'PIX_QR_IMAGE_TOO_LARGE' } }),
+        source: 'image',
+        t,
+      }),
+    ).toBe('Esta imagem passa de 4 MB. Enviem uma menor ou colem o copia e cola.');
     expect(
       mapQrReadError({
         error: new ApiError({ status: 422, body: { error: 'PIX_QR_INVALID' } }),

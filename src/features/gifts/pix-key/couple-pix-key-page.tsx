@@ -1,7 +1,7 @@
 import { Alert, Badge, Button, EmptyState, Spinner, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useAreaPaths } from '../../../app/area';
@@ -11,6 +11,7 @@ import {
   usePixKeyControllerReadV1,
   usePixKeyControllerRequestV1,
 } from '../../../shared/api/generated/gifts/gifts';
+import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import type {
   PixQrPreviewResponse,
   WeddingPixKeyPending,
@@ -21,6 +22,7 @@ import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { dayAndTimeIn, dayMonthTimeIn } from '../../../shared/date-texts';
 import { useWeddingTimezone } from '../../../shared/use-wedding-timezone';
 import { useRequestReauth } from '../../access/hooks/use-request-reauth';
+import { isSessionRecent } from '../../access/reauth';
 import {
   lockedProps,
   useErrorMessage,
@@ -163,8 +165,10 @@ function OwnerPixKeyView({
   const requestReauth = useRequestReauth();
   const queryClient = useQueryClient();
   const lock = useWriteLock();
+  const me = useMeControllerMeV1();
   const previewMutation = usePixKeyControllerPreviewV1();
   const requestMutation = usePixKeyControllerRequestV1();
+  const firstReauthSent = useRef(false);
 
   // Formulário da 1ª chave (preservado ao clicar "O nome está errado" no Teste o QR).
   const [firstValues, setFirstValues] = useState<CouplePixKeyFormValues>(EMPTY_COUPLE_PIX_KEY);
@@ -207,6 +211,22 @@ function OwnerPixKeyView({
     operation: 'change',
     now,
   });
+
+  // G1 RN04: pede novo login ao abrir o formulário de cadastro, antes de digitar, para nada se perder.
+  const needsFirstKeyReauth =
+    !current &&
+    !pending &&
+    !testState &&
+    !lock.locked &&
+    !firstKeyAccessLocked &&
+    me.data !== undefined &&
+    !isSessionRecent({ authenticatedAt: me.data.authenticatedAt, now });
+
+  useEffect(() => {
+    if (!needsFirstKeyReauth || firstReauthSent.current) return;
+    firstReauthSent.current = true;
+    requestReauth({ message: t('pixKey.reauth.first') });
+  }, [needsFirstKeyReauth, requestReauth, t]);
 
   function handleFirstPreview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -344,6 +364,14 @@ function OwnerPixKeyView({
     );
   }
 
+  if (needsFirstKeyReauth) {
+    return (
+      <div className="kore-pix-key__loading">
+        <Spinner label={t('pixKey.loading')} />
+      </div>
+    );
+  }
+
   const hasHistory = (history?.length ?? 0) > 0;
 
   return (
@@ -470,6 +498,14 @@ function OwnerPixKeyView({
                   <Button
                     variant="secondary"
                     onClick={() => {
+                      // G1 RN04: pede novo login ao abrir o Dialog Trocar chave.
+                      if (
+                        me.data &&
+                        !isSessionRecent({ authenticatedAt: me.data.authenticatedAt })
+                      ) {
+                        requestReauth({ message: t('pixKey.reauth.change') });
+                        return;
+                      }
                       setChangeValues(EMPTY_COUPLE_PIX_KEY);
                       setChangeQrFilled(false);
                       setChangeOpen(true);

@@ -275,7 +275,11 @@ export function ChangeHolderDialog({
           } else if (outcome.kind === 'rateLimited') {
             setBannerError(outcome.message);
           } else if (outcome.kind === 'field') {
-            setErrors({ [outcome.field]: outcome.message });
+            if (outcome.field === 'holderName' || outcome.field === 'city') {
+              setErrors({ [outcome.field]: outcome.message });
+            } else {
+              setBannerError(outcome.message);
+            }
           } else {
             showToast({ tone: 'danger', message: errorMessage(failure) });
           }

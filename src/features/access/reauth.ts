@@ -12,6 +12,23 @@ import { safeReturnPath } from './login-navigation';
  */
 export const REAUTH_STORAGE_KEY = 'kore.reauthReturn';
 
+/** Janela de sessão recente (Retenção RN08; G1 RN05): 10 minutos. */
+export const RECENT_SESSION_MS = 10 * 60_000;
+
+/** Confere se o login atual tem menos de 10 minutos (Retenção RN08; G1 RN04). */
+export function isSessionRecent({
+  authenticatedAt,
+  now = new Date(),
+}: {
+  authenticatedAt: string | null | undefined;
+  now?: Date;
+}): boolean {
+  if (!authenticatedAt) return true;
+  const at = Date.parse(authenticatedAt);
+  if (Number.isNaN(at)) return true;
+  return now.getTime() - at < RECENT_SESSION_MS;
+}
+
 /** A tela de volta e o perfil que estava ativo (nulo: sem perfil, ex.: o staff). */
 export interface ReauthReturn {
   path: string;

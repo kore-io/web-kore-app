@@ -216,6 +216,24 @@ describe('Convidados › Lixeira (Lixeira de convidados, RN08 e RN09)', () => {
     await waitFor(() => expect(screen.queryByText('Grupo · Amigos do vôlei')).toBeNull());
   });
 
+  it('ignora itens do tipo gift até o W4 sem quebrar a lista (F7 W1)', async () => {
+    mockTrash({
+      start: [
+        ...items,
+        {
+          type: 'gift',
+          id: 'gift-1',
+          name: 'Jogo de panelas',
+          deletedAt: '2026-09-20T15:00:00Z',
+          purgeAt: '2026-10-20',
+        } as unknown as (typeof items)[number],
+      ],
+    });
+    renderRoute({ url: '/app/convidados/lixeira' });
+    expect(await screen.findByText('Grupo · Amigos do vôlei')).toBeInTheDocument();
+    expect(screen.queryByText(/Jogo de panelas/)).toBeNull();
+  });
+
   it('é acessível', async () => {
     mockTrash();
     const { container } = renderRoute({ url: '/app/convidados/lixeira' });

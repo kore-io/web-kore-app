@@ -54,7 +54,7 @@ export function QrReaderPanel({
       });
       onFilled(data);
     } catch (failure) {
-      setError(mapQrReadError({ error: failure, t }) ?? errorMessage(failure));
+      setError(mapQrReadError({ error: failure, source: 'image', t }) ?? errorMessage(failure));
     } finally {
       setReading(false);
     }
@@ -79,7 +79,7 @@ export function QrReaderPanel({
       setCopyPaste('');
       setMode('idle');
     } catch (failure) {
-      setError(mapQrReadError({ error: failure, t }) ?? errorMessage(failure));
+      setError(mapQrReadError({ error: failure, source: 'copyPaste', t }) ?? errorMessage(failure));
     } finally {
       setReading(false);
     }
@@ -134,6 +134,7 @@ export function QrReaderPanel({
                 aria-describedby={describedBy}
                 invalid={invalid}
                 value={copyPaste}
+                maxLength={1000}
                 disabled={disabled || reading}
                 autoComplete="off"
                 onChange={(event) => {

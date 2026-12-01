@@ -7,10 +7,14 @@ import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
 const PIX_KEY_URL = '/app/presentes/chave-pix';
 const HISTORY_URL = '/app/presentes/chave-pix/historico';
 const PLANNER_URL = '/cerimonialista/casamentos/w1/presentes/chave-pix';
+const PLANNER_HISTORY_URL = '/cerimonialista/casamentos/w1/presentes/chave-pix/historico';
 
 const em = (text: string) => text.replaceAll('-mail', '-\u2060mail');
 
-const coupleMe = (lifecycleOverrides: Record<string, unknown> = {}) => ({
+const coupleMe = (
+  lifecycleOverrides: Record<string, unknown> = {},
+  { authenticatedAt = new Date().toISOString() }: { authenticatedAt?: string } = {},
+) => ({
   user: {
     id: 'u-ana',
     name: 'Ana Moreira',
@@ -18,7 +22,7 @@ const coupleMe = (lifecycleOverrides: Record<string, unknown> = {}) => ({
     platformRole: 'none',
   },
   activeProfile: 'couple',
-  authenticatedAt: '2026-09-27T12:00:00Z',
+  authenticatedAt,
   memberships: [
     {
       weddingId: 'w1',
@@ -142,8 +146,12 @@ function setupApi({
   let state = pixKeyState;
   const requests: Array<{ method: string; path: string; body: unknown }> = [];
 
-  mockApi(({ method, path, body }) => {
+  const fetchMock = mockApi(({ method, path, body }) => {
     if (path === '/v1/me') return Response.json(me);
+    if (path === '/v1/auth/logout-all' && method === 'POST') {
+      requests.push({ method, path, body });
+      return new Response(null, { status: 204 });
+    }
     if (path.startsWith('/v1/me/notifications/unread-count')) {
       return Response.json({ unreadCount: 0 });
     }
@@ -241,6 +249,7 @@ function setupApi({
 
   return {
     requests,
+    fetchMock,
     setState: (next: Record<string, unknown>) => {
       state = next;
     },
@@ -408,12 +417,28 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     expect(screen.getByText('Novo: Ana B. e Marcos · Campinas')).toBeInTheDocument();
   });
 
-  it('trava de 48 h (RN05; 383(2)) e sessão antiga REAUTH_REQUIRED redirecionando ao Entrar', async () => {
-    const user = userEvent.setup();
+  it('trava de 48 h (RN05; 383(2)) esconde ações de escrita e mantém o link do Histórico', async () => {
     setupApi({
       pixKeyState: {
         ...emptyPixState(),
         current: activeKey,
+        history: [
+          {
+            id: 'pk-1',
+            kind: 'first',
+            status: 'active',
+            keyType: 'email',
+            keyMasked: 'ana***@exemplo.com',
+            holderName: 'Ana Moreira',
+            city: 'São Paulo',
+            activeFrom: '2026-09-01T14:00:00Z',
+            requestedAt: '2026-09-01T14:00:00Z',
+            requestedByName: 'Ana Moreira',
+            previousKeyMasked: null,
+            canceledAt: null,
+            cancelReason: null,
+          },
+        ],
         recentAccessChangeUntil: '2099-09-30T17:00:00Z',
         recentAccessChangeCause: 'owners',
       },
@@ -423,14 +448,54 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     expect(await screen.findByText('Não dá para trocar a chave Pix agora')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Trocar chave' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mudar nome ou cidade' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Histórico de trocas' })).toHaveAttribute(
+      'href',
+      HISTORY_URL,
+    );
+  });
 
-    // Sessão antiga no Teste o QR da primeira chave leva ao /entrar com o texto exato da Pena
+  it('sessão de 2 horas pede novo login ao abrir o cadastro da primeira chave (RN04, RN05)', async () => {
+    const staleAt = new Date(Date.now() - 2 * 60 * 60_000).toISOString();
+    setupApi({
+      me: coupleMe({}, { authenticatedAt: staleAt }),
+    });
+    const { router } = renderRoute({ url: PIX_KEY_URL });
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/entrar');
+    });
+    expect(
+      await screen.findByText('Por segurança, entrem de novo para cadastrar a chave.'),
+    ).toBeInTheDocument();
+  });
+
+  it('sessão de 2 horas pede novo login ao abrir Trocar chave sem perder dados digitados (RN04, RN05)', async () => {
+    const user = userEvent.setup();
+    const staleAt = new Date(Date.now() - 2 * 60 * 60_000).toISOString();
+    setupApi({
+      me: coupleMe({}, { authenticatedAt: staleAt }),
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+    });
+    const { router } = renderRoute({ url: PIX_KEY_URL });
+
+    await user.click(await screen.findByRole('button', { name: 'Trocar chave' }));
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/entrar');
+    });
+    expect(
+      await screen.findByText('Por segurança, entrem de novo para trocar a chave.'),
+    ).toBeInTheDocument();
+  });
+
+  it('fallback 403 REAUTH_REQUIRED na prévia redireciona ao Entrar (RN05)', async () => {
+    const user = userEvent.setup();
     setupApi({
       preview: () => apiError({ status: 403, body: { error: 'REAUTH_REQUIRED' } }),
     });
     const { router } = renderRoute({ url: PIX_KEY_URL });
-    const keyInput = await screen.findByLabelText('Chave');
-    await user.type(keyInput, '123e4567-e12b-12d1-a456-426655440000');
+
+    await user.type(await screen.findByLabelText('Chave'), '123e4567-e12b-12d1-a456-426655440000');
     await user.type(screen.getByLabelText('Nome do titular'), 'Ana Moreira');
     await user.type(screen.getByLabelText('Cidade'), 'São Paulo');
     await user.click(screen.getByRole('button', { name: 'Testar o QR' }));
@@ -439,7 +504,7 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
       expect(router.state.location.pathname).toBe('/entrar');
     });
     expect(
-      screen.getByText('Por segurança, entrem de novo para cadastrar a chave.'),
+      await screen.findByText('Por segurança, entrem de novo para cadastrar a chave.'),
     ).toBeInTheDocument();
   });
 
@@ -613,5 +678,335 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     expect(requests.some((r) => r.path === '/v1/weddings/w1/pix-key' && r.method === 'POST')).toBe(
       true,
     );
+  });
+
+  it('RN03 enviar imagem do QR envia multipart campo file, preenche os campos e trata 413 do servidor', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    let failTooLarge = false;
+    const { fetchMock } = setupApi({
+      readQr: () =>
+        failTooLarge
+          ? apiError({ status: 413, body: { error: 'PIX_QR_IMAGE_TOO_LARGE' } })
+          : Response.json({
+              keyType: 'email',
+              key: 'ana.qr@exemplo.com',
+              holderName: 'ANA BEATRIZ',
+              city: 'CAMPINAS',
+            }),
+    });
+    const { container } = renderRoute({ url: PIX_KEY_URL });
+
+    await screen.findByLabelText('Chave');
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const pngFile = new File([new Uint8Array([137, 80, 78, 71])], 'qr.png', { type: 'image/png' });
+    await user.upload(fileInput, pngFile);
+
+    expect(
+      await screen.findByText(
+        'Os campos foram preenchidos com os dados do QR. Confiram antes de continuar.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Chave')).toHaveValue('ana.qr@exemplo.com');
+    expect(screen.getByLabelText('Nome do titular')).toHaveValue('ANA BEATRIZ');
+    expect(screen.getByLabelText('Cidade')).toHaveValue('CAMPINAS');
+
+    // Confere que o upload enviou FormData com o campo `file` esperado pelo Multer.
+    const uploadCall = fetchMock.mock.calls.find(([input]) =>
+      String(input).endsWith('/pix-key/read-qr'),
+    );
+    const body = uploadCall?.[1]?.body;
+    expect(body).toBeInstanceOf(FormData);
+    expect((body as FormData).get('file')).toBeInstanceOf(File);
+
+    // 413 devolvido pelo servidor exibe o texto de tamanho.
+    failTooLarge = true;
+    await user.upload(fileInput, pngFile);
+    expect(
+      await screen.findByText(
+        'Esta imagem passa de 4 MB. Enviem uma menor ou colem o copia e cola.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('RN05/RN10 cancelar no app com REAUTH_REQUIRED redireciona ao Entrar com texto da troca', async () => {
+    const user = userEvent.setup();
+    setupApi({
+      pixKeyState: {
+        ...emptyPixState(),
+        current: activeKey,
+        pending: {
+          id: 'pk-c1',
+          kind: 'change',
+          status: 'pending_activation',
+          keyType: 'phone',
+          keyMasked: '(19) 9****-3310',
+          holderName: 'Ana Moreira',
+          city: 'Campinas',
+          activeFrom: '2099-09-29T17:00:00Z',
+          requestedAt: '2026-09-27T17:00:00Z',
+          confirmExpiresAt: null,
+          requestedBy: { firstName: 'Ana', emailMasked: 'ana***@exemplo.com', isMe: true },
+        },
+      },
+      cancelKey: () => apiError({ status: 403, body: { error: 'REAUTH_REQUIRED' } }),
+    });
+    const { router } = renderRoute({ url: PIX_KEY_URL });
+
+    await user.click(await screen.findByRole('button', { name: 'Cancelar troca' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar troca' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
+    expect(
+      await screen.findByText('Por segurança, entrem de novo para cancelar a troca.'),
+    ).toBeInTheDocument();
+  });
+
+  it('RN10 cancelar cadastro não mostra Toast; cancelar mudança mostra Toast; 404 e Sair de todos os aparelhos', async () => {
+    const user = userEvent.setup();
+    const { requests, setState } = setupApi({
+      pixKeyState: {
+        ...emptyPixState(),
+        pending: {
+          id: 'pk-f1',
+          kind: 'first',
+          status: 'pending_confirmation',
+          keyType: 'email',
+          keyMasked: 'ana***@exemplo.com',
+          holderName: 'Ana Moreira',
+          city: 'Campinas',
+          activeFrom: null,
+          requestedAt: '2026-09-27T14:00:00Z',
+          confirmExpiresAt: '2099-09-27T14:30:00Z',
+          requestedBy: { firstName: 'Ana', emailMasked: 'ana***@exemplo.com', isMe: true },
+        },
+      },
+    });
+    const { router } = renderRoute({ url: PIX_KEY_URL });
+
+    await user.click(await screen.findByRole('button', { name: 'Cancelar cadastro' }));
+    const firstDialog = await screen.findByRole('alertdialog');
+    await user.click(within(firstDialog).getByRole('button', { name: 'Cancelar cadastro' }));
+
+    // Destaque pós-cancelamento aparece, e NENHUM Toast é disparado (380(5)).
+    expect(
+      await screen.findByText('Se não foi você, saia de todos os aparelhos.'),
+    ).toBeInTheDocument();
+    const toastRegion = screen.getByRole('region', { name: /^Avisos/ });
+    expect(toastRegion.textContent?.trim()).toBe('');
+
+    // Sair de todos os aparelhos no destaque abre o Dialog e chama POST /v1/auth/logout-all.
+    await user.click(screen.getByRole('button', { name: 'Sair de todos os aparelhos' }));
+    const signOutDialog = await screen.findByRole('alertdialog', {
+      name: 'Sair de todos os aparelhos?',
+    });
+    await user.click(within(signOutDialog).getByRole('button', { name: 'Sair de todos' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
+    expect(requests.some((r) => r.path === '/v1/auth/logout-all')).toBe(true);
+
+    // Cancelar mudança de nome mostra "Mudança cancelada."
+    setState({
+      ...emptyPixState(),
+      current: activeKey,
+      pending: {
+        id: 'pk-h1',
+        kind: 'holder',
+        status: 'pending_confirmation',
+        keyType: 'email',
+        keyMasked: 'ana***@exemplo.com',
+        holderName: 'Ana B. Moreira',
+        city: 'Campinas',
+        activeFrom: null,
+        requestedAt: '2026-09-27T14:00:00Z',
+        confirmExpiresAt: '2099-09-27T14:30:00Z',
+        requestedBy: { firstName: 'Ana', emailMasked: 'ana***@exemplo.com', isMe: true },
+      },
+    });
+    renderRoute({ url: PIX_KEY_URL });
+    await user.click(await screen.findByRole('button', { name: 'Cancelar mudança' }));
+    const holderCancelDialog = await screen.findByRole('alertdialog');
+    await user.click(within(holderCancelDialog).getByRole('button', { name: 'Cancelar mudança' }));
+    expect(await screen.findByText('Mudança cancelada.')).toBeInTheDocument();
+  });
+
+  it('RN10 cancelar pedido já removido (404) exibe Toast de pedido fora de andamento', async () => {
+    const user = userEvent.setup();
+    setupApi({
+      pixKeyState: {
+        ...emptyPixState(),
+        current: activeKey,
+        pending: {
+          id: 'pk-gone',
+          kind: 'change',
+          status: 'pending_confirmation',
+          keyType: 'random',
+          keyMasked: 'a1b2…c3d4',
+          holderName: 'Ana Moreira',
+          city: 'Campinas',
+          activeFrom: null,
+          requestedAt: '2026-09-27T14:00:00Z',
+          confirmExpiresAt: '2099-09-27T14:30:00Z',
+          requestedBy: { firstName: 'Ana', emailMasked: 'ana***@exemplo.com', isMe: true },
+        },
+      },
+      cancelKey: () => apiError({ status: 404, body: { error: 'PIX_KEY_NOT_FOUND' } }),
+    });
+    renderRoute({ url: PIX_KEY_URL });
+
+    await user.click(await screen.findByRole('button', { name: 'Cancelar troca' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar troca' }));
+    expect(
+      await screen.findByText('Este pedido não está mais em andamento. Atualizem a tela.'),
+    ).toBeInTheDocument();
+  });
+
+  it('RN05/RN08 Dialog Mudar nome ou cidade exibe trava 409 RECENT_ACCESS_CHANGE e erro 400 por errors[].path', async () => {
+    const user = userEvent.setup();
+    let mode: 'lock' | 'validation' = 'lock';
+    setupApi({
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+      requestHolder: () =>
+        mode === 'lock'
+          ? apiError({
+              status: 409,
+              body: {
+                error: 'RECENT_ACCESS_CHANGE',
+                availableAt: '2099-09-30T17:00:00Z',
+                cause: 'owners',
+              },
+            })
+          : apiError({
+              status: 400,
+              body: { errors: [{ path: 'city', code: 'CUSTOM', params: {} }] },
+            }),
+    });
+    renderRoute({ url: PIX_KEY_URL });
+
+    await user.click(await screen.findByRole('button', { name: 'Mudar nome ou cidade' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Mudar o nome ou a cidade' });
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+    expect(
+      await within(dialog).findByText('Não dá para mudar o nome ou a cidade agora'),
+    ).toBeInTheDocument();
+
+    mode = 'validation';
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+    expect(
+      await within(dialog).findByText('Escrevam a cidade com letras, sem símbolos.'),
+    ).toBeInTheDocument();
+  });
+
+  it('RN04/RN07 Deu certo trata 409 PIX_KEY_CHANGE_PENDING e 429, e O nome está errado reabre Trocar chave preservando campos', async () => {
+    const user = userEvent.setup();
+    let requestOutcome: 'rate' | 'pending' = 'rate';
+    setupApi({
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+      requestKey: () =>
+        requestOutcome === 'rate'
+          ? apiError({ status: 429, body: { error: 'RATE_LIMITED' } })
+          : apiError({ status: 409, body: { error: 'PIX_KEY_CHANGE_PENDING' } }),
+    });
+    renderRoute({ url: PIX_KEY_URL });
+
+    await user.click(await screen.findByRole('button', { name: 'Trocar chave' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Trocar chave Pix' });
+    await user.type(within(dialog).getByLabelText('Chave'), '123e4567-e12b-12d1-a456-426655440000');
+    await user.type(within(dialog).getByLabelText('Nome do titular'), 'Marcos Silva');
+    await user.type(within(dialog).getByLabelText('Cidade'), 'Campinas');
+    await user.click(within(dialog).getByRole('button', { name: 'Testar o QR' }));
+
+    // 1) "O nome está errado" reabre o Dialog Trocar chave com tudo preservado.
+    await user.click(await screen.findByRole('button', { name: 'O nome está errado' }));
+    const reopened = await screen.findByRole('dialog', { name: 'Trocar chave Pix' });
+    expect(within(reopened).getByLabelText('Chave')).toHaveValue(
+      '123e4567-e12b-12d1-a456-426655440000',
+    );
+    expect(within(reopened).getByLabelText('Nome do titular')).toHaveValue('Marcos Silva');
+    expect(within(reopened).getByLabelText('Cidade')).toHaveValue('Campinas');
+
+    // 2) Volta ao Teste o QR: 429 mantém a tela e mostra o erro.
+    await user.click(within(reopened).getByRole('button', { name: 'Testar o QR' }));
+    await user.click(await screen.findByRole('button', { name: 'Deu certo' }));
+    expect(
+      await screen.findByText('Muitas tentativas seguidas. Esperem um pouco e tentem de novo.'),
+    ).toBeInTheDocument();
+
+    // 3) 409 PIX_KEY_CHANGE_PENDING fecha o teste e exibe o Toast.
+    requestOutcome = 'pending';
+    await user.click(screen.getByRole('button', { name: 'Deu certo' }));
+    expect(
+      await screen.findByText('Já há um pedido em andamento. Vejam a situação em Chave Pix.'),
+    ).toBeInTheDocument();
+  });
+
+  it('RN01/RN15 colaboradora no Histórico não vê tabela; Histórico vazio; Quem pediu sem nome mostra —; link escondido sem histórico; Sidebar aponta para Presentes', async () => {
+    // 1) Sem histórico: link "Histórico de trocas" escondido e Sidebar Presentes -> /app/presentes.
+    setupApi({
+      pixKeyState: { ...emptyPixState(), current: activeKey, history: [] },
+    });
+    const first = renderRoute({ url: PIX_KEY_URL });
+    expect(await screen.findByText('Ativa')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Histórico de trocas' })).not.toBeInTheDocument();
+    const giftsNavLinks = screen.getAllByRole('link', { name: 'Presentes' });
+    expect(giftsNavLinks.some((link) => link.getAttribute('href') === '/app/presentes')).toBe(true);
+    first.unmount();
+
+    // 2) Histórico aberto pela URL quando vazio mostra "Nenhuma troca registrada."
+    setupApi({
+      pixKeyState: { ...emptyPixState(), current: activeKey, history: [] },
+    });
+    const second = renderRoute({ url: HISTORY_URL });
+    expect(await screen.findByText('Nenhuma troca registrada.')).toBeInTheDocument();
+    second.unmount();
+
+    // 3) Quem pediu sem nome exibe "—"
+    setupApi({
+      pixKeyState: {
+        ...emptyPixState(),
+        current: activeKey,
+        history: [
+          {
+            id: 'pk-anon',
+            kind: 'first',
+            status: 'active',
+            keyType: 'email',
+            keyMasked: 'ana***@exemplo.com',
+            holderName: 'Ana Moreira',
+            city: 'Campinas',
+            activeFrom: '2026-09-01T14:00:00Z',
+            requestedAt: '2026-09-01T14:00:00Z',
+            requestedByName: null,
+            previousKeyMasked: null,
+            canceledAt: null,
+            cancelReason: null,
+          },
+        ],
+      },
+    });
+    const third = renderRoute({ url: HISTORY_URL });
+    const row = (await screen.findAllByRole('row'))[1];
+    expect(row).toBeDefined();
+    expect(within(row as HTMLElement).getAllByText('—').length).toBeGreaterThanOrEqual(2);
+    third.unmount();
+
+    // 4) Colaboradora acessando o endereço do Histórico não vê tabela.
+    setupApi({
+      me: plannerMe(),
+      pixKeyState: {
+        restricted: false,
+        current: activeKey,
+        pending: null,
+        changeInProgressUntil: null,
+        history: null,
+        recentAccessChangeUntil: null,
+        recentAccessChangeCause: null,
+      },
+    });
+    renderRoute({ url: PLANNER_HISTORY_URL });
+    expect(
+      await screen.findByText('Só o casal pode trocar a chave Pix. Peça ao casal.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 });
