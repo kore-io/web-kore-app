@@ -1,6 +1,6 @@
 import { Button, EmptyState, PageHeader, Spinner } from '@kore-io/design';
 import { ArrowLeft, Heart } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { paths } from '../../../app/paths';
@@ -17,13 +17,14 @@ import { GeneralTab } from './general-tab';
 import { GuestsTab } from './guests-tab';
 import { LogTab } from './log-tab';
 import { NumbersTab } from './numbers-tab';
+import { ViewAsDialog } from './view-as-dialog';
 import { readTab, WeddingTabs } from './wedding-tabs';
 import { fullDay, NO_DATA } from './wedding-texts';
 
 /**
  * O detalhe de um casamento no Backoffice (`/admin/casamentos/:id`; Backoffice - acesso RN06;
  * Voz, página 07; decisões 316(2) e 395): o cabeçalho com Bloquear ou Desbloquear e as abas
- * Geral, Números, Convidados e Log. O Ver como o casal chega no E28. Admin e suporte; cada leitura vai ao log.
+ * Geral, Números, Convidados e Log. Admin e suporte; cada leitura vai ao log.
  */
 export function AdminWeddingPage() {
   const { t } = useTranslation('admin');
@@ -99,7 +100,10 @@ function BackLink() {
   );
 }
 
-/** O casal, "slug · data" com o selo, e o Bloquear ou Desbloquear (RN02, RN05). */
+/**
+ * O casal, "slug · data" com o selo, o Ver como o casal e o Bloquear ou Desbloquear (RN02,
+ * RN05 e RN08).
+ */
 function Header({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
   const { t } = useTranslation('admin');
   const button = useRef<HTMLButtonElement>(null);
@@ -121,9 +125,12 @@ function Header({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
           </span>
         }
         actions={
-          <Button ref={button} variant="secondary" onClick={() => setAsking(wedding)}>
-            {t(blocked ? 'weddings.menu.unblock' : 'weddings.menu.block')}
-          </Button>
+          <div className="kore-admin-wedding__header-actions">
+            <ViewAs wedding={wedding} />
+            <Button ref={button} variant="secondary" onClick={() => setAsking(wedding)}>
+              {t(blocked ? 'weddings.menu.unblock' : 'weddings.menu.block')}
+            </Button>
+          </div>
         }
       />
       {asking && (
@@ -139,5 +146,43 @@ function Header({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
         />
       )}
     </>
+  );
+}
+
+/**
+ * O Ver como o casal (RN08; decisão 77): em todo status com dono, também bloqueado e em
+ * retenção; sem dono, desabilitado com o motivo.
+ */
+function ViewAs({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
+  const { t } = useTranslation('admin');
+  const button = useRef<HTMLButtonElement>(null);
+  const reasonId = useId();
+  const [open, setOpen] = useState(false);
+  const ownerless = !(wedding.people ?? []).some((person) => person.role === 'owner');
+  return (
+    <div className="kore-admin-wedding__view-as">
+      <Button
+        ref={button}
+        variant="secondary"
+        disabled={ownerless}
+        {...(ownerless && { 'aria-describedby': reasonId })}
+        onClick={() => setOpen(true)}
+      >
+        {t('wedding.viewAs.button')}
+      </Button>
+      {ownerless && (
+        <p id={reasonId} className="kore-admin-wedding__meta">
+          {t('wedding.viewAs.noOwner')}
+        </p>
+      )}
+      {open && (
+        <ViewAsDialog
+          weddingId={wedding.id}
+          couple={(wedding.coupleNames ?? NO_DATA).replace(' & ', ' e ')}
+          returnFocusRef={button}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </div>
   );
 }
