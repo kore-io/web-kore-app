@@ -1,5 +1,8 @@
 const PENDING_CONFIRM_STORAGE_KEY = 'kore.pixKeyConfirm';
 
+/** O link vale 30 minutos (G1 RN06): o guardado passa disso, não vale mais. */
+export const PENDING_CONFIRM_TTL_MS = 30 * 60_000;
+
 export interface PixKeyConfirmLinkParams {
   weddingId: string;
   token: string;
@@ -60,7 +63,10 @@ export function scrubCurrentUrlFragment(): void {
  */
 export function savePendingPixKeyConfirm(params: PixKeyConfirmLinkParams): void {
   try {
-    window.sessionStorage.setItem(PENDING_CONFIRM_STORAGE_KEY, JSON.stringify(params));
+    window.sessionStorage.setItem(
+      PENDING_CONFIRM_STORAGE_KEY,
+      JSON.stringify({ ...params, savedAt: Date.now() }),
+    );
   } catch {
     // Ignora falha de quota/modo privado.
   }
@@ -71,7 +77,15 @@ export function peekPendingPixKeyConfirm(): PixKeyConfirmLinkParams | null {
   try {
     const raw = window.sessionStorage.getItem(PENDING_CONFIRM_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { weddingId?: unknown; token?: unknown };
+    const parsed = JSON.parse(raw) as { weddingId?: unknown; token?: unknown; savedAt?: unknown };
+    // Sem a hora, ou com mais de 30 minutos: o link já venceu, e o token sai do aparelho.
+    if (
+      typeof parsed.savedAt !== 'number' ||
+      Date.now() - parsed.savedAt >= PENDING_CONFIRM_TTL_MS
+    ) {
+      clearPendingPixKeyConfirm();
+      return null;
+    }
     if (typeof parsed.weddingId === 'string' && typeof parsed.token === 'string') {
       const weddingId = parsed.weddingId.trim();
       const token = parsed.token.trim();

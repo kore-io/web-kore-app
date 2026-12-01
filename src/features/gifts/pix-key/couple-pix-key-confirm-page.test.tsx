@@ -3,7 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
 import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
-import { clearPendingPixKeyConfirm, savePendingPixKeyConfirm } from './pix-key-link-fragment';
+import {
+  clearPendingPixKeyConfirm,
+  peekPendingPixKeyConfirm,
+  savePendingPixKeyConfirm,
+} from './pix-key-link-fragment';
 
 const em = (text: string) => text.replaceAll('-mail', '-\u2060mail');
 
@@ -494,6 +498,8 @@ describe('CouplePixKeyConfirmPage (/chave-pix/confirmar)', () => {
     const { router } = renderRoute({ url: '/chave-pix/confirmar', strict: true });
 
     await user.click(await screen.findByRole('button', { name: 'Confirmar chave Pix' }));
+    // Autenticado, o token guardado já foi apagado do aparelho (não fica depois do login).
+    expect(peekPendingPixKeyConfirm()).toBeNull();
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/presentes/chave-pix'));
     const confirmCall = calls.find(
       (call) => call.method === 'POST' && call.path === '/v1/weddings/w1/pix-key/confirm',
