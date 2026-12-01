@@ -38,6 +38,9 @@
       "ignoreGhsas": [
         "GHSA-fc5q-39xc-vjpf"
       ]
+    },
+    "overrides": {
+      "cross-spawn": "^7.1.0"
     }
   },
   "lint-staged": {
