@@ -278,7 +278,8 @@ export function ChangeHolderDialog({
             if (outcome.field === 'holderName' || outcome.field === 'city') {
               setErrors({ [outcome.field]: outcome.message });
             } else {
-              setBannerError(outcome.message);
+              // Este Dialog não tem o campo da chave: o texto dela não explica nada aqui.
+              setBannerError(errorMessage(failure));
             }
           } else {
             showToast({ tone: 'danger', message: errorMessage(failure) });

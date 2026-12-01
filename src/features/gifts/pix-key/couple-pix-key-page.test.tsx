@@ -927,7 +927,7 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
 
   it('RN05/RN08 Dialog Mudar nome ou cidade exibe trava 409 RECENT_ACCESS_CHANGE e erro 400 por errors[].path', async () => {
     const user = userEvent.setup();
-    let mode: 'lock' | 'validation' = 'lock';
+    let mode: 'lock' | 'validation' | 'other' = 'lock';
     setupApi({
       pixKeyState: { ...emptyPixState(), current: activeKey },
       requestHolder: () =>
@@ -942,7 +942,11 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
             })
           : apiError({
               status: 400,
-              body: { errors: [{ path: 'city', code: 'CUSTOM', params: {} }] },
+              body: {
+                errors: [
+                  { path: mode === 'validation' ? 'city' : 'outro', code: 'CUSTOM', params: {} },
+                ],
+              },
             }),
     });
     renderRoute({ url: PIX_KEY_URL });
@@ -959,6 +963,16 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     expect(
       await within(dialog).findByText('Escrevam a cidade com letras, sem símbolos.'),
     ).toBeInTheDocument();
+
+    // Um 400 que não é do titular nem da cidade mostra o aviso genérico no alto do Dialog.
+    mode = 'other';
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+    expect(
+      await within(dialog).findByText(
+        'Não foi possível continuar. Confira sua conexão e tente de novo.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Essa chave não parece válida/)).not.toBeInTheDocument();
   });
 
   it('RN04/RN07 Deu certo trata 409 PIX_KEY_CHANGE_PENDING e 429, e O nome está errado reabre Trocar chave preservando campos', async () => {
