@@ -22,7 +22,7 @@ import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { dayAndTimeIn, dayMonthTimeIn } from '../../../shared/date-texts';
 import { useWeddingTimezone } from '../../../shared/use-wedding-timezone';
 import { useRequestReauth } from '../../access/hooks/use-request-reauth';
-import { isSessionRecent } from '../../access/reauth';
+import { isSessionRecent, OPEN_SESSION_MS } from '../../access/reauth';
 import {
   lockedProps,
   useErrorMessage,
@@ -212,7 +212,8 @@ function OwnerPixKeyView({
     now,
   });
 
-  // G1 RN04: o novo login é pedido ao abrir o formulário de cadastro, antes de digitar. A
+  // G1 RN04 e decisão 411: o novo login é pedido ao abrir o formulário de cadastro (com 5
+  // minutos de folga), antes de digitar. A
   // decisão vale para a abertura inteira (o Teste o QR volta ao mesmo formulário): se a sessão
   // passar dos 10 minutos com a pessoa digitando, quem segura é o `403 REAUTH_REQUIRED`.
   const noKey = !current && !pending;
@@ -224,7 +225,11 @@ function OwnerPixKeyView({
     setReauthOnOpen(
       !lock.locked &&
         !firstKeyAccessLocked &&
-        !isSessionRecent({ authenticatedAt: me.data.authenticatedAt, now }),
+        !isSessionRecent({
+          authenticatedAt: me.data.authenticatedAt,
+          now,
+          maxAgeMs: OPEN_SESSION_MS,
+        }),
     );
   }
 
@@ -238,7 +243,10 @@ function OwnerPixKeyView({
 
   // G1 RN04 e RN05: os Dialogs que mexem na chave também pedem o novo login ao abrir.
   function openWithRecentSession({ message, open }: { message: string; open: () => void }) {
-    if (me.data && !isSessionRecent({ authenticatedAt: me.data.authenticatedAt })) {
+    if (
+      me.data &&
+      !isSessionRecent({ authenticatedAt: me.data.authenticatedAt, maxAgeMs: OPEN_SESSION_MS })
+    ) {
       requestReauth({ message });
       return;
     }

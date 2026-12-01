@@ -470,12 +470,12 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     ).toBeInTheDocument();
   });
 
-  it('cadastro aberto com 9 minutos segue no formulário quando a sessão passa dos 10 (RN04)', async () => {
+  it('cadastro aberto com 4 minutos segue no formulário quando a sessão passa dos 10 (RN04; 411)', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-09-27T14:00:00Z'));
     const user = userEvent.setup();
     setupApi({
-      me: coupleMe({}, { authenticatedAt: '2026-09-27T13:51:00Z' }),
+      me: coupleMe({}, { authenticatedAt: '2026-09-27T13:56:00Z' }),
       preview: () => apiError({ status: 403, body: { error: 'REAUTH_REQUIRED' } }),
     });
     const { router } = renderRoute({ url: PIX_KEY_URL });
@@ -484,7 +484,7 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     await user.type(screen.getByLabelText('Nome do titular'), 'Ana Moreira');
 
     // A sessão completa 11 minutos no meio da digitação: nada se perde.
-    vi.setSystemTime(new Date('2026-09-27T14:02:00Z'));
+    vi.setSystemTime(new Date('2026-09-27T14:07:00Z'));
     await user.type(screen.getByLabelText('Cidade'), 'São Paulo');
 
     expect(router.state.location.pathname).toBe(PIX_KEY_URL);
@@ -499,10 +499,10 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     });
   });
 
-  it('cadastro aberto com a sessão de exatos 10 minutos pede o novo login (RN04, RN05)', async () => {
+  it('cadastro aberto com a sessão de exatos 5 minutos pede o novo login (RN04, RN05; 411)', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-09-27T14:00:00Z'));
-    setupApi({ me: coupleMe({}, { authenticatedAt: '2026-09-27T13:50:00Z' }) });
+    setupApi({ me: coupleMe({}, { authenticatedAt: '2026-09-27T13:55:00Z' }) });
     const { router } = renderRoute({ url: PIX_KEY_URL });
 
     await waitFor(() => {
@@ -510,6 +510,31 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     });
     expect(
       await screen.findByText('Por segurança, entrem de novo para cadastrar a chave.'),
+    ).toBeInTheDocument();
+  });
+
+  it('Trocar chave e Mudar nome ou cidade: com 4 minutos abre o Dialog, com 5 pede o novo login (411)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-09-27T14:00:00Z'));
+    const user = userEvent.setup();
+    setupApi({
+      me: coupleMe({}, { authenticatedAt: '2026-09-27T13:56:00Z' }),
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+    });
+    const { router } = renderRoute({ url: PIX_KEY_URL });
+
+    await user.click(await screen.findByRole('button', { name: 'Trocar chave' }));
+    expect(await screen.findByRole('dialog', { name: 'Trocar chave Pix' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(PIX_KEY_URL);
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    // Um minuto depois, o login tem 5 minutos: os dois botões pedem o novo login.
+    vi.setSystemTime(new Date('2026-09-27T14:01:00Z'));
+    await user.click(screen.getByRole('button', { name: 'Mudar nome ou cidade' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
+    expect(
+      await screen.findByText('Por segurança, entrem de novo para mudar o nome ou a cidade.'),
     ).toBeInTheDocument();
   });
 
