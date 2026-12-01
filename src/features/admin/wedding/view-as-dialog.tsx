@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 import { supportViewBase } from '../../../app/area';
 import {
   getAdminWeddingsControllerDetailV1QueryKey,
+  getAdminWeddingsControllerListV1QueryKey,
   useSupportSessionsControllerStartV1,
 } from '../../../shared/api/generated/admin/admin';
 import { getMeControllerMeV1QueryKey } from '../../../shared/api/generated/me/me';
@@ -47,13 +48,17 @@ export function ViewAsDialog({
         void navigate(supportViewBase({ weddingId }));
       },
       onError: (error: unknown) => {
-        // O casal deixou de ter dono nesse meio-tempo: a ficha relida desabilita o botão.
+        // O casal deixou de ter dono nesse meio-tempo: a ficha e a lista relidas desabilitam
+        // o botão e o item.
         const noOwner = apiErrorCode({ error }) === 'NO_OWNER';
         if (noOwner) showToast({ tone: 'danger', message: t('wedding.viewAs.noOwner') });
         else showError();
         if (noOwner || (error instanceof ApiError && error.status === 404)) {
           void queryClient.invalidateQueries({
             queryKey: getAdminWeddingsControllerDetailV1QueryKey(weddingId),
+          });
+          void queryClient.invalidateQueries({
+            queryKey: getAdminWeddingsControllerListV1QueryKey(),
           });
           onClose();
         }
