@@ -114,10 +114,10 @@ function CouplePixKeyHistoryView({ weddingId, isOwner }: { weddingId: string; is
           label={t('pixKey.history.title')}
           columns={[
             { id: 'date', header: header.date, size: 'xs' },
-            { id: 'requestedBy', header: header.requestedBy },
-            { id: 'old', header: header.old },
-            { id: 'new', header: header.newKey },
-            { id: 'status', header: header.status, size: { minRem: 13.5, maxPx: 260 } },
+            { id: 'requestedBy', header: header.requestedBy, size: 'md' },
+            { id: 'old', header: header.old, size: 'md' },
+            { id: 'new', header: header.newKey, size: 'md' },
+            { id: 'status', header: header.status, size: { minRem: 13.25, maxPx: 260 } },
           ]}
         >
           {items.map((item) => (
