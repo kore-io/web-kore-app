@@ -969,11 +969,13 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     expect(within(reopened).getByLabelText('Nome do titular')).toHaveValue('Marcos Silva');
     expect(within(reopened).getByLabelText('Cidade')).toHaveValue('Campinas');
 
-    // 2) Volta ao Teste o QR: 429 mantém a tela e mostra o erro.
+    // 2) Volta ao Teste o QR: 429 mantém a tela e mostra o erro (decisão 398(3)).
     await user.click(within(reopened).getByRole('button', { name: 'Testar o QR' }));
     await user.click(await screen.findByRole('button', { name: 'Deu certo' }));
     expect(
-      await screen.findByText('Muitas tentativas seguidas. Esperem um pouco e tentem de novo.'),
+      await screen.findByText(
+        'Vocês fizeram muitos pedidos seguidos. Esperem até uma hora e tentem de novo.',
+      ),
     ).toBeInTheDocument();
 
     // 3) 409 PIX_KEY_CHANGE_PENDING fecha o teste e exibe o Toast.

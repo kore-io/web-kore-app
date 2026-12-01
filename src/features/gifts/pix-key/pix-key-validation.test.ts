@@ -215,6 +215,16 @@ describe('validação e erros da Chave Pix do casal (G1 RN02, RN03, RN05; 383)',
     });
 
     expect(
+      mapCouplePixKeyError({
+        error: new ApiError({ status: 429, body: { error: 'RATE_LIMITED' } }),
+        t,
+      }),
+    ).toEqual({
+      kind: 'rateLimited',
+      message: 'Vocês fizeram muitos pedidos seguidos. Esperem até uma hora e tentem de novo.',
+    });
+
+    expect(
       mapQrReadError({
         error: new ApiError({ status: 422, body: { error: 'PIX_QR_DYNAMIC' } }),
         t,

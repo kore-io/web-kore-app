@@ -56,7 +56,7 @@
       "cityNoLatin": "Escrevam a cidade com letras, sem símbolos.",
       "changePending": "Já há um pedido em andamento. Vejam a situação em Chave Pix.",
       "cancelNotFound": "Este pedido não está mais em andamento. Atualizem a tela.",
-      "rateLimited": "Muitas tentativas seguidas. Esperem um pouco e tentem de novo.",
+      "rateLimited": "Vocês fizeram muitos pedidos seguidos. Esperem até uma hora e tentem de novo.",
       "previewRateLimited": "Vocês fizeram muitos testes seguidos. Esperem um pouco e tentem de novo."
     },
     "qrReader": {
