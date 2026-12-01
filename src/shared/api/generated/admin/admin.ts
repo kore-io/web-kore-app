@@ -22,6 +22,7 @@ import type {
 
 import type {
   AccessChangeRateLimitedErrorBody,
+  AccessEmailChangeTooSoonErrorBody,
   AccessEmailChangedResponse,
   AccessEmailLockedErrorBody,
   AccessEmailUnlockedResponse,
@@ -4129,6 +4130,7 @@ export const getAdminWeddingsControllerChangeAccessEmailV1MutationOptions = <
     | OriginNotAllowedErrorBody
     | StaffOnlyErrorBody
     | ActionNotAllowedErrorBody
+    | AccessEmailChangeTooSoonErrorBody
     | WeddingNotFoundErrorBody
     | EmailInUseErrorBody
     | AccessEmailLockedErrorBody
@@ -4181,6 +4183,7 @@ export type AdminWeddingsControllerChangeAccessEmailV1MutationError = ErrorType<
   | OriginNotAllowedErrorBody
   | StaffOnlyErrorBody
   | ActionNotAllowedErrorBody
+  | AccessEmailChangeTooSoonErrorBody
   | WeddingNotFoundErrorBody
   | EmailInUseErrorBody
   | AccessEmailLockedErrorBody
@@ -4204,6 +4207,7 @@ export const useAdminWeddingsControllerChangeAccessEmailV1 = <
     | OriginNotAllowedErrorBody
     | StaffOnlyErrorBody
     | ActionNotAllowedErrorBody
+    | AccessEmailChangeTooSoonErrorBody
     | WeddingNotFoundErrorBody
     | EmailInUseErrorBody
     | AccessEmailLockedErrorBody

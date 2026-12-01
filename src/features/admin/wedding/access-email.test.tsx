@@ -311,7 +311,7 @@ describe('Trocar o e-mail de acesso (RN09)', () => {
     ['support', 409, { error: 'ACCESS_EMAIL_LOCKED' }, lockedFull],
     ['admin', 409, { error: 'ACCESS_EMAIL_LOCKED' }, lockedShort],
     ['support', 429, { error: 'RATE_LIMITED', retryAt: '2026-11-15T03:00:00.000Z' }, limit],
-    ['support', 403, { error: 'ACTION_NOT_ALLOWED' }, adminOnly],
+    ['support', 403, { error: 'ACCESS_EMAIL_CHANGE_TOO_SOON' }, adminOnly],
   ] as const)('%s, %i %j: fica no Dialog, sem tentar de novo', async (role, status, body, text) => {
     api({ role, act: () => apiError({ status, body }) });
     const user = userEvent.setup();
@@ -339,6 +339,8 @@ describe('Trocar o e-mail de acesso (RN09)', () => {
 
   it.each([
     ['admin', 403, 'ACTION_NOT_ALLOWED'],
+    // Quem deixou de ser dono, ou é da equipe: não é a 2ª troca (402(2)).
+    ['support', 403, 'ACTION_NOT_ALLOWED'],
     ['support', 404, 'WEDDING_NOT_FOUND'],
   ] as const)('%s, %i %s: o aviso genérico, e a ficha relida', async (role, status, error) => {
     const { reads } = api({ role, act: () => apiError({ status, body: { error } }) });
@@ -400,11 +402,11 @@ describe('Liberar a trava (RN09; decisão 400)', () => {
         'A troca ganha mais 3 tentativas, com as mesmas conferências. Uma nova liberação só é possível depois de 24 h.',
       ),
     );
-    expect(reasonField()).toHaveAccessibleDescription('Fica no log da aplicação.');
-    expect(reasonField()).toHaveAttribute(
-      'placeholder',
-      'Identidade confirmada com o casal por telefone.',
+    // O exemplo vai na ajuda, que não some ao digitar (402).
+    expect(reasonField()).toHaveAccessibleDescription(
+      'Fica no log da aplicação. Por exemplo: identidade confirmada com o casal por telefone.',
     );
+    expect(reasonField()).not.toHaveAttribute('placeholder');
     await expectNoA11yViolations({ container: dialog() });
     await user.type(reasonField(), '123456789');
     expect(submit()).toBeDisabled();

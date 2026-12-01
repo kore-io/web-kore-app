@@ -74,7 +74,7 @@ export function AccessEmailDialog({
       onError: (error: unknown) => {
         const code = apiErrorCode({ error });
         if (code === 'EMAIL_IN_USE') return setEmailError('inUse');
-        const refused = refusalOf({ error, support: me.data?.user.platformRole !== 'admin' });
+        const refused = refusalOf({ error });
         if (refused) {
           setRefusal(refused);
           if (refused === 'locked' || refused === 'adminOnly') focus.abandon();
@@ -235,7 +235,7 @@ export function AccessEmailDialog({
 }
 
 /** A recusa com texto próprio; nula no que cai no aviso genérico. */
-function refusalOf({ error, support }: { error: unknown; support: boolean }): Refusal | null {
+function refusalOf({ error }: { error: unknown }): Refusal | null {
   const code = apiErrorCode({ error });
   if (code === 'CHECKS_FAILED') return 'checksFailed';
   if (code === 'ACCESS_EMAIL_LOCKED') return 'locked';
@@ -243,7 +243,7 @@ function refusalOf({ error, support }: { error: unknown; support: boolean }): Re
   if (code === 'RATE_LIMITED') {
     return (error as ApiError<{ retryAt?: string }>).body.retryAt ? 'limit' : null;
   }
-  // Os botões só oferecem os donos: para o suporte, a recusa é a 2ª troca em 7 dias.
-  if (code === 'ACTION_NOT_ALLOWED' && support) return 'adminOnly';
+  // A 2ª troca em 7 dias pedida pelo suporte (402(2)); o ACTION_NOT_ALLOWED é o genérico.
+  if (code === 'ACCESS_EMAIL_CHANGE_TOO_SOON') return 'adminOnly';
   return null;
 }

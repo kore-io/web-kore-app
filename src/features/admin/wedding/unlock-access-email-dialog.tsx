@@ -103,13 +103,12 @@ export function UnlockAccessEmailDialog({
       }
     >
       <form id={formId} className="kore-admin-access-email" noValidate onSubmit={submit}>
-        <FormField label={t('weddings.reason.label')} hint={t('weddings.reason.hint')}>
+        <FormField label={t('weddings.reason.label')} hint={t('wedding.accessEmail.unlock.hint')}>
           {({ id, describedBy }) => (
             <Textarea
               id={id}
               rows={3}
               required
-              placeholder={t('wedding.accessEmail.unlock.example')}
               value={reason}
               maxLength={REASON_MAX}
               onChange={(event) => setReason(event.target.value)}
