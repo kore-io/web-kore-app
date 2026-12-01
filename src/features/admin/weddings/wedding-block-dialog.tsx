@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  getAdminWeddingsControllerDetailV1QueryKey,
   getAdminWeddingsControllerListV1QueryKey,
   useAdminWeddingsControllerBlockV1,
   useAdminWeddingsControllerUnblockV1,
@@ -26,8 +27,8 @@ export function WeddingBlockDialog({
   returnFocusRef,
   onClose,
 }: {
-  /** A linha como estava ao abrir: o Dialog não muda de ação se a lista for relida. */
-  wedding: AdminWeddingRowResponse;
+  /** O casamento como estava ao abrir: o Dialog não muda de ação se ele for relido. */
+  wedding: Pick<AdminWeddingRowResponse, 'id' | 'coupleNames' | 'blocked' | 'status'>;
   returnFocusRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 }) {
@@ -41,6 +42,9 @@ export function WeddingBlockDialog({
 
   function finish() {
     void queryClient.invalidateQueries({ queryKey: getAdminWeddingsControllerListV1QueryKey() });
+    void queryClient.invalidateQueries({
+      queryKey: getAdminWeddingsControllerDetailV1QueryKey(wedding.id),
+    });
     onClose();
   }
   const mutation = {
@@ -50,7 +54,7 @@ export function WeddingBlockDialog({
     },
     onError: (error: unknown) => {
       showError();
-      // Alguém chegou antes (409) ou o casamento sumiu (404): a lista é relida (316(17)). Nas
+      // Alguém chegou antes (409) ou o casamento sumiu (404): a tela relê (316(17)). Nas
       // outras falhas, o Dialog fica, com o motivo, para tentar de novo.
       if (error instanceof ApiError && (error.status === 409 || error.status === 404)) finish();
     },

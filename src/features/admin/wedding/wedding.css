@@ -1,0 +1,93 @@
+/*
+ * O detalhe de um casamento no Backoffice (Backoffice - acesso RN06; sem o Penpot, 361): o
+ * Voltar acima do título; os blocos do Geral em 1 coluna até 1023 e em 2 do computador em
+ * diante.
+ */
+.kore-admin-wedding {
+  @apply flex flex-col gap-6;
+}
+
+.kore-admin-wedding__back {
+  @apply type-label inline-flex min-h-11 items-center gap-2 self-start text-primary-dark;
+}
+
+.kore-admin-wedding__back > svg {
+  @apply size-4;
+}
+
+.kore-admin-wedding__loading {
+  @apply flex justify-center py-6;
+}
+
+.kore-admin-wedding__summary {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+/* No celular, as abas viram um Select. */
+.kore-admin-wedding__tabs {
+  @apply hidden md:flex;
+}
+
+.kore-admin-wedding__tab-select {
+  @apply md:hidden;
+}
+
+.kore-admin-wedding__numbers {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-wedding__cards {
+  @apply grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4;
+}
+
+.kore-admin-wedding__results {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-wedding__guest {
+  @apply inline-flex flex-wrap items-center gap-2 wrap-anywhere;
+}
+
+.kore-admin-wedding__general {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-wedding__blocks {
+  @apply grid grid-cols-1 items-start gap-4 lg:grid-cols-2;
+}
+
+.kore-admin-wedding__text {
+  @apply type-body-md m-0 text-ink wrap-anywhere;
+}
+
+.kore-admin-wedding__action {
+  @apply flex flex-col items-start gap-2;
+}
+
+/*
+ * O Reatribuir: os campos um abaixo do outro; a lista do Novo indicador abre dentro do Dialog,
+ * empurrando o resto, para não ficar cortada.
+ */
+.kore-admin-reassign__form {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-reassign .kore-combobox__popup {
+  @apply static;
+}
+
+.kore-admin-wedding__list {
+  @apply m-0 flex list-none flex-col gap-3 p-0;
+}
+
+.kore-admin-wedding__person {
+  @apply flex flex-col;
+}
+
+.kore-admin-wedding__name {
+  @apply type-label text-ink wrap-anywhere;
+}
+
+.kore-admin-wedding__meta {
+  @apply type-caption text-gray-700 wrap-anywhere;
+}

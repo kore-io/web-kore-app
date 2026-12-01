@@ -1,27 +1,13 @@
-import { ActionMenu, Badge, type BadgeTone } from '@kore-io/design';
+import { ActionMenu } from '@kore-io/design';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { paths } from '../../../app/paths';
-import type {
-  AdminWeddingRowResponse,
-  AdminWeddingRowResponseDisplayStatus,
-} from '../../../shared/api/generated/model';
+import type { AdminWeddingRowResponse } from '../../../shared/api/generated/model';
 import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
 import { numericDate } from '../../../shared/date-texts';
 import { formatRsvpPercent } from '../../../shared/rsvp-percent';
-
-/** As cores dos selos de casamento (Voz; Navegação do Backoffice): o Bloqueado em vermelho. */
-const TONES: Record<AdminWeddingRowResponseDisplayStatus, BadgeTone> = {
-  awaiting_couple: 'warning',
-  draft: 'neutral',
-  awaiting_payment: 'warning',
-  published: 'success',
-  grace: 'warning',
-  post_event: 'info',
-  expired: 'neutral',
-  blocked: 'danger',
-};
+import { AdminWeddingBadge } from './wedding-badge';
 
 const NO_DATA = '—';
 
@@ -101,9 +87,7 @@ export function WeddingsList({
               {date}
             </DataTableCell>
             <DataTableCell>
-              <Badge tone={TONES[wedding.displayStatus]}>
-                {t(`weddings.status.${wedding.displayStatus}`)}
-              </Badge>
+              <AdminWeddingBadge status={wedding.displayStatus} />
             </DataTableCell>
             <DataTableCell
               label={header.origin}
@@ -145,6 +129,7 @@ function RowMenu({
 }) {
   const { t } = useTranslation('admin');
   const navigate = useNavigate();
+  const { search } = useLocation();
   const wrapper = useRef<HTMLSpanElement>(null);
   return (
     <span ref={wrapper}>
@@ -155,7 +140,11 @@ function RowMenu({
             {
               id: 'details',
               label: t('weddings.menu.details'),
-              onSelect: () => void navigate(paths.adminWedding.replace(':id', wedding.id)),
+              // A busca vai junto, para o Voltar a Casamentos manter os filtros.
+              onSelect: () =>
+                void navigate(paths.adminWedding.replace(':id', wedding.id), {
+                  state: { list: search },
+                }),
             },
           ],
           [

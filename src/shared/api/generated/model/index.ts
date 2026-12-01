@@ -94,6 +94,7 @@ export * from './adminPendingPaymentResponseMethod';
 export * from './adminPersonResponse';
 export * from './adminPersonResponseRole';
 export * from './adminReasonBody';
+export * from './adminReassignmentResponse';
 export * from './adminReferrerBalancesResponse';
 export * from './adminReferrerBlockedByResponse';
 export * from './adminReferrerBlockResponse';

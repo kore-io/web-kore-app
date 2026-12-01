@@ -402,6 +402,20 @@ describe('o filtro Indicador (388(1) e 393)', () => {
     );
   });
 
+  it('enquanto a busca é a de antes, não há opção para o Enter escolher', async () => {
+    const user = userEvent.setup();
+    const { reads } = api();
+    const { router } = await open();
+    await user.type(field(), 'juli');
+    expect(await screen.findByRole('option', { name: /Juliana Prado/ })).toBeInTheDocument();
+    // Mais uma letra: antes de a nova busca sair, a opção antiga já não vale.
+    await user.type(field(), 'x');
+    expect(screen.queryByRole('option', { name: /Juliana Prado/ })).not.toBeInTheDocument();
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(router.state.location.search).toBe('');
+    expect(reads).toHaveLength(1);
+  });
+
   it('o total passa dos 25 mostrados', async () => {
     const user = userEvent.setup();
     api({ referrers: () => referrersPage([juliana], 1758) });

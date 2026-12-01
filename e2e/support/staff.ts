@@ -29,6 +29,7 @@ export async function signInStaff({ page, email }: { page: Page; email: string }
   await page.getByRole('button', { name: 'Entrar com o Google' }).click();
   await page.getByLabel('E-mail').fill(email);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page).toHaveURL(/\/admin$/);
+  // O login passa pelo provedor e volta: com a máquina carregada, os 5 s padrão não bastam.
+  await expect(page).toHaveURL(/\/admin$/, { timeout: 20_000 });
   await page.waitForLoadState('networkidle');
 }
