@@ -303,6 +303,49 @@ describe('CouplePixKeyConfirmPage (/chave-pix/confirmar)', () => {
     expect(screen.getByRole('button', { name: 'Ir para Chave Pix' })).toBeInTheDocument();
   });
 
+  it.each([
+    [
+      'o pedido é da outra pessoa',
+      { requestedBy: { isMe: false, firstName: 'Marcos', emailMasked: 'm***@x.com' } },
+    ],
+    [
+      'o pedido já está em carência',
+      { status: 'pending_activation', activeFrom: '2099-09-29T17:00:00Z' },
+    ],
+  ])(
+    'quando %s, o link mostra o título e o botão genéricos, sem a prévia do pedido (396(8))',
+    async (_label, override) => {
+      mockApi((req) => {
+        if (req.method === 'GET' && req.path === '/v1/me') return Response.json(coupleMe());
+        if (req.method === 'GET' && req.path === '/v1/weddings/w1/pix-key') {
+          return Response.json({
+            restricted: false,
+            current: null,
+            pending: {
+              ...pendingFirst,
+              kind: 'change',
+              keyMasked: 'xx***@alheio.com',
+              ...override,
+            },
+            changeInProgressUntil: null,
+            history: [],
+            recentAccessChangeUntil: null,
+            recentAccessChangeCause: null,
+          });
+        }
+        return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+      });
+      renderRoute({ url: '/chave-pix/confirmar#w=w1&t=tok-alheio' });
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Confirmar a chave Pix' }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Confirmar chave Pix' })).toBeInTheDocument();
+      expect(screen.queryByText('xx***@alheio.com')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Confirmar a troca' })).not.toBeInTheDocument();
+    },
+  );
+
   it('trata 404 PIX_KEY_NOT_FOUND no POST', async () => {
     const user = userEvent.setup();
     mockApi((req) => {
