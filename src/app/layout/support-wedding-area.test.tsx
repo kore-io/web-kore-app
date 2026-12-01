@@ -334,7 +334,55 @@ describe('o Painel do grupo e a Cobrança em leitura (RN08)', () => {
     const preview = await screen.findByRole('button', { name: 'Ver como este grupo' });
     expect(preview).toBeDisabled();
     expect(preview).toHaveAccessibleDescription(READ_ONLY);
-    expect(screen.getByRole('button', { name: 'Copiar link' })).toBeEnabled();
+    // O link deixaria o staff responder pelo grupo: nem o botão nem o endereço (decisão 412).
+    const copy = screen.getByRole('button', { name: 'Copiar link' });
+    expect(copy).toBeDisabled();
+    expect(copy).toHaveAccessibleDescription(READ_ONLY);
+    expect(screen.getByRole('button', { name: 'Regenerar link' })).toBeDisabled();
+    expect(screen.queryByText(/ana-e-marcos\/grupo/)).not.toBeInTheDocument();
+  });
+
+  it('o ⋮ do grupo na lista: o Copiar link desabilitado, com o motivo', async () => {
+    const listed = {
+      id: 'p1',
+      name: 'Família Moreira',
+      contact: null,
+      firstGuestName: 'Célia Moreira',
+      people: 1,
+      counts: { confirmed: 0, declined: 0, pending: 1, pendingPlusOnes: 0 },
+      deliveryStatus: 'not_sent',
+      respondedAt: null,
+      respondedBy: null,
+      lastResponse: null,
+      tags: [],
+    };
+    const user = userEvent.setup();
+    api({
+      wedding: (path) => {
+        if (path.endsWith('/tags')) return json({ limit: 10, data: [] });
+        if (path.endsWith('/parties')) {
+          return json({
+            summary: {
+              guests: 1,
+              namedGuests: 1,
+              parties: 1,
+              confirmed: 0,
+              declined: 0,
+              pending: 1,
+            },
+            total: 1,
+            data: [listed],
+            nextCursor: null,
+          });
+        }
+        return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+      },
+    });
+    await open(`${BASE}/convidados`);
+    await user.click(await screen.findByRole('button', { name: 'Ações de Família Moreira' }));
+    const item = screen.getByRole('menuitem', { name: 'Copiar link' });
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+    expect(item).toHaveAccessibleDescription(READ_ONLY);
   });
 
   it('no rascunho, o Publicar o site da Cobrança fica desabilitado', async () => {

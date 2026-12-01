@@ -47,11 +47,11 @@ async function ownedWedding({ eventDate = '2031-05-15' }: { eventDate?: string }
      values (gen_random_uuid(), $1, $2, 'Carla Moreira', 'confirmed', now())`,
     [weddingId, partyId],
   );
-  return { weddingId, partner, userId: couple };
+  return { weddingId, partner, partyId, userId: couple };
 }
 
 test('o suporte abre pelo detalhe, lê as telas sem escrever e sai', async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   const wedding = await ownedWedding();
   const { email } = await createStaff({ db, role: 'support', name: 'Bruno Tavares' });
@@ -86,6 +86,12 @@ test('o suporte abre pelo detalhe, lê as telas sem escrever e sai', async ({ pa
   await page.goto(`${base}/convidados`);
   await expect(page.getByRole('link', { name: 'Família Moreira' })).toBeVisible();
   await expect(banner).toBeVisible();
+  // O link do grupo deixaria o staff responder o convite: nem copiar, nem ver (decisão 412).
+  await page.goto(`${base}/convidados/grupos/${wedding.partyId}`);
+  const copyLink = page.getByRole('button', { name: 'Copiar link' });
+  await expect(copyLink).toBeDisabled();
+  await expect(copyLink).toHaveAccessibleDescription(reason);
+  await expect(page.getByText(/\/grupo\//)).toHaveCount(0);
   await page.goto(`${base}/convidados/exportar`);
   const exportButton = page.getByRole('button', { name: /^Exportar/ });
   await expect(exportButton).toBeDisabled();

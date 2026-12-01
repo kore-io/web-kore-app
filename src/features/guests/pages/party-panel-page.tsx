@@ -518,13 +518,16 @@ function LinkCard({
   const lock = useWriteLock();
   return (
     <Card title={t('panel.link.title')}>
-      <p className="kore-party-panel__link">{url ?? '—'}</p>
+      {/* No Ver como o casal, o link deixaria o staff responder pelo grupo: não aparece
+          (decisão 412). */}
+      <p className="kore-party-panel__link">{lock.kind === 'support' ? '—' : (url ?? '—')}</p>
       <p className="kore-party-panel__note">{t('panel.link.caption', { name: party.name })}</p>
       <div className="kore-party-panel__actions">
         <Button
           variant="secondary"
           size="sm"
-          disabled={url === null}
+          disabled={url === null || lock.kind === 'support'}
+          {...(lock.kind === 'support' && { 'aria-describedby': `${trashHelpId}-locked` })}
           onClick={() => url && onCopy(url)}
         >
           {t('panel.link.copy')}
