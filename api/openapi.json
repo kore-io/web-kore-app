@@ -3236,6 +3236,17 @@
             }
           },
           {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Nome do grupo ou de um convidado, sem diferenciar maiúsculas nem acentos (RN13).",
+            "schema": {
+              "maxLength": 80,
+              "pattern": "^\\P{Cc}*$",
+              "type": "string"
+            }
+          },
+          {
             "name": "rsvp",
             "required": false,
             "in": "query",
@@ -3311,16 +3322,6 @@
               "maximum": 100,
               "default": 25,
               "type": "number"
-            }
-          },
-          {
-            "name": "q",
-            "required": false,
-            "in": "query",
-            "description": "Nome do grupo ou de um convidado, sem diferenciar maiúsculas nem acentos (RN13).",
-            "schema": {
-              "maxLength": 80,
-              "type": "string"
             }
           },
           {
@@ -7109,6 +7110,887 @@
         ]
       }
     },
+    "/v1/sites/{slug}/gifts": {
+      "get": {
+        "operationId": "PublicGiftsController_list_v1",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicGiftListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SiteNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SiteDraftErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SectionUnavailableErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteUnavailableErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "A lista do site, só com os presentes na lista; sem a chave e sem o titular (RN09).",
+        "tags": [
+          "sites"
+        ]
+      }
+    },
+    "/v1/sites/{slug}/gifts/{giftId}/pix-code": {
+      "get": {
+        "operationId": "PublicGiftsController_pixCode_v1",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "giftId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "amountCents",
+            "required": false,
+            "in": "query",
+            "description": "Só na cota, em centavos (RN06); no item, é ignorado.",
+            "schema": {
+              "minimum": 100,
+              "maximum": 2000000,
+              "maxLength": 20,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftPixCodeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SiteNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GiftNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PixKeyUnavailableErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "O copia e cola e o QR de um presente, com o valor (RN06 a RN09). Limite de 30\npor minuto por IP, contando também as recusas (RN08).",
+        "tags": [
+          "sites"
+        ]
+      }
+    },
+    "/v1/sites/{slug}/gifts/{giftId}/declarations": {
+      "post": {
+        "operationId": "PublicGiftsController_declare_v1",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "giftId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "UUID.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeclareGiftBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftDeclarationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyRequiredErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartySessionInvalidErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PreviewReadOnlyErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SiteNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GiftNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SiteExpiredConflictErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PixKeyUnavailableErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdempotencyKeyReusedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteUnavailableErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "\"Já fiz o Pix\" (Presentes informados RN01 a RN04): só o grupo identificado;\na repetição do mesmo envio devolve o aviso original.",
+        "tags": [
+          "sites"
+        ]
+      }
+    },
+    "/v1/sites/{slug}/gift-declarations/{declarationId}": {
+      "delete": {
+        "operationId": "PublicGiftDeclarationsController_withdraw_v1",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "declarationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartySessionInvalidErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PreviewReadOnlyErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SiteNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DeclarationNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SiteExpiredConflictErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PixKeyUnavailableErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteUnavailableErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Desfaz o aviso do próprio grupo, enquanto o presente está na lista (RN05).",
+        "tags": [
+          "sites"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/declared-gifts": {
+      "get": {
+        "operationId": "DeclaredGiftsController_list_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "giftId",
+            "required": false,
+            "in": "query",
+            "description": "Só os avisos deste presente.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "hidden",
+            "required": false,
+            "in": "query",
+            "description": "`true`: só os ocultos, para quem é do casal (RN07).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "O `nextCursor` da página anterior.",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeclaredGiftPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Os ativos ou os ocultos, com os campos conforme o papel (RN08).",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/declared-gifts/export": {
+      "get": {
+        "operationId": "DeclaredGiftsController_export_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "O arquivo.",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NothingToExportErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "O .xlsx dos ativos, na hora, sem cache (RN09).",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/declared-gifts/{declarationId}/hide": {
+      "post": {
+        "operationId": "DeclaredGiftsController_hide_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "declarationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DeclarationNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Ocultar: sai da lista e da exportação, sem apagar (RN07).",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/declared-gifts/{declarationId}/unhide": {
+      "post": {
+        "operationId": "DeclaredGiftsController_unhide_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "declarationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DeclarationNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Reexibir um oculto (RN07).",
+        "tags": [
+          "gifts"
+        ]
+      }
+    },
     "/v1/weddings/{weddingId}/site-images": {
       "post": {
         "operationId": "SiteImagesController_confirm_v1",
@@ -8187,6 +9069,7 @@
             "description": "Busca pelo nome, sem acento e sem diferenciar maiúsculas (decisão 186(2)).",
             "schema": {
               "maxLength": 80,
+              "pattern": "^\\P{Cc}*$",
               "type": "string"
             }
           }
@@ -8452,16 +9335,6 @@
               }
             }
           },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
           "410": {
             "content": {
               "application/json": {
@@ -8617,6 +9490,694 @@
         "summary": "O token da prévia e a `url` do site com ele; vale 5 minutos e uma vez só.",
         "tags": [
           "site"
+        ]
+      }
+    },
+    "/v1/me/notifications": {
+      "get": {
+        "operationId": "NotificationsController_list_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "planner"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Filtro por tipo (casal: Respostas e Cobrança; cerimonialista: os 3 dela).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rsvp",
+                "wedding_published",
+                "membership_removed",
+                "commission",
+                "referrer_reassigned",
+                "gift",
+                "billing"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "O `nextCursor` da página anterior.",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileNotOwnedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "A página Notificações do casamento ativo (Central RN06), ou a da\ncerimonialista com `scope=planner` (Notificações da cerimonialista RN05).",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/v1/me/notifications/unread-count": {
+      "get": {
+        "operationId": "NotificationsController_unread_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "planner"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadCountResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileNotOwnedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "O contador do sino, a cada 60 s com a aba visível (Central RN06; R7-5).",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/v1/me/notifications/read-all": {
+      "post": {
+        "operationId": "NotificationsController_readAll_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "planner"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProfileNotOwnedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Marcar todas como lidas (Central RN06).",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/v1/me/notifications/{id}/read": {
+      "post": {
+        "operationId": "NotificationsController_read_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Abrir marca como lida (Central RN05).",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/v1/me/notification-preferences": {
+      "get": {
+        "operationId": "NotificationsController_getPreferences_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferencesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileNotOwnedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Configurações › Notificações (Central RN07). Sem `weddingId`, a preferência\ngeral da cerimonialista (Notificações da cerimonialista RN06).",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "put": {
+        "operationId": "NotificationsController_savePreference_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePreferenceBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProfileNotOwnedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Grava o e-mail de um tipo, na hora (Central RN07).",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/v1/me/push-subscriptions": {
+      "post": {
+        "operationId": "PushSubscriptionsController_subscribe_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscriptionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PushEndpointNotAllowedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Liga o push neste aparelho: grava ou atualiza pelo endpoint, presa à sessão atual.",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "delete": {
+        "operationId": "PushSubscriptionsController_unsubscribe_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushUnsubscribeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Desliga o push neste aparelho.",
+        "tags": [
+          "notifications"
         ]
       }
     },
@@ -10036,690 +11597,6 @@
         "summary": "Os cartões, o Checklist e a Atividade recente, numa chamada; sem cache (RN08).",
         "tags": [
           "rsvp"
-        ]
-      }
-    },
-    "/v1/me/notifications": {
-      "get": {
-        "operationId": "NotificationsController_list_v1",
-        "parameters": [
-          {
-            "name": "weddingId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "scope",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "planner"
-              ]
-            }
-          },
-          {
-            "name": "type",
-            "required": false,
-            "in": "query",
-            "description": "Filtro por tipo (casal: Respostas e Cobrança; cerimonialista: os 3 dela).",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "rsvp",
-                "wedding_published",
-                "membership_removed",
-                "commission",
-                "referrer_reassigned",
-                "billing"
-              ]
-            }
-          },
-          {
-            "name": "cursor",
-            "required": false,
-            "in": "query",
-            "description": "O `nextCursor` da página anterior.",
-            "schema": {
-              "maxLength": 200,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationsResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProfileNotOwnedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RateLimitedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "summary": "A página Notificações do casamento ativo (Central RN06), ou a da\ncerimonialista com `scope=planner` (Notificações da cerimonialista RN05).",
-        "tags": [
-          "notifications"
-        ]
-      }
-    },
-    "/v1/me/notifications/unread-count": {
-      "get": {
-        "operationId": "NotificationsController_unread_v1",
-        "parameters": [
-          {
-            "name": "weddingId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "scope",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "planner"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnreadCountResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProfileNotOwnedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RateLimitedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "summary": "O contador do sino, a cada 60 s com a aba visível (Central RN06; R7-5).",
-        "tags": [
-          "notifications"
-        ]
-      }
-    },
-    "/v1/me/notifications/read-all": {
-      "post": {
-        "operationId": "NotificationsController_readAll_v1",
-        "parameters": [
-          {
-            "name": "weddingId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "scope",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "planner"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ProfileNotOwnedErrorBody"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": ""
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RateLimitedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "summary": "Marcar todas como lidas (Central RN06).",
-        "tags": [
-          "notifications"
-        ]
-      }
-    },
-    "/v1/me/notifications/{id}/read": {
-      "post": {
-        "operationId": "NotificationsController_read_v1",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationNotFoundErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RateLimitedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "summary": "Abrir marca como lida (Central RN05).",
-        "tags": [
-          "notifications"
-        ]
-      }
-    },
-    "/v1/me/notification-preferences": {
-      "get": {
-        "operationId": "NotificationsController_getPreferences_v1",
-        "parameters": [
-          {
-            "name": "weddingId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PreferencesResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProfileNotOwnedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RateLimitedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "summary": "Configurações › Notificações (Central RN07). Sem `weddingId`, a preferência\ngeral da cerimonialista (Notificações da cerimonialista RN06).",
-        "tags": [
-          "notifications"
-        ]
-      },
-      "put": {
-        "operationId": "NotificationsController_savePreference_v1",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SavePreferenceBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PreferenceResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ProfileNotOwnedErrorBody"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": ""
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RateLimitedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "summary": "Grava o e-mail de um tipo, na hora (Central RN07).",
-        "tags": [
-          "notifications"
-        ]
-      }
-    },
-    "/v1/me/push-subscriptions": {
-      "post": {
-        "operationId": "PushSubscriptionsController_subscribe_v1",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PushSubscriptionBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ValidationErrorBody"
-                    },
-                    {
-                      "$ref": "#/components/schemas/PushEndpointNotAllowedErrorBody"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": ""
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RateLimitedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "summary": "Liga o push neste aparelho: grava ou atualiza pelo endpoint, presa à sessão atual.",
-        "tags": [
-          "notifications"
-        ]
-      },
-      "delete": {
-        "operationId": "PushSubscriptionsController_unsubscribe_v1",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PushUnsubscribeBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RateLimitedErrorBody"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "summary": "Desliga o push neste aparelho.",
-        "tags": [
-          "notifications"
         ]
       }
     },
@@ -15874,6 +16751,7 @@
             "in": "query",
             "schema": {
               "maxLength": 100,
+              "pattern": "^\\P{Cc}*$",
               "example": "wedding.blocked",
               "type": "string"
             }
@@ -23387,6 +24265,594 @@
           "direction"
         ]
       },
+      "SiteNotFoundErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              404
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "SITE_NOT_FOUND"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "SiteDraftErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              404
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "SITE_DRAFT"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "SectionUnavailableErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              404
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "SECTION_UNAVAILABLE"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "SiteExpiredErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              410
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "SITE_EXPIRED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "SiteUnavailableErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              423
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "SITE_UNAVAILABLE"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "PublicGiftImageResponse": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "thumbUrl": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "url",
+          "thumbUrl",
+          "width",
+          "height"
+        ]
+      },
+      "MyGiftDeclarationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountCents": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "amountCents",
+          "createdAt"
+        ]
+      },
+      "PublicGiftResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "enum": [
+              "item",
+              "fund"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicGiftImageResponse"
+              }
+            ]
+          },
+          "amountCents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "suggestedAmountsCents": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "myDeclaration": {
+            "nullable": true,
+            "description": "Só para o grupo, ou a prévia como grupo de uma pessoa dona; nos outros, nulo.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MyGiftDeclarationResponse"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "description",
+          "image",
+          "amountCents",
+          "suggestedAmountsCents",
+          "myDeclaration",
+          "title"
+        ]
+      },
+      "GiftSignerResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "PublicGiftListResponse": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "description": "`no_key`: o aviso, sem cartões; `available`: a lista.",
+            "enum": [
+              "no_key",
+              "available"
+            ],
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicGiftResponse"
+            }
+          },
+          "signers": {
+            "nullable": true,
+            "description": "Quem pode assinar o aviso; nulo para o visitante.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GiftSignerResponse"
+            }
+          }
+        },
+        "required": [
+          "state",
+          "items",
+          "signers"
+        ]
+      },
+      "PixKeyUnavailableErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              409
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "PIX_KEY_UNAVAILABLE"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "GiftPixCodeResponse": {
+        "type": "object",
+        "properties": {
+          "amountCents": {
+            "type": "number"
+          },
+          "holderName": {
+            "type": "string",
+            "description": "O titular, para o aviso \"Confira o nome no seu banco antes de pagar\"."
+          },
+          "copyPaste": {
+            "type": "string"
+          },
+          "qrSvg": {
+            "type": "string",
+            "description": "O QR em SVG, sobre fundo claro."
+          }
+        },
+        "required": [
+          "amountCents",
+          "holderName",
+          "copyPaste",
+          "qrSvg"
+        ]
+      },
+      "PartySessionInvalidErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              401
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "PARTY_SESSION_INVALID"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "PreviewReadOnlyErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              403
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "PREVIEW_READ_ONLY"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "SiteExpiredConflictErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              409
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "SITE_EXPIRED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "DeclareGiftBody": {
+        "type": "object",
+        "properties": {
+          "signedByGuestId": {
+            "type": "string",
+            "description": "Um convidado com nome do grupo (RN03).",
+            "format": "uuid"
+          },
+          "amountCents": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 2000000
+          },
+          "message": {
+            "type": "string",
+            "description": "Texto puro, contado sem os espaços das pontas; vazio, sem mensagem.",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "signedByGuestId",
+          "amountCents"
+        ]
+      },
+      "GiftDeclarationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "giftId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nulo quando o presente já foi apagado.",
+            "format": "uuid"
+          },
+          "signedByGuestId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "amountCents": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "giftTitle": {
+            "type": "string",
+            "description": "O título no momento do aviso."
+          }
+        },
+        "required": [
+          "id",
+          "giftId",
+          "signedByGuestId",
+          "amountCents",
+          "message",
+          "createdAt",
+          "giftTitle"
+        ]
+      },
+      "DeclarationNotFoundErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              404
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "DECLARATION_NOT_FOUND"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "DeclaredGiftResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "giftId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "partyName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nulo: \"Grupo removido\" (RN13)."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "signerName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nulo: \"Pessoa removida\" (RN13)."
+          },
+          "amountCents": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "giftTitle": {
+            "type": "string",
+            "description": "O título no momento do aviso."
+          }
+        },
+        "required": [
+          "id",
+          "giftId",
+          "partyName",
+          "createdAt",
+          "giftTitle"
+        ]
+      },
+      "DeclaredGiftOptionResponse": {
+        "type": "object",
+        "properties": {
+          "giftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "giftId",
+          "title"
+        ]
+      },
+      "DeclaredGiftPageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Do mais novo para o mais antigo, 50 por vez, sem total em R$ (RN06).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeclaredGiftResponse"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "giftOptions": {
+            "description": "As opções do filtro Presente: os dos avisos desta visão (ativos ou ocultos).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeclaredGiftOptionResponse"
+            }
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor",
+          "giftOptions"
+        ]
+      },
       "SiteImageProcessingErrorBody": {
         "type": "object",
         "properties": {
@@ -24497,106 +25963,6 @@
           "total"
         ]
       },
-      "SiteNotFoundErrorBody": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "enum": [
-              404
-            ]
-          },
-          "error": {
-            "type": "string",
-            "enum": [
-              "SITE_NOT_FOUND"
-            ]
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "statusCode",
-          "error",
-          "message"
-        ]
-      },
-      "SiteDraftErrorBody": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "enum": [
-              404
-            ]
-          },
-          "error": {
-            "type": "string",
-            "enum": [
-              "SITE_DRAFT"
-            ]
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "statusCode",
-          "error",
-          "message"
-        ]
-      },
-      "SiteExpiredErrorBody": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "enum": [
-              410
-            ]
-          },
-          "error": {
-            "type": "string",
-            "enum": [
-              "SITE_EXPIRED"
-            ]
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "statusCode",
-          "error",
-          "message"
-        ]
-      },
-      "SiteUnavailableErrorBody": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "enum": [
-              423
-            ]
-          },
-          "error": {
-            "type": "string",
-            "enum": [
-              "SITE_UNAVAILABLE"
-            ]
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "statusCode",
-          "error",
-          "message"
-        ]
-      },
       "PublicAppearanceResponse": {
         "type": "object",
         "properties": {
@@ -24749,7 +26115,8 @@
               "ceremony",
               "lodging",
               "dress_code",
-              "faq"
+              "faq",
+              "gifts"
             ]
           },
           "title": {
@@ -25028,19 +26395,373 @@
           "url"
         ]
       },
-      "PartySessionInvalidErrorBody": {
+      "NotificationEntryResponse": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "partyId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "O nome do grupo."
+          },
+          "confirmed": {
+            "type": "number"
+          },
+          "declined": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "at",
+          "partyId",
+          "name",
+          "confirmed",
+          "declined"
+        ]
+      },
+      "CoupleEntryResponse": {
+        "type": "object",
+        "properties": {
+          "partnerNames": {
+            "description": "Os primeiros nomes do casal; o app junta.",
+            "example": [
+              "Ana",
+              "Marcos"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "partnerNames"
+        ]
+      },
+      "CommissionEntryResponse": {
+        "type": "object",
+        "properties": {
+          "commissionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountCents": {
+            "type": "number",
+            "example": 6742
+          },
+          "partnerNames": {
+            "example": [
+              "Ana",
+              "Marcos"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "at": {
+            "type": "string",
+            "description": "Quando a comissão ficou disponível.",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "commissionId",
+          "amountCents",
+          "partnerNames",
+          "at"
+        ]
+      },
+      "ReferrerReassignedEntryResponse": {
+        "type": "object",
+        "properties": {
+          "partnerNames": {
+            "example": [
+              "Ana",
+              "Marcos"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "direction": {
+            "enum": [
+              "lost",
+              "gained"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "partnerNames",
+          "direction"
+        ]
+      },
+      "BillingEntryResponse": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "O pagamento confirmado (Publicar e pagar RN13) ou o reembolso concluído (Pagamentos e arrependimento RN07).",
+            "enum": [
+              "payment_confirmed",
+              "refund_completed",
+              "end_date_soon",
+              "grace",
+              "expired",
+              "purge_soon",
+              "courtesy"
+            ],
+            "type": "string"
+          },
+          "paymentId": {
+            "type": "string",
+            "description": "Só nos avisos de pagamento.",
+            "format": "uuid"
+          },
+          "daysLeft": {
+            "type": "number",
+            "description": "Os avisos de saída do ar (Data de saída do ar RN03): os dias até a endDate.",
+            "example": 7
+          },
+          "day": {
+            "description": "Carência: o 1º ou o 5º dia, e o último dia no ar.",
+            "enum": [
+              1,
+              5
+            ],
+            "type": "number"
+          },
+          "graceUntil": {
+            "type": "string",
+            "example": "2027-02-21"
+          },
+          "expiredAt": {
+            "type": "string",
+            "description": "Expirado: desde quando e até quando dá para renovar.",
+            "example": "2027-02-22"
+          },
+          "renewUntil": {
+            "type": "string",
+            "nullable": true,
+            "description": "Expirado: até quando dá para renovar (12 meses depois do casamento); nulo\nsem data possível dentro do limite, o expirado sem renovação (Data de saída\ndo ar RN03; decisão 338(2)).",
+            "example": "2027-11-14"
+          },
+          "paidThrough": {
+            "type": "string",
+            "nullable": true,
+            "description": "Expirado, versão B (Data de saída do ar RN03; decisão 293(7)): o\npaidThrough quando é depois do expiredAt (\"Vocês já pagaram até 14 de\nfev.: voltem o site ao ar, sem custo\"); nulo ou ausente na versão A.",
+            "example": "2027-02-14"
+          },
+          "purgeAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "O dia em que os dados são apagados, AAAA-MM-DD (Retenção e expurgo RN02):\nno purge_soon e no expired (\"Os dados ficam guardados até…\", decisão\n336(3)). No expired, nulo quando o casamento não tem e ausente nas\nnotificações gravadas antes do campo.",
+            "example": "2027-08-22"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "A data de saída do ar, AAAA-MM-DD: a paga no payment_confirmed e a nova na\ncourtesy (a Cortesia do Admin; Backoffice - cobrança RN06)."
+          },
+          "amountCents": {
+            "type": "number",
+            "example": 33710
+          },
+          "method": {
+            "enum": [
+              "pix",
+              "card"
+            ],
+            "type": "string"
+          },
+          "installments": {
+            "type": "number"
+          },
+          "cardLast4": {
+            "type": "string",
+            "nullable": true,
+            "example": "4821"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "kind",
+          "at"
+        ]
+      },
+      "GiftEntryResponse": {
+        "type": "object",
+        "properties": {
+          "declaredGiftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nulo: \"Um grupo removido informou…\" (RN13)."
+          },
+          "amountCents": {
+            "type": "integer"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "giftTitle": {
+            "type": "string",
+            "description": "O título no momento do aviso."
+          }
+        },
+        "required": [
+          "declaredGiftId",
+          "partyId",
+          "name",
+          "amountCents",
+          "at",
+          "giftTitle"
+        ]
+      },
+      "NotificationResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "rsvp",
+              "wedding_published",
+              "membership_removed",
+              "commission",
+              "referrer_reassigned",
+              "gift",
+              "billing"
+            ],
+            "type": "string"
+          },
+          "partnerNames": {
+            "description": "Os primeiros nomes do casal; o app junta.",
+            "example": [
+              "Ana",
+              "Marcos"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "payload": {
+            "type": "array",
+            "description": "O formato de cada item depende do `type` (decisões 275 e 316(13)):\n- rsvp: `NotificationEntryResponse`, por grupo, sem restrição, música nem\n  nome de convidado (Central RN04);\n- wedding_published e membership_removed: `CoupleEntryResponse` (C8-3);\n- commission: `CommissionEntryResponse` (Comissões do indicador RN09);\n- referrer_reassigned: `ReferrerReassignedEntryResponse` (Backoffice - acesso RN07);\n- billing: `BillingEntryResponse`, um item por aviso, com o valor só no\n  detalhe (Publicar e pagar RN13);\n- gift: `GiftEntryResponse`, um item por aviso, do mais antigo para o mais\n  novo; `count` é o número de avisos (Presentes informados RN10).",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/NotificationEntryResponse"
+                },
+                {
+                  "$ref": "#/components/schemas/CoupleEntryResponse"
+                },
+                {
+                  "$ref": "#/components/schemas/CommissionEntryResponse"
+                },
+                {
+                  "$ref": "#/components/schemas/ReferrerReassignedEntryResponse"
+                },
+                {
+                  "$ref": "#/components/schemas/BillingEntryResponse"
+                },
+                {
+                  "$ref": "#/components/schemas/GiftEntryResponse"
+                }
+              ]
+            }
+          },
+          "readAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "weddingId": {
+            "type": "string",
+            "description": "A central da cerimonialista junta vários casamentos (revisão C8-5)."
+          },
+          "count": {
+            "type": "number",
+            "description": "Grupos distintos (1: \"Família Moreira respondeu o convite\"; mais: \"{n} grupos responderam\")."
+          }
+        },
+        "required": [
+          "type",
+          "partnerNames",
+          "payload",
+          "readAt",
+          "updatedAt",
+          "id",
+          "weddingId",
+          "count"
+        ]
+      },
+      "NotificationsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Mais novas primeiro (pelo `updatedAt`), 20 por vez.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationResponse"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "UnreadCountResponse": {
+        "type": "object",
+        "properties": {
+          "unreadCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "unreadCount"
+        ]
+      },
+      "NotificationNotFoundErrorBody": {
         "type": "object",
         "properties": {
           "statusCode": {
             "type": "number",
             "enum": [
-              401
+              404
             ]
           },
           "error": {
             "type": "string",
             "enum": [
-              "PARTY_SESSION_INVALID"
+              "NOTIFICATION_NOT_FOUND"
             ]
           },
           "message": {
@@ -25051,6 +26772,191 @@
           "statusCode",
           "error",
           "message"
+        ]
+      },
+      "PreferenceResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "rsvp",
+              "wedding_published",
+              "membership_removed",
+              "commission",
+              "referrer_reassigned",
+              "gift",
+              "billing"
+            ],
+            "type": "string"
+          },
+          "email": {
+            "description": "`always`: Cobrança e pagamentos, sempre por e-mail e sem seletor (decisão 236).",
+            "enum": [
+              "off",
+              "immediate",
+              "daily",
+              "always"
+            ],
+            "type": "string"
+          },
+          "inApp": {
+            "type": "boolean",
+            "description": "Sempre ligada no casal."
+          },
+          "emailEditable": {
+            "type": "boolean",
+            "description": "O app mostra o seletor de e-mail só quando é editável (decisão 236)."
+          },
+          "push": {
+            "type": "boolean",
+            "description": "Vai a false só quando sai a última assinatura da pessoa (RN07; 217(8))."
+          }
+        },
+        "required": [
+          "type",
+          "email",
+          "inApp",
+          "emailEditable",
+          "push"
+        ]
+      },
+      "PushStateResponse": {
+        "type": "object",
+        "properties": {
+          "vapidPublicKey": {
+            "type": "string",
+            "nullable": true,
+            "description": "A chave pública VAPID; nula com o push desligado no ambiente."
+          },
+          "subscribed": {
+            "type": "boolean",
+            "description": "Este aparelho tem assinatura de push."
+          }
+        },
+        "required": [
+          "vapidPublicKey",
+          "subscribed"
+        ]
+      },
+      "PreferencesResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreferenceResponse"
+            }
+          },
+          "push": {
+            "$ref": "#/components/schemas/PushStateResponse"
+          }
+        },
+        "required": [
+          "items",
+          "push"
+        ]
+      },
+      "SavePreferenceBody": {
+        "type": "object",
+        "properties": {
+          "weddingId": {
+            "type": "string",
+            "description": "Sem `weddingId`, a preferência geral da cerimonialista (RN06).",
+            "format": "uuid"
+          },
+          "type": {
+            "description": "No casamento, `rsvp` ou `gift`; sem casamento, os tipos da cerimonialista.",
+            "enum": [
+              "rsvp",
+              "wedding_published",
+              "membership_removed",
+              "commission",
+              "gift"
+            ],
+            "type": "string"
+          },
+          "email": {
+            "enum": [
+              "off",
+              "immediate",
+              "daily"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "email"
+        ]
+      },
+      "PushEndpointNotAllowedErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              400
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "PUSH_ENDPOINT_NOT_ALLOWED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "PushKeysBody": {
+        "type": "object",
+        "properties": {
+          "p256dh": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "auth": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "p256dh",
+          "auth"
+        ]
+      },
+      "PushSubscriptionBody": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "keys": {
+            "$ref": "#/components/schemas/PushKeysBody"
+          }
+        },
+        "required": [
+          "endpoint",
+          "keys"
+        ]
+      },
+      "PushUnsubscribeBody": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "endpoint"
         ]
       },
       "RsvpPartyResponse": {
@@ -25191,31 +27097,6 @@
           "plusOneSlots"
         ]
       },
-      "PreviewReadOnlyErrorBody": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "enum": [
-              403
-            ]
-          },
-          "error": {
-            "type": "string",
-            "enum": [
-              "PREVIEW_READ_ONLY"
-            ]
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "statusCode",
-          "error",
-          "message"
-        ]
-      },
       "RsvpChangedErrorBody": {
         "type": "object",
         "properties": {
@@ -25293,31 +27174,6 @@
               "RSVP_LIMIT"
             ],
             "type": "string"
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "statusCode",
-          "error",
-          "message"
-        ]
-      },
-      "SiteExpiredConflictErrorBody": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "enum": [
-              409
-            ]
-          },
-          "error": {
-            "type": "string",
-            "enum": [
-              "SITE_EXPIRED"
-            ]
           },
           "message": {
             "type": "string"
@@ -26401,526 +28257,6 @@
           "daysUntilEvent",
           "checklist",
           "recentActivity"
-        ]
-      },
-      "NotificationEntryResponse": {
-        "type": "object",
-        "properties": {
-          "at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "partyId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string",
-            "description": "O nome do grupo."
-          },
-          "confirmed": {
-            "type": "number"
-          },
-          "declined": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "at",
-          "partyId",
-          "name",
-          "confirmed",
-          "declined"
-        ]
-      },
-      "CoupleEntryResponse": {
-        "type": "object",
-        "properties": {
-          "partnerNames": {
-            "description": "Os primeiros nomes do casal; o app junta.",
-            "example": [
-              "Ana",
-              "Marcos"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "partnerNames"
-        ]
-      },
-      "CommissionEntryResponse": {
-        "type": "object",
-        "properties": {
-          "commissionId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "amountCents": {
-            "type": "number",
-            "example": 6742
-          },
-          "partnerNames": {
-            "example": [
-              "Ana",
-              "Marcos"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "at": {
-            "type": "string",
-            "description": "Quando a comissão ficou disponível.",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "commissionId",
-          "amountCents",
-          "partnerNames",
-          "at"
-        ]
-      },
-      "ReferrerReassignedEntryResponse": {
-        "type": "object",
-        "properties": {
-          "partnerNames": {
-            "example": [
-              "Ana",
-              "Marcos"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "direction": {
-            "enum": [
-              "lost",
-              "gained"
-            ],
-            "type": "string"
-          }
-        },
-        "required": [
-          "partnerNames",
-          "direction"
-        ]
-      },
-      "BillingEntryResponse": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "description": "O pagamento confirmado (Publicar e pagar RN13) ou o reembolso concluído (Pagamentos e arrependimento RN07).",
-            "enum": [
-              "payment_confirmed",
-              "refund_completed",
-              "end_date_soon",
-              "grace",
-              "expired",
-              "purge_soon",
-              "courtesy"
-            ],
-            "type": "string"
-          },
-          "paymentId": {
-            "type": "string",
-            "description": "Só nos avisos de pagamento.",
-            "format": "uuid"
-          },
-          "daysLeft": {
-            "type": "number",
-            "description": "Os avisos de saída do ar (Data de saída do ar RN03): os dias até a endDate.",
-            "example": 7
-          },
-          "day": {
-            "description": "Carência: o 1º ou o 5º dia, e o último dia no ar.",
-            "enum": [
-              1,
-              5
-            ],
-            "type": "number"
-          },
-          "graceUntil": {
-            "type": "string",
-            "example": "2027-02-21"
-          },
-          "expiredAt": {
-            "type": "string",
-            "description": "Expirado: desde quando e até quando dá para renovar.",
-            "example": "2027-02-22"
-          },
-          "renewUntil": {
-            "type": "string",
-            "nullable": true,
-            "description": "Expirado: até quando dá para renovar (12 meses depois do casamento); nulo\nsem data possível dentro do limite, o expirado sem renovação (Data de saída\ndo ar RN03; decisão 338(2)).",
-            "example": "2027-11-14"
-          },
-          "paidThrough": {
-            "type": "string",
-            "nullable": true,
-            "description": "Expirado, versão B (Data de saída do ar RN03; decisão 293(7)): o\npaidThrough quando é depois do expiredAt (\"Vocês já pagaram até 14 de\nfev.: voltem o site ao ar, sem custo\"); nulo ou ausente na versão A.",
-            "example": "2027-02-14"
-          },
-          "purgeAt": {
-            "type": "string",
-            "nullable": true,
-            "description": "O dia em que os dados são apagados, AAAA-MM-DD (Retenção e expurgo RN02):\nno purge_soon e no expired (\"Os dados ficam guardados até…\", decisão\n336(3)). No expired, nulo quando o casamento não tem e ausente nas\nnotificações gravadas antes do campo.",
-            "example": "2027-08-22"
-          },
-          "endDate": {
-            "type": "string",
-            "description": "A data de saída do ar, AAAA-MM-DD: a paga no payment_confirmed e a nova na\ncourtesy (a Cortesia do Admin; Backoffice - cobrança RN06)."
-          },
-          "amountCents": {
-            "type": "number",
-            "example": 33710
-          },
-          "method": {
-            "enum": [
-              "pix",
-              "card"
-            ],
-            "type": "string"
-          },
-          "installments": {
-            "type": "number"
-          },
-          "cardLast4": {
-            "type": "string",
-            "nullable": true,
-            "example": "4821"
-          },
-          "at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "kind",
-          "at"
-        ]
-      },
-      "NotificationResponse": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "enum": [
-              "rsvp",
-              "wedding_published",
-              "membership_removed",
-              "commission",
-              "referrer_reassigned",
-              "billing"
-            ],
-            "type": "string"
-          },
-          "partnerNames": {
-            "description": "Os primeiros nomes do casal; o app junta.",
-            "example": [
-              "Ana",
-              "Marcos"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "payload": {
-            "type": "array",
-            "description": "O formato de cada item depende do `type` (decisões 275 e 316(13)):\n- rsvp: `NotificationEntryResponse`, por grupo, sem restrição, música nem\n  nome de convidado (Central RN04);\n- wedding_published e membership_removed: `CoupleEntryResponse` (C8-3);\n- commission: `CommissionEntryResponse` (Comissões do indicador RN09);\n- referrer_reassigned: `ReferrerReassignedEntryResponse` (Backoffice - acesso RN07);\n- billing: `BillingEntryResponse`, um item por aviso, com o valor só no\n  detalhe (Publicar e pagar RN13).",
-            "items": {
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/NotificationEntryResponse"
-                },
-                {
-                  "$ref": "#/components/schemas/CoupleEntryResponse"
-                },
-                {
-                  "$ref": "#/components/schemas/CommissionEntryResponse"
-                },
-                {
-                  "$ref": "#/components/schemas/ReferrerReassignedEntryResponse"
-                },
-                {
-                  "$ref": "#/components/schemas/BillingEntryResponse"
-                }
-              ]
-            }
-          },
-          "readAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "id": {
-            "type": "string"
-          },
-          "weddingId": {
-            "type": "string",
-            "description": "A central da cerimonialista junta vários casamentos (revisão C8-5)."
-          },
-          "count": {
-            "type": "number",
-            "description": "Grupos distintos (1: \"Família Moreira respondeu o convite\"; mais: \"{n} grupos responderam\")."
-          }
-        },
-        "required": [
-          "type",
-          "partnerNames",
-          "payload",
-          "readAt",
-          "updatedAt",
-          "id",
-          "weddingId",
-          "count"
-        ]
-      },
-      "NotificationsResponse": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "description": "Mais novas primeiro (pelo `updatedAt`), 20 por vez.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NotificationResponse"
-            }
-          },
-          "nextCursor": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "items",
-          "nextCursor"
-        ]
-      },
-      "UnreadCountResponse": {
-        "type": "object",
-        "properties": {
-          "unreadCount": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "unreadCount"
-        ]
-      },
-      "NotificationNotFoundErrorBody": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "enum": [
-              404
-            ]
-          },
-          "error": {
-            "type": "string",
-            "enum": [
-              "NOTIFICATION_NOT_FOUND"
-            ]
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "statusCode",
-          "error",
-          "message"
-        ]
-      },
-      "PreferenceResponse": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "enum": [
-              "rsvp",
-              "wedding_published",
-              "membership_removed",
-              "commission",
-              "referrer_reassigned",
-              "billing"
-            ],
-            "type": "string"
-          },
-          "email": {
-            "description": "`always`: Cobrança e pagamentos, sempre por e-mail e sem seletor (decisão 236).",
-            "enum": [
-              "off",
-              "immediate",
-              "daily",
-              "always"
-            ],
-            "type": "string"
-          },
-          "inApp": {
-            "type": "boolean",
-            "description": "Sempre ligada no casal."
-          },
-          "emailEditable": {
-            "type": "boolean",
-            "description": "O app mostra o seletor de e-mail só quando é editável (decisão 236)."
-          },
-          "push": {
-            "type": "boolean",
-            "description": "Vai a false só quando sai a última assinatura da pessoa (RN07; 217(8))."
-          }
-        },
-        "required": [
-          "type",
-          "email",
-          "inApp",
-          "emailEditable",
-          "push"
-        ]
-      },
-      "PushStateResponse": {
-        "type": "object",
-        "properties": {
-          "vapidPublicKey": {
-            "type": "string",
-            "nullable": true,
-            "description": "A chave pública VAPID; nula com o push desligado no ambiente."
-          },
-          "subscribed": {
-            "type": "boolean",
-            "description": "Este aparelho tem assinatura de push."
-          }
-        },
-        "required": [
-          "vapidPublicKey",
-          "subscribed"
-        ]
-      },
-      "PreferencesResponse": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PreferenceResponse"
-            }
-          },
-          "push": {
-            "$ref": "#/components/schemas/PushStateResponse"
-          }
-        },
-        "required": [
-          "items",
-          "push"
-        ]
-      },
-      "SavePreferenceBody": {
-        "type": "object",
-        "properties": {
-          "weddingId": {
-            "type": "string",
-            "description": "Sem `weddingId`, a preferência geral da cerimonialista (RN06).",
-            "format": "uuid"
-          },
-          "type": {
-            "enum": [
-              "rsvp",
-              "wedding_published",
-              "membership_removed",
-              "commission"
-            ],
-            "type": "string"
-          },
-          "email": {
-            "enum": [
-              "off",
-              "immediate",
-              "daily"
-            ],
-            "type": "string"
-          }
-        },
-        "required": [
-          "type",
-          "email"
-        ]
-      },
-      "PushEndpointNotAllowedErrorBody": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "enum": [
-              400
-            ]
-          },
-          "error": {
-            "type": "string",
-            "enum": [
-              "PUSH_ENDPOINT_NOT_ALLOWED"
-            ]
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "statusCode",
-          "error",
-          "message"
-        ]
-      },
-      "PushKeysBody": {
-        "type": "object",
-        "properties": {
-          "p256dh": {
-            "type": "string",
-            "maxLength": 200
-          },
-          "auth": {
-            "type": "string",
-            "maxLength": 100
-          }
-        },
-        "required": [
-          "p256dh",
-          "auth"
-        ]
-      },
-      "PushSubscriptionBody": {
-        "type": "object",
-        "properties": {
-          "endpoint": {
-            "type": "string",
-            "maxLength": 1000
-          },
-          "keys": {
-            "$ref": "#/components/schemas/PushKeysBody"
-          }
-        },
-        "required": [
-          "endpoint",
-          "keys"
-        ]
-      },
-      "PushUnsubscribeBody": {
-        "type": "object",
-        "properties": {
-          "endpoint": {
-            "type": "string",
-            "maxLength": 1000
-          }
-        },
-        "required": [
-          "endpoint"
         ]
       },
       "MyReferrerBalancesResponse": {
@@ -31167,6 +32503,25 @@
           "amountCents"
         ]
       },
+      "AdminReassignmentResponse": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "previousName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nulo quando não havia indicador antes.",
+            "example": "Juliana Prado"
+          }
+        },
+        "required": [
+          "at",
+          "previousName"
+        ]
+      },
       "AdminBlockResponse": {
         "type": "object",
         "properties": {
@@ -31334,6 +32689,21 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/AdminPendingPaymentResponse"
+              }
+            ]
+          },
+          "publicationPaidAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Quando a publicação foi paga (o Reatribuir desabilitado): só para o Admin.",
+            "format": "date-time"
+          },
+          "reassignment": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminReassignmentResponse"
               }
             ]
           },

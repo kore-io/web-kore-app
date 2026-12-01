@@ -8,6 +8,7 @@ import type { AdminAccessEmailChangeResponse } from './adminAccessEmailChangeRes
 import type { AdminBlockResponse } from './adminBlockResponse';
 import type { AdminPendingPaymentResponse } from './adminPendingPaymentResponse';
 import type { AdminPersonResponse } from './adminPersonResponse';
+import type { AdminReassignmentResponse } from './adminReassignmentResponse';
 import type { AdminReferrerResponse } from './adminReferrerResponse';
 import type { AdminWeddingGeneralResponseDisplayStatus } from './adminWeddingGeneralResponseDisplayStatus';
 import type { AdminWeddingGeneralResponseOrigin } from './adminWeddingGeneralResponseOrigin';
@@ -57,6 +58,13 @@ export interface AdminWeddingGeneralResponse {
    * @nullable
    */
   pendingPayment?: AdminPendingPaymentResponse | null;
+  /**
+   * Quando a publicação foi paga (o Reatribuir desabilitado): só para o Admin.
+   * @nullable
+   */
+  publicationPaidAt?: string | null;
+  /** @nullable */
+  reassignment?: AdminReassignmentResponse | null;
   /** @nullable */
   block?: AdminBlockResponse | null;
   /**

@@ -14,5 +14,6 @@ export const NotificationResponseType = {
   membership_removed: 'membership_removed',
   commission: 'commission',
   referrer_reassigned: 'referrer_reassigned',
+  gift: 'gift',
   billing: 'billing',
 } as const;

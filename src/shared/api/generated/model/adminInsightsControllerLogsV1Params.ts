@@ -11,7 +11,10 @@ export type AdminInsightsControllerLogsV1Params = {
    * @maximum 10000
    */
   page?: number;
-  /** @maxLength 100 */
+  /**
+   * @maxLength 100
+   * @pattern ^\P{Cc}*$
+   */
   action?: string;
   userId?: string;
   weddingId?: string;

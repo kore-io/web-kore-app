@@ -5,6 +5,9 @@
  * OpenAPI spec version: 1
  */
 
+/**
+ * No casamento, `rsvp` ou `gift`; sem casamento, os tipos da cerimonialista.
+ */
 export type SavePreferenceBodyType =
   (typeof SavePreferenceBodyType)[keyof typeof SavePreferenceBodyType];
 
@@ -13,4 +16,5 @@ export const SavePreferenceBodyType = {
   wedding_published: 'wedding_published',
   membership_removed: 'membership_removed',
   commission: 'commission',
+  gift: 'gift',
 } as const;

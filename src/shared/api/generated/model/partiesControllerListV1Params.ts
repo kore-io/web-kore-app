@@ -11,6 +11,12 @@ import type { PartiesControllerListV1SaveTheDate } from './partiesControllerList
 import type { PartiesControllerListV1Sent } from './partiesControllerListV1Sent';
 
 export type PartiesControllerListV1Params = {
+  /**
+   * Nome do grupo ou de um convidado, sem diferenciar maiúsculas nem acentos (RN13).
+   * @maxLength 80
+   * @pattern ^\P{Cc}*$
+   */
+  q?: string;
   rsvp?: PartiesControllerListV1Rsvp;
   sent?: PartiesControllerListV1Sent;
   /** A fila do lembrete: enviados com convidado com nome pendente (Envios RN04; Prazo RN07). */
@@ -28,11 +34,6 @@ export type PartiesControllerListV1Params = {
    * @maximum 100
    */
   limit?: number;
-  /**
-   * Nome do grupo ou de um convidado, sem diferenciar maiúsculas nem acentos (RN13).
-   * @maxLength 80
-   */
-  q?: string;
   tag?: string;
   /** @maxLength 500 */
   cursor?: string;

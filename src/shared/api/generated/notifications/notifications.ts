@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActionNotAllowedErrorBody,
   NotificationNotFoundErrorBody,
   NotificationsControllerGetPreferencesV1Params,
   NotificationsControllerListV1Params,
@@ -924,6 +925,7 @@ export const getNotificationsControllerSavePreferenceV1MutationOptions = <
     | SessionExpiredErrorBody
     | OriginNotAllowedErrorBody
     | ProfileNotOwnedErrorBody
+    | ActionNotAllowedErrorBody
     | WeddingNotFoundErrorBody
     | RateLimitedErrorBody
   >,
@@ -970,6 +972,7 @@ export type NotificationsControllerSavePreferenceV1MutationError = ErrorType<
   | SessionExpiredErrorBody
   | OriginNotAllowedErrorBody
   | ProfileNotOwnedErrorBody
+  | ActionNotAllowedErrorBody
   | WeddingNotFoundErrorBody
   | RateLimitedErrorBody
 >;
@@ -984,6 +987,7 @@ export const useNotificationsControllerSavePreferenceV1 = <
     | SessionExpiredErrorBody
     | OriginNotAllowedErrorBody
     | ProfileNotOwnedErrorBody
+    | ActionNotAllowedErrorBody
     | WeddingNotFoundErrorBody
     | RateLimitedErrorBody
   >,

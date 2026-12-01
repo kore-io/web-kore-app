@@ -25,12 +25,16 @@ import type {
   CancelPixKeyByLinkBody,
   ConfirmWeddingPixKeyBody,
   CreateGiftBody,
+  DeclarationNotFoundErrorBody,
+  DeclaredGiftPageResponse,
+  DeclaredGiftsControllerListV1Params,
   GiftHasDeclarationsErrorBody,
   GiftLimitReachedErrorBody,
   GiftListResponse,
   GiftNotFoundErrorBody,
   GiftResponse,
   MoveGiftBody,
+  NothingToExportErrorBody,
   OriginNotAllowedErrorBody,
   PixKeyCanceledByLinkResponse,
   PixKeyDataBody,
@@ -2241,4 +2245,648 @@ export const useGiftsControllerMoveV1 = <
   TContext
 > => {
   return useMutation(getGiftsControllerMoveV1MutationOptions(options), queryClient);
+};
+export const getDeclaredGiftsControllerListV1Url = (
+  weddingId: string,
+  params?: DeclaredGiftsControllerListV1Params,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/weddings/${weddingId}/declared-gifts?${stringifiedParams}`
+    : `/v1/weddings/${weddingId}/declared-gifts`;
+};
+
+/**
+ * @summary Os ativos ou os ocultos, com os campos conforme o papel (RN08).
+ */
+export const declaredGiftsControllerListV1 = async (
+  weddingId: string,
+  params?: DeclaredGiftsControllerListV1Params,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<DeclaredGiftPageResponse> => {
+  return httpClient<DeclaredGiftPageResponse>(
+    getDeclaredGiftsControllerListV1Url(weddingId, params),
+    {
+      ...options,
+      method: 'GET',
+    },
+  );
+};
+
+export const getDeclaredGiftsControllerListV1QueryKey = (
+  weddingId: string,
+  params?: DeclaredGiftsControllerListV1Params,
+) => {
+  return [`/v1/weddings/${weddingId}/declared-gifts`, ...(params ? [params] : [])] as const;
+};
+
+export const getDeclaredGiftsControllerListV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof declaredGiftsControllerListV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params?: DeclaredGiftsControllerListV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof declaredGiftsControllerListV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getDeclaredGiftsControllerListV1QueryKey(weddingId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof declaredGiftsControllerListV1>>> = ({
+    signal,
+  }) => declaredGiftsControllerListV1(weddingId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: weddingId !== null && weddingId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof declaredGiftsControllerListV1>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type DeclaredGiftsControllerListV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof declaredGiftsControllerListV1>>
+>;
+export type DeclaredGiftsControllerListV1QueryError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | ActionNotAllowedErrorBody
+  | SupportSessionEndedErrorBody
+  | WeddingNotFoundErrorBody
+  | RateLimitedErrorBody
+>;
+
+export function useDeclaredGiftsControllerListV1<
+  TData = Awaited<ReturnType<typeof declaredGiftsControllerListV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params: undefined | DeclaredGiftsControllerListV1Params,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof declaredGiftsControllerListV1>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof declaredGiftsControllerListV1>>,
+          TError,
+          Awaited<ReturnType<typeof declaredGiftsControllerListV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDeclaredGiftsControllerListV1<
+  TData = Awaited<ReturnType<typeof declaredGiftsControllerListV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params?: DeclaredGiftsControllerListV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof declaredGiftsControllerListV1>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof declaredGiftsControllerListV1>>,
+          TError,
+          Awaited<ReturnType<typeof declaredGiftsControllerListV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDeclaredGiftsControllerListV1<
+  TData = Awaited<ReturnType<typeof declaredGiftsControllerListV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params?: DeclaredGiftsControllerListV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof declaredGiftsControllerListV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Os ativos ou os ocultos, com os campos conforme o papel (RN08).
+ */
+
+export function useDeclaredGiftsControllerListV1<
+  TData = Awaited<ReturnType<typeof declaredGiftsControllerListV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params?: DeclaredGiftsControllerListV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof declaredGiftsControllerListV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getDeclaredGiftsControllerListV1QueryOptions(weddingId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getDeclaredGiftsControllerExportV1Url = (weddingId: string) => {
+  return `/v1/weddings/${weddingId}/declared-gifts/export`;
+};
+
+/**
+ * @summary O .xlsx dos ativos, na hora, sem cache (RN09).
+ */
+export const declaredGiftsControllerExportV1 = async (
+  weddingId: string,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<Blob> => {
+  return httpClient<Blob>(getDeclaredGiftsControllerExportV1Url(weddingId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getDeclaredGiftsControllerExportV1QueryKey = (weddingId: string) => {
+  return [`/v1/weddings/${weddingId}/declared-gifts/export`] as const;
+};
+
+export const getDeclaredGiftsControllerExportV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingNotFoundErrorBody
+    | NothingToExportErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getDeclaredGiftsControllerExportV1QueryKey(weddingId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>> = ({
+    signal,
+  }) => declaredGiftsControllerExportV1(weddingId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: weddingId !== null && weddingId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type DeclaredGiftsControllerExportV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>
+>;
+export type DeclaredGiftsControllerExportV1QueryError = ErrorType<
+  | SessionExpiredErrorBody
+  | ActionNotAllowedErrorBody
+  | SupportSessionEndedErrorBody
+  | SupportReadOnlyErrorBody
+  | WeddingNotFoundErrorBody
+  | NothingToExportErrorBody
+  | RateLimitedErrorBody
+>;
+
+export function useDeclaredGiftsControllerExportV1<
+  TData = Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingNotFoundErrorBody
+    | NothingToExportErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>,
+          TError,
+          Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDeclaredGiftsControllerExportV1<
+  TData = Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingNotFoundErrorBody
+    | NothingToExportErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>,
+          TError,
+          Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDeclaredGiftsControllerExportV1<
+  TData = Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingNotFoundErrorBody
+    | NothingToExportErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary O .xlsx dos ativos, na hora, sem cache (RN09).
+ */
+
+export function useDeclaredGiftsControllerExportV1<
+  TData = Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingNotFoundErrorBody
+    | NothingToExportErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof declaredGiftsControllerExportV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getDeclaredGiftsControllerExportV1QueryOptions(weddingId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getDeclaredGiftsControllerHideV1Url = (weddingId: string, declarationId: string) => {
+  return `/v1/weddings/${weddingId}/declared-gifts/${declarationId}/hide`;
+};
+
+/**
+ * @summary Ocultar: sai da lista e da exportação, sem apagar (RN07).
+ */
+export const declaredGiftsControllerHideV1 = async (
+  weddingId: string,
+  declarationId: string,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<void> => {
+  return httpClient<void>(getDeclaredGiftsControllerHideV1Url(weddingId, declarationId), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getDeclaredGiftsControllerHideV1MutationKey = () =>
+  ['declaredGiftsControllerHideV1'] as const;
+
+export const getDeclaredGiftsControllerHideV1MutationOptions = <
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingBlockedErrorBody
+    | WeddingNotFoundErrorBody
+    | DeclarationNotFoundErrorBody
+    | WeddingDeletionScheduledErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof declaredGiftsControllerHideV1>>,
+    TError,
+    DeclaredGiftsControllerHideV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof declaredGiftsControllerHideV1>>,
+  TError,
+  DeclaredGiftsControllerHideV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeclaredGiftsControllerHideV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof declaredGiftsControllerHideV1>>,
+    DeclaredGiftsControllerHideV1MutationVariables
+  > = (props) => {
+    const { weddingId, declarationId } = props ?? {};
+
+    return declaredGiftsControllerHideV1(weddingId, declarationId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeclaredGiftsControllerHideV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof declaredGiftsControllerHideV1>>
+>;
+
+export type DeclaredGiftsControllerHideV1MutationError = ErrorType<
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | ActionNotAllowedErrorBody
+  | SupportSessionEndedErrorBody
+  | SupportReadOnlyErrorBody
+  | WeddingBlockedErrorBody
+  | WeddingNotFoundErrorBody
+  | DeclarationNotFoundErrorBody
+  | WeddingDeletionScheduledErrorBody
+  | RateLimitedErrorBody
+>;
+export type DeclaredGiftsControllerHideV1MutationVariables = {
+  weddingId: string;
+  declarationId: string;
+};
+
+/**
+ * @summary Ocultar: sai da lista e da exportação, sem apagar (RN07).
+ */
+export const useDeclaredGiftsControllerHideV1 = <
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingBlockedErrorBody
+    | WeddingNotFoundErrorBody
+    | DeclarationNotFoundErrorBody
+    | WeddingDeletionScheduledErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof declaredGiftsControllerHideV1>>,
+      TError,
+      DeclaredGiftsControllerHideV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof declaredGiftsControllerHideV1>>,
+  TError,
+  DeclaredGiftsControllerHideV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getDeclaredGiftsControllerHideV1MutationOptions(options), queryClient);
+};
+export const getDeclaredGiftsControllerUnhideV1Url = (weddingId: string, declarationId: string) => {
+  return `/v1/weddings/${weddingId}/declared-gifts/${declarationId}/unhide`;
+};
+
+/**
+ * @summary Reexibir um oculto (RN07).
+ */
+export const declaredGiftsControllerUnhideV1 = async (
+  weddingId: string,
+  declarationId: string,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<void> => {
+  return httpClient<void>(getDeclaredGiftsControllerUnhideV1Url(weddingId, declarationId), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getDeclaredGiftsControllerUnhideV1MutationKey = () =>
+  ['declaredGiftsControllerUnhideV1'] as const;
+
+export const getDeclaredGiftsControllerUnhideV1MutationOptions = <
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingBlockedErrorBody
+    | WeddingNotFoundErrorBody
+    | DeclarationNotFoundErrorBody
+    | WeddingDeletionScheduledErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof declaredGiftsControllerUnhideV1>>,
+    TError,
+    DeclaredGiftsControllerUnhideV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof declaredGiftsControllerUnhideV1>>,
+  TError,
+  DeclaredGiftsControllerUnhideV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeclaredGiftsControllerUnhideV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof declaredGiftsControllerUnhideV1>>,
+    DeclaredGiftsControllerUnhideV1MutationVariables
+  > = (props) => {
+    const { weddingId, declarationId } = props ?? {};
+
+    return declaredGiftsControllerUnhideV1(weddingId, declarationId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeclaredGiftsControllerUnhideV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof declaredGiftsControllerUnhideV1>>
+>;
+
+export type DeclaredGiftsControllerUnhideV1MutationError = ErrorType<
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | ActionNotAllowedErrorBody
+  | SupportSessionEndedErrorBody
+  | SupportReadOnlyErrorBody
+  | WeddingBlockedErrorBody
+  | WeddingNotFoundErrorBody
+  | DeclarationNotFoundErrorBody
+  | WeddingDeletionScheduledErrorBody
+  | RateLimitedErrorBody
+>;
+export type DeclaredGiftsControllerUnhideV1MutationVariables = {
+  weddingId: string;
+  declarationId: string;
+};
+
+/**
+ * @summary Reexibir um oculto (RN07).
+ */
+export const useDeclaredGiftsControllerUnhideV1 = <
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingBlockedErrorBody
+    | WeddingNotFoundErrorBody
+    | DeclarationNotFoundErrorBody
+    | WeddingDeletionScheduledErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof declaredGiftsControllerUnhideV1>>,
+      TError,
+      DeclaredGiftsControllerUnhideV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof declaredGiftsControllerUnhideV1>>,
+  TError,
+  DeclaredGiftsControllerUnhideV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getDeclaredGiftsControllerUnhideV1MutationOptions(options), queryClient);
 };

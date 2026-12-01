@@ -15,4 +15,5 @@ export const PublicSectionResponseType = {
   lodging: 'lodging',
   dress_code: 'dress_code',
   faq: 'faq',
+  gifts: 'gifts',
 } as const;
