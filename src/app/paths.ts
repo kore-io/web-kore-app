@@ -71,6 +71,8 @@ export const paths = {
   /** As telas do Backoffice (decisão 316(2)); chegam do E24 ao E34, em branco até lá. */
   adminWeddings: '/admin/casamentos',
   adminWedding: '/admin/casamentos/:id',
+  /** O Ver como o casal; o resto do caminho é o da Área do Casal (decisão 316(2)). */
+  adminViewAs: '/admin/ver-como/:weddingId',
   adminBilling: '/admin/cobranca',
   adminPayment: '/admin/cobranca/:id',
   adminPlanners: '/admin/cerimonialistas',

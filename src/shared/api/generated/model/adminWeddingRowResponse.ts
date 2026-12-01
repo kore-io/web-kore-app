@@ -33,4 +33,6 @@ export interface AdminWeddingRowResponse {
   /** O status guardado. */
   status: string;
   blocked: boolean;
+  /** Há pessoa dona com vínculo ativo: sem ela, não há Ver como o casal (decisão 403(1)). */
+  hasOwner: boolean;
 }

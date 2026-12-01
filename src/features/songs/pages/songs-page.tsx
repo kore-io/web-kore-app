@@ -17,6 +17,7 @@ import { SONG_QUESTION_SLUG } from '../../site/sections';
 import { useSongSuggestions } from '../hooks/use-song-suggestions';
 import { suggestedAtText } from '../song-texts';
 import { useAreaPaths } from '../../../app/area';
+import { useWriteLock, WriteLockReason } from '../../billing/lifecycle/blocked';
 
 /**
  * Músicas (/app/musicas; Música RN03, RN05, RN06): as sugestões com quem sugeriu, o grupo
@@ -54,6 +55,9 @@ function Songs({ weddingId, timezone }: { weddingId: string; timezone: string | 
     enabled: list.hasMore && !list.loadMoreFailed,
     onLoadMore: list.loadMore,
   });
+  // No Ver como o casal, o Exportar fica fechado, com o motivo (Backoffice - acesso RN08).
+  const lock = useWriteLock();
+  const support = lock.kind === 'support';
   const exporting = useMutation({
     mutationFn: () => downloadFile({ path: getSongSuggestionsControllerExportV1Url(weddingId) }),
     onSuccess: () => showToast({ tone: 'success', message: t('exported') }),
@@ -84,16 +88,22 @@ function Songs({ weddingId, timezone }: { weddingId: string; timezone: string | 
         actions={
           <div className="kore-songs__actions">
             <Button
-              disabled={list.isLoading || empty || exporting.isPending}
-              {...(empty && { 'aria-describedby': 'kore-songs-export-help' })}
+              disabled={list.isLoading || empty || exporting.isPending || support}
+              {...(support
+                ? { 'aria-describedby': 'kore-songs-export-locked' }
+                : empty && { 'aria-describedby': 'kore-songs-export-help' })}
               onClick={() => exporting.mutate()}
             >
               {t('export')}
             </Button>
-            {empty && (
-              <p id="kore-songs-export-help" className="kore-songs__export-help">
-                {t('exportDisabled')}
-              </p>
+            {support ? (
+              <WriteLockReason id="kore-songs-export-locked" />
+            ) : (
+              empty && (
+                <p id="kore-songs-export-help" className="kore-songs__export-help">
+                  {t('exportDisabled')}
+                </p>
+              )
             )}
           </div>
         }

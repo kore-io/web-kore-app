@@ -1,8 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import { renderHook, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
 import { meFor, profileUnderTest } from '../../../../tests/profile';
 import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
+import { ApiError } from '../../../shared/api/http-client';
+import { isWriteLocked, useErrorMessage } from './blocked';
 
 const BANNER = 'O site foi bloqueado. O suporte atende em suporte@kore.com.br.';
 
@@ -104,5 +106,14 @@ describe('a faixa do casamento bloqueado (Bloqueado RN04; textos-f3 B5)', () => 
     const { container } = renderRoute({ url: '/app' });
     await banner();
     await expectNoA11yViolations({ container });
+  });
+});
+
+describe('a escrita recusada no Ver como o casal (RN08; decisão 403(7))', () => {
+  it('o 403 SUPPORT_READ_ONLY em corrida diz o motivo, e não o erro genérico', () => {
+    const error = new ApiError({ status: 403, body: { error: 'SUPPORT_READ_ONLY' } });
+    const { result } = renderHook(() => useErrorMessage());
+    expect(isWriteLocked(error)).toBe(true);
+    expect(result.current(error)).toBe('Somente leitura no Ver como o casal.');
   });
 });

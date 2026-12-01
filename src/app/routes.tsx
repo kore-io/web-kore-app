@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 import { InvitePage } from '../features/access/pages/invite-page';
 import { ProfilesPage } from '../features/access/pages/profiles-page';
@@ -44,6 +45,8 @@ import { AppRoot } from './app-root';
 import { CoupleAreaLayout } from './layout/couple-area-layout';
 import { FIRST_SECTION_SLUG } from '../features/site/sections';
 import { PlannerWeddingArea } from './layout/planner-wedding-area';
+import { SupportDashboardRedirect } from './layout/support-dashboard-redirect';
+import { SupportWeddingArea } from './layout/support-wedding-area';
 import { paths } from './paths';
 import { WeddingSettingsPage } from '../features/billing/deletion/wedding-settings-page';
 import { CommissionsPage } from '../features/planner/commissions/commissions-page';
@@ -64,10 +67,21 @@ import { PixKeyHistoryPage } from '../features/planner/payout-data/pix-key-histo
 
 /**
  * As telas do casamento, com caminhos relativos ao caminho-base da área (Colaboradora
- * RN09): montadas em `/app` (o casal) e em `/cerimonialista/casamentos/:weddingId` (a
- * colaboradora). O `prefix` deixa os ids das rotas únicos.
+ * RN09): montadas em `/app` (o casal), em `/cerimonialista/casamentos/:weddingId` (a
+ * colaboradora) e em `/admin/ver-como/:weddingId` (o Ver como o casal do staff; Backoffice -
+ * acesso RN08). O `prefix` deixa os ids das rotas únicos.
  */
-function areaRoutes({ prefix }: { prefix: 'couple' | 'planner' }): RouteObject[] {
+function areaRoutes({ prefix }: { prefix: 'couple' | 'planner' | 'support' }): RouteObject[] {
+  // As notificações são pessoais de quem tem a conta; no Ver como o casal não há nenhuma
+  // (RN08; decisão 403(5)): o endereço vai ao Dashboard.
+  const personal = ({ couple, planner }: { couple: ReactElement; planner: string }) =>
+    prefix === 'couple' ? (
+      couple
+    ) : prefix === 'planner' ? (
+      <Navigate to={planner} replace />
+    ) : (
+      <SupportDashboardRedirect />
+    );
   const routes: RouteObject[] = [
     { id: 'dashboard', index: true, element: <DashboardPage /> },
     {
@@ -113,22 +127,15 @@ function areaRoutes({ prefix }: { prefix: 'couple' | 'planner' }): RouteObject[]
     {
       id: 'notifications',
       path: 'notificacoes',
-      element:
-        prefix === 'couple' ? (
-          <NotificationsPage />
-        ) : (
-          <Navigate to={paths.plannerNotifications} replace />
-        ),
+      element: personal({ couple: <NotificationsPage />, planner: paths.plannerNotifications }),
     },
     {
       id: 'settings-notifications',
       path: 'configuracoes/notificacoes',
-      element:
-        prefix === 'couple' ? (
-          <NotificationSettingsPage />
-        ) : (
-          <Navigate to={paths.plannerSettingsNotifications} replace />
-        ),
+      element: personal({
+        couple: <NotificationSettingsPage />,
+        planner: paths.plannerSettingsNotifications,
+      }),
     },
     // Configurações › Casamento (Retenção RN05; A11; E14): o casal exclui; a colaboradora lê
     // que só o casal pode excluir.
@@ -241,6 +248,16 @@ export const routes: RouteObject[] = [
           },
           // Um endereço que não existe dentro de /admin volta à Visão geral (369).
           { id: 'admin-unknown', path: '*', element: <Navigate to={paths.adminArea} replace /> },
+        ],
+      },
+      {
+        // O Ver como o casal (E28): as telas do casal em leitura, fora da moldura do Backoffice.
+        id: 'support-view',
+        path: paths.adminViewAs,
+        element: <SupportWeddingArea />,
+        children: [
+          ...areaRoutes({ prefix: 'support' }),
+          { id: 'support-unknown', path: '*', element: <SupportDashboardRedirect /> },
         ],
       },
       {

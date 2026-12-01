@@ -32,6 +32,15 @@
   @apply md:hidden;
 }
 
+/* Ver como o casal e Bloquear: lado a lado, empilhados no celular; o motivo abaixo do botão. */
+.kore-admin-wedding__header-actions {
+  @apply flex flex-col items-stretch gap-3 md:flex-row md:items-start;
+}
+
+.kore-admin-wedding__view-as {
+  @apply flex flex-col items-stretch gap-1;
+}
+
 .kore-admin-wedding__numbers {
   @apply flex flex-col gap-4;
 }

@@ -12,7 +12,7 @@ import { AdminWeddingBadge } from './wedding-badge';
 const NO_DATA = '—';
 
 /** Quem abriu um Dialog pelo ⋮ recebe o foco de volta. */
-export type OnToggleBlock = (input: {
+export type OnRowAction = (input: {
   wedding: AdminWeddingRowResponse;
   trigger: HTMLElement | null;
 }) => void;
@@ -24,10 +24,12 @@ export type OnToggleBlock = (input: {
  */
 export function WeddingsList({
   weddings,
+  onViewAs,
   onToggleBlock,
 }: {
   weddings: AdminWeddingRowResponse[];
-  onToggleBlock: OnToggleBlock;
+  onViewAs: OnRowAction;
+  onToggleBlock: OnRowAction;
 }) {
   const { t } = useTranslation('admin');
   const header = {
@@ -107,7 +109,7 @@ export function WeddingsList({
               {endDate}
             </DataTableCell>
             <DataTableCell actions>
-              <RowMenu wedding={wedding} onToggleBlock={onToggleBlock} />
+              <RowMenu wedding={wedding} onViewAs={onViewAs} onToggleBlock={onToggleBlock} />
             </DataTableCell>
           </DataTableRow>
         );
@@ -117,20 +119,24 @@ export function WeddingsList({
 }
 
 /**
- * O ⋮ da linha: Ver detalhes e Bloquear ou Desbloquear, para o Admin e o suporte (RN02). O
- * Ver como o casal chega no E28 (decisão 388(6)).
+ * O ⋮ da linha: Ver detalhes, Ver como o casal e Bloquear ou Desbloquear, para o Admin e o
+ * suporte (RN02 e RN08). Sem dono, o Ver como o casal fica desabilitado com o motivo (decisões
+ * 77 e 403(1)).
  */
 function RowMenu({
   wedding,
+  onViewAs,
   onToggleBlock,
 }: {
   wedding: AdminWeddingRowResponse;
-  onToggleBlock: OnToggleBlock;
+  onViewAs: OnRowAction;
+  onToggleBlock: OnRowAction;
 }) {
   const { t } = useTranslation('admin');
   const navigate = useNavigate();
   const { search } = useLocation();
   const wrapper = useRef<HTMLSpanElement>(null);
+  const from = () => ({ wedding, trigger: wrapper.current?.querySelector('button') ?? null });
   return (
     <span ref={wrapper}>
       <ActionMenu
@@ -146,17 +152,20 @@ function RowMenu({
                   state: { list: search },
                 }),
             },
+            {
+              id: 'view-as',
+              label: t('wedding.viewAs.button'),
+              disabled: !wedding.hasOwner,
+              ...(!wedding.hasOwner && { disabledReason: t('wedding.viewAs.noOwner') }),
+              onSelect: () => onViewAs(from()),
+            },
           ],
           [
             {
               id: 'block',
               label: t(wedding.blocked ? 'weddings.menu.unblock' : 'weddings.menu.block'),
               destructive: !wedding.blocked,
-              onSelect: () =>
-                onToggleBlock({
-                  wedding,
-                  trigger: wrapper.current?.querySelector('button') ?? null,
-                }),
+              onSelect: () => onToggleBlock(from()),
             },
           ],
         ]}

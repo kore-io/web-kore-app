@@ -238,6 +238,14 @@
         "created_by_seller": "Criado pelo indicador"
       }
     },
+    "viewAs": {
+      "button": "Ver como o casal",
+      "title": "Ver como {{couple}}",
+      "description": "Você vê as telas do casal sem poder alterar nada. O início e o fim ficam no log com o motivo.",
+      "hint": "Fica no log da aplicação. Por exemplo: casal não achou o envio de convites.",
+      "confirm": "Abrir",
+      "noOwner": "O casal ainda não aceitou o convite."
+    },
     "accessEmail": {
       "button": "Ajudar a recuperar o acesso",
       "title": "Trocar o e-mail de acesso de {{name}}",

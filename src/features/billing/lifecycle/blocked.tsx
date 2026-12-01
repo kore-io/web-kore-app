@@ -2,14 +2,12 @@ import { Alert, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import {
-  getMeControllerMeV1QueryKey,
-  useMeControllerMeV1,
-} from '../../../shared/api/generated/me/me';
+import { getMeControllerMeV1QueryKey } from '../../../shared/api/generated/me/me';
 import { apiErrorCode, onWeddingBlocked } from '../../../shared/api/http-client';
 import { SUPPORT_EMAIL } from '../../access/components/sign-in-alert';
 import { useArea } from '../../../app/area';
 import { useActiveWedding } from '../../guests/hooks/use-active-wedding';
+import { useMembership } from '../../guests/hooks/use-membership';
 
 /** O `403 WEDDING_BLOCKED` de uma escrita no casamento bloqueado (Bloqueado RN02). */
 export function isWeddingBlocked(error: unknown): boolean {
@@ -21,9 +19,17 @@ export function isDeletionScheduled(error: unknown): boolean {
   return apiErrorCode({ error }) === 'WEDDING_DELETION_SCHEDULED';
 }
 
-/** A escrita recusada pela trava: o bloqueio ou a exclusão agendada (o motivo vem da trava). */
+/** O `403 SUPPORT_READ_ONLY` de uma escrita no Ver como o casal (Backoffice - acesso RN08). */
+export function isSupportReadOnly(error: unknown): boolean {
+  return apiErrorCode({ error }) === 'SUPPORT_READ_ONLY';
+}
+
+/**
+ * A escrita recusada pela trava: o bloqueio, a exclusão agendada ou o Ver como o casal (o
+ * motivo vem da trava).
+ */
 export function isWriteLocked(error: unknown): boolean {
-  return isWeddingBlocked(error) || isDeletionScheduled(error);
+  return isWeddingBlocked(error) || isDeletionScheduled(error) || isSupportReadOnly(error);
 }
 
 /**
@@ -55,33 +61,38 @@ export function BlockedBanner() {
 }
 
 /** Por que a escrita do casamento está fechada: o bloqueio vem à frente da exclusão. */
-export type WriteLockKind = 'blocked' | 'deletion' | null;
+export type WriteLockKind = 'support' | 'blocked' | 'deletion' | null;
 
 /**
- * A trava de escrita do casamento aberto, pelo `lifecycle` do vínculo no /me (Bloqueado RN07):
- * o bloqueio (Bloqueado RN02 a RN04) e a exclusão agendada (Retenção RN05; 318(11)), com o
- * motivo do bloqueio quando há os dois. `reason` é o motivo dos botões de escrita
- * desabilitados, ou nulo quando a escrita está liberada.
+ * A trava de escrita do casamento aberto: o Ver como o casal (Backoffice - acesso RN08) e,
+ * pelo `lifecycle` do vínculo no /me (Bloqueado RN07), o bloqueio (Bloqueado RN02 a RN04) e a
+ * exclusão agendada (Retenção RN05; 318(11)). Quando há mais de um, vale o motivo do Ver como,
+ * que é a causa para o staff (decisão 403(6)), e depois o do bloqueio. `reason` é o motivo dos
+ * botões de escrita desabilitados, ou nulo quando a escrita está liberada.
  */
 export function useWriteLock(): { locked: boolean; kind: WriteLockKind; reason: string | null } {
   const { t } = useTranslation('billing');
   const { weddingId } = useActiveWedding();
-  const { data: me } = useMeControllerMeV1();
-  const membership = me?.memberships.find((item) => item.weddingId === weddingId);
-  const kind: WriteLockKind = membership?.lifecycle?.blocked
-    ? 'blocked'
-    : membership?.lifecycle?.deletionScheduledFor
-      ? 'deletion'
-      : null;
+  const { support } = useArea();
+  const membership = useMembership({ weddingId });
+  const kind: WriteLockKind = support
+    ? 'support'
+    : membership?.lifecycle?.blocked
+      ? 'blocked'
+      : membership?.lifecycle?.deletionScheduledFor
+        ? 'deletion'
+        : null;
   return {
     locked: kind !== null,
     kind,
     reason:
-      kind === 'blocked'
-        ? t('lifecycle.blocked.reason')
-        : kind === 'deletion'
-          ? t('lifecycle.deletion.reason')
-          : null,
+      kind === 'support'
+        ? t('lifecycle.support.reason')
+        : kind === 'blocked'
+          ? t('lifecycle.blocked.reason')
+          : kind === 'deletion'
+            ? t('lifecycle.deletion.reason')
+            : null,
   };
 }
 
@@ -112,6 +123,8 @@ function useLockedMessage() {
   // A versão segue a área (Colaboradora RN09), sem ler o /me: na do casal, o casal.
   const audience = useArea().kind === 'planner' ? 'planner' : 'couple';
   return (error: unknown): string | null => {
+    // A escrita recusada em corrida no Ver como o casal (decisão 403(7)).
+    if (isSupportReadOnly(error)) return t('lifecycle.support.reason');
     if (isWeddingBlocked(error)) return t('lifecycle.blocked.reason');
     if (isDeletionScheduled(error)) return t(`lifecycle.deletion.toast.${audience}`);
     return null;

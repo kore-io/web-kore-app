@@ -158,8 +158,11 @@ function SiteEditor({
           <div className="kore-site-editor__actions">
             <Button
               variant="secondary"
-              disabled={!data.slug}
-              {...(!data.slug && { 'aria-describedby': 'kore-site-preview-help' })}
+              // No Ver como o casal, a prévia cria um link, que é escrita (RN08).
+              disabled={!data.slug || lock.kind === 'support'}
+              {...(lock.kind === 'support'
+                ? { 'aria-describedby': 'kore-site-locked' }
+                : !data.slug && { 'aria-describedby': 'kore-site-preview-help' })}
               onClick={() => {
                 if (dirty) setPreviewPending(true);
                 else openPreview({ mode: 'visitor' });

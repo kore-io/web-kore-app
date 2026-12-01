@@ -25,6 +25,8 @@ export interface AppShellProps {
   notifications?: { unread: number; onOpen: () => void };
   /** O que vem antes do sino e do Menu do usuário (ex.: a busca e os Alertas do Backoffice). */
   actionsStart?: ReactNode;
+  /** A faixa presa no alto, acima da Topbar (ex.: a do Ver como o casal). */
+  topBanner?: ReactNode;
   children: ReactNode;
 }
 
@@ -41,6 +43,7 @@ export function AppShell({
   status,
   notifications,
   actionsStart,
+  topBanner,
   children,
 }: AppShellProps) {
   const { t } = useTranslation('layout');
@@ -49,7 +52,7 @@ export function AppShell({
   const drawerId = useId();
   const logo = <Logo label={tCommon('appName')} />;
 
-  return (
+  const shell = (
     <div className="kore-app-shell">
       <Sidebar logo={logo} navLabel={t('mainMenu')}>
         {navigation}
@@ -101,6 +104,13 @@ export function AppShell({
         />
         <main className="kore-app-shell__content">{children}</main>
       </div>
+    </div>
+  );
+  if (!topBanner) return shell;
+  return (
+    <div className="kore-app-frame">
+      <div className="kore-app-frame__banner">{topBanner}</div>
+      {shell}
     </div>
   );
 }
