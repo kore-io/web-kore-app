@@ -21,18 +21,23 @@
 
 /*
  * Com a faixa no alto (o Ver como o casal), ela toma a largura toda, presa acima da Topbar e
- * da Sidebar. No computador, a faixa tem uma linha só (60 px), e a Sidebar começa abaixo dela.
+ * da Sidebar, e o app vem abaixo dela.
  */
-.kore-app-shell--banner {
-  @apply flex-wrap content-start;
+.kore-app-frame {
+  @apply flex min-h-dvh flex-col;
 }
 
-.kore-app-shell__banner {
-  @apply sticky top-0 z-40 w-full;
+.kore-app-frame__banner {
+  @apply sticky top-0 z-40;
 }
 
-.kore-app-shell--banner > .kore-sidebar {
-  /* A margem negativa tira a altura da faixa da conta da página, que não passa a rolar à toa. */
+/* O que a Sidebar passa do fim (a altura da faixa) é cortado, sem rolar a página à toa. */
+.kore-app-frame > .kore-app-shell {
+  @apply min-h-0 flex-1 overflow-y-clip;
+}
+
+/* No computador, a faixa tem uma linha só (60 px), e a Sidebar fica presa abaixo dela. */
+.kore-app-frame > .kore-app-shell > .kore-sidebar {
   @apply top-15 -mb-15;
 }
 

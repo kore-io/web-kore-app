@@ -52,9 +52,8 @@ export function AppShell({
   const drawerId = useId();
   const logo = <Logo label={tCommon('appName')} />;
 
-  return (
-    <div className={topBanner ? 'kore-app-shell kore-app-shell--banner' : 'kore-app-shell'}>
-      {topBanner && <div className="kore-app-shell__banner">{topBanner}</div>}
+  const shell = (
+    <div className="kore-app-shell">
       <Sidebar logo={logo} navLabel={t('mainMenu')}>
         {navigation}
       </Sidebar>
@@ -105,6 +104,13 @@ export function AppShell({
         />
         <main className="kore-app-shell__content">{children}</main>
       </div>
+    </div>
+  );
+  if (!topBanner) return shell;
+  return (
+    <div className="kore-app-frame">
+      <div className="kore-app-frame__banner">{topBanner}</div>
+      {shell}
     </div>
   );
 }

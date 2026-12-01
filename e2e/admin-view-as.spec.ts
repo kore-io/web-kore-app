@@ -69,6 +69,18 @@ test('o suporte abre pelo detalhe, lê as telas sem escrever e sai', async ({ pa
   await expect(banner).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Notificações/ })).toHaveCount(0);
+  // A faixa em cima do app, sem rolagem horizontal, no computador e no celular.
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      banner: document.querySelector('.kore-support-banner')?.getBoundingClientRect().bottom ?? 0,
+      main: document.querySelector('.kore-app-shell__main')?.getBoundingClientRect(),
+    }));
+    expect(layout.overflow).toBeLessThanOrEqual(0);
+    expect(layout.main?.top).toBeGreaterThanOrEqual(layout.banner);
+    if (width === 390) expect(layout.main?.width).toBe(width);
+  }
 
   const reason = 'Somente leitura no Ver como o casal.';
   await page.goto(`${base}/convidados`);
