@@ -9,12 +9,13 @@ import type {
 import { Panel } from '../../../shared/components/panel';
 import { dayMonthTimeIn } from '../../../shared/date-texts';
 import { AccessEmailDialog } from './access-email-dialog';
+import { UnlockAccessEmailDialog } from './unlock-access-email-dialog';
 import { BRASILIA, NO_DATA } from './wedding-texts';
 
 /**
  * O bloco Casal do Geral: quem é dono, com o nome e o e-mail (395(10)), e a ajuda para
  * recuperar o acesso (Backoffice - acesso RN09; decisões 125(c), 253, 264(A) e 400): a troca
- * do e-mail, a trava das conferências erradas e a trava de 48 h.
+ * do e-mail, a trava das conferências erradas (que só o Admin libera) e a trava de 48 h.
  */
 export function CouplePanel({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
   const { t } = useTranslation('admin');
@@ -25,7 +26,7 @@ export function CouplePanel({ wedding }: { wedding: AdminWeddingGeneralResponse 
   return (
     <Panel title={t('wedding.couple')}>
       <div ref={area} tabIndex={-1} className="kore-admin-wedding__couple">
-        <ChecksLock wedding={wedding} noticeId={lockedId} />
+        <ChecksLock wedding={wedding} noticeId={lockedId} fallbackRef={area} />
         {owners.length === 0 ? (
           <p className="kore-admin-wedding__text">{NO_DATA}</p>
         ) : (
@@ -47,26 +48,49 @@ export function CouplePanel({ wedding }: { wedding: AdminWeddingGeneralResponse 
   );
 }
 
-/** O Admin faz a 2ª troca em 7 dias e não pede a liberação a si mesmo. */
+/** Só o Admin libera a trava e faz a 2ª troca em 7 dias. */
 function useIsAdmin() {
   return useMeControllerMeV1().data?.user.platformRole === 'admin';
 }
 
-/** A troca travada por 3 conferências erradas (253(1)). */
+/** A troca travada por 3 conferências erradas; o Admin libera daqui (253(1) e 400). */
 function ChecksLock({
   wedding,
   noticeId,
+  fallbackRef,
 }: {
   wedding: AdminWeddingGeneralResponse;
   noticeId: string;
+  fallbackRef: RefObject<HTMLElement | null>;
 }) {
   const { t } = useTranslation('admin');
   const admin = useIsAdmin();
-  if (!wedding.accessEmailChange?.lockedUntil) return null;
+  const button = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const locked = Boolean(wedding.accessEmailChange?.lockedUntil);
   return (
-    <Alert tone="warning" id={noticeId}>
-      {t(admin ? 'wedding.accessEmail.lockedAdmin' : 'wedding.accessEmail.locked')}
-    </Alert>
+    <>
+      {locked && (
+        <div className="kore-admin-wedding__action">
+          <Alert tone="warning" id={noticeId}>
+            {t(admin ? 'wedding.accessEmail.lockedAdmin' : 'wedding.accessEmail.locked')}
+          </Alert>
+          {admin && (
+            <Button ref={button} variant="secondary" onClick={() => setOpen(true)}>
+              {t('wedding.accessEmail.unlock.button')}
+            </Button>
+          )}
+        </div>
+      )}
+      {open && (
+        <UnlockAccessEmailDialog
+          weddingId={wedding.id}
+          openerRef={button}
+          fallbackRef={fallbackRef}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
   );
 }
 

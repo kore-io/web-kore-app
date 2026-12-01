@@ -162,15 +162,18 @@ describe('Ajudar a recuperar o acesso, na ficha (RN09)', () => {
     expect(within(panel()).getByText(lockedFull)).toBeInTheDocument();
     for (const button of buttons()) expect(button).toBeDisabled();
     expect(anaButton()).toHaveAccessibleDescription(`Ana Moreira ${lockedFull}`);
+    expect(
+      within(panel()).queryByRole('button', { name: 'Liberar trava' }),
+    ).not.toBeInTheDocument();
     await expectNoA11yViolations({ container: panel() });
   });
 
-  it('travada: o Admin lê sem o pedido', async () => {
+  it('travada: o Admin lê sem o pedido, com o Liberar trava', async () => {
     api({ role: 'admin', wedding: locked });
     await open();
-    expect(await within(panel()).findByText(lockedShort)).toBeInTheDocument();
+    expect(await within(panel()).findByRole('button', { name: 'Liberar trava' })).toBeEnabled();
+    expect(within(panel()).getByText(lockedShort)).toBeInTheDocument();
     expect(within(panel()).queryByText(/Peça ao Admin/)).not.toBeInTheDocument();
-    for (const button of buttons()) expect(button).toBeDisabled();
   });
 
   it('a trava de 48 h, pela data mais longa, por extenso (400(3))', async () => {
@@ -362,5 +365,110 @@ describe('Trocar o e-mail de acesso (RN09)', () => {
     expect(await screen.findByText(generic)).toBeInTheDocument();
     await waitFor(() => expect(digits()).toBeInTheDocument());
     expect(confirm()).toBeDisabled();
+  });
+});
+
+describe('Liberar a trava (RN09; decisão 400)', () => {
+  const unlockButton = () => within(panel()).findByRole('button', { name: 'Liberar trava' });
+  const submit = () => inDialog().getByRole('button', { name: 'Liberar trava' });
+  const ask = async (user: User) => {
+    await user.click(await unlockButton());
+    await user.type(reasonField(), 'Identidade confirmada por telefone.');
+  };
+
+  it('com o motivo; libera, relê e leva o foco ao bloco', async () => {
+    let isLocked = true;
+    const { writes } = api({
+      role: 'admin',
+      wedding: () => (isLocked ? locked : {}),
+      act: () => {
+        isLocked = false;
+        return Response.json({ status: 'unlocked' });
+      },
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(await unlockButton());
+    expect(
+      screen.getByRole('dialog', { name: wj('Liberar a trava da troca de e-mail?') }),
+    ).toHaveAccessibleDescription(
+      'A troca ganha mais 3 tentativas, com as mesmas conferências. Uma nova liberação só é possível depois de 24 h.',
+    );
+    expect(reasonField()).toHaveAccessibleDescription('Fica no log da aplicação.');
+    expect(reasonField()).toHaveAttribute(
+      'placeholder',
+      'Identidade confirmada com o casal por telefone.',
+    );
+    await expectNoA11yViolations({ container: dialog() });
+    await user.type(reasonField(), '123456789');
+    expect(submit()).toBeDisabled();
+    await user.type(reasonField(), '0');
+    await user.click(submit());
+    expect(await screen.findByText('Trava liberada.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(writes).toEqual([
+      {
+        method: 'POST',
+        path: `/v1/admin/weddings/${WEDDING_ID}/access-email/unlock`,
+        body: { reason: '1234567890' },
+      },
+    ]);
+    expect(within(panel()).queryByText(lockedShort)).not.toBeInTheDocument();
+    expect(anaButton()).toBeEnabled();
+    await waitFor(() => expect(panel()).toContainElement(document.activeElement as HTMLElement));
+  });
+
+  it('há menos de 24 h: diz desde quando, e não tenta de novo', async () => {
+    api({
+      role: 'admin',
+      wedding: locked,
+      act: () =>
+        apiError({
+          status: 409,
+          body: { error: 'UNLOCK_TOO_SOON', availableAt: '2026-11-16T17:30:00.000Z' },
+        }),
+    });
+    const user = userEvent.setup();
+    await open();
+    await ask(user);
+    await user.click(submit());
+    expect(await inDialog().findByRole('alert')).toHaveTextContent(
+      'A trava deste casamento já foi liberada nas últimas 24 h. Tente de novo a partir de 16 de nov. às 14h30.',
+    );
+    expect(submit()).toBeDisabled();
+  });
+
+  it.each([
+    [409, 'NOT_LOCKED', 'Este casamento não está com a troca travada. Atualize a tela.'],
+    [404, 'WEDDING_NOT_FOUND', generic],
+  ])('%i %s: o Toast, e a ficha relida', async (status, error, text) => {
+    const { reads } = api({
+      role: 'admin',
+      wedding: locked,
+      act: () => apiError({ status, body: { error } }),
+    });
+    const user = userEvent.setup();
+    await open();
+    await ask(user);
+    const before = reads.length;
+    await user.click(submit());
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(reads.length).toBeGreaterThan(before);
+  });
+
+  it('na outra falha, o Dialog fica com o motivo', async () => {
+    api({
+      role: 'admin',
+      wedding: locked,
+      act: () => apiError({ status: 500, body: { error: 'INTERNAL_ERROR' } }),
+    });
+    const user = userEvent.setup();
+    await open();
+    await ask(user);
+    await user.click(submit());
+    expect(await screen.findByText(generic)).toBeInTheDocument();
+    expect(reasonField()).toHaveValue('Identidade confirmada por telefone.');
+    expect(submit()).toBeEnabled();
   });
 });
