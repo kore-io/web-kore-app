@@ -532,6 +532,26 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     ).toBeInTheDocument();
   });
 
+  it('sessão de 2 horas pede novo login ao abrir Mudar nome ou cidade, sem abrir o Dialog (RN04, RN05)', async () => {
+    const user = userEvent.setup();
+    const staleAt = new Date(Date.now() - 2 * 60 * 60_000).toISOString();
+    setupApi({
+      me: coupleMe({}, { authenticatedAt: staleAt }),
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+    });
+    const { router } = renderRoute({ url: PIX_KEY_URL });
+
+    await user.click(await screen.findByRole('button', { name: 'Mudar nome ou cidade' }));
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/entrar');
+    });
+    expect(
+      await screen.findByText('Por segurança, entrem de novo para mudar o nome ou a cidade.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('fallback 403 REAUTH_REQUIRED na prévia redireciona ao Entrar (RN05)', async () => {
     const user = userEvent.setup();
     setupApi({
