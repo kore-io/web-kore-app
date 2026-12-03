@@ -2,7 +2,7 @@ import { ToastProvider } from '@kore-io/design';
 import { act, renderHook, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { apiError, mockApi } from '../../../../tests/render-route';
+import { apiError, mockApi } from '../../../tests/render-route';
 import { compressImage } from './compress-image';
 import { putFile } from './put-file';
 import { useSiteImageUpload } from './use-site-image-upload';

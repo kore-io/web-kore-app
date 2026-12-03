@@ -11,8 +11,8 @@ vi.mock('../fonts', () => ({ loadSiteFonts: vi.fn(async () => undefined) }));
 vi.mock('../../features/site/site-fonts', () => ({
   loadEditorFonts: vi.fn(async () => undefined),
 }));
-vi.mock('../../features/site/images/compress-image', async (original) => ({
-  ...(await original<typeof import('../../features/site/images/compress-image')>()),
+vi.mock('../../features/site-images/compress-image', async (original) => ({
+  ...(await original<typeof import('../../features/site-images/compress-image')>()),
   compressImage: vi.fn(async () => new Blob(['x'], { type: 'image/jpeg' })),
 }));
 

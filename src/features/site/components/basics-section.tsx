@@ -29,7 +29,7 @@ import {
 } from '../basics-draft';
 import { shortDate } from '../../../shared/date-texts';
 import { useSectionForm } from '../section-form';
-import { ImageField } from './image-field';
+import { ImageField } from '../../site-images/image-field';
 import { timezoneLabelKey } from '../timezones';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
 

@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 import {
   siteImagesControllerAuthorizeV1,
   siteImagesControllerConfirmV1,
-} from '../../../shared/api/generated/site-images/site-images';
-import type { SiteImageResponse } from '../../../shared/api/generated/model';
-import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
-import type { Audience } from '../../guests/hooks/use-active-wedding';
+} from '../../shared/api/generated/site-images/site-images';
+import type { SiteImageResponse } from '../../shared/api/generated/model';
+import { ApiError, apiErrorCode } from '../../shared/api/http-client';
+import type { Audience } from '../guests/hooks/use-active-wedding';
 import { compressImage, MAX_SOURCE_BYTES } from './compress-image';
 import { putFile } from './put-file';
-import { useErrorMessage } from '../../billing/lifecycle/blocked';
+import { useErrorMessage } from '../billing/lifecycle/blocked';
 
 const ACCEPTED = ['image/jpeg', 'image/png'];
 export const IMAGE_ACCEPT = '.jpg,.jpeg,.png,image/jpeg,image/png';

@@ -6,7 +6,7 @@ import { Link } from 'react-router';
 import type { SiteEditorResponse, SiteSectionResponse } from '../../../shared/api/generated/model';
 import { FormField } from '../../../shared/components/form-field';
 import type { Audience } from '../../guests/hooks/use-active-wedding';
-import { ImageField, type ImageValue } from '../components/image-field';
+import { ImageField, type ImageValue } from '../../site-images/image-field';
 import { FIRST_SECTION_SLUG } from '../sections';
 import { useSiteSection, type SectionErrors } from './use-site-section';
 import { useAreaPaths } from '../../../app/area';
