@@ -105,7 +105,7 @@ function GiftFormFrame({
       <Link to={area.gifts} className="kore-gift-form__back">
         {t('form.back')}
       </Link>
-      <PageHeader title={t(gift && gift !== 'gone' ? 'form.editTitle' : 'form.newTitle')} />
+      <PageHeader title={t(gift ? 'form.editTitle' : 'form.newTitle')} />
       {gift === 'gone' ? (
         <Alert tone="danger">{t(`form.errors.notFound.${audience}`)}</Alert>
       ) : (

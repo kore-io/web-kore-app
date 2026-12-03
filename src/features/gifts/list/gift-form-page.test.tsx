@@ -289,6 +289,7 @@ describe('Presentes › Adicionar e editar presente (G2 RN01 a RN05; decisões 3
       await screen.findByText('Este presente não está mais na lista. Atualizem a tela.'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Salvar' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Editar presente' })).toBeInTheDocument();
   });
 
   it('o 400 do servidor volta ao campo pelo errors[].path', async () => {
