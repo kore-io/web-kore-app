@@ -783,5 +783,80 @@
         "gatewayId": "ID no gateway"
       }
     }
+  },
+  "reauth": "Por segurança, entre de novo para continuar.",
+  "settings": {
+    "loading": "Carregando as configurações",
+    "current": {
+      "title": "Valores vigentes",
+      "description": "Mudam só por uma nova versão do Kore.",
+      "activation": "Ativação",
+      "monthly": "Por mês",
+      "cap": "Preço máximo da publicação",
+      "pixDiscount": "Desconto do Pix",
+      "installments": "Parcelamento",
+      "interestFree": "Até {{count}}x sem juros",
+      "withInterest": "De {{from}}x a {{to}}x",
+      "interest": "{{percent}}% + {{fixed}} sobre o valor",
+      "minInstallment": "Parcela mínima",
+      "endDate": "Data de saída do ar",
+      "endDateValue": "Até {{count}} meses depois do casamento",
+      "retention": "Retenção",
+      "retentionValue": "{{count}} meses depois de expirar",
+      "payoutInterval": "Pedido de repasse",
+      "payoutIntervalValue": "No máximo a cada {{count}} dias, contados do último",
+      "priceVersion": "Versão de preço"
+    },
+    "referral": {
+      "title": "Indicação",
+      "description": "Vale para cerimonialistas.",
+      "fields": {
+        "defaultRatePercent": "Comissão padrão",
+        "referralDiscountPercent": "Desconto de indicação",
+        "commissionHoldDays": "Prazo de liberação",
+        "payoutMinCents": "Repasse mínimo"
+      },
+      "days_one": "{{count}} dia",
+      "days_other": "{{count}} dias",
+      "errors": {
+        "percent": "Informe um percentual de 0 a 100.",
+        "days": "Informe um prazo de 0 a 90 dias.",
+        "payoutMin": "Informe um valor a partir de R$ 1.",
+        "payoutMax": "Informe um valor menor."
+      },
+      "lastChange": "Última mudança em {{date}}",
+      "lastChangeBy": "Última mudança em {{date}} por {{name}}",
+      "save": "Salvar",
+      "confirm": {
+        "title": "Salvar as mudanças da indicação?",
+        "change": "{{label}}: {{before}} → {{after}}",
+        "payments": "Vale para os pagamentos novos. Os já feitos não mudam.",
+        "payoutMin": "O repasse mínimo novo vale para os próximos pedidos e para liberar os retidos.",
+        "action": "Salvar mudanças"
+      },
+      "saved": "Configurações salvas."
+    },
+    "integrations": {
+      "title": "Integrações",
+      "names": {
+        "asaas": "Asaas",
+        "email": "Amazon SES",
+        "maps": "Serviço de mapas"
+      },
+      "status": {
+        "connected": "Conectado",
+        "local": "Conectado (local)",
+        "failed": "Falhou",
+        "not_tested": "Não testado",
+        "not_configured": "Não configurado"
+      },
+      "testedAt": "Teste em {{date}} às {{time}}",
+      "failedToday": "Sem resposta às {{time}}. Tente de novo ou confira a variável no Railway.",
+      "failedOn": "Sem resposta em {{date}} às {{time}}. Tente de novo ou confira a variável no Railway.",
+      "test": "Testar conexão",
+      "testing": "Testando…",
+      "unavailable": "Disponível quando o serviço de mapas for configurado.",
+      "help": "As credenciais ficam no servidor, fora desta tela."
+    }
   }
 }

@@ -56,6 +56,7 @@ import { AdminAlertsPage } from '../features/admin/alerts/alerts-page';
 import { AdminGuard } from '../features/admin/access/admin-guard';
 import { AdminBlank } from '../features/admin/layout/admin-blank';
 import { AdminNoAccessPage } from '../features/admin/access/admin-no-access-page';
+import { AdminSettingsPage } from '../features/admin/settings/settings-page';
 import { AdminSignInPage } from '../features/admin/access/admin-sign-in-page';
 import { AdminOnly } from '../features/admin/layout/admin-only';
 import { AdminLogPage } from '../features/admin/log/log-page';
@@ -239,7 +240,7 @@ export const routes: RouteObject[] = [
             path: 'configuracoes',
             element: (
               <AdminOnly screen="settings">
-                <AdminBlank />
+                <AdminSettingsPage />
               </AdminOnly>
             ),
           },
