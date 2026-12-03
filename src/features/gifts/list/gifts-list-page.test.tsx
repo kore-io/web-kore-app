@@ -410,6 +410,27 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
     ).toBeInTheDocument();
   });
 
+  it('depois do 404, a lista é relida e o presente que sumiu sai da tela', async () => {
+    const user = userEvent.setup();
+    const list = [panelas, lua];
+    setup({
+      list,
+      close: () => {
+        list.shift();
+        return apiError({ status: 404, body: { error: 'GIFT_NOT_FOUND' } });
+      },
+    });
+    renderRoute({ url: '/app/presentes' });
+    await user.click(await screen.findByRole('button', { name: 'Ações de Jogo de panelas' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Encerrar' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Encerrar' }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: 'Jogo de panelas' })).not.toBeInTheDocument(),
+    );
+  });
+
   it('casamento bloqueado: a lista abre em leitura, com os botões de escrita desabilitados e o motivo', async () => {
     const user = userEvent.setup();
     setup({ me: coupleMe({ blocked: true }) });
