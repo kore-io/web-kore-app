@@ -32,7 +32,7 @@ import {
   WriteLockReason,
 } from '../../billing/lifecycle/blocked';
 import { useActiveWedding, type Audience } from '../../guests/hooks/use-active-wedding';
-import { ImageField } from '../../site/components/image-field';
+import { ImageField } from '../../site-images/image-field';
 import {
   draftFromGift,
   EMPTY_GIFT_DRAFT,

@@ -1,16 +1,16 @@
 import { Button, FileUpload, Progress } from '@kore-io/design';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Audience } from '../../guests/hooks/use-active-wedding';
-import type { SiteImageRefResponse } from '../../../shared/api/generated/model';
-import { IMAGE_ACCEPT, useSiteImageUpload } from '../images/use-site-image-upload';
-import { lockedProps, useWriteLock, WriteLockReason } from '../../billing/lifecycle/blocked';
+import type { Audience } from '../guests/hooks/use-active-wedding';
+import type { SiteImageRefResponse } from '../../shared/api/generated/model';
+import { IMAGE_ACCEPT, useSiteImageUpload } from './use-site-image-upload';
+import { lockedProps, useWriteLock, WriteLockReason } from '../billing/lifecycle/blocked';
 
 export type ImageValue = Pick<SiteImageRefResponse, 'id' | 'url' | 'thumbUrl'> | null;
 
 /**
- * Uma foto do site no Editor: a capa dos Dados básicos (RN09) e a foto de referência do
- * Dress code (Seções RN09). Sem foto, a área de envio; com foto, a miniatura com Trocar
+ * Uma foto do site (no Editor, a capa dos Dados básicos, RN09, e a foto de referência do
+ * Dress code, Seções RN09; e a do presente, G2 RN02). Sem foto, a área de envio; com foto, a miniatura com Trocar
  * foto · Remover foto; embaixo, a ajuda, quando houver. A troca só vale ao Salvar.
  */
 export function ImageField({

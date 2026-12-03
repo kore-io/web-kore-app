@@ -13,15 +13,15 @@ import {
   layoutReadNotFound,
 } from '../../../../tests/render-route';
 import type { SiteEditorResponse } from '../../../shared/api/generated/model';
-import { compressImage } from '../images/compress-image';
+import { compressImage } from '../../site-images/compress-image';
 import { basicsErrorText } from './basics-section';
-import { putFile } from '../images/put-file';
+import { putFile } from '../../site-images/put-file';
 
-vi.mock('../images/compress-image', async (original) => ({
-  ...(await original<typeof import('../images/compress-image')>()),
+vi.mock('../../site-images/compress-image', async (original) => ({
+  ...(await original<typeof import('../../site-images/compress-image')>()),
   compressImage: vi.fn(async () => new Blob(['x'], { type: 'image/jpeg' })),
 }));
-vi.mock('../images/put-file', () => ({ putFile: vi.fn(async () => undefined) }));
+vi.mock('../../site-images/put-file', () => ({ putFile: vi.fn(async () => undefined) }));
 
 afterEach(() => {
   vi.unstubAllGlobals();

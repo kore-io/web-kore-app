@@ -4,15 +4,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
 import { profileUnderTest } from '../../../../tests/profile';
 import { renderAreaScreen, renderRoute } from '../../../../tests/render-route';
-import { putFile } from '../images/put-file';
+import { putFile } from '../../site-images/put-file';
 import { mockSite, siteWith, withSection } from './section-test-fixtures';
 
 vi.mock('../site-fonts', () => ({ loadEditorFonts: vi.fn(async () => undefined) }));
-vi.mock('../images/compress-image', async (original) => ({
-  ...(await original<typeof import('../images/compress-image')>()),
+vi.mock('../../site-images/compress-image', async (original) => ({
+  ...(await original<typeof import('../../site-images/compress-image')>()),
   compressImage: vi.fn(async () => new Blob(['x'], { type: 'image/jpeg' })),
 }));
-vi.mock('../images/put-file', () => ({ putFile: vi.fn(async () => undefined) }));
+vi.mock('../../site-images/put-file', () => ({ putFile: vi.fn(async () => undefined) }));
 
 const photo = (id: string) => ({
   id,

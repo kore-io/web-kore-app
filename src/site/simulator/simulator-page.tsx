@@ -20,7 +20,7 @@ import {
   checkAppearance,
   isHexColor,
 } from '../../features/site/appearance';
-import { compressImage, MAX_SOURCE_BYTES } from '../../features/site/images/compress-image';
+import { compressImage, MAX_SOURCE_BYTES } from '../../features/site-images/compress-image';
 import { loadEditorFonts } from '../../features/site/site-fonts';
 import type { SimulatorStep } from '../../shared/simulator/draft';
 import { KORE_URL } from '../links';
