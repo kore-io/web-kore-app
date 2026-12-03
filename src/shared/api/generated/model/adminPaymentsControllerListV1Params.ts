@@ -12,6 +12,10 @@ export type AdminPaymentsControllerListV1Params = {
   status?: AdminPaymentsControllerListV1Status;
   kind?: AdminPaymentsControllerListV1Kind;
   method?: AdminPaymentsControllerListV1Method;
+  /**
+   * O período, pela data do pagamento (ou da criação, sem pagamento), com as
+   * duas pontas dentro; a lista vem ordenada pela mesma data, da mais nova.
+   */
   from?: string;
   to?: string;
   /**

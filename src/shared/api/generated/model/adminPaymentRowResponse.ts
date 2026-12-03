@@ -25,4 +25,7 @@ export interface AdminPaymentRowResponse {
   amountCents: number;
   /** Pago e não aplicado: o pagamento sem destino, com o estorno automático. */
   applied: boolean;
+  installments: number;
+  /** Os meses que o pagamento cobre ("Extensão (3 meses)"). */
+  monthsCovered: number;
 }

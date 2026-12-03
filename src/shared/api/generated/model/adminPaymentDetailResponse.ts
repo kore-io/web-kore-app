@@ -42,8 +42,6 @@ export interface AdminPaymentDetailResponse {
   commission: AdminPaymentCommissionResponse | null;
   refund: AdminPaymentRefundResponse;
   dispute: AdminPaymentDisputeResponse;
-  installments: number;
-  monthsCovered: number;
   periodStart: string;
   periodEnd: string;
   activationListCents: number;
@@ -63,4 +61,7 @@ export interface AdminPaymentDetailResponse {
   amountCents: number;
   /** Pago e não aplicado: o pagamento sem destino, com o estorno automático. */
   applied: boolean;
+  installments: number;
+  /** Os meses que o pagamento cobre ("Extensão (3 meses)"). */
+  monthsCovered: number;
 }
