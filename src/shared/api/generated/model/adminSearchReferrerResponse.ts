@@ -12,5 +12,6 @@ export interface AdminSearchReferrerResponse {
   kind: AdminSearchReferrerResponseKind;
   status: AdminSearchReferrerResponseStatus;
   name: string;
+  email: string;
   referralCode: string;
 }

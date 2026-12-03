@@ -21,9 +21,9 @@
 }
 
 .kore-trash__title {
-  @apply type-body-md text-ink;
+  @apply type-body-md break-words text-ink;
 }
 
 .kore-trash__details {
-  @apply type-caption text-gray-700;
+  @apply type-caption break-words text-gray-700;
 }

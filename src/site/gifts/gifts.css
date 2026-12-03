@@ -1,0 +1,120 @@
+/*
+ * Presentes no site do casal (F7; Presentes no site e Código Pix RN04 e RN05; Brand Kit):
+ * grade de 1, 2 e 3 colunas (celular, tablet e desktop), cartões nas cores da Aparência e o
+ * modal Dar presente em tela inteira no celular. O QR fica sempre em fundo claro.
+ */
+.kore-site-gifts {
+  @apply m-0 grid w-full list-none gap-4 p-0 text-start md:grid-cols-2 lg:grid-cols-3;
+}
+
+.kore-site-gifts__skeleton {
+  @apply h-72 animate-pulse rounded-xl bg-site-border;
+}
+
+.kore-site-gifts__error {
+  @apply flex flex-col items-center gap-4;
+}
+
+.kore-site-gift {
+  @apply flex min-w-0 flex-col overflow-hidden rounded-xl border border-site-border bg-site-background;
+}
+
+.kore-site-gift__image {
+  @apply block aspect-video h-auto w-full object-cover text-site-foreground;
+}
+
+.kore-site-gift__body {
+  @apply flex flex-1 flex-col gap-2 p-4;
+}
+
+.kore-site-gift__title {
+  @apply m-0 type-label-lg break-words text-site-foreground;
+}
+
+.kore-site-gift__description {
+  @apply m-0 line-clamp-3 type-body-md break-words text-site-muted-foreground;
+}
+
+.kore-site-gift__value {
+  @apply m-0 mt-auto pt-1 type-label text-site-foreground;
+}
+
+.kore-site-gift-dialog {
+  @apply m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-site-background p-0 text-start text-site-foreground backdrop:bg-overlay;
+  @apply md:m-auto md:h-fit md:max-h-11/12 md:w-full md:max-w-lg md:rounded-xl;
+}
+
+.kore-site-gift-dialog__frame {
+  @apply flex flex-col gap-4 px-4 pt-4 pb-10 md:p-6;
+}
+
+.kore-site-gift-dialog__close {
+  @apply flex size-11 shrink-0 cursor-pointer items-center justify-center self-end rounded-full border border-site-border bg-transparent text-site-foreground;
+  @apply focus-visible:shadow-focus-ring focus-visible:outline-2 focus-visible:outline-paper;
+}
+
+.kore-site-gift-dialog__title {
+  @apply m-0 font-site-display type-display-sm break-words text-site-foreground;
+}
+
+.kore-site-gift-dialog__text {
+  @apply m-0 type-body-md break-words whitespace-pre-line text-site-foreground;
+}
+
+.kore-site-gift-dialog__step {
+  @apply m-0 flex flex-col gap-3 border-t border-site-border pt-4;
+}
+
+.kore-site-gift-dialog__step-title {
+  @apply m-0 type-label-lg text-site-foreground;
+}
+
+.kore-site-gift-dialog__value {
+  @apply m-0 type-label-lg text-site-foreground;
+}
+
+.kore-site-gift-dialog__options {
+  @apply flex flex-wrap gap-2;
+}
+
+.kore-site-gift-dialog__option {
+  @apply inline-flex min-h-11 cursor-pointer items-center rounded-full border border-site-border px-5 type-label text-site-foreground;
+  @apply has-checked:border-site-primary has-checked:bg-site-primary has-checked:text-site-primary-foreground;
+  @apply has-focus-visible:shadow-focus-ring has-focus-visible:outline-2 has-focus-visible:outline-paper;
+}
+
+.kore-site-gift-dialog__generating {
+  @apply flex justify-center py-8;
+}
+
+.kore-site-gift-dialog__spinner {
+  @apply size-8 animate-spin rounded-full border-2 border-site-primary border-t-transparent;
+}
+
+.kore-site-gift-dialog__qr {
+  @apply size-60 self-center rounded-lg bg-white p-2;
+}
+
+.kore-site-gift-dialog__code {
+  @apply resize-none py-2 break-all;
+}
+
+/* No site escuro o texto é claro: o campo e o aviso ficam na superfície, e não no branco. */
+.kore-site-gift-dialog .kore-site-rsvp__input,
+.kore-site-gift-dialog .kore-site-rsvp__notice,
+.kore-site-gifts__error .kore-site-rsvp__notice {
+  @apply bg-site-surface;
+}
+
+.kore-site-gift-dialog__holder {
+  @apply m-0 rounded-lg bg-site-surface p-4 type-body-md text-site-foreground;
+}
+
+.kore-site-gift-dialog__visitor {
+  @apply m-0 border-t border-site-border pt-4 type-body-md text-site-foreground;
+}
+
+/* O vermelho de erro não passa no contraste do site escuro: o texto vai na cor do site. */
+[data-site-background='escuro'] .kore-site-gift-dialog .kore-site-rsvp__error {
+  @apply text-site-foreground;
+}

@@ -55,7 +55,11 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
   const move = useGiftsControllerMoveV1();
   const close = useGiftsControllerCloseV1();
   const reopen = useGiftsControllerReopenV1();
-  const remove = useGiftsControllerRemoveV1();
+  // O segundo clique chega antes de o botão redesenhar desabilitado: quem trava é a ref.
+  const removingIds = useRef(new Set<string>());
+  const remove = useGiftsControllerRemoveV1({
+    mutation: { onSettled: (_data, _error, { giftId }) => removingIds.current.delete(giftId) },
+  });
   const [closing, setClosing] = useState<GiftResponse | null>(null);
   const [removing, setRemoving] = useState<GiftResponse | null>(null);
   const [announcement, setAnnouncement] = useState('');
@@ -175,7 +179,8 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
 
   function confirmRemove() {
     const gift = removing;
-    if (!gift) return;
+    if (!gift || removingIds.current.has(gift.id)) return;
+    removingIds.current.add(gift.id);
     const neighbor = neighborOf(gift);
     remove.mutate(
       { weddingId, giftId: gift.id },

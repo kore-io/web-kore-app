@@ -9,7 +9,8 @@
     "overline": "Vamos nos casar",
     "countdown_one": "Falta {{count}} dia",
     "countdown_other": "Faltam {{count}} dias",
-    "today": "É hoje"
+    "today": "É hoje",
+    "pix": "O Pix vai direto para o casal."
   },
   "footer": {
     "madeWith": "Feito com Kore",
@@ -216,5 +217,47 @@
     },
     "canChangeUntil": "Dá para alterar até {{date}}.",
     "plusOneSlot": "Acompanhante {{n}}"
+  },
+  "gifts": {
+    "intro": "O Pix vai direto para o casal. Escolham um presente ou uma cota.",
+    "noKey": "A lista de presentes ainda não está disponível.",
+    "otherValue": "outro valor",
+    "give": "Dar presente",
+    "giveLabel": "Dar presente: {{title}}",
+    "preview": "Na prévia, o código Pix não é gerado.",
+    "retry": "Tentar de novo",
+    "errors": {
+      "load": "Não foi possível carregar os presentes. Confiram a conexão e tentem de novo.",
+      "rateLimited": "Muitos pedidos seguidos. Esperem um minuto e tentem de novo."
+    },
+    "dialog": {
+      "close": "Fechar",
+      "confirmValue": "1. Confiram o valor",
+      "chooseValue": "1. Escolham o valor",
+      "otherValue": "Outro valor",
+      "amountField": "Valor em reais",
+      "generate": "Gerar código Pix",
+      "pay": "2. Paguem com Pix",
+      "payHelp": "Abram o app do banco e leiam o QR code, ou copiem o código.",
+      "generating": "Gerando o código",
+      "qrAlt": "QR code do Pix de {{value}}",
+      "copyPaste": "Pix copia e cola",
+      "copy": "Copiar código",
+      "copied": "Copiado",
+      "copiedNotice": "Código copiado.",
+      "copyFailed": "Não foi possível copiar. Selecionem o código e copiem.",
+      "holder": "O Pix vai para {{name}}. Confira o nome no seu banco antes de pagar.",
+      "visitor": "Entre pelo link do seu convite para deixar uma mensagem ao casal",
+      "errors": {
+        "amountMissing": "Informem o valor.",
+        "amountRange": "Escolham um valor de R$ 1 a R$ 20.000.",
+        "amount": "Escolham um valor de R$ 1 a R$ 20.000.",
+        "giftNotFound": "Este presente não está mais na lista. Fechem e escolham outro.",
+        "noKey": "A lista de presentes ainda não está disponível.",
+        "siteGone": "Este site não está mais disponível.",
+        "rateLimited": "Muitos pedidos seguidos. Esperem um minuto e tentem de novo.",
+        "network": "Não foi possível gerar o código. Confiram a conexão e tentem de novo."
+      }
+    }
   }
 }
