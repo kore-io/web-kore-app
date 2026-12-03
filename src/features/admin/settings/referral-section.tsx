@@ -15,6 +15,7 @@ import { ApiError } from '../../../shared/api/http-client';
 import { FormField } from '../../../shared/components/form-field';
 import { Panel } from '../../../shared/components/panel';
 import { dayAndTimeIn, numericDate } from '../../../shared/date-texts';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 import { isReauthRequired } from '../../access/reauth';
 import { useAdminReauth } from '../layout/use-admin-reauth';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
@@ -102,8 +103,10 @@ export function ReferralSection({ referral }: { referral: ReferralSettingsRespon
       days: (count) => t('settings.referral.days', { count }),
     });
 
+  const lock = useRequestLock();
   const save = useAdminSettingsControllerUpdateReferralV1({
     mutation: {
+      onSettled: () => lock.release(),
       onSuccess: (response) => {
         const key = getAdminSettingsControllerReadV1QueryKey();
         queryClient.setQueryData<AdminSettingsResponse>(key, (old) =>
@@ -225,7 +228,7 @@ export function ReferralSection({ referral }: { referral: ReferralSettingsRespon
           pending={save.isPending}
           returnFocusRef={returnRef}
           onClose={() => setConfirming(null)}
-          onConfirm={() => save.mutate({ data: confirming })}
+          onConfirm={() => lock.run(() => save.mutate({ data: confirming }))}
         />
       )}
     </Panel>

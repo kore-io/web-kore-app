@@ -24,6 +24,7 @@ import type { AdminAlertResponse } from '../../../shared/api/generated/model';
 import { ApiError } from '../../../shared/api/http-client';
 import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 import { Pagination } from '../../../shared/components/pagination';
 import { useAdminTitle } from '../layout/use-admin-title';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
@@ -268,8 +269,8 @@ function Actions({
   const showError = useGenericErrorToast();
   const reread = () =>
     queryClient.invalidateQueries({ queryKey: getAdminInsightsControllerAlertsV1QueryKey() });
-  // Um POST só: o `disabled` só chega no redesenho, e dois cliques seguidos passariam (426(1)).
-  const sending = useRef(false);
+  // Um POST só (426(1) e 430).
+  const lock = useRequestLock();
   const resolve = useAdminInsightsControllerResolveV1({
     mutation: {
       onSuccess: async () => {
@@ -278,7 +279,7 @@ function Actions({
         await reread();
       },
       onError: async (error: unknown) => {
-        sending.current = false;
+        lock.release();
         const status = error instanceof ApiError ? error.status : undefined;
         // Alguém resolveu antes: o aviso próprio, e a linha sai da lista (426(1)).
         if (status === 409) {
@@ -325,11 +326,7 @@ function Actions({
         aria-description={about}
         disabled={resolve.isPending || resolve.isSuccess}
         aria-busy={resolve.isPending || undefined}
-        onClick={() => {
-          if (sending.current) return;
-          sending.current = true;
-          resolve.mutate({ id: alert.id });
-        }}
+        onClick={() => lock.run(() => resolve.mutate({ id: alert.id }))}
       >
         {t('alerts.resolve')}
       </Button>

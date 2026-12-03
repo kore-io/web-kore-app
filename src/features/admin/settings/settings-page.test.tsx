@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -253,6 +253,24 @@ describe('Configurações do Backoffice (RN10)', () => {
       ),
     ).toBe(payoutMin);
     expect(content).toContain('Repasse mínimo: R$ 50 → R$ 40');
+  });
+
+  it('dois cliques seguidos no Salvar mudanças mandam um PUT só, e o próximo salvar vale', async () => {
+    const { writes } = api();
+    const user = userEvent.setup();
+    await open();
+    const change = async (value: string) => {
+      await retype(user, 'Comissão padrão', value);
+      await user.click(saveButton());
+      return screen.getByRole('button', { name: 'Salvar mudanças' });
+    };
+    const confirm = await change('25');
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(writes).toHaveLength(1);
+    await user.click(await change('30'));
+    await waitFor(() => expect(writes).toHaveLength(2));
   });
 
   it('o 422 fecha a confirmação e marca o campo recusado', async () => {
