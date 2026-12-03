@@ -255,7 +255,7 @@ function PixCode({ code }: { code: GiftPixCodeResponse }) {
         <textarea
           id={copyId}
           className="kore-site-rsvp__input kore-site-gift-dialog__code"
-          rows={3}
+          rows={5}
           readOnly
           value={code.copyPaste}
           onFocus={(event) => event.target.select()}

@@ -99,10 +99,22 @@
   @apply resize-none py-2 break-all;
 }
 
+/* No site escuro o texto é claro: o campo e o aviso ficam na superfície, e não no branco. */
+.kore-site-gift-dialog .kore-site-rsvp__input,
+.kore-site-gift-dialog .kore-site-rsvp__notice,
+.kore-site-gifts__error .kore-site-rsvp__notice {
+  @apply bg-site-surface;
+}
+
 .kore-site-gift-dialog__holder {
   @apply m-0 rounded-lg bg-site-surface p-4 type-body-md text-site-foreground;
 }
 
 .kore-site-gift-dialog__visitor {
   @apply m-0 border-t border-site-border pt-4 type-body-md text-site-foreground;
+}
+
+/* O vermelho de erro não passa no contraste do site escuro: o texto vai na cor do site. */
+[data-site-background='escuro'] .kore-site-gift-dialog .kore-site-rsvp__error {
+  @apply text-site-foreground;
 }
