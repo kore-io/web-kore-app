@@ -38,6 +38,7 @@
 @import '../features/admin/wedding/wedding.css' layer(components);
 @import '../features/admin/log/log.css' layer(components);
 @import '../features/admin/alerts/alerts.css' layer(components);
+@import '../features/admin/search/search.css' layer(components);
 @import '../features/planner/templates/templates.css' layer(components);
 @import '../features/guests/pages/guests-page.css' layer(components);
 @import '../features/guests/pages/party-panel-page.css' layer(components);

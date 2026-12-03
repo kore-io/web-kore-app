@@ -15,7 +15,18 @@
     "search": {
       "placeholder": "Buscar casal, slug, e-mail, cerimonialista ou código de indicação",
       "placeholderShort": "Buscar",
-      "label": "Buscar"
+      "label": "Buscar",
+      "mobile": "Buscar",
+      "close": "Fechar busca",
+      "loading": "Carregando os resultados",
+      "count_one": "{{count, number}} resultado",
+      "count_other": "{{count, number}} resultados",
+      "weddings": "Casamentos",
+      "planners": "Cerimonialistas",
+      "status": {
+        "inactive": "Inativo",
+        "blocked": "Bloqueado"
+      }
     },
     "alerts": "Alertas ({{count}})",
     "alertsNone": "Alertas",

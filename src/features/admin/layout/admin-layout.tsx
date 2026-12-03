@@ -1,10 +1,9 @@
-import { IconButton, Input, Logo, NavItem } from '@kore-io/design';
+import { IconButton, Logo, NavItem } from '@kore-io/design';
 import {
   CreditCard,
   FileText,
   Heart,
   LayoutDashboard,
-  Search,
   Settings,
   TriangleAlert,
   Users,
@@ -18,6 +17,7 @@ import { useAdminInsightsControllerAlertsV1 } from '../../../shared/api/generate
 import type { MeResponse } from '../../../shared/api/generated/model';
 import { menuUser } from '../../access/session-user';
 import { useSignOut } from '../../access/hooks/use-sign-out';
+import { GlobalSearch, MobileSearch } from '../search/global-search';
 
 /** O papel de quem opera (RN02): o Admin faz tudo; o suporte não vê Cobrança nem Configurações. */
 export type StaffRole = 'admin' | 'support';
@@ -28,7 +28,7 @@ export type StaffRole = 'admin' | 'support';
  * - a Sidebar por papel: o Admin com Visão geral · Casamentos · Cerimonialistas · Cobrança ·
  *   Log da aplicação · Alertas · Configurações (7, sem Vendedores) e o suporte sem Cobrança e
  *   Configurações (5); no tablet e no celular, o drawer;
- * - a Topbar com "Backoffice", a busca global (a busca chega no E29), o contador de alertas
+ * - a Topbar com "Backoffice", a busca global, o contador de alertas
  *   abertos (leva a Alertas) e o Menu do usuário com o papel (Admin ou Suporte) e Sair, que
  *   volta ao Entrar do Backoffice. Sem sino e sem seletor de casamento (Voz).
  */
@@ -76,30 +76,9 @@ export function AdminLayout({ me, children }: { me: MeResponse; children: ReactN
       userMenuGroups={[[{ id: 'sign-out', label: t('shell.signOut'), onSelect: signOut }]]}
       actionsStart={
         <>
-          <form
-            role="search"
-            className="kore-admin-shell__search"
-            // A busca global (RN03) chega no E29; até lá, o campo não busca.
-            onSubmit={(event) => event.preventDefault()}
-          >
-            <Input
-              type="search"
-              aria-label={t('shell.search.label')}
-              placeholder={t('shell.search.placeholder')}
-              className="kore-admin-shell__search-wide"
-            />
-            <Input
-              type="search"
-              aria-label={t('shell.search.label')}
-              placeholder={t('shell.search.placeholderShort')}
-              className="kore-admin-shell__search-short"
-            />
-          </form>
+          <GlobalSearch />
           <span className="kore-admin-shell__search-button">
-            <IconButton
-              icon={<Search size={20} strokeWidth={1.75} />}
-              label={t('shell.search.label')}
-            />
+            <MobileSearch />
           </span>
           <IconButton
             icon={<TriangleAlert size={20} strokeWidth={1.75} />}
