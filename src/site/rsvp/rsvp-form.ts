@@ -158,6 +158,20 @@ export function rememberedSigner(partyId: string): string | null {
   }
 }
 
+/** Entre estas pessoas, quem já assinou uma resposta neste aparelho (Presentes informados, passo 3). */
+export function rememberedSignerAmong({ ids }: { ids: readonly string[] }): string | null {
+  try {
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index);
+      const guestId = key?.startsWith(SIGNER_KEY) ? window.localStorage.getItem(key) : null;
+      if (guestId && ids.includes(guestId)) return guestId;
+    }
+  } catch {
+    // Sem armazenamento, nada a pré-selecionar.
+  }
+  return null;
+}
+
 export function rememberSigner({ partyId, guestId }: { partyId: string; guestId: string }) {
   try {
     window.localStorage.setItem(SIGNER_KEY + partyId, guestId);

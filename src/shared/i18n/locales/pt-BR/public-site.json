@@ -258,6 +258,49 @@
         "rateLimited": "Muitos pedidos seguidos. Esperem um minuto e tentem de novo.",
         "network": "Não foi possível gerar o código. Confiram a conexão e tentem de novo."
       }
+    },
+    "declare": {
+      "title": "3. Contem para o casal",
+      "signer": "Quem assina o presente?",
+      "signerHelp": "O casal vê quem assinou.",
+      "amount": "Valor do Pix",
+      "amountHelp": "Confiram se é o valor que vocês pagaram.",
+      "message": "Mensagem (opcional)",
+      "messagePlaceholder": "Escrevam uma mensagem para o casal",
+      "counter": "{{n}}/{{max}}",
+      "send": "Já fiz o Pix",
+      "done": "Avisamos o casal.",
+      "doneNote": "O casal vê o presente como informado e confere no extrato.",
+      "summary": {
+        "gift": "Presente",
+        "amount": "Valor informado",
+        "signer": "Quem assina",
+        "message": "Mensagem"
+      },
+      "undo": "Desfazer",
+      "withdrawn": "Aviso desfeito.",
+      "previous": "Vocês informaram {{value}} em {{date}}",
+      "errors": {
+        "signerMissing": "Escolham quem assina o presente.",
+        "signerInvalid": "Este nome não está mais no grupo. Escolham outro.",
+        "amountMissing": "Informem o valor.",
+        "amountRange": "Escolham um valor de R$ 1 a R$ 20.000.",
+        "messageTooLong": "A mensagem passa de 500 caracteres.",
+        "giftLeft": "Este presente saiu da lista, e o aviso não foi enviado. Se vocês já fizeram o Pix, falem com o casal.",
+        "noKey": "A lista de presentes ainda não está disponível.",
+        "siteGone": "Este site não está mais disponível.",
+        "linkInvalid": "Este link não funciona mais. Peça um novo link ao casal.",
+        "limit": "Este grupo informou muitos presentes seguidos. Tentem de novo mais tarde. O que vocês escreveram continua na tela.",
+        "network": "Não foi possível enviar. Confiram a conexão e tentem de novo. O que vocês escreveram continua na tela."
+      },
+      "undoErrors": {
+        "declarationGone": "Este aviso já foi desfeito, ou o presente saiu da lista.",
+        "noKey": "A lista de presentes ainda não está disponível.",
+        "siteGone": "Este site não está mais disponível.",
+        "linkInvalid": "Este link não funciona mais. Peça um novo link ao casal.",
+        "rateLimited": "Muitos pedidos seguidos. Esperem um minuto e tentem de novo.",
+        "network": "Não foi possível desfazer. Confiram a conexão e tentem de novo."
+      }
     }
   }
 }
