@@ -193,6 +193,21 @@ describe('Reatribuir o indicador (RN07)', () => {
     await waitFor(() => expect(button()).toHaveFocus());
   });
 
+  it('o motivo pede 10 caracteres, sem os espaços das pontas', async () => {
+    const user = userEvent.setup();
+    api();
+    await open();
+    await user.click(button());
+    await user.type(field(), 'fabi');
+    await user.click(await screen.findByRole('option', { name: /Fabiana Soares/ }));
+    const reason = within(dialog()).getByRole('textbox', { name: 'Motivo' });
+    await user.type(reason, '  123456789  ');
+    expect(confirm()).toBeDisabled();
+    await user.clear(reason);
+    await user.type(reason, '1234567890');
+    expect(confirm()).toBeEnabled();
+  });
+
   it('"Sem indicador" tira o indicador; sem indicador, escolher o mesmo não muda nada', async () => {
     const user = userEvent.setup();
     const { puts } = api();

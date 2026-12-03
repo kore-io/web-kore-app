@@ -66,13 +66,21 @@ const rows = () =>
     .getAllByRole('row')
     .slice(1)
     .map((row) =>
-      [...row.querySelectorAll('.kore-data-table__cell-value')].map((cell) => {
+      // Sem a coluna do "Ver mais".
+      [...row.querySelectorAll('.kore-data-table__cell-value')].slice(0, 5).map((cell) => {
         const parts = cell.querySelectorAll('.kore-admin-log__who > span');
         return parts.length > 0
           ? [...parts].map((part) => part.textContent).join(' / ')
           : cell.textContent;
       }),
     );
+
+/** Os pares rótulo e valor da linha aberta. */
+const details = () =>
+  [...document.querySelectorAll('.kore-admin-log__expanded-item')].map((item) => [
+    item.querySelector('dt')?.textContent,
+    item.querySelector('dd')?.textContent,
+  ]);
 
 const url = `/admin/casamentos/${WEDDING_ID}?tab=log`;
 
@@ -114,6 +122,7 @@ describe('a aba Log (RN06, RN11)', () => {
       'Ação',
       'Detalhe',
       'IP',
+      'Ações',
     ]);
     const at = '22/09/2026 às 14h03';
     expect(rows()).toEqual([
@@ -168,6 +177,72 @@ describe('a aba Log (RN06, RN11)', () => {
     await user.click(within(pages).getByRole('button', { name: 'Próxima página' }));
     expect(await screen.findByText('Mostrando 51 a 100 de 120')).toBeInTheDocument();
     expect(reads.at(-1)).toBe('?tab=log&page=2');
+  });
+
+  it('o "Ver mais" abre o registro, com o motivo inteiro e sem o casamento (415(7))', async () => {
+    const reason = 'Várias denúncias de conteúdo no site, conferidas por duas pessoas do time.';
+    api([entry({ data: { reason, previousStatus: 'published' } })]);
+    const user = userEvent.setup();
+    const { container } = renderRoute({ url });
+    await screen.findByRole('table', { name: 'Log' });
+    const more = screen.getByRole('button', { name: 'Ver mais' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    expect(details()).toEqual([]);
+    await user.click(more);
+    expect(screen.getByRole('button', { name: 'Ver menos' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(details()).toEqual([
+      ['Quem', 'Renata Lima'],
+      ['Papel', 'Admin'],
+      ['Quando', '22/09/2026 às 14h03'],
+      ['Motivo', reason],
+      ['Status antes do bloqueio', 'Publicado'],
+      ['IP', '#a3f9c1d2'],
+    ]);
+    await expectNoA11yViolations({ container });
+    await user.click(screen.getByRole('button', { name: 'Ver menos' }));
+    expect(details()).toEqual([]);
+  });
+
+  it('cada registro abre sozinho; sem dado, sem a linha; o status antes só no bloqueio', async () => {
+    api([
+      entry({
+        action: 'payment.refunded',
+        actorKind: 'system',
+        actor: null,
+        data: { previousStatus: 'published' },
+        ipHashShort: null,
+      }),
+      entry({ id: 'l2', actorKind: 'party', actor: null, data: null, ipHashShort: null }),
+    ]);
+    const user = userEvent.setup();
+    renderRoute({ url });
+    await screen.findByRole('table', { name: 'Log' });
+    const [first, second] = screen.getAllByRole('button', { name: 'Ver mais' });
+    await user.click(first as HTMLElement);
+    expect(details()).toEqual([
+      ['Quem', 'Kore'],
+      ['Papel', 'Automático'],
+      ['Quando', '22/09/2026 às 14h03'],
+    ]);
+    await user.click(first as HTMLElement);
+    await user.click(second as HTMLElement);
+    expect(details()).toEqual([
+      ['Quem', 'Convidado'],
+      ['Quando', '22/09/2026 às 14h03'],
+    ]);
+  });
+
+  it('voltar à página 1 tira o ?page= do endereço', async () => {
+    const user = userEvent.setup();
+    api([entry({})], 120);
+    const { router } = renderRoute({ url: `${url}&page=2` });
+    await screen.findByText('Mostrando 51 a 100 de 120');
+    await user.click(screen.getByRole('button', { name: 'Página anterior' }));
+    await screen.findByText('Mostrando 1 a 50 de 120');
+    expect(router.state.location.search).toBe('?tab=log');
   });
 
   it('sem registro', async () => {

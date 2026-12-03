@@ -41,6 +41,9 @@ function api({
   mockApi(({ method, path }) => {
     if (path === '/v1/me') return meResponse();
     if (path.startsWith('/v1/admin/alerts')) return alertsResponse();
+    if (path.startsWith('/v1/admin/logs')) {
+      return Response.json({ items: [], page: 1, pageSize: 50, total: 0 });
+    }
     if (method === 'POST') {
       posts.push(path);
       return new Response(null, { status: 204 });

@@ -15,7 +15,18 @@
     "search": {
       "placeholder": "Buscar casal, slug, e-mail, cerimonialista ou código de indicação",
       "placeholderShort": "Buscar",
-      "label": "Buscar"
+      "label": "Buscar",
+      "mobile": "Buscar",
+      "close": "Fechar busca",
+      "loading": "Carregando os resultados",
+      "count_one": "{{count, number}} resultado",
+      "count_other": "{{count, number}} resultados",
+      "weddings": "Casamentos",
+      "planners": "Cerimonialistas",
+      "status": {
+        "inactive": "Inativo",
+        "blocked": "Bloqueado"
+      }
     },
     "alerts": "Alertas ({{count}})",
     "alertsNone": "Alertas",
@@ -499,7 +510,8 @@
       "who": "Quem",
       "action": "Ação",
       "detail": "Detalhe",
-      "ip": "IP"
+      "ip": "IP",
+      "wedding": "Casamento"
     },
     "roles": {
       "admin": "Admin",
@@ -511,12 +523,140 @@
     },
     "system": {
       "name": "Kore",
-      "role": "Automático"
+      "role": "Automático",
+      "full": "Kore (automático)"
     },
     "party": {
       "name": "Convidado",
       "role": "Site do casal"
     },
-    "pagination": "Páginas do log"
+    "pagination": "Páginas do log",
+    "subtitle": "Os registros ficam 5 anos.",
+    "noEntries": "Nenhum registro neste período.",
+    "noEntriesHint": "Mude ou limpe os filtros para ver os registros.",
+    "more": "Ver mais",
+    "less": "Ver menos",
+    "purged": "Casamento apagado",
+    "card": {
+      "who": "{{who}} · {{when}}"
+    },
+    "details": {
+      "who": "Quem",
+      "role": "Papel",
+      "when": "Quando",
+      "wedding": "Casamento",
+      "reason": "Motivo",
+      "statusBefore": "Status antes do bloqueio",
+      "ip": "IP"
+    },
+    "filters": {
+      "action": "Ação",
+      "user": "Usuário",
+      "wedding": "Casamento",
+      "period": "Período",
+      "from": "De",
+      "to": "Até",
+      "periodHint": "Sem datas, os últimos 30 dias.",
+      "groups": {
+        "wedding": "Casamento",
+        "payment": "Pagamento",
+        "payout": "Repasse",
+        "commission": "Comissão",
+        "guests": "Convidados",
+        "referrer": "Indicador",
+        "access": "Acesso e conta",
+        "system": "Sistema",
+        "gifts": "Presentes"
+      },
+      "users": {
+        "loading": "Carregando os usuários",
+        "count_zero": "{{count, number}} usuários",
+        "count_one": "{{count, number}} usuário",
+        "count_other": "{{count, number}} usuários"
+      },
+      "weddings": {
+        "hint": "Digite 2 letras ou mais do casal, do slug ou do e-⁠mail."
+      }
+    }
+  },
+  "alerts": {
+    "count_zero": "{{count, number}} alertas abertos",
+    "count_one": "{{count, number}} alerta aberto",
+    "count_other": "{{count, number}} alertas abertos",
+    "loading": "Carregando os alertas",
+    "tabs": {
+      "label": "Status",
+      "open": "Abertos",
+      "resolved": "Resolvidos",
+      "openCount": "Abertos {{count, number}}",
+      "openOption": "Abertos ({{count, number}})"
+    },
+    "columns": {
+      "type": "Tipo",
+      "subject": "Casamento ou usuário",
+      "detail": "Detalhe",
+      "date": "Data",
+      "status": "Status",
+      "actions": "Ações",
+      "resolution": "Resolução"
+    },
+    "status": {
+      "open": "Aberto",
+      "resolved": "Resolvido"
+    },
+    "empty": {
+      "open": "Nenhum alerta aberto.",
+      "resolved": "Nenhum alerta resolvido."
+    },
+    "openLog": "Abrir no log",
+    "resolve": "Resolver",
+    "done": "Alerta resolvido.",
+    "resolved": "Resolvido em {{when}}",
+    "resolvedBy": "Resolvido em {{when}} por {{name}}",
+    "about": "{{type}}: {{subject}}",
+    "pagination": "Páginas dos alertas",
+    "ip": "IP #{{hash}}",
+    "types": {
+      "orphan_payment": "Pagamento sem destino",
+      "gateway_amount_mismatch": "Valor diferente no gateway",
+      "refund_failed": "Reembolso falhou",
+      "payment_disputed": "Pagamento contestado",
+      "dispute_lost": "Contestação perdida",
+      "repeated_refund": "Segundo reembolso",
+      "payout_failed": "Repasse falhou",
+      "manual_adjustment": "Ajuste manual alto",
+      "pix_key_churn": "Várias trocas de chave Pix",
+      "webhook_failure": "Falha no webhook de pagamento",
+      "login_abuse": "Muitos códigos de login errados",
+      "photo_flood": "Muitas fotos do mesmo IP",
+      "purge_failed": "Expurgo não rodou",
+      "access_email_changed": "E-⁠mail de acesso trocado",
+      "access_email_locked": "Troca de e-⁠mail de acesso travada",
+      "access_email_unlocked": "Trava da troca de e-⁠mail liberada"
+    },
+    "detail": {
+      "orphan_payment": "{{code}} estornado automaticamente",
+      "gateway_amount_mismatch": "{{code}}: {{charged}} no Asaas, {{amount}} no Kore",
+      "refund_failed_one": "{{code}}: {{count, number}} tentativa recusada pelo Asaas",
+      "refund_failed_other": "{{code}}: {{count, number}} tentativas recusadas pelo Asaas",
+      "payment_disputed": "{{code}} · defesa até {{day}} no Asaas",
+      "dispute_lost": "{{code}}: o valor voltou a quem pagou",
+      "repeated_refund": "2º reembolso de publicação deste casamento",
+      "payout_failed": "{{value}} a {{name}}",
+      "manual_adjustment": "+{{value}} a {{name}}",
+      "manual_adjustmentBy": "+{{value}} a {{name}}, por {{admin}}",
+      "webhook": {
+        "state_mismatch": "{{code}}: o status no Asaas não bate com o do Kore",
+        "refund_not_concluded": "{{code}}: estorno pedido e não concluído",
+        "charge_not_found": "{{code}}: cobrança não encontrada no Asaas",
+        "charge_without_payment": "Cobrança no Asaas sem pagamento no Kore"
+      },
+      "login_abuse_one": "{{count, number}} código errado em 1 h",
+      "login_abuse_other": "{{count, number}} códigos errados em 1 h",
+      "access_email_locked_one": "{{count, number}} conferência falhou em 24 h",
+      "access_email_locked_other": "{{count, number}} conferências falharam em 24 h",
+      "by": "por {{name}} ({{role}})",
+      "repeated": "{{by}} · 2ª troca em 7 dias"
+    }
   }
 }

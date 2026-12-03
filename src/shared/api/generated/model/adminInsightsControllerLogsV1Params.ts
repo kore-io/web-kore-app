@@ -4,6 +4,7 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { AdminInsightsControllerLogsV1ActorKind } from './adminInsightsControllerLogsV1ActorKind';
 
 export type AdminInsightsControllerLogsV1Params = {
   /**
@@ -18,6 +19,8 @@ export type AdminInsightsControllerLogsV1Params = {
   action?: string;
   userId?: string;
   weddingId?: string;
+  /** Kore (automático): só as linhas do sistema. Não combina com `userId`. */
+  actorKind?: AdminInsightsControllerLogsV1ActorKind;
   from?: string;
   to?: string;
 };

@@ -1,0 +1,374 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { expectNoA11yViolations } from '../../../../tests/a11y';
+import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
+import type { AdminAlertResponse } from '../../../shared/api/generated/model';
+
+/*
+ * Os Alertas do Backoffice (Backoffice - acesso RN12; Voz, página 19; decisões 255, 316(17),
+ * 338(9) e 415(8) a (11)).
+ */
+
+const WEDDING = '0b8f6c1e-2a4d-4f6a-9c1b-3d5e7f9a1b2c';
+
+beforeEach(() => vi.useFakeTimers({ now: new Date('2026-11-14T15:00:00Z'), toFake: ['Date'] }));
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+const me = {
+  user: { id: 'u1', name: 'Renata Lima', email: 'renata.lima@kore.com.br', platformRole: 'admin' },
+  activeProfile: null,
+  authenticatedAt: '2026-11-14T12:00:00Z',
+  memberships: [],
+  profiles: [],
+  lastProfileOnDevice: null,
+  planner: null,
+  referrer: null,
+  plannerSignupEnabled: true,
+};
+
+const alert = (overrides: Partial<AdminAlertResponse> = {}): AdminAlertResponse => ({
+  id: 'a1',
+  type: 'access_email_locked',
+  status: 'open',
+  createdAt: '2026-11-12T17:03:00.000Z',
+  weddingId: WEDDING,
+  coupleNames: 'Ana & Marcos',
+  weddingBlocked: false,
+  entityType: 'wedding',
+  entityId: WEDDING,
+  userId: null,
+  user: null,
+  data: { failures: 3 },
+  resolvedAt: null,
+  resolvedByName: null,
+  ...overrides,
+});
+
+/** Um alerta sem casamento. */
+const loose = (overrides: Partial<AdminAlertResponse>) =>
+  alert({ weddingId: null, coupleNames: null, ...overrides });
+
+function api({
+  items = [alert()],
+  openCount = items.length,
+  total = items.length,
+  act = () => new Response(null, { status: 204 }),
+}: {
+  items?: AdminAlertResponse[];
+  openCount?: number;
+  total?: number;
+  act?: () => Response;
+} = {}) {
+  const reads: string[] = [];
+  const posts: { path: string; body: unknown }[] = [];
+  mockApi(({ method, path, body }) => {
+    const url = new URL(path, 'http://api.test');
+    if (path === '/v1/me') return Response.json(me);
+    if (method === 'POST') {
+      posts.push({ path, body });
+      return act();
+    }
+    if (url.pathname === '/v1/admin/alerts') {
+      reads.push(url.search);
+      const page = Number(url.searchParams.get('page') ?? '1');
+      return Response.json({ items, page, pageSize: 50, total, openCount });
+    }
+    if (url.pathname === '/v1/admin/logs') {
+      return Response.json({ items: [], page: 1, pageSize: 50, total: 0 });
+    }
+    return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+  });
+  return { reads, posts };
+}
+
+const open = async (url = '/admin/alertas') => {
+  const view = renderRoute({ url });
+  await screen.findByRole('table', { name: 'Alertas' });
+  return view;
+};
+
+const plain = (text: string | null | undefined) =>
+  (text ?? '').replaceAll('\u00a0', ' ').replaceAll('\u2060', '');
+const lines = () =>
+  within(screen.getByRole('table', { name: 'Alertas' }))
+    .getAllByRole('row')
+    .slice(1);
+/** Tipo, Casamento ou usuário e Detalhe de cada linha. */
+const rows = () =>
+  lines().map((row) =>
+    [...row.querySelectorAll('.kore-data-table__cell-value')]
+      .slice(0, 3)
+      .map((cell) => plain(cell.textContent)),
+  );
+const actions = (row: HTMLElement) =>
+  [...row.querySelectorAll('.kore-admin-alerts__actions > *')].map((item) => item.textContent);
+
+describe('os Alertas (RN12)', () => {
+  it('o título, a contagem, as abas, as colunas, o selo e a data em Brasília', async () => {
+    api({ openCount: 3 });
+    const { container } = await open();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Alertas');
+    expect(screen.getByText('3 alertas abertos')).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe('Alertas · Backoffice do Kore'));
+    const tabs = screen.getByRole('navigation', { name: 'Status' });
+    expect(within(tabs).getByRole('link', { name: 'Abertos 3' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(tabs).getByRole('link', { name: 'Resolvidos' })).toBeInTheDocument();
+    expect(
+      [...(screen.getByRole('combobox', { name: 'Status' }) as HTMLSelectElement).options].map(
+        (option) => option.text,
+      ),
+    ).toEqual(['Abertos (3)', 'Resolvidos']);
+    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual([
+      'Tipo',
+      'Casamento ou usuário',
+      'Detalhe',
+      'Data',
+      'Status',
+      'Ações',
+    ]);
+    expect(within(lines()[0] as HTMLElement).getByText('Aberto')).toBeInTheDocument();
+    expect(plain((lines()[0] as HTMLElement).textContent)).toContain('12/11 às 14h03');
+    await expectNoA11yViolations({ container });
+  });
+
+  it('o tipo, o casal ou a pessoa e o detalhe de cada alerta', async () => {
+    api({
+      items: [
+        alert({ type: 'orphan_payment', data: { shortCode: 405, reason: 'x' } }),
+        alert({
+          type: 'gateway_amount_mismatch',
+          data: { shortCode: 406, chargedCents: 30000, amountCents: 33710 },
+        }),
+        alert({ type: 'refund_failed', data: { shortCode: 407, attempts: 3 } }),
+        alert({
+          type: 'payment_disputed',
+          data: { shortCode: 402, disputeDeadline: '2026-11-16' },
+        }),
+        alert({ type: 'payment_disputed', data: { shortCode: 402, disputeDeadline: null } }),
+        alert({ type: 'dispute_lost', data: { shortCode: 402 } }),
+        alert({ type: 'repeated_refund', data: {} }),
+        loose({
+          type: 'payout_failed',
+          data: { amountCents: 15804, referrerName: 'Fabiana Soares' },
+        }),
+        loose({
+          type: 'manual_adjustment',
+          data: { amountCents: 62000, referrerName: 'Juliana Prado', adminName: 'Renata Lima' },
+        }),
+        alert({ type: 'webhook_failure', data: { reason: 'state_mismatch', shortCode: 406 } }),
+        alert({
+          type: 'webhook_failure',
+          data: { reason: 'refund_not_concluded', shortCode: 406 },
+        }),
+        alert({ type: 'webhook_failure', data: { reason: 'charge_not_found', shortCode: 406 } }),
+        alert({
+          type: 'webhook_failure',
+          data: { reason: 'charge_without_payment', shortCode: null },
+        }),
+        alert({ type: 'webhook_failure', data: { reason: 'outro', shortCode: 406 } }),
+        loose({
+          type: 'login_abuse',
+          userId: 'u9',
+          user: { name: 'Bruno Tavares', email: 'bruno@kore.com.br' },
+          data: { failures: 11 },
+        }),
+        loose({ type: 'login_abuse', data: { emailMasked: 'b***@kore.com.br', failures: 1 } }),
+        loose({ type: 'login_abuse', data: { ipHashShort: 'a3f9c1', failures: 11 } }),
+        alert({ type: 'purge_failed', coupleNames: null, data: { error: 'Tempo esgotado' } }),
+        alert({
+          type: 'access_email_changed',
+          data: { byRole: 'support', byName: 'Bruno Tavares', repeatWithin7Days: false },
+        }),
+        alert({
+          type: 'access_email_changed',
+          data: { byRole: 'admin', byName: null, repeatWithin7Days: true },
+        }),
+        alert(),
+        alert({ type: 'access_email_unlocked', data: { byName: 'Renata Lima' } }),
+      ].map((item, index) => ({ ...item, id: `a${index}` })),
+    });
+    await open();
+    const couple = 'Ana & Marcos';
+    const webhook = 'Falha no webhook de pagamento';
+    const abuse = 'Muitos códigos de login errados';
+    expect(rows()).toEqual([
+      ['Pagamento sem destino', couple, 'P-0405 estornado automaticamente'],
+      ['Valor diferente no gateway', couple, 'P-0406: R$ 300,00 no Asaas, R$ 337,10 no Kore'],
+      ['Reembolso falhou', couple, 'P-0407: 3 tentativas recusadas pelo Asaas'],
+      ['Pagamento contestado', couple, 'P-0402 · defesa até 16/11 no Asaas'],
+      ['Pagamento contestado', couple, 'P-0402'],
+      ['Contestação perdida', couple, 'P-0402: o valor voltou a quem pagou'],
+      ['Segundo reembolso', couple, '2º reembolso de publicação deste casamento'],
+      ['Repasse falhou', 'Fabiana Soares', 'R$ 158,04 a Fabiana Soares'],
+      ['Ajuste manual alto', 'Juliana Prado', '+R$ 620,00 a Juliana Prado, por Renata Lima'],
+      [webhook, couple, 'P-0406: o status no Asaas não bate com o do Kore'],
+      [webhook, couple, 'P-0406: estorno pedido e não concluído'],
+      [webhook, couple, 'P-0406: cobrança não encontrada no Asaas'],
+      [webhook, couple, 'Cobrança no Asaas sem pagamento no Kore'],
+      [webhook, couple, '—'],
+      [abuse, 'Bruno Tavares', '11 códigos errados em 1 h'],
+      [abuse, 'b***@kore.com.br', '1 código errado em 1 h'],
+      [abuse, 'IP #a3f9c1', '11 códigos errados em 1 h'],
+      ['Expurgo não rodou', 'Casamento apagado', 'Tempo esgotado'],
+      ['E-mail de acesso trocado', couple, 'por Bruno Tavares (Suporte)'],
+      ['E-mail de acesso trocado', couple, 'Admin · 2ª troca em 7 dias'],
+      ['Troca de e-mail de acesso travada', couple, '3 conferências falharam em 24 h'],
+      ['Trava da troca de e-mail liberada', couple, 'por Renata Lima (Admin)'],
+    ]);
+  });
+
+  it('Bloquear só no alerta de um casamento não bloqueado, fora os de dinheiro', async () => {
+    api({
+      items: [
+        alert(),
+        alert({ id: 'a2', weddingBlocked: true }),
+        alert({ id: 'a3', type: 'refund_failed', data: {} }),
+        alert({ id: 'a4', coupleNames: null, type: 'purge_failed', data: {} }),
+        loose({ id: 'a5', type: 'login_abuse', data: {} }),
+      ],
+    });
+    await open();
+    const without = ['Abrir no log', 'Resolver'];
+    expect(lines().map(actions)).toEqual([
+      ['Abrir no log', 'Bloquear', 'Resolver'],
+      without,
+      without,
+      without,
+      without,
+    ]);
+  });
+
+  it('Abrir no log: pelo casamento ou pela ação, de 30 dias antes do alerta', async () => {
+    api({
+      items: [
+        alert(),
+        loose({ id: 'a2', type: 'login_abuse', data: {} }),
+        loose({ id: 'a3', type: 'manual_adjustment', data: {} }),
+      ],
+    });
+    const user = userEvent.setup();
+    const { router } = await open();
+    const links = screen.getAllByRole('link', { name: 'Abrir no log' });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      `/admin/log?weddingId=${WEDDING}&from=2026-10-13`,
+      '/admin/log?action=login.code_failed&from=2026-10-13',
+      '/admin/log?action=commission.adjusted&from=2026-10-13',
+    ]);
+    await user.click(links[0] as HTMLElement);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/log'));
+    expect(await screen.findByRole('combobox', { name: 'Casamento' })).toHaveValue('Ana & Marcos');
+  });
+
+  it('Resolver, sem motivo: o aviso, a lista relida e o foco nela', async () => {
+    const { reads, posts } = api();
+    const user = userEvent.setup();
+    await open();
+    const before = reads.length;
+    await user.click(screen.getByRole('button', { name: 'Resolver' }));
+    expect(await screen.findByText('Alerta resolvido.')).toBeInTheDocument();
+    expect(posts).toEqual([{ path: '/v1/admin/alerts/a1/resolve', body: undefined }]);
+    await waitFor(() => expect(reads.length).toBeGreaterThan(before));
+    expect(document.activeElement).toHaveClass('kore-admin-alerts__results');
+  });
+
+  it.each([
+    [409, 'ALERT_ALREADY_RESOLVED'],
+    [404, 'ALERT_NOT_FOUND'],
+  ])('%i %s: o aviso genérico e a lista relida', async (status, error) => {
+    const { reads } = api({ act: () => apiError({ status, body: { error } }) });
+    const user = userEvent.setup();
+    await open();
+    const before = reads.length;
+    await user.click(screen.getByRole('button', { name: 'Resolver' }));
+    expect(
+      await screen.findByText('Não foi possível continuar. Confira sua conexão e tente de novo.'),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(reads.length).toBeGreaterThan(before));
+  });
+
+  it('na outra falha, só o aviso: o Resolver volta a valer', async () => {
+    const { reads } = api({ act: () => apiError({ status: 500, body: { error: 'X' } }) });
+    const user = userEvent.setup();
+    await open();
+    const before = reads.length;
+    await user.click(screen.getByRole('button', { name: 'Resolver' }));
+    await screen.findByText('Não foi possível continuar. Confira sua conexão e tente de novo.');
+    expect(screen.getByRole('button', { name: 'Resolver' })).toBeEnabled();
+    expect(reads).toHaveLength(before);
+  });
+
+  it('o Bloquear abre o Dialog do bloqueio, e depois a lista é relida', async () => {
+    const { reads, posts } = api({ act: () => Response.json({ blocked: true }) });
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole('button', { name: 'Bloquear' }));
+    const dialog = screen.getByRole('dialog', { name: 'Bloquear o casamento de Ana & Marcos?' });
+    await user.type(within(dialog).getByRole('textbox', { name: 'Motivo' }), 'Várias denúncias.');
+    const before = reads.length;
+    await user.click(within(dialog).getByRole('button', { name: 'Bloquear' }));
+    expect(await screen.findByText('Casamento bloqueado.')).toBeInTheDocument();
+    expect(posts).toEqual([
+      { path: `/v1/admin/weddings/${WEDDING}/block`, body: { reason: 'Várias denúncias.' } },
+    ]);
+    await waitFor(() => expect(reads.length).toBeGreaterThan(before));
+  });
+
+  it('os Resolvidos: a Resolução, sem ações', async () => {
+    const resolved = {
+      status: 'resolved' as const,
+      resolvedAt: '2026-11-13T17:03:00.000Z',
+    };
+    const { reads } = api({
+      items: [
+        alert({ ...resolved, resolvedByName: 'Renata Lima' }),
+        alert({ ...resolved, id: 'a2' }),
+      ],
+      openCount: 0,
+    });
+    await open('/admin/alertas?status=resolved');
+    expect(reads).toContain('?status=resolved&page=1');
+    expect(screen.getByText('0 alertas abertos')).toBeInTheDocument();
+    expect(screen.getAllByRole('columnheader').at(-1)).toHaveTextContent('Resolução');
+    expect(
+      lines().map((row) =>
+        plain([...row.querySelectorAll('.kore-data-table__cell-value')].at(-1)?.textContent),
+      ),
+    ).toEqual(['Resolvido em 13/11 às 14h03 por Renata Lima', 'Resolvido em 13/11 às 14h03']);
+    expect(screen.queryByRole('button', { name: 'Resolver' })).not.toBeInTheDocument();
+  });
+
+  it('as abas e o Select trocam a lista', async () => {
+    const { reads } = api();
+    const user = userEvent.setup();
+    const { router } = await open();
+    await user.click(screen.getByRole('link', { name: 'Resolvidos' }));
+    await waitFor(() => expect(reads).toContain('?status=resolved&page=1'));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'open');
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+  });
+
+  it('50 por página', async () => {
+    const { reads } = api({ total: 120 });
+    const user = userEvent.setup();
+    await open();
+    const pages = screen.getByRole('navigation', { name: 'Páginas dos alertas' });
+    await user.click(within(pages).getByRole('button', { name: 'Próxima página' }));
+    await waitFor(() => expect(reads).toContain('?status=open&page=2'));
+  });
+
+  it.each([
+    ['/admin/alertas', 'Nenhum alerta aberto.'],
+    ['/admin/alertas?status=resolved', 'Nenhum alerta resolvido.'],
+  ])('%s sem nada: o vazio, sem botão', async (url, title) => {
+    api({ items: [] });
+    renderRoute({ url });
+    expect(await screen.findByText(title)).toBeInTheDocument();
+  });
+});
