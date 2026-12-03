@@ -8,6 +8,7 @@ import {
 import type { AdminPaymentDetailResponse } from '../../../shared/api/generated/model';
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 import { formatCents } from '../../../shared/money';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
 import { MoneyDialog } from './money-dialog';
@@ -87,6 +88,7 @@ function Confirm({
     void refresh({ paymentId: payment.id, weddingId: payment.weddingId });
     onClose();
   };
+  const lock = useRequestLock();
   const refund = useAdminPaymentsControllerRefundPaymentV1({
     mutation: {
       onSuccess: () => {
@@ -94,6 +96,7 @@ function Confirm({
         finish();
       },
       onError: (error: unknown) => {
+        lock.release();
         const code = apiErrorCode({ error });
         // Alguém chegou antes: o motivo que o botão passaria a mostrar (420(12)).
         const reason =
@@ -135,7 +138,9 @@ function Confirm({
       destructive
       pending={refund.isPending}
       notice={payment.pastGatewayWindow && <Alert tone="warning">{t('refund.pastWindow')}</Alert>}
-      onConfirm={(reason) => refund.mutate({ id: payment.id, data: reason ? { reason } : {} })}
+      onConfirm={(reason) =>
+        lock.run(() => refund.mutate({ id: payment.id, data: reason ? { reason } : {} }))
+      }
       onClose={onClose}
       {...(returnFocusRef && { returnFocusRef })}
     />

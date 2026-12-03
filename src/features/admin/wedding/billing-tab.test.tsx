@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -241,6 +241,21 @@ describe('Estender como cortesia (RN06)', () => {
       },
     ]);
     await waitFor(() => expect(tabs.length).toBeGreaterThan(before));
+  });
+
+  it('dois cliques seguidos mandam um pedido só (430)', async () => {
+    const { writes } = api();
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole('button', { name: 'Estender como cortesia' }));
+    await user.type(within(dialog()).getByRole('textbox'), 'Falha no envio de convites.');
+    const target = confirm();
+    fireEvent.click(target);
+    fireEvent.click(target);
+    await screen.findByText(/^Data de saída do ar estendida para/, {
+      selector: '.kore-toast__message',
+    });
+    expect(writes).toHaveLength(1);
   });
 
   it('o casamento deixou de aceitar: o aviso genérico e o Dialog fecha', async () => {

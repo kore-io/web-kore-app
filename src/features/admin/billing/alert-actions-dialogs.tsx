@@ -7,6 +7,7 @@ import {
 } from '../../../shared/api/generated/admin/admin';
 import type { AdminPaymentDetailResponse } from '../../../shared/api/generated/model';
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 import { formatCents } from '../../../shared/money';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
 import { MoneyDialog } from './money-dialog';
@@ -24,16 +25,19 @@ function useMoneyOutcome({ payment, onClose }: Pick<Props, 'payment' | 'onClose'
   const { showToast } = useToast();
   const showError = useGenericErrorToast();
   const refresh = useRefreshBilling();
+  const lock = useRequestLock();
   const finish = () => {
     void refresh({ paymentId: payment.id, weddingId: payment.weddingId });
     onClose();
   };
   return {
+    lock,
     done(message: string) {
       showToast({ tone: 'success', message });
       finish();
     },
     failed({ error, known }: { error: unknown; known: Record<string, string> }) {
+      lock.release();
       const code = apiErrorCode({ error });
       if (code === 'GATEWAY_UNAVAILABLE') {
         showToast({ tone: 'danger', message: t('refund.gatewayDown') });
@@ -74,7 +78,9 @@ export function ApplyDialog({ payment, returnFocusRef, onClose }: Props) {
       hint={t('refund.apply.hint')}
       confirm={t('refund.apply.button')}
       pending={apply.isPending}
-      onConfirm={(reason) => apply.mutate({ id: payment.id, data: { reason } })}
+      onConfirm={(reason) =>
+        outcome.lock.run(() => apply.mutate({ id: payment.id, data: { reason } }))
+      }
       onClose={onClose}
       {...(returnFocusRef && { returnFocusRef })}
     />
@@ -100,7 +106,7 @@ export function RetryDialog({ payment, returnFocusRef, onClose }: Props) {
       reason="none"
       confirm={t('refund.retry.confirm')}
       pending={retry.isPending}
-      onConfirm={() => retry.mutate({ id: payment.id, data: {} })}
+      onConfirm={() => outcome.lock.run(() => retry.mutate({ id: payment.id, data: {} }))}
       onClose={onClose}
       {...(returnFocusRef && { returnFocusRef })}
     />

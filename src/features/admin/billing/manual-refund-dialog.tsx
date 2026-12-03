@@ -12,6 +12,7 @@ import {
 } from '../../../shared/api/generated/model';
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { FormField } from '../../../shared/components/form-field';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 import { putFile } from '../../site/images/put-file';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
 import { MoneyDialog } from './money-dialog';
@@ -46,6 +47,7 @@ export function ManualRefundDialog({
     void refresh({ paymentId: payment.id, weddingId: payment.weddingId });
     onClose();
   };
+  const lock = useRequestLock();
   const record = useMutation({
     mutationFn: async ({ reason, receipt }: { reason: string; receipt: File }) => {
       const contentType = receipt.type as ContentType;
@@ -64,6 +66,7 @@ export function ManualRefundDialog({
       finish();
     },
     onError: (error: unknown) => {
+      lock.release();
       const code = apiErrorCode({ error });
       if (code === 'REFUND_RECEIPT_MISSING') return setFileError('missing');
       if (code === 'REFUND_NOT_FAILED' || code === 'REFUND_NOT_REQUESTED') {
@@ -87,7 +90,7 @@ export function ManualRefundDialog({
       notice={<Alert tone="warning">{t('refund.manual.notice')}</Alert>}
       onConfirm={(reason) => {
         if (!file) return setFileError('missing');
-        record.mutate({ reason, receipt: file });
+        lock.run(() => record.mutate({ reason, receipt: file }));
       }}
       onClose={onClose}
       {...(returnFocusRef && { returnFocusRef })}

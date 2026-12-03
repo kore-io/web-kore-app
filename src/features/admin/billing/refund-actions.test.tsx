@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -348,5 +348,90 @@ describe('as ações dos alertas de dinheiro (RN11)', () => {
     expect(
       await screen.findByText('Comprovante não encontrado. Atualize a tela.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('um clique, um pedido (430)', () => {
+  /** Dois cliques sem o redesenho entre eles: o botão ainda está habilitado no segundo. */
+  const twice = (name: string) => {
+    const target = within(screen.getByRole('dialog')).getByRole('button', { name });
+    fireEvent.click(target);
+    fireEvent.click(target);
+  };
+
+  it('no Reembolsar', async () => {
+    const { writes } = api();
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Reembolsar'));
+    await screen.findByRole('dialog', { name: /^Reembolsar R/ });
+    twice('Reembolsar');
+    await screen.findByText('Reembolso pedido. O status muda quando o gateway confirmar.');
+    expect(writes).toHaveLength(1);
+  });
+
+  it('no Reembolsar, depois do Asaas fora, o pedido sai de novo', async () => {
+    const { writes } = api({
+      act: () => apiError({ status: 503, body: { error: 'GATEWAY_UNAVAILABLE' } }),
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Reembolsar'));
+    await screen.findByRole('dialog', { name: /^Reembolsar R/ });
+    const confirm = () =>
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Reembolsar' });
+    await user.click(confirm());
+    await screen.findByText('O Asaas não respondeu. Tente de novo em alguns minutos.');
+    await waitFor(() => expect(confirm()).toBeEnabled());
+    await user.click(confirm());
+    await waitFor(() => expect(writes).toHaveLength(2));
+  });
+
+  it('no Aplicar mesmo assim', async () => {
+    const { writes } = api({
+      detail: paymentDetail({ applied: false, mismatch: { receivedCents: 30000 } }),
+      act: () => Response.json({ status: 'applied' }),
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Aplicar mesmo assim'));
+    await user.type(field('Motivo'), 'Diferença paga por fora.');
+    twice('Aplicar mesmo assim');
+    await screen.findByText('Pagamento aplicado. O alerta foi resolvido.');
+    expect(writes).toHaveLength(1);
+  });
+
+  it('no Tentar o estorno de novo', async () => {
+    const { writes } = api({
+      detail: failed,
+      act: () => Response.json({ status: 'refund_retried' }),
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Tentar o estorno de novo'));
+    twice('Tentar o estorno');
+    await screen.findByText('Estorno pedido de novo. O status muda quando o Asaas confirmar.');
+    expect(writes).toHaveLength(1);
+  });
+
+  it('no Registrar por fora', async () => {
+    const { writes } = api({
+      detail: failed,
+      act: (path) => (path.endsWith('/manual') ? Response.json({ status: 'refunded' }) : undefined),
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Registrar reembolso feito por fora'));
+    await user.type(field('Motivo'), 'Devolvido por Pix em 20/09.');
+    await user.upload(
+      screen.getByLabelText('Comprovante'),
+      new File(['%PDF'], 'a.pdf', { type: 'application/pdf' }),
+    );
+    twice('Registrar reembolso');
+    await screen.findByText('Reembolso registrado.');
+    expect(writes.map((write) => write.path)).toEqual([
+      `${base}/refund/receipt-upload`,
+      `${base}/refund/manual`,
+    ]);
   });
 });

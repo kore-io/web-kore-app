@@ -6,6 +6,7 @@ import type { CourtesyOptionsResponse } from '../../../shared/api/generated/mode
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { FormField } from '../../../shared/components/form-field';
 import { numericDate } from '../../../shared/date-texts';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 import { MoneyDialog } from '../billing/money-dialog';
 import { useRefreshBilling } from '../billing/use-refresh-billing';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
@@ -39,6 +40,7 @@ export function CourtesyDialog({
     void refresh({ weddingId });
     onClose();
   };
+  const lock = useRequestLock();
   const extend = useAdminWeddingsControllerExtendAsCourtesyV1({
     mutation: {
       onSuccess: ({ newEndDate }) => {
@@ -49,6 +51,7 @@ export function CourtesyDialog({
         finish();
       },
       onError: (error: unknown) => {
+        lock.release();
         // O limite mudou desde a leitura: o erro fica no campo.
         if (apiErrorCode({ error }) === 'END_DATE_OUT_OF_RANGE') {
           setRefused(months);
@@ -70,7 +73,9 @@ export function CourtesyDialog({
       pending={extend.isPending}
       blocked={beyond}
       notice={<Alert tone="info">{t('courtesy.notice')}</Alert>}
-      onConfirm={(reason) => extend.mutate({ id: weddingId, data: { months, reason } })}
+      onConfirm={(reason) =>
+        lock.run(() => extend.mutate({ id: weddingId, data: { months, reason } }))
+      }
       onClose={onClose}
       returnFocusRef={returnFocusRef}
     >
