@@ -183,27 +183,6 @@ export function draftFromGift({ gift }: { gift: GiftResponse }): GiftDraft {
   };
 }
 
-/** Compara o que o formulário tem com o que foi salvo (para o aviso de sair com mudança). */
-export function isGiftDraftDirty({
-  draft,
-  original,
-}: {
-  draft: GiftDraft;
-  original: GiftDraft;
-}): boolean {
-  return JSON.stringify(giftSnapshot(draft)) !== JSON.stringify(giftSnapshot(original));
-}
-
-function giftSnapshot(draft: GiftDraft) {
-  return {
-    ...draft,
-    title: draft.title.trim(),
-    description: draft.description.trim(),
-    image: draft.image?.id ?? null,
-    suggestions: draft.suggestions.filter((text) => text.trim() !== ''),
-  };
-}
-
 /** O valor do cartão: o do item, ou as sugestões da cota no formato do site (G3 RN04). */
 export function giftValueText({
   gift,
