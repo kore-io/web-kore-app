@@ -1,6 +1,6 @@
-import { Alert, Button } from '@kore-io/design';
+import { Alert } from '@kore-io/design';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useAreaPaths } from '../../../app/area';
 import type { Audience } from '../../guests/hooks/use-active-wedding';
 import type { giftKeyState } from './gift-key-state';
@@ -21,7 +21,6 @@ export function GiftKeyNotice({
 }) {
   const { t } = useTranslation('gifts');
   const area = useAreaPaths();
-  const navigate = useNavigate();
   if (keyState !== 'missing' && keyState !== 'pending') return null;
   const missing = keyState === 'missing';
   return (
@@ -31,9 +30,12 @@ export function GiftKeyNotice({
           {missing ? t(`list.noKey.text.${audience}`) : t('list.pendingKey.text')}
         </p>
         {(!missing || audience === 'couple') && (
-          <Button variant="secondary" onClick={() => void navigate(area.giftsPixKey)}>
+          <Link
+            className="kore-button kore-button--secondary kore-button--md"
+            to={area.giftsPixKey}
+          >
             {t(missing ? 'list.noKey.action' : 'list.pendingKey.action')}
-          </Button>
+          </Link>
         )}
       </div>
     </Alert>

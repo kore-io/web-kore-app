@@ -241,7 +241,7 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
         'Sem a chave Pix, o site não mostra os presentes. Cadastrem a chave Pix.',
       ),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Cadastrar chave Pix' }));
+    await user.click(screen.getByRole('link', { name: 'Cadastrar chave Pix' }));
     await waitFor(() =>
       expect(first.router.state.location.pathname).toBe('/app/presentes/chave-pix'),
     );
@@ -254,7 +254,7 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
         'Sem a chave Pix, o site não mostra os presentes. Só o casal pode cadastrar a chave Pix.',
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Cadastrar chave Pix' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Cadastrar chave Pix' })).not.toBeInTheDocument();
   });
 
   it('com a primeira chave esperando o link: o aviso e o Ver a chave Pix; com chave ativa, nenhum', async () => {
@@ -267,7 +267,7 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
         ),
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ver a chave Pix' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver a chave Pix' })).toBeInTheDocument();
     first.unmount();
 
     setup();
