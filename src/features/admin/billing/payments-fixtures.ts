@@ -58,5 +58,8 @@ export const paymentDetail = (
   },
   dispute: { disputedAt: null, deadline: null },
   pastGatewayWindow: false,
+  refundPreview: null,
+  refundBlock: null,
+  mismatch: null,
   ...overrides,
 });

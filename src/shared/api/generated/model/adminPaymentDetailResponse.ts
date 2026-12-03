@@ -11,6 +11,9 @@ import type { AdminPaymentDetailResponseStatus } from './adminPaymentDetailRespo
 import type { AdminPaymentDisputeResponse } from './adminPaymentDisputeResponse';
 import type { AdminPaymentReferrerResponse } from './adminPaymentReferrerResponse';
 import type { AdminPaymentRefundResponse } from './adminPaymentRefundResponse';
+import type { PaymentMismatchResponse } from './paymentMismatchResponse';
+import type { RefundBlockResponse } from './refundBlockResponse';
+import type { RefundPreviewResponse } from './refundPreviewResponse';
 
 export interface AdminPaymentDetailResponse {
   id: string;
@@ -42,6 +45,21 @@ export interface AdminPaymentDetailResponse {
   commission: AdminPaymentCommissionResponse | null;
   refund: AdminPaymentRefundResponse;
   dispute: AdminPaymentDisputeResponse;
+  /**
+   * O que o Reembolsar faria; nulo quando não há o que reembolsar agora (420(1)).
+   * @nullable
+   */
+  refundPreview: RefundPreviewResponse | null;
+  /**
+   * Por que o Reembolsar está desabilitado (420(2)).
+   * @nullable
+   */
+  refundBlock: RefundBlockResponse | null;
+  /**
+   * O valor menor recebido e não aplicado, com o alerta aberto (420(3)).
+   * @nullable
+   */
+  mismatch: PaymentMismatchResponse | null;
   periodStart: string;
   periodEnd: string;
   activationListCents: number;

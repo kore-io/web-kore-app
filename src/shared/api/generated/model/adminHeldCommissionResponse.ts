@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1
  */
 import type { AdminHeldCommissionResponseBlockReason } from './adminHeldCommissionResponseBlockReason';
+import type { AdminHeldCommissionResponseHeldBy } from './adminHeldCommissionResponseHeldBy';
 import type { AdminHeldCommissionResponseStatus } from './adminHeldCommissionResponseStatus';
 
 export interface AdminHeldCommissionResponse {
@@ -19,5 +20,10 @@ export interface AdminHeldCommissionResponse {
    * @nullable
    */
   blockReason: AdminHeldCommissionResponseBlockReason;
+  /**
+   * "Comissão em estorno: …" ou "Comissão contestada: …", pelo status do pagamento (424).
+   * @nullable
+   */
+  heldBy: AdminHeldCommissionResponseHeldBy;
   amountCents: number;
 }

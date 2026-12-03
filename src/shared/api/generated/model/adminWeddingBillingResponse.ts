@@ -6,8 +6,14 @@
  */
 import type { AdminWeddingCourtesyResponse } from './adminWeddingCourtesyResponse';
 import type { AdminWeddingPaymentResponse } from './adminWeddingPaymentResponse';
+import type { CourtesyOptionsResponse } from './courtesyOptionsResponse';
 
 export interface AdminWeddingBillingResponse {
   payments: AdminWeddingPaymentResponse[];
   courtesies: AdminWeddingCourtesyResponse[];
+  /**
+   * Nulo quando o casamento não aceita cortesia (420(7)).
+   * @nullable
+   */
+  courtesy: CourtesyOptionsResponse | null;
 }
