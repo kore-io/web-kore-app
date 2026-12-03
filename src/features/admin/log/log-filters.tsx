@@ -10,7 +10,7 @@ import { SearchFilter, type ChosenOption } from '../filters/search-filter';
 import type { StaffRole } from '../layout/admin-layout';
 import { isDay } from '../weddings/weddings-params';
 import { ACTION_GROUPS, logActionOptions } from './log-actions';
-import type { LogView } from './log-params';
+import { isPeriodInverted, type LogView } from './log-params';
 
 /** A opção do filtro Usuário que não é uma pessoa: o sistema (415(3)). */
 export const SYSTEM_ACTOR = 'system';
@@ -133,6 +133,7 @@ export function LogFilters({
           label={t('log.filters.from')}
           describedBy={hintId}
           applied={view.from ?? ''}
+          error={isPeriodInverted(view) ? t('log.filters.periodOrder') : undefined}
           onApply={(day) => onChange({ from: day || undefined })}
         />
         <DayFilter
@@ -154,11 +155,13 @@ function DayFilter({
   label,
   describedBy,
   applied,
+  error,
   onApply,
 }: {
   label: string;
   describedBy: string;
   applied: string;
+  error?: string | undefined;
   onApply: (day: string) => void;
 }) {
   const [draft, setDraft] = useState(applied);
@@ -169,11 +172,12 @@ function DayFilter({
     setDraft(applied);
   }
   return (
-    <FormField label={label}>
-      {({ id }) => (
+    <FormField label={label} {...(error && { hint: error, hintTone: 'danger' as const })}>
+      {({ id, describedBy: errorId, invalid }) => (
         <DateField
           id={id}
-          aria-describedby={describedBy}
+          invalid={invalid}
+          aria-describedby={errorId ? `${errorId} ${describedBy}` : describedBy}
           value={draft}
           onChange={(event) => {
             const value = event.target.value;

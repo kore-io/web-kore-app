@@ -71,13 +71,18 @@ export const isFilteringLog = ({ action, userId, system, weddingId, from, to }: 
 const startOfDay = (day: string) => new Date(`${day}T00:00:00.000-03:00`);
 const endOfDay = (day: string) => new Date(`${day}T23:59:59.999-03:00`);
 
+/** O "De" depois do "Até": o período não existe, e o pedido não sai (426(3)). Iguais, vale. */
+export const isPeriodInverted = ({ from, to }: Pick<LogView, 'from' | 'to'>) =>
+  Boolean(from && to && from > to);
+
 /**
  * O período que vai à API: dias de Brasília inteiros. Sem datas, a API dá os últimos 30
  * dias; só com o "Até", os 30 dias que terminam nele (415(5)).
  */
 export function logPeriod({ from, to }: Pick<LogView, 'from' | 'to'>) {
   const end = to ? endOfDay(to) : undefined;
-  const start = from ? startOfDay(from) : end && new Date(end.getTime() - 30 * DAY_MS);
+  // Os 30 dias contam o próprio "Até" e começam à meia-noite (426(3)).
+  const start = from ? startOfDay(from) : to && new Date(startOfDay(to).getTime() - 29 * DAY_MS);
   return {
     ...(start && { from: start.toISOString() }),
     ...(end && { to: end.toISOString() }),

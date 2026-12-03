@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -279,18 +279,46 @@ describe('os Alertas (RN12)', () => {
   });
 
   it.each([
-    [409, 'ALERT_ALREADY_RESOLVED'],
-    [404, 'ALERT_NOT_FOUND'],
-  ])('%i %s: o aviso genérico e a lista relida', async (status, error) => {
+    [409, 'ALERT_ALREADY_RESOLVED', 'Este alerta já foi resolvido.'],
+    [404, 'ALERT_NOT_FOUND', 'Não foi possível continuar. Confira sua conexão e tente de novo.'],
+  ])('%i %s: o aviso e a lista relida', async (status, error, text) => {
     const { reads } = api({ act: () => apiError({ status, body: { error } }) });
     const user = userEvent.setup();
     await open();
     const before = reads.length;
     await user.click(screen.getByRole('button', { name: 'Resolver' }));
-    expect(
-      await screen.findByText('Não foi possível continuar. Confira sua conexão e tente de novo.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(text)).toBeInTheDocument();
     await waitFor(() => expect(reads.length).toBeGreaterThan(before));
+  });
+
+  it('dois cliques seguidos no Resolver mandam um POST só', async () => {
+    const { posts } = api();
+    await open();
+    const resolve = screen.getByRole('button', { name: 'Resolver' });
+    // Sem o redesenho entre eles, o botão ainda está habilitado no segundo.
+    fireEvent.click(resolve);
+    fireEvent.click(resolve);
+    expect(await screen.findByText('Alerta resolvido.')).toBeInTheDocument();
+    expect(posts).toHaveLength(1);
+  });
+
+  it('um tipo que o app não conhece é "Alerta do sistema", sem detalhe', async () => {
+    api({ items: [alert({ type: 'brand_new_alert' as AdminAlertResponse['type'] })] });
+    await open();
+    expect(rows()).toEqual([['Alerta do sistema', 'Ana & Marcos', '—']]);
+    expect(screen.getByRole('link', { name: 'Abrir no log' })).toHaveAttribute(
+      'aria-description',
+      'Alerta do sistema: Ana & Marcos',
+    );
+  });
+
+  it('com casamento e ação, o Abrir no log filtra pelo casamento', async () => {
+    api({ items: [alert({ type: 'payout_failed', data: {} })] });
+    await open();
+    expect(screen.getByRole('link', { name: 'Abrir no log' })).toHaveAttribute(
+      'href',
+      `/admin/log?weddingId=${WEDDING}&from=2026-10-13`,
+    );
   });
 
   it('na outra falha, só o aviso: o Resolver volta a valer', async () => {

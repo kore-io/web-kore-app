@@ -30,7 +30,14 @@ import { useGenericErrorToast } from '../layout/use-generic-error-toast';
 import { useRefetchFailureToast } from '../layout/use-refetch-failure-toast';
 import { useLastPage, useTabPage } from '../wedding/use-tab-page';
 import { WeddingBlockDialog } from '../weddings/wedding-block-dialog';
-import { alertDetail, alertLogSearch, alertSubject, alertWhen, canBlock } from './alert-texts';
+import {
+  alertDetail,
+  alertLogSearch,
+  alertSubject,
+  alertType,
+  alertWhen,
+  canBlock,
+} from './alert-texts';
 
 const STATUSES = ['open', 'resolved'] as const;
 type Status = (typeof STATUSES)[number];
@@ -211,7 +218,7 @@ function AlertsTable({
       >
         {alerts.map((alert) => (
           <DataTableRow key={alert.id}>
-            <DataTableCell primary>{t(`alerts.types.${alert.type}`)}</DataTableCell>
+            <DataTableCell primary>{alertType({ type: alert.type, t })}</DataTableCell>
             <DataTableCell label={header.subject}>{alertSubject({ alert, t })}</DataTableCell>
             <DataTableCell label={header.detail}>{alertDetail({ alert, t, now })}</DataTableCell>
             <DataTableCell label={header.date}>
@@ -261,6 +268,8 @@ function Actions({
   const showError = useGenericErrorToast();
   const reread = () =>
     queryClient.invalidateQueries({ queryKey: getAdminInsightsControllerAlertsV1QueryKey() });
+  // Um POST só: o `disabled` só chega no redesenho, e dois cliques seguidos passariam (426(1)).
+  const sending = useRef(false);
   const resolve = useAdminInsightsControllerResolveV1({
     mutation: {
       onSuccess: async () => {
@@ -268,16 +277,22 @@ function Actions({
         onResolved();
         await reread();
       },
-      onError: (error: unknown) => {
-        showError();
-        // Alguém resolveu antes (409) ou o papel deixou de vê-lo (404): a lista relê (316(17)).
-        if (error instanceof ApiError && (error.status === 409 || error.status === 404)) {
-          void reread();
+      onError: async (error: unknown) => {
+        sending.current = false;
+        const status = error instanceof ApiError ? error.status : undefined;
+        // Alguém resolveu antes: o aviso próprio, e a linha sai da lista (426(1)).
+        if (status === 409) {
+          showToast({ tone: 'danger', message: t('alerts.alreadyResolved') });
+          onResolved();
+        } else {
+          showError();
         }
+        // No 404, o papel deixou de vê-lo: a lista também relê (316(17)).
+        if (status === 409 || status === 404) await reread();
       },
     },
   });
-  const type = t(`alerts.types.${alert.type}`);
+  const type = alertType({ type: alert.type, t });
   const subject = alertSubject({ alert, t });
   // Os botões se repetem em cada linha: o leitor de tela ouve de qual alerta são.
   const about = subject ? t('alerts.about', { type, subject }) : type;
@@ -310,7 +325,11 @@ function Actions({
         aria-description={about}
         disabled={resolve.isPending || resolve.isSuccess}
         aria-busy={resolve.isPending || undefined}
-        onClick={() => resolve.mutate({ id: alert.id })}
+        onClick={() => {
+          if (sending.current) return;
+          sending.current = true;
+          resolve.mutate({ id: alert.id });
+        }}
       >
         {t('alerts.resolve')}
       </Button>
