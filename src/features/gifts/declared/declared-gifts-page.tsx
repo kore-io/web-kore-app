@@ -296,13 +296,31 @@ function DeclaredTable({
       <caption className="kore-declared__caption">{t('declared.title')}</caption>
       <thead>
         <tr>
-          <th scope="col">{t('declared.columns.party')}</th>
-          {owner && <th scope="col">{t('declared.columns.signer')}</th>}
-          <th scope="col">{t('declared.columns.gift')}</th>
-          {owner && <th scope="col">{t('declared.columns.amount')}</th>}
-          {owner && <th scope="col">{t('declared.columns.message')}</th>}
-          <th scope="col">{t('declared.columns.date')}</th>
-          {owner && <td />}
+          <th scope="col" className="kore-declared__col-party">
+            {t('declared.columns.party')}
+          </th>
+          {owner && (
+            <th scope="col" className="kore-declared__col-signer">
+              {t('declared.columns.signer')}
+            </th>
+          )}
+          <th scope="col" className="kore-declared__col-gift">
+            {t('declared.columns.gift')}
+          </th>
+          {owner && (
+            <th scope="col" className="kore-declared__col-amount">
+              {t('declared.columns.amount')}
+            </th>
+          )}
+          {owner && (
+            <th scope="col" className="kore-declared__col-message">
+              {t('declared.columns.message')}
+            </th>
+          )}
+          <th scope="col" className="kore-declared__col-date">
+            {t('declared.columns.date')}
+          </th>
+          {owner && <td className="kore-declared__col-actions" />}
         </tr>
       </thead>
       <tbody>

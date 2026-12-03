@@ -68,13 +68,19 @@
   @apply w-full border-separate border-spacing-0 overflow-hidden rounded-lg border border-gray-300 bg-white;
 }
 
+/* Nos cartões a tabela vira blocos: como tabela, a largura seguiria a maior palavra. */
+.kore-declared__table,
+.kore-declared__table tbody {
+  @apply max-lg:block;
+}
+
 /* No cartão, o cabeçalho sai da tela, mas fica para o leitor de tela. */
 .kore-declared__table thead {
   @apply max-lg:sr-only;
 }
 
 .kore-declared__table th {
-  @apply bg-gray-100 px-3 py-3 text-left type-overline text-gray-700;
+  @apply bg-gray-100 py-3 text-left align-bottom type-overline wrap-anywhere text-gray-700 lg:px-2 xl:px-3;
 }
 
 .kore-declared__table tbody tr {
@@ -82,15 +88,45 @@
 }
 
 .kore-declared__table tbody td {
-  @apply min-w-0 type-body-md break-words text-ink lg:border-b lg:border-gray-300 lg:px-3 lg:py-3 lg:align-top;
+  @apply min-w-0 type-body-md wrap-anywhere text-ink lg:border-b lg:border-gray-300 lg:px-2 lg:py-3 lg:align-top xl:px-3;
 }
 
 .kore-declared__table tbody tr:last-child td {
   @apply lg:border-b-0;
 }
 
+/* Larguras fixas na tabela: em 1024 px, uma mensagem ou um nome comprido não espreme os outros. */
+.kore-declared__table {
+  @apply lg:table-fixed;
+}
+
+.kore-declared__col-party {
+  @apply lg:w-2/12;
+}
+
+.kore-declared__col-signer,
+.kore-declared__col-amount {
+  @apply lg:w-1/7;
+}
+
+.kore-declared__col-gift {
+  @apply lg:w-1/5;
+}
+
+.kore-declared__col-message {
+  @apply lg:w-1/5;
+}
+
+.kore-declared__col-date {
+  @apply lg:w-1/10;
+}
+
+.kore-declared__col-actions {
+  @apply lg:w-12;
+}
+
 .kore-declared__table .kore-declared__party {
-  @apply pr-12 type-label lg:pr-3;
+  @apply pr-12 type-label lg:pr-2;
 }
 
 .kore-declared__table .kore-declared__empty-cell {
@@ -98,7 +134,7 @@
 }
 
 .kore-declared__table .kore-declared__actions {
-  @apply max-lg:absolute max-lg:top-1 max-lg:right-2 lg:w-14;
+  @apply max-lg:absolute max-lg:top-1 max-lg:right-2 lg:px-1;
 }
 
 .kore-declared__label {
@@ -114,5 +150,5 @@
 }
 
 .kore-declared__seal {
-  @apply mt-1;
+  @apply mt-1 whitespace-normal;
 }
