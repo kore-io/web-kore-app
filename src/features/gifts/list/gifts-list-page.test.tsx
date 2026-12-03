@@ -62,6 +62,7 @@ interface Setup {
   move?: (giftId: string, direction: unknown) => Response;
   close?: (giftId: string) => Response;
   reopen?: (giftId: string) => Response;
+  remove?: (giftId: string) => Response;
 }
 
 function setup({
@@ -74,6 +75,7 @@ function setup({
   move,
   close,
   reopen,
+  remove,
 }: Setup = {}) {
   let items = list;
   const calls: Array<{ method: string; path: string; body: unknown }> = [];
@@ -88,6 +90,14 @@ function setup({
     if (path === '/v1/weddings/w1/gifts' && method === 'GET') {
       if (listFails) return apiError({ status: 500, body: { error: 'INTERNAL' } });
       return Response.json({ data: items, limit, count: count ?? items.length });
+    }
+    const removal = /^\/v1\/weddings\/w1\/gifts\/([^/]+)$/.exec(path);
+    if (removal && method === 'DELETE') {
+      calls.push({ method, path, body });
+      const [, giftId = ''] = removal;
+      if (remove) return remove(giftId);
+      items = items.filter((item) => item.id !== giftId);
+      return new Response(null, { status: 204 });
     }
     const action = /^\/v1\/weddings\/w1\/gifts\/([^/]+)\/(move|close|reopen)$/.exec(path);
     if (action && method === 'POST') {
@@ -267,7 +277,7 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
     expect(screen.queryByText(/ainda espera a confirmação/)).not.toBeInTheDocument();
   });
 
-  it('o ⋮ de cada presente tem o nome "Ações de {título}"; o aberto leva Editar, Subir, Descer e Encerrar', async () => {
+  it('o ⋮ de cada presente tem o nome "Ações de {título}"; o aberto leva Editar, Subir, Descer, Encerrar e Remover', async () => {
     const user = userEvent.setup();
     setup();
     renderRoute({ url: '/app/presentes' });
@@ -277,11 +287,15 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
       'Subir',
       'Descer',
       'Encerrar',
+      'Remover',
     ]);
     await user.keyboard('{Escape}');
-    // O encerrado só edita; reabre pelo botão.
+    // O encerrado edita e remove; reabre pelo botão.
     await user.click(screen.getByRole('button', { name: 'Ações de Cafeteira' }));
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Editar']);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Editar',
+      'Remover',
+    ]);
   });
 
   it('Editar leva ao formulário do presente', async () => {
@@ -404,8 +418,140 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
     expect(add).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Reabrir' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Ações de Jogo de panelas' }));
-    for (const name of ['Editar', 'Subir', 'Descer', 'Encerrar']) {
+    for (const name of ['Editar', 'Subir', 'Descer', 'Encerrar', 'Remover']) {
       expect(screen.getByRole('menuitem', { name })).toHaveAttribute('aria-disabled', 'true');
     }
+  });
+
+  const openRemove = async (user: ReturnType<typeof userEvent.setup>, title: string) => {
+    await user.click(await screen.findByRole('button', { name: `Ações de ${title}` }));
+    await user.click(screen.getByRole('menuitem', { name: 'Remover' }));
+    return screen.findByRole('alertdialog', { name: `Remover o presente "${title}"?` });
+  };
+
+  it('Remover pede a confirmação, manda para a lixeira e leva o foco ao vizinho; Cancelar não grava', async () => {
+    const user = userEvent.setup();
+    const { calls } = setup();
+    renderRoute({ url: '/app/presentes' });
+    const dialog = await openRemove(user, 'Jogo de panelas');
+    expect(dialog).toHaveAccessibleDescription(
+      'O presente sai do site e fica 30 dias na lixeira. Os presentes já informados continuam em Informados.',
+    );
+    await expectNoA11yViolations({ container: dialog });
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(calls).toEqual([]);
+    expect(screen.getByRole('button', { name: 'Ações de Jogo de panelas' })).toHaveFocus();
+
+    await user.click(
+      within(await openRemove(user, 'Jogo de panelas')).getByRole('button', {
+        name: 'Remover presente',
+      }),
+    );
+    expect(await screen.findByText('Jogo de panelas foi para a lixeira.')).toBeInTheDocument();
+    expect(calls).toEqual([
+      { method: 'DELETE', path: '/v1/weddings/w1/gifts/g1', body: undefined },
+    ]);
+    expect(screen.queryByRole('heading', { name: 'Jogo de panelas' })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Ações de Lua de mel em Lisboa' })).toHaveFocus(),
+    );
+  });
+
+  it('remover o encerrado, o único da seção: o foco vai para Adicionar presente', async () => {
+    const user = userEvent.setup();
+    const { calls } = setup();
+    renderRoute({ url: '/app/presentes' });
+    await user.click(await screen.findByText('Encerrados (1)'));
+    await user.click(
+      within(await openRemove(user, 'Cafeteira')).getByRole('button', { name: 'Remover presente' }),
+    );
+    expect(await screen.findByText('Cafeteira foi para a lixeira.')).toBeInTheDocument();
+    expect(calls[0]?.path).toBe('/v1/weddings/w1/gifts/g3');
+    expect(screen.queryByText(/^Encerrados/)).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Adicionar presente' })).toHaveFocus(),
+    );
+  });
+
+  it('remover o último presente: o vazio aparece com o foco em Adicionar presente', async () => {
+    const user = userEvent.setup();
+    setup({ list: [panelas] });
+    renderRoute({ url: '/app/presentes' });
+    await user.click(
+      within(await openRemove(user, 'Jogo de panelas')).getByRole('button', {
+        name: 'Remover presente',
+      }),
+    );
+    expect(await screen.findByText('Vocês ainda não adicionaram presentes.')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Adicionar presente' })).toHaveFocus(),
+    );
+  });
+
+  it('o casal remove o presente com informados', async () => {
+    const user = userEvent.setup();
+    const { calls } = setup({ list: [{ ...panelas, hasDeclarations: true }] });
+    renderRoute({ url: '/app/presentes' });
+    await user.click(
+      within(await openRemove(user, 'Jogo de panelas')).getByRole('button', {
+        name: 'Remover presente',
+      }),
+    );
+    expect(await screen.findByText('Jogo de panelas foi para a lixeira.')).toBeInTheDocument();
+    expect(calls).toHaveLength(1);
+  });
+
+  it('a cerimonialista não remove o presente com informados, e o motivo fica no menu; sem informados, remove', async () => {
+    const user = userEvent.setup();
+    const { calls } = setup({
+      me: plannerMe(),
+      list: [{ ...panelas, hasDeclarations: true }, lua],
+    });
+    renderRoute({ url: '/cerimonialista/casamentos/w1/presentes' });
+    await user.click(await screen.findByRole('button', { name: 'Ações de Jogo de panelas' }));
+    const locked = screen.getByRole('menuitem', { name: /^Remover/ });
+    expect(locked).toHaveAttribute('aria-disabled', 'true');
+    expect(locked).toHaveTextContent('Só o casal pode remover um presente já informado.');
+    await user.click(locked);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(
+      within(await openRemove(user, 'Lua de mel em Lisboa')).getByRole('button', {
+        name: 'Remover presente',
+      }),
+    );
+    expect(await screen.findByText('Lua de mel em Lisboa foi para a lixeira.')).toBeInTheDocument();
+    expect(calls.map((call) => call.path)).toEqual(['/v1/weddings/w1/gifts/g2']);
+  });
+
+  it('o informado que chegou depois de a lista abrir (403): o aviso, e a releitura trava o Remover', async () => {
+    const user = userEvent.setup();
+    const list = [{ ...panelas }];
+    setup({
+      me: plannerMe(),
+      list,
+      remove: () => {
+        (list[0] as GiftResponse).hasDeclarations = true;
+        return apiError({ status: 403, body: { error: 'GIFT_HAS_DECLARATIONS' } });
+      },
+    });
+    renderRoute({ url: '/cerimonialista/casamentos/w1/presentes' });
+    await user.click(
+      within(await openRemove(user, 'Jogo de panelas')).getByRole('button', {
+        name: 'Remover presente',
+      }),
+    );
+    expect(
+      await screen.findByText('Só o casal pode remover um presente já informado.'),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Ações de Jogo de panelas' }));
+    await waitFor(() =>
+      expect(screen.getByRole('menuitem', { name: /^Remover/ })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      ),
+    );
   });
 });

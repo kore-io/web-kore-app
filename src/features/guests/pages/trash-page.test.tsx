@@ -110,9 +110,7 @@ describe('Convidados › Lixeira (Lixeira de convidados, RN08 e RN09)', () => {
     expect(
       screen.getByText('Itens na lixeira são apagados de vez depois de 30 dias.'),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('Restaurar devolve o item com as respostas e as tags que ele tinha.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Restaurar devolve o item como ele estava.')).toBeInTheDocument();
     expect(
       screen.getByText('4 convidados · removido em 21/09 · apagado depois de 21/10'),
     ).toBeInTheDocument();
@@ -216,24 +214,56 @@ describe('Convidados › Lixeira (Lixeira de convidados, RN08 e RN09)', () => {
     await waitFor(() => expect(screen.queryByText('Grupo · Amigos do vôlei')).toBeNull());
   });
 
-  it('ignora itens do tipo gift até o W4 sem quebrar a lista (F7 W1)', async () => {
-    mockTrash({
-      start: [
-        ...items,
-        {
-          type: 'gift',
-          id: 'gift-1',
-          name: 'Jogo de panelas',
-          deletedAt: '2026-09-20T15:00:00Z',
-          purgeAt: '2026-10-20',
-        } as unknown as (typeof items)[number],
-      ],
+  const giftItem = (over: Record<string, unknown> = {}) =>
+    ({
+      type: 'gift',
+      id: 'gift-1',
+      name: 'Jogo de panelas',
+      closed: false,
+      deletedAt: '2026-09-20T15:00:00Z',
+      purgeAt: '2026-10-20',
+      ...over,
+    }) as unknown as (typeof items)[number];
+
+  it('o presente na Lixeira: "Presente · {título}" e as datas (Lista de presentes RN07)', async () => {
+    mockTrash({ start: [giftItem()] });
+    renderRoute({ url: '/app/convidados/lixeira' });
+    expect(await screen.findByText('Presente · Jogo de panelas')).toBeInTheDocument();
+    expect(screen.getByText('removido em 20/09 · apagado depois de 20/10')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Restaurar' })).toHaveAccessibleDescription(
+      'Presente · Jogo de panelas',
+    );
+  });
+
+  it.each([
+    { closed: false, toast: 'Jogo de panelas voltou para a lista de presentes.' },
+    { closed: true, toast: 'Jogo de panelas voltou para Encerrados.' },
+  ])('restaurar o presente (encerrado: $closed): $toast', async ({ closed, toast }) => {
+    const user = userEvent.setup();
+    const calls = mockTrash({
+      start: [giftItem({ closed })],
+      restore: () => Response.json({ type: 'gift', id: 'gift-1', name: 'Jogo de panelas', closed }),
     });
     renderRoute({ url: '/app/convidados/lixeira' });
-    expect(await screen.findByText('Grupo · Amigos do vôlei')).toBeInTheDocument();
-    expect(screen.queryByText(/Jogo de panelas/)).toBeNull();
-    // Um item por convidado, grupo ou tag: o presente não vira uma linha sem nome.
-    expect(screen.getAllByRole('button', { name: 'Restaurar' })).toHaveLength(items.length);
+    await user.click(await screen.findByRole('button', { name: 'Restaurar' }));
+    expect(await screen.findByText(toast)).toBeInTheDocument();
+    expect(calls.map((call) => call.body)).toEqual([{ type: 'gift', id: 'gift-1' }]);
+  });
+
+  it.each([
+    { profile: 'couple', toast: 'A lista já tem 100 presentes. Removam um para restaurar este.' },
+    { profile: 'planner', toast: 'A lista já tem 100 presentes. Remova um para restaurar este.' },
+  ] as const)('lista cheia (409 GIFT_LIMIT_REACHED), $profile', async ({ profile, toast }) => {
+    profileUnderTest.current = profile;
+    const user = userEvent.setup();
+    mockTrash({
+      start: [giftItem()],
+      restore: () => apiError({ status: 409, body: { error: 'GIFT_LIMIT_REACHED' } }),
+    });
+    renderAreaScreen({ url: '/app/convidados/lixeira' });
+    await user.click(await screen.findByRole('button', { name: 'Restaurar' }));
+    expect(await screen.findByText(toast)).toBeInTheDocument();
+    expect(screen.getByText('Presente · Jogo de panelas')).toBeInTheDocument();
   });
 
   it('é acessível', async () => {

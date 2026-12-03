@@ -2,6 +2,7 @@ import { ActionMenu, Button } from '@kore-io/design';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GiftResponse } from '../../../shared/api/generated/model';
+import type { Audience } from '../../guests/hooks/use-active-wedding';
 import { lockedProps, useWriteLock } from '../../billing/lifecycle/blocked';
 import { DefaultGiftImage } from './default-gift-image';
 import { giftValueText } from './gift-draft';
@@ -9,18 +10,21 @@ import { giftValueText } from './gift-draft';
 /** O motivo da trava de escrita, uma vez por página, que os botões desabilitados citam. */
 export const GIFTS_LOCK_ID = 'kore-gifts-locked';
 
-export type GiftAction = 'edit' | 'up' | 'down' | 'close' | 'reopen';
+export type GiftAction = 'edit' | 'up' | 'down' | 'close' | 'reopen' | 'remove';
 
 /**
- * O cartão de um presente da Lista (G2 RN01, RN02, RN05 e RN06): imagem (ou a padrão, só
+ * O cartão de um presente da Lista (G2 RN01, RN02 e RN05 a RN07): imagem (ou a padrão, só
  * decorativa), título, descrição em até 3 linhas, o valor do item ou as sugestões da cota e
- * o ⋮ "Ações de {título}". O encerrado leva o Reabrir à vista.
+ * o ⋮ "Ações de {título}". O encerrado leva o Reabrir à vista. A cerimonialista não remove
+ * presente com informados (RN07).
  */
 export function GiftCard({
   gift,
+  audience,
   onAction,
 }: {
   gift: GiftResponse;
+  audience: Audience;
   onAction: (input: {
     action: GiftAction;
     gift: GiftResponse;
@@ -36,9 +40,13 @@ export function GiftCard({
     onAction({ action, gift, trigger: wrapper.current?.querySelector('button') ?? null });
   }
   const write = lock.reason ? { disabled: true, disabledReason: lock.reason } : {};
+  // A trava do casamento vem à frente do motivo dos informados.
+  const declared = audience === 'planner' && gift.hasDeclarations;
+  const removal =
+    !lock.reason && declared ? { disabled: true, disabledReason: t('list.removeLocked') } : write;
 
   return (
-    <li className="kore-gift-card" data-closed={closed || undefined}>
+    <li className="kore-gift-card" data-closed={closed || undefined} data-gift-id={gift.id}>
       <div className="kore-gift-card__media">
         {gift.image ? (
           <img
@@ -87,6 +95,12 @@ export function GiftCard({
                           onSelect: () => select('close'),
                         },
                       ]),
+                  {
+                    id: 'remove',
+                    label: t('list.actions.remove'),
+                    ...removal,
+                    onSelect: () => select('remove'),
+                  },
                 ],
               ]}
             />

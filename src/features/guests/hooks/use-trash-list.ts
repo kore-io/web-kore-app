@@ -1,6 +1,7 @@
 import { useToast } from '@kore-io/design';
 import { useQueryClient, type Query } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { getGiftsControllerListV1QueryKey } from '../../../shared/api/generated/gifts/gifts';
 import { getTagsControllerListV1QueryKey } from '../../../shared/api/generated/tags/tags';
 import {
   getTrashControllerListV1QueryKey,
@@ -15,7 +16,9 @@ import { useErrorMessage } from '../../billing/lifecycle/blocked';
 /**
  * Lixeira (Lixeira de convidados, RN08 e RN09): os itens ainda não expurgados e o
  * Restaurar, com os Toasts da RN09 e os conflitos da tag (409 TAG_LIMIT_REACHED e
- * TAG_NAME_TAKEN, com o nome da tag ativa), no texto do perfil (decisão 189(1)).
+ * TAG_NAME_TAKEN, com o nome da tag ativa), no texto do perfil (decisão 189(1)). O presente
+ * volta para a lista ou para os Encerrados, e a lista cheia o recusa (Lista de presentes
+ * RN03 e RN07).
  */
 export function useTrashList({ weddingId, audience }: { weddingId: string; audience: Audience }) {
   const { t } = useTranslation('guests');
@@ -28,6 +31,7 @@ export function useTrashList({ weddingId, audience }: { weddingId: string; audie
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: getTrashControllerListV1QueryKey(weddingId) });
     void queryClient.invalidateQueries({ queryKey: getTagsControllerListV1QueryKey(weddingId) });
+    void queryClient.invalidateQueries({ queryKey: getGiftsControllerListV1QueryKey(weddingId) });
     const partiesPath = `/v1/weddings/${weddingId}/parties`;
     void queryClient.invalidateQueries({
       predicate: (query: Query) =>
@@ -43,7 +47,9 @@ export function useTrashList({ weddingId, audience }: { weddingId: string; audie
         ? t(`trashPage.tagLimit.${audience}`)
         : code === 'TAG_NAME_TAKEN'
           ? t(`trashPage.tagNameTaken.${audience}`, { name: body.conflictName ?? '' })
-          : errorMessage(error);
+          : code === 'GIFT_LIMIT_REACHED'
+            ? t(`trashPage.giftLimit.${audience}`)
+            : errorMessage(error);
     showToast({ tone: 'danger', message });
   }
 
@@ -57,15 +63,17 @@ export function useTrashList({ weddingId, audience }: { weddingId: string; audie
       restore.mutate(
         { weddingId, data: { type, id } },
         {
-          onSuccess: ({ name }) => {
+          onSuccess: ({ name, closed }) => {
             refresh();
-            showToast({
-              tone: 'success',
-              message:
-                type === 'tag'
-                  ? t('trashPage.tagRestored', { name })
-                  : t('trashPage.restored', { name }),
-            });
+            const key =
+              type === 'tag'
+                ? 'trashPage.tagRestored'
+                : type !== 'gift'
+                  ? 'trashPage.restored'
+                  : closed
+                    ? 'trashPage.giftRestoredClosed'
+                    : 'trashPage.giftRestored';
+            showToast({ tone: 'success', message: t(key, { name }) });
           },
           onError: (error) => {
             refused({ error });

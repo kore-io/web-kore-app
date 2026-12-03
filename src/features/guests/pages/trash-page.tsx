@@ -2,6 +2,7 @@ import { Alert, Button, EmptyState, Spinner } from '@kore-io/design';
 import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type {
+  TrashGiftItem,
   TrashGuestItem,
   TrashPartyItem,
   TrashTagItem,
@@ -25,9 +26,9 @@ export function trashDates({ purgeAt }: { purgeAt: string }) {
   };
 }
 
-type TrashItem = TrashPartyItem | TrashGuestItem | TrashTagItem;
+type TrashItem = TrashPartyItem | TrashGuestItem | TrashTagItem | TrashGiftItem;
 
-/** Aba Lixeira (Lixeira de convidados, RN08 e RN09), dentro do GuestsLayout. */
+/** Aba Lixeira (Lixeira de convidados, RN08 e RN09; Lista de presentes RN07), no GuestsLayout. */
 export function TrashPage() {
   const { weddingId, audience } = useActiveWedding();
   if (!weddingId) return null;
@@ -51,6 +52,7 @@ function TrashView({ weddingId, audience }: { weddingId: string; audience: Audie
 
   function details(item: TrashItem) {
     const dates = trashDates({ purgeAt: item.purgeAt });
+    if (item.type === 'gift') return t('trashPage.gift.details', dates);
     if (item.type === 'guest') {
       return t('trashPage.guest.details', { party: item.partyName, ...dates });
     }
@@ -58,8 +60,7 @@ function TrashView({ weddingId, audience }: { weddingId: string; audience: Audie
     return t(`trashPage.${item.type}.details`, { guests, ...dates });
   }
 
-  // O item `gift` entra na tela da Lixeira no W4 (PR 4b da API já inclui o tipo no contrato).
-  const items: TrashItem[] = trash.items.filter((item): item is TrashItem => item.type !== 'gift');
+  const items: TrashItem[] = trash.items;
 
   return (
     <div className="kore-trash">
