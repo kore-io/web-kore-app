@@ -5,7 +5,6 @@ import { useAreaPaths } from '../../app/area';
 
 /**
  * Moldura de Presentes (Navegação da Área do Casal; molde de GuestsLayout):
-
  * título "Presentes" e as abas da área (Lista de presentes, Chave Pix e, no W6, Informados).
  */
 export function PresentesLayout() {
