@@ -145,6 +145,16 @@ describe('a busca global (RN03)', () => {
     expect(document.querySelector('.kore-admin-search__panel')).toBeNull();
   });
 
+  it('enquanto o termo muda, o resultado do anterior sai', async () => {
+    api();
+    const user = userEvent.setup();
+    await open();
+    await user.type(field(), 'carla');
+    await within(search()).findByRole('region', { name: 'Casamentos' });
+    await user.type(field(), ' n');
+    expect(within(search()).queryByRole('region', { name: 'Casamentos' })).not.toBeInTheDocument();
+  });
+
   it('sem resultado', async () => {
     api({ result: () => Response.json({ weddings: [], referrers: [] }) });
     const user = userEvent.setup();
