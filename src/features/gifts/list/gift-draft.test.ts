@@ -5,7 +5,6 @@ import {
   EMPTY_GIFT_DRAFT,
   giftBody,
   giftValueText,
-  isGiftDraftDirty,
   parseAmount,
   validateGiftDraft,
   type GiftDraft,
@@ -177,17 +176,6 @@ describe('rascunho de um presente que existe', () => {
       suggestions: ['100', '500'],
       image: { id: 'i', url: 'u', thumbUrl: 't' },
     });
-  });
-
-  it('só há mudança quando algo mudou de verdade', () => {
-    const original = item();
-    expect(isGiftDraftDirty({ draft: { ...original, title: ' Jogo de panelas ' }, original })).toBe(
-      false,
-    );
-    expect(isGiftDraftDirty({ draft: { ...original, suggestions: ['', ''] }, original })).toBe(
-      false,
-    );
-    expect(isGiftDraftDirty({ draft: { ...original, amount: '451' }, original })).toBe(true);
   });
 });
 

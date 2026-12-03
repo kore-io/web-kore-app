@@ -10,10 +10,12 @@ import {
   useGiftsControllerCloseV1,
   useGiftsControllerListV1,
   useGiftsControllerMoveV1,
+  useGiftsControllerRemoveV1,
   useGiftsControllerReopenV1,
   usePixKeyControllerReadV1,
 } from '../../../shared/api/generated/gifts/gifts';
 import type { GiftListResponse, GiftResponse } from '../../../shared/api/generated/model';
+import { getTrashControllerListV1QueryKey } from '../../../shared/api/generated/trash/trash';
 import { apiErrorCode } from '../../../shared/api/http-client';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import {
@@ -30,9 +32,9 @@ import { giftKeyState } from './gift-key-state';
 const LIMIT_ID = 'kore-gifts-limit';
 
 /**
- * Presentes › Lista de presentes (`/app/presentes`; G2 RN01 a RN06 e RN09; decisões 375, 379,
- * 380, 396 e 398): os cartões na ordem, Subir e Descer no ⋮ (o resultado anunciado), Encerrar
- * e Reabrir, o limite de 100 e os avisos da chave Pix.
+ * Presentes › Lista de presentes (`/app/presentes`; G2 RN01 a RN07 e RN09; decisões 375, 379,
+ * 380, 396 e 398): os cartões na ordem, Subir e Descer no ⋮ (o resultado anunciado), Encerrar,
+ * Reabrir e Remover (para a lixeira), o limite de 100 e os avisos da chave Pix.
  */
 export function GiftsListPage() {
   const { weddingId, audience } = useActiveWedding();
@@ -53,8 +55,12 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
   const move = useGiftsControllerMoveV1();
   const close = useGiftsControllerCloseV1();
   const reopen = useGiftsControllerReopenV1();
+  const remove = useGiftsControllerRemoveV1();
   const [closing, setClosing] = useState<GiftResponse | null>(null);
+  const [removing, setRemoving] = useState<GiftResponse | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const [focusAfterRemoval, setFocusAfterRemoval] = useState<string | null>(null);
+  const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
 
   const listKey = getGiftsControllerListV1QueryKey(weddingId);
@@ -64,7 +70,14 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
   }
 
   function failed(error: unknown) {
-    if (apiErrorCode({ error }) === 'GIFT_NOT_FOUND') {
+    const code = apiErrorCode({ error });
+    // Alguém informou o presente depois de a lista abrir (RN07): a releitura trava o Remover.
+    if (code === 'GIFT_HAS_DECLARATIONS') {
+      showToast({ tone: 'danger', message: t('list.removeLocked') });
+      void refresh();
+      return;
+    }
+    if (code === 'GIFT_NOT_FOUND') {
       showToast({ tone: 'danger', message: t(`form.errors.notFound.${audience}`) });
       void refresh();
       return;
@@ -103,6 +116,10 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
       void navigate(area.giftsEdit({ giftId: gift.id }));
     } else if (action === 'close') {
       setClosing(gift);
+    } else if (action === 'remove') {
+      remove.reset();
+      setFocusAfterRemoval(null);
+      setRemoving(gift);
     } else if (action === 'reopen') {
       reopen.mutate(
         { weddingId, giftId: gift.id },
@@ -147,6 +164,52 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
     );
   }
 
+  /** O vizinho na mesma seção, para onde o foco vai quando o cartão sai. */
+  function neighborOf(gift: GiftResponse) {
+    const section = (gifts.data?.data ?? []).filter(
+      (item) => (item.closedAt === null) === (gift.closedAt === null),
+    );
+    const index = section.findIndex((item) => item.id === gift.id);
+    return (section[index + 1] ?? section[index - 1])?.id ?? '';
+  }
+
+  function confirmRemove() {
+    const gift = removing;
+    if (!gift) return;
+    const neighbor = neighborOf(gift);
+    remove.mutate(
+      { weddingId, giftId: gift.id },
+      {
+        onSuccess: async () => {
+          void queryClient.invalidateQueries({
+            queryKey: getTrashControllerListV1QueryKey(weddingId),
+          });
+          // O Dialog só fecha com a lista relida: o foco não volta para um cartão que vai sair.
+          await refresh();
+          setFocusAfterRemoval(neighbor);
+          setRemoving(null);
+          showToast({ tone: 'success', message: t('list.toasts.removed', { title: gift.title }) });
+        },
+        onError: (error) => {
+          setRemoving(null);
+          failed(error);
+        },
+      },
+    );
+  }
+
+  // Lido pelo Dialog na hora de devolver o foco, já com a lista nova na tela.
+  const removeReturnFocus = {
+    get current() {
+      if (focusAfterRemoval === null) return trigger.current;
+      return (
+        root.current?.querySelector<HTMLElement>(`[data-gift-id="${focusAfterRemoval}"] button`) ??
+        root.current?.querySelector<HTMLElement>('[data-gift-add]') ??
+        null
+      );
+    },
+  };
+
   if (gifts.isError) return <LoadErrorNotice onRetry={() => void gifts.refetch()} />;
   if (!gifts.data) {
     return (
@@ -169,6 +232,7 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
   const addDescription = lock.locked ? GIFTS_LOCK_ID : atLimit ? LIMIT_ID : undefined;
   const addButton = (
     <Button
+      data-gift-add
       onClick={() => void navigate(area.giftsNew)}
       disabled={atLimit}
       {...(addDescription && { 'aria-describedby': addDescription })}
@@ -179,7 +243,7 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
   );
 
   return (
-    <div className="kore-gifts-list">
+    <div className="kore-gifts-list" ref={root}>
       <GiftKeyNotice keyState={keyState} audience={audience} className="kore-gifts-list__notice" />
 
       {items.length === 0 ? (
@@ -201,7 +265,7 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
           </div>
           <ul className="kore-gifts-grid">
             {open.map((gift) => (
-              <GiftCard key={gift.id} gift={gift} onAction={onAction} />
+              <GiftCard key={gift.id} gift={gift} audience={audience} onAction={onAction} />
             ))}
           </ul>
           {closed.length > 0 && (
@@ -211,7 +275,7 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
               </summary>
               <ul className="kore-gifts-grid">
                 {closed.map((gift) => (
-                  <GiftCard key={gift.id} gift={gift} onAction={onAction} />
+                  <GiftCard key={gift.id} gift={gift} audience={audience} onAction={onAction} />
                 ))}
               </ul>
             </details>
@@ -241,6 +305,28 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
               aria-busy={close.isPending || undefined}
             >
               {t('list.closeDialog.confirm')}
+            </Button>
+          </>
+        }
+      />
+      <Dialog
+        open={removing !== null}
+        onOpenChange={(next) => !next && setRemoving(null)}
+        title={t('list.removeDialog.title', { title: removing?.title ?? '' })}
+        description={t('list.removeDialog.description')}
+        returnFocusRef={removeReturnFocus}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setRemoving(null)}>
+              {t('list.removeDialog.cancel')}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmRemove}
+              disabled={remove.isPending || remove.isSuccess}
+              aria-busy={remove.isPending || undefined}
+            >
+              {t('list.removeDialog.confirm')}
             </Button>
           </>
         }

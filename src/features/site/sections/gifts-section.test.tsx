@@ -123,7 +123,7 @@ describe('Site › Editor › Presentes (G2 RN08; decisões 375, 379, 380 e 396)
         name: /Presentes/,
       }),
     ).toHaveTextContent('Presentesligada sem chave');
-    await user.click(screen.getByRole('button', { name: 'Cadastrar chave Pix' }));
+    await user.click(screen.getByRole('link', { name: 'Cadastrar chave Pix' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/presentes/chave-pix'));
   });
 
@@ -137,7 +137,7 @@ describe('Site › Editor › Presentes (G2 RN08; decisões 375, 379, 380 e 396)
         ),
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ver a chave Pix' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver a chave Pix' })).toBeInTheDocument();
   });
 
   it('a cerimonialista: o aviso no singular e sem o botão de cadastrar', async () => {
@@ -148,7 +148,7 @@ describe('Site › Editor › Presentes (G2 RN08; decisões 375, 379, 380 e 396)
         'Sem a chave Pix, o site não mostra os presentes. Só o casal pode cadastrar a chave Pix.',
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Cadastrar chave Pix' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Cadastrar chave Pix' })).not.toBeInTheDocument();
   });
 
   it('desligar e salvar manda só o Switch e o título, com o conteúdo vazio; o título é obrigatório', async () => {

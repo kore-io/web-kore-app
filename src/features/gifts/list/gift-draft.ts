@@ -43,6 +43,7 @@ export type GiftFieldError =
   | 'amountMissing'
   | 'amountRange'
   | 'suggestionMissing'
+  | 'imageGone'
   | 'suggestionDuplicate'
   | 'suggestionsTooMany';
 
@@ -180,27 +181,6 @@ export function draftFromGift({ gift }: { gift: GiftResponse }): GiftDraft {
       gift.suggestedAmountsCents && gift.suggestedAmountsCents.length > 0
         ? gift.suggestedAmountsCents.map((cents) => amountText({ cents }))
         : [''],
-  };
-}
-
-/** Compara o que o formulário tem com o que foi salvo (para o aviso de sair com mudança). */
-export function isGiftDraftDirty({
-  draft,
-  original,
-}: {
-  draft: GiftDraft;
-  original: GiftDraft;
-}): boolean {
-  return JSON.stringify(giftSnapshot(draft)) !== JSON.stringify(giftSnapshot(original));
-}
-
-function giftSnapshot(draft: GiftDraft) {
-  return {
-    ...draft,
-    title: draft.title.trim(),
-    description: draft.description.trim(),
-    image: draft.image?.id ?? null,
-    suggestions: draft.suggestions.filter((text) => text.trim() !== ''),
   };
 }
 

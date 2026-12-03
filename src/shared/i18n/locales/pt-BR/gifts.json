@@ -263,7 +263,8 @@
       "up": "Subir",
       "down": "Descer",
       "close": "Encerrar",
-      "reopen": "Reabrir"
+      "reopen": "Reabrir",
+      "remove": "Remover"
     },
     "position": "{{title}}: posição {{position}} de {{total}}",
     "closed": "Encerrados ({{count}})",
@@ -277,7 +278,15 @@
       "closed": "Presente encerrado.",
       "reopened": "Presente reaberto.",
       "created": "Presente adicionado.",
-      "saved": "Alterações salvas."
+      "saved": "Alterações salvas.",
+      "removed": "{{title}} foi para a lixeira."
+    },
+    "removeLocked": "Só o casal pode remover um presente já informado.",
+    "removeDialog": {
+      "title": "Remover o presente \"{{title}}\"?",
+      "description": "O presente sai do site e fica 30 dias na lixeira. Os presentes já informados continuam em Informados.",
+      "cancel": "Cancelar",
+      "confirm": "Remover presente"
     }
   },
   "form": {
@@ -332,6 +341,10 @@
       "notFound": {
         "couple": "Este presente não está mais na lista. Atualizem a tela.",
         "planner": "Este presente não está mais na lista. Atualize a tela."
+      },
+      "imageGone": {
+        "couple": "Esta foto não existe mais. Escolham outra.",
+        "planner": "Esta foto não existe mais. Escolha outra."
       }
     }
   }

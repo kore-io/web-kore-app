@@ -67,6 +67,7 @@ function dashboard(overrides: Partial<DashboardResponse> = {}): DashboardRespons
       { key: 'invites', done: false, progress: { done: 52, total: 58 } },
       { key: 'reminders', done: false, progress: { done: 0, total: 15 } },
     ],
+    gifts: { keyState: 'active', listed: 0, declared: 0 },
     recentActivity: [
       {
         id: 'n1',
@@ -250,6 +251,22 @@ describe('Dashboard do casal (RN01 a RN08)', () => {
       'href',
       '/app/envios/lembrete',
     );
+  });
+
+  it('o Checklist com "Cadastrar a chave Pix", que leva à Chave Pix (RN03)', async () => {
+    mockDashboard({
+      data: dashboard({
+        checklist: [
+          { key: 'appearance', done: true, progress: null },
+          { key: 'pixKey', done: false, progress: null },
+        ],
+      }),
+    });
+    renderRoute({ url: '/app' });
+    await screen.findByRole('heading', { name: 'Checklist' });
+    expect(
+      within(card('Checklist')).getByRole('link', { name: 'Cadastrar a chave Pix' }),
+    ).toHaveAttribute('href', '/app/presentes/chave-pix');
   });
 
   it('a taxa de resposta sai inteira, sem as casas da API (decisão 258)', async () => {

@@ -181,6 +181,10 @@
   @apply type-caption text-gray-700;
 }
 
+.kore-site-cover__error {
+  @apply type-caption text-danger-text;
+}
+
 /*
  * Aparência (Penpot "Editor — Aparência"): os títulos dos grupos em type.overline
  * gray.700; os 4 pares em cartões de 2 colunas (1 no celular), borda gray.300, raio md,

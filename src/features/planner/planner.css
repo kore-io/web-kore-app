@@ -203,39 +203,6 @@
 }
 
 /*
- * Configurações › Acesso (Penpot 15): o título da seção em type.heading, a lista num
- * cartão branco com borda e divisórias, cada linha com 16 px e o selo à direita; o Sair de
- * todos os aparelhos em secondary com o texto em danger, na largura toda no celular.
- */
-.kore-planner-access {
-  @apply flex max-w-160 flex-col gap-6;
-}
-
-.kore-planner-access__section {
-  @apply flex flex-col gap-3;
-}
-
-.kore-planner-access__title {
-  @apply type-heading text-ink;
-}
-
-.kore-planner-access__list {
-  @apply m-0 flex list-none flex-col divide-y divide-gray-300 rounded-lg border border-gray-300 bg-white p-0;
-}
-
-.kore-planner-access__item {
-  @apply flex min-h-14 items-center justify-between gap-3 px-4 py-3;
-}
-
-.kore-planner-access__provider {
-  @apply type-label text-ink;
-}
-
-.kore-planner-access__sign-out {
-  @apply w-full text-danger-text md:w-auto md:self-start;
-}
-
-/*
  * Dentro do casamento (Penpot 17): a faixa "Você colabora neste casamento." em primary.tint
  * na largura toda do conteúdo, logo abaixo da Topbar, com o Voltar a Meus casamentos à
  * direita; o seletor de casamento no título da Topbar (A11), com o painel de 360 px.

@@ -6,6 +6,9 @@
  */
 
 export interface PushUnsubscribeBody {
-  /** @maxLength 1000 */
+  /**
+   * @maxLength 1000
+   * @pattern ^\P{Cc}*$
+   */
   endpoint: string;
 }

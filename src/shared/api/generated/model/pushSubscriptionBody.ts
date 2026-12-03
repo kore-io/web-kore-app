@@ -7,7 +7,10 @@
 import type { PushKeysBody } from './pushKeysBody';
 
 export interface PushSubscriptionBody {
-  /** @maxLength 1000 */
+  /**
+   * @maxLength 1000
+   * @pattern ^\P{Cc}*$
+   */
   endpoint: string;
   keys: PushKeysBody;
 }

@@ -313,5 +313,18 @@
       "terms": "Aceite os termos para continuar.",
       "termsOutdated": "Os termos mudaram. Leia e aceite a versão nova para continuar."
     }
+  },
+  "settings": {
+    "signInMethods": "Formas de entrar",
+    "providers": {
+      "google": "Google",
+      "email": "E-mail com código"
+    },
+    "connected": "Conectado",
+    "signOutAll": "Sair de todos os aparelhos",
+    "signOutAllTitle": "Sair de todos os aparelhos?",
+    "signOutAllDescription": "Você vai precisar entrar de novo em cada aparelho, inclusive neste.",
+    "signOutAllConfirm": "Sair de todos",
+    "cancel": "Cancelar"
   }
 }

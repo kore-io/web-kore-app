@@ -1891,7 +1891,6 @@ export const getRsvpControllerPutV1MutationOptions = <
     | RsvpChangedErrorBody
     | RsvpClosedErrorBody
     | SiteExpiredConflictErrorBody
-    | SiteExpiredErrorBody
     | SiteUnavailableErrorBody
     | RateLimitedErrorBody
     | RsvpRateLimitedErrorBody
@@ -1944,7 +1943,6 @@ export type RsvpControllerPutV1MutationError = ErrorType<
   | RsvpChangedErrorBody
   | RsvpClosedErrorBody
   | SiteExpiredConflictErrorBody
-  | SiteExpiredErrorBody
   | SiteUnavailableErrorBody
   | RateLimitedErrorBody
   | RsvpRateLimitedErrorBody
@@ -1965,7 +1963,6 @@ export const useRsvpControllerPutV1 = <
     | RsvpChangedErrorBody
     | RsvpClosedErrorBody
     | SiteExpiredConflictErrorBody
-    | SiteExpiredErrorBody
     | SiteUnavailableErrorBody
     | RateLimitedErrorBody
     | RsvpRateLimitedErrorBody

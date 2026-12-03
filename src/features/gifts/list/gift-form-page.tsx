@@ -105,7 +105,7 @@ function GiftFormFrame({
       <Link to={area.gifts} className="kore-gift-form__back">
         {t('form.back')}
       </Link>
-      <PageHeader title={t(gift && gift !== 'gone' ? 'form.editTitle' : 'form.newTitle')} />
+      <PageHeader title={t(gift ? 'form.editTitle' : 'form.newTitle')} />
       {gift === 'gone' ? (
         <Alert tone="danger">{t(`form.errors.notFound.${audience}`)}</Alert>
       ) : (
@@ -133,7 +133,7 @@ function serverErrors({ error }: { error: unknown }): GiftErrors | null {
           ? 'suggestionsTooMany'
           : item.code === 'ARRAY_UNIQUE'
             ? 'suggestionDuplicate'
-            : item.code === 'ARRAY_NOT_EMPTY'
+            : item.code === 'ARRAY_MIN_SIZE'
               ? 'suggestionMissing'
               : 'amountRange';
     }
@@ -171,6 +171,7 @@ function GiftForm({
       case 'amountMissing':
       case 'amountRange':
       case 'suggestionMissing':
+      case 'imageGone':
         return t(`form.errors.${code}.${audience}`);
       default:
         return t(`form.errors.${code}`);
@@ -195,6 +196,11 @@ function GiftForm({
   }
 
   function onFailed(error: unknown) {
+    // A foto foi apagada antes do Salvar (decisão 418): o erro fica no campo, e o resto, como está.
+    if (apiErrorCode({ error }) === 'IMAGE_NOT_FOUND') {
+      setErrors({ image: 'imageGone' });
+      return;
+    }
     const server = serverErrors({ error });
     if (server) {
       setErrors(server);
@@ -312,7 +318,11 @@ function GiftForm({
         label={t('form.image')}
         image={draft.image}
         alt={alt}
-        onChange={(image) => setDraft((current) => ({ ...current, image }))}
+        {...(errors.image && { error: text(errors.image) })}
+        onChange={(image) => {
+          clear('image');
+          setDraft((current) => ({ ...current, image }));
+        }}
       />
 
       {draft.kind === 'item' ? (

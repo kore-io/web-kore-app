@@ -18,6 +18,7 @@ export function ImageField({
   audience,
   label,
   help,
+  error,
   image: cover,
   alt,
   onChange,
@@ -26,6 +27,8 @@ export function ImageField({
   audience: Audience;
   label: string;
   help?: string;
+  /** O erro do campo (ex.: a foto apagada antes do Salvar; decisão 418). */
+  error?: string;
   image: ImageValue;
   /** O texto alternativo da miniatura (Imagens RN09). */
   alt: string;
@@ -38,6 +41,10 @@ export function ImageField({
   const labelId = useId();
   const lockId = `${labelId}-locked`;
   const lock = useWriteLock();
+  const errorId = `${labelId}-error`;
+  const describedBy = [error !== undefined && errorId, lock.locked && lockId]
+    .filter(Boolean)
+    .join(' ');
 
   async function send(file: File) {
     setProgress(0);
@@ -52,7 +59,7 @@ export function ImageField({
       role="group"
       aria-labelledby={labelId}
       // O FileUpload da lib não leva aria-describedby: o grupo é descrito pelo motivo.
-      {...(lock.locked && { 'aria-describedby': lockId })}
+      {...(describedBy && { 'aria-describedby': describedBy })}
     >
       <span id={labelId} className="kore-site-cover__label">
         {label}
@@ -110,6 +117,11 @@ export function ImageField({
       )}
       {/* Bloqueado RN04: enviar, trocar e tirar a foto são escrita. */}
       <WriteLockReason id={lockId} className="kore-site-cover__help" />
+      {error !== undefined && (
+        <p id={errorId} className="kore-site-cover__error" role="alert">
+          {error}
+        </p>
+      )}
       {help !== undefined && <p className="kore-site-cover__help">{help}</p>}
     </div>
   );

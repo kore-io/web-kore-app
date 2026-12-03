@@ -6,8 +6,16 @@
  */
 
 export interface PushKeysBody {
-  /** @maxLength 200 */
+  /**
+   * @minLength 1
+   * @maxLength 200
+   * @pattern ^\P{Cc}*$
+   */
   p256dh: string;
-  /** @maxLength 100 */
+  /**
+   * @minLength 1
+   * @maxLength 100
+   * @pattern ^\P{Cc}*$
+   */
   auth: string;
 }

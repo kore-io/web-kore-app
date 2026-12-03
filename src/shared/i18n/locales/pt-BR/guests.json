@@ -318,7 +318,7 @@
   "trashPage": {
     "loading": "Carregando a lixeira",
     "warning": "Itens na lixeira são apagados de vez depois de 30 dias.",
-    "restoreInfo": "Restaurar devolve o item com as respostas e as tags que ele tinha.",
+    "restoreInfo": "Restaurar devolve o item como ele estava.",
     "restore": "Restaurar",
     "party": {
       "title": "Grupo · {{name}}",
@@ -345,7 +345,17 @@
       "couple": "Já existe uma tag {{name}}. Mudem o nome dela para restaurar esta.",
       "planner": "Já existe uma tag {{name}}. Mude o nome dela para restaurar esta."
     },
-    "empty": "A lixeira está vazia."
+    "empty": "A lixeira está vazia.",
+    "gift": {
+      "title": "Presente · {{name}}",
+      "details": "removido em {{removed}} · apagado depois de {{purge}}"
+    },
+    "giftRestored": "{{name}} voltou para a lista de presentes.",
+    "giftRestoredClosed": "{{name}} voltou para Encerrados.",
+    "giftLimit": {
+      "couple": "A lista já tem 100 presentes. Removam um para restaurar este.",
+      "planner": "A lista já tem 100 presentes. Remova um para restaurar este."
+    }
   },
   "importSheet": {
     "headerButton": "Importar planilha",
