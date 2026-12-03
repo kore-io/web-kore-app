@@ -1,0 +1,352 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { expectNoA11yViolations } from '../../../../tests/a11y';
+import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
+import type { AdminPaymentDetailResponse } from '../../../shared/api/generated/model';
+import { putFile } from '../../site/images/put-file';
+import { PAYMENT_ID, paymentDetail } from './payments-fixtures';
+
+/*
+ * As ações de dinheiro no detalhe do pagamento (Cobrança RN05 e RN11; Voz, Backoffice;
+ * decisões 262, 318, 420, 423 e 427).
+ */
+
+vi.mock('../../site/images/put-file', () => ({ putFile: vi.fn() }));
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date('2026-09-26T15:00:00Z'), toFake: ['Date'] });
+  vi.mocked(putFile).mockReset().mockResolvedValue();
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+const me = {
+  user: { id: 'u1', name: 'Renata Lima', email: 'renata.lima@kore.com.br', platformRole: 'admin' },
+  activeProfile: null,
+  authenticatedAt: '2026-09-26T12:00:00Z',
+  memberships: [],
+  profiles: [],
+  lastProfileOnDevice: null,
+  planner: null,
+  referrer: null,
+  plannerSignupEnabled: true,
+};
+
+const preview: NonNullable<AdminPaymentDetailResponse['refundPreview']> = {
+  totalCents: 33710,
+  items: [
+    { code: 'P-0402', kind: 'publication', method: 'card', monthsCovered: 9, amountCents: 33710 },
+  ],
+  commissions: [{ referrerName: 'Juliana Prado', totalCents: 6742, paidCents: 0 }],
+  endDateAfter: null,
+};
+
+const failed = paymentDetail({
+  status: 'refund_requested',
+  refund: {
+    ...paymentDetail().refund,
+    origin: 'admin',
+    requestedAt: '2026-09-20T12:00:00.000Z',
+    failedAt: '2026-09-21T12:00:00.000Z',
+    attempts: 3,
+    lastError: 'gateway',
+  },
+});
+
+function api({
+  detail = paymentDetail({ refundPreview: preview }),
+  act,
+  receipt,
+}: {
+  detail?: AdminPaymentDetailResponse;
+  act?: (path: string) => Response | undefined;
+  receipt?: () => Response;
+} = {}) {
+  const writes: { path: string; body: unknown }[] = [];
+  const reads: string[] = [];
+  mockApi(({ method, path, body }) => {
+    const { pathname } = new URL(path, 'http://api.test');
+    if (pathname === '/v1/me') return Response.json(me);
+    if (pathname === '/v1/admin/alerts') {
+      return Response.json({ items: [], page: 1, pageSize: 25, total: 0, openCount: 0 });
+    }
+    if (method === 'POST') {
+      writes.push({ path: pathname, body });
+      const answer = act?.(pathname);
+      if (answer) return answer;
+      if (pathname.endsWith('/receipt-upload')) {
+        return Response.json({
+          url: 'https://storage.test/put',
+          receiptKey: 'refund-receipts/p/abc.pdf',
+          headers: { 'Content-Type': 'application/pdf', 'Content-Length': '4' },
+          expiresAt: '2026-09-26T16:00:00Z',
+        });
+      }
+      return Response.json({ status: 'refund_requested', refundsPaymentIds: [] }, { status: 202 });
+    }
+    if (pathname === '/v1/admin/payments') {
+      return Response.json({ items: [], page: 1, pageSize: 50, total: 0 });
+    }
+    if (receipt && pathname.endsWith('/refund/receipt')) return receipt();
+    if (pathname === `/v1/admin/payments/${PAYMENT_ID}`) {
+      reads.push(path);
+      return Response.json(detail);
+    }
+    return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+  });
+  return { writes, reads };
+}
+
+const open = async () => {
+  renderRoute({ url: `/admin/cobranca/${PAYMENT_ID}` });
+  await screen.findByRole('dialog', { name: 'Pagamento P-0402' });
+};
+const button = (name: string) => screen.getByRole('button', { name });
+const field = (name: string) => screen.getByLabelText(name, { exact: false, selector: 'textarea' });
+const base = `/v1/admin/payments/${PAYMENT_ID}`;
+
+describe('o Reembolsar (RN05)', () => {
+  it('o Dialog da prévia, com o motivo opcional, pede e relê', async () => {
+    const { writes, reads } = api();
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Reembolsar'));
+    const dialog = await screen.findByRole('dialog', {
+      name: /Reembolsar R\$\s337,10 de Ana e Marcos\?/,
+    });
+    expect(dialog).toHaveAccessibleDescription(
+      /O site volta a rascunho e a comissão de R\$\s67,42 de Juliana Prado é estornada\./,
+    );
+    expect(field('Motivo (opcional)')).toHaveAccessibleDescription(
+      'Fica no log da aplicação. Por exemplo: o casal cancelou o casamento.',
+    );
+    expect(within(dialog).queryByText(/Passou do prazo/)).not.toBeInTheDocument();
+    await expectNoA11yViolations({ container: dialog });
+    const before = reads.length;
+    await user.click(within(dialog).getByRole('button', { name: 'Reembolsar' }));
+    expect(
+      await screen.findByText('Reembolso pedido. O status muda quando o gateway confirmar.'),
+    ).toBeInTheDocument();
+    expect(writes).toEqual([{ path: `${base}/refund`, body: {} }]);
+    await waitFor(() => expect(reads.length).toBeGreaterThan(before));
+  });
+
+  it('fora do prazo do Asaas, o aviso, e o motivo vai sem os espaços', async () => {
+    const { writes } = api({
+      detail: paymentDetail({ refundPreview: preview, pastGatewayWindow: true }),
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Reembolsar'));
+    expect(
+      await screen.findByText(
+        'Passou do prazo de estorno do Asaas: o estorno vai falhar. Depois, registre o reembolso feito por fora.',
+      ),
+    ).toBeInTheDocument();
+    await user.type(field('Motivo (opcional)'), '  Cobrança em dobro. ');
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Reembolsar' }),
+    );
+    await waitFor(() => expect(writes[0]?.body).toEqual({ reason: 'Cobrança em dobro.' }));
+  });
+
+  it('desabilitado com o motivo; sem prévia nem motivo, sem o botão', async () => {
+    api({ detail: paymentDetail({ refundBlock: { reason: 'disputed', date: '2026-11-16' } }) });
+    await open();
+    expect(button('Reembolsar')).toBeDisabled();
+    expect(button('Reembolsar')).toHaveAccessibleDescription(
+      'Pagamento contestado: responda pelo Asaas até 16/11/2026.',
+    );
+  });
+
+  it('sem o que fazer, o detalhe fica só de leitura', async () => {
+    api({ detail: paymentDetail() });
+    await open();
+    expect(screen.queryByRole('button', { name: 'Reembolsar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Aplicar mesmo assim' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [409, 'PAYMENT_DISPUTED', 'Pagamento contestado: responda pelo Asaas.'],
+    [
+      409,
+      'REFUND_ALREADY_REQUESTED',
+      'Reembolso já pedido. O status muda quando o gateway confirmar.',
+    ],
+    [
+      409,
+      'REFUND_NOT_LAST_EXTENSION',
+      'Há uma extensão mais recente. Reembolse a mais recente primeiro.',
+    ],
+    [409, 'PAYMENT_NOT_PAID', 'Não foi possível continuar. Confira sua conexão e tente de novo.'],
+  ])('%i %s: o aviso, o Dialog fecha e a tela relê', async (status, error, message) => {
+    const { reads } = api({ act: () => apiError({ status, body: { error } }) });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Reembolsar'));
+    await screen.findByRole('dialog', { name: /^Reembolsar R/ });
+    const before = reads.length;
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Reembolsar' }),
+    );
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('dialog', { name: 'Pagamento P-0402' })).toBeInTheDocument(),
+    );
+    expect(reads.length).toBeGreaterThan(before);
+  });
+
+  it('com o Asaas fora, o Dialog fica para tentar de novo', async () => {
+    api({ act: () => apiError({ status: 503, body: { error: 'GATEWAY_UNAVAILABLE' } }) });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Reembolsar'));
+    await screen.findByRole('dialog', { name: /^Reembolsar R/ });
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Reembolsar' }),
+    );
+    expect(
+      await screen.findByText('O Asaas não respondeu. Tente de novo em alguns minutos.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: /^Reembolsar R/ })).toBeInTheDocument();
+  });
+});
+
+describe('as ações dos alertas de dinheiro (RN11)', () => {
+  const mismatch = paymentDetail({
+    applied: false,
+    amountCents: 33710,
+    mismatch: { receivedCents: 30000 },
+  });
+
+  it('Aplicar mesmo assim: o texto com os valores e o motivo obrigatório', async () => {
+    const { writes } = api({ detail: mismatch, act: () => Response.json({ status: 'applied' }) });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Aplicar mesmo assim'));
+    const dialog = screen.getByRole('dialog', { name: 'Aplicar o pagamento P-0402 mesmo assim?' });
+    expect(dialog).toHaveAccessibleDescription(
+      /O Asaas recebeu R\$\s300,00 de R\$\s337,10\..*Os R\$\s37,10 de diferença não entram\./,
+    );
+    const confirm = within(dialog).getByRole('button', { name: 'Aplicar mesmo assim' });
+    await user.type(field('Motivo'), '123456789');
+    expect(confirm).toBeDisabled();
+    await user.type(field('Motivo'), '0');
+    await user.click(confirm);
+    expect(
+      await screen.findByText('Pagamento aplicado. O alerta foi resolvido.'),
+    ).toBeInTheDocument();
+    expect(writes).toEqual([{ path: `${base}/apply`, body: { reason: '1234567890' } }]);
+  });
+
+  it('já sem diferença: o aviso próprio', async () => {
+    api({
+      detail: mismatch,
+      act: () => apiError({ status: 409, body: { error: 'PAYMENT_NOT_MISMATCHED' } }),
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Aplicar mesmo assim'));
+    await user.type(field('Motivo'), 'Diferença paga por fora.');
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Aplicar mesmo assim' }),
+    );
+    expect(
+      await screen.findByText('Este pagamento não está com valor diferente. Atualize a tela.'),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['refund_retried', 'Estorno pedido de novo. O status muda quando o Asaas confirmar.'],
+    ['refunded', 'O Asaas já tinha feito este estorno. O status foi atualizado.'],
+  ])('Tentar o estorno de novo, sem motivo: %s', async (status, message) => {
+    const { writes } = api({ detail: failed, act: () => Response.json({ status }) });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Tentar o estorno de novo'));
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    await user.click(button('Tentar o estorno'));
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(writes).toEqual([{ path: `${base}/refund/retry`, body: {} }]);
+  });
+
+  it('Registrar por fora: o arquivo certo sobe, e o registro leva a chave', async () => {
+    const { writes } = api({
+      detail: failed,
+      act: (path) => (path.endsWith('/manual') ? Response.json({ status: 'refunded' }) : undefined),
+    });
+    const user = userEvent.setup({ applyAccept: false });
+    await open();
+    await user.click(button('Registrar reembolso feito por fora'));
+    const dialog = screen.getByRole('dialog', {
+      name: 'Registrar o reembolso de P-0402 feito por fora',
+    });
+    expect(screen.getByText('O casal passa a ver Reembolsado.')).toBeInTheDocument();
+    await user.type(field('Motivo'), 'Devolvido por Pix em 20/09.');
+    const confirm = within(dialog).getByRole('button', { name: 'Registrar reembolso' });
+    await user.click(confirm);
+    expect(screen.getByText('Anexe o comprovante do reembolso.')).toBeInTheDocument();
+    const input = screen.getByLabelText('Comprovante');
+    await user.upload(input, new File(['x'], 'a.txt', { type: 'text/plain' }));
+    expect(screen.getByText('Use um arquivo PDF, JPG ou PNG de até 10 MB.')).toBeInTheDocument();
+    expect(writes).toHaveLength(0);
+    const file = new File(['%PDF'], 'a.pdf', { type: 'application/pdf' });
+    await user.upload(input, file);
+    await user.click(confirm);
+    expect(await screen.findByText('Reembolso registrado.')).toBeInTheDocument();
+    expect(putFile).toHaveBeenCalledWith({
+      url: 'https://storage.test/put',
+      blob: file,
+      contentType: 'application/pdf',
+    });
+    expect(writes).toEqual([
+      {
+        path: `${base}/refund/receipt-upload`,
+        body: { contentType: 'application/pdf', sizeBytes: 4 },
+      },
+      {
+        path: `${base}/refund/manual`,
+        body: { reason: 'Devolvido por Pix em 20/09.', receipt: 'refund-receipts/p/abc.pdf' },
+      },
+    ]);
+  });
+
+  it('na falha do envio, o Dialog fica com o motivo e nada é registrado', async () => {
+    vi.mocked(putFile).mockRejectedValue(new Error('rede'));
+    const { writes } = api({ detail: failed });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Registrar reembolso feito por fora'));
+    await user.type(field('Motivo'), 'Devolvido por Pix em 20/09.');
+    await user.upload(
+      screen.getByLabelText('Comprovante'),
+      new File(['%PDF'], 'a.pdf', { type: 'application/pdf' }),
+    );
+    await user.click(button('Registrar reembolso'));
+    expect(
+      await screen.findByText('Não foi possível continuar. Confira sua conexão e tente de novo.'),
+    ).toBeInTheDocument();
+    expect(field('Motivo')).toHaveValue('Devolvido por Pix em 20/09.');
+    expect(writes.map((write) => write.path)).toEqual([`${base}/refund/receipt-upload`]);
+  });
+
+  it('Ver comprovante que não existe: o aviso', async () => {
+    api({
+      detail: paymentDetail({
+        status: 'refunded',
+        refund: { ...paymentDetail().refund, origin: 'manual', outsideGateway: true },
+      }),
+      receipt: () => apiError({ status: 404, body: { error: 'REFUND_RECEIPT_NOT_FOUND' } }),
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Ver comprovante'));
+    expect(
+      await screen.findByText('Comprovante não encontrado. Atualize a tela.'),
+    ).toBeInTheDocument();
+  });
+});

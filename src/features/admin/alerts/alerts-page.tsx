@@ -253,6 +253,10 @@ function Resolution({ alert, now }: { alert: AdminAlertResponse; now: Date }) {
     : t('alerts.resolved', { when });
 }
 
+/** Os alertas de dinheiro cujas ações ficam no detalhe do pagamento (RN11; decisão 420(8)). */
+const paymentOf = ({ type, entityType }: AdminAlertResponse) =>
+  (type === 'gateway_amount_mismatch' || type === 'refund_failed') && entityType === 'payment';
+
 /** Abrir no log, Bloquear (só nos de casamento; o suporte também) e Resolver, sem motivo. */
 function Actions({
   alert,
@@ -311,6 +315,15 @@ function Actions({
       >
         {t('alerts.openLog')}
       </Link>
+      {paymentOf(alert) && (
+        <Link
+          className="kore-button kore-button--ghost kore-button--md"
+          to={paths.adminPayment.replace(':id', alert.entityId)}
+          aria-description={about}
+        >
+          {t('alerts.openPayment')}
+        </Link>
+      )}
       {canBlock(alert) && (
         <Button
           variant="ghost"

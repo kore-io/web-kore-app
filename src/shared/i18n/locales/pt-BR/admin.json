@@ -298,7 +298,8 @@
       "general": "Geral",
       "numbers": "Números",
       "guests": "Convidados",
-      "log": "Log"
+      "log": "Log",
+      "billing": "Cobrança"
     },
     "numbers": {
       "guests": "Convidados",
@@ -347,6 +348,25 @@
       "notActive": "Este indicador não está ativo. Escolha outro ou Sem indicador.",
       "self": "Este indicador é dono do casamento. Escolha outro ou Sem indicador.",
       "history": "Reatribuído em {{date}} · antes: {{name}}"
+    },
+    "billing": {
+      "title": "Pagamentos",
+      "loading": "Carregando a cobrança",
+      "empty": "Nenhum pagamento ainda. Ele aparece aqui quando o casal publicar o site.",
+      "columns": {
+        "date": "Data",
+        "kind": "Tipo",
+        "amount": "Valor",
+        "method": "Forma",
+        "status": "Status",
+        "commission": "Comissão"
+      },
+      "installments": "Cartão {{installments}}x de {{value}}",
+      "commission": "{{value}} de {{name}}, {{status}}",
+      "courtesy_one": "Cortesia de {{count, number}} mês em {{date}}",
+      "courtesy_other": "Cortesia de {{count, number}} meses em {{date}}",
+      "courtesyBy_one": "Cortesia de {{count, number}} mês em {{date}} por {{name}}",
+      "courtesyBy_other": "Cortesia de {{count, number}} meses em {{date}} por {{name}}"
     }
   },
   "logActions": {
@@ -661,6 +681,7 @@
       "by": "por {{name}} ({{role}})",
       "repeated": "{{by}} · 2ª troca em 7 dias"
     },
+    "openPayment": "Ver pagamento",
     "alreadyResolved": "Este alerta já foi resolvido.",
     "unknownType": "Alerta do sistema"
   },
@@ -783,6 +804,97 @@
         "gatewayId": "ID no gateway"
       }
     }
+  },
+  "courtesy": {
+    "title": "Estender como cortesia",
+    "months": "Meses",
+    "newDate": "Nova data de saída do ar: {{date}}",
+    "limit": "Passa do limite: até {{date}}, 12 meses depois do casamento.",
+    "hint": "Fica no log da aplicação. Por exemplo: falha no envio de convites em setembro.",
+    "notice": "Sem cobrança e sem comissão. O casal recebe um aviso na central.",
+    "confirm": "Estender",
+    "done": "Data de saída do ar estendida para {{date}}."
+  },
+  "refund": {
+    "button": "Reembolsar",
+    "title": "Reembolsar {{value}} de {{couple}}?",
+    "optionalReason": "Motivo (opcional)",
+    "hint": {
+      "publication": "Fica no log da aplicação. Por exemplo: o casal cancelou o casamento.",
+      "extension": "Fica no log da aplicação. Por exemplo: extensão comprada por engano."
+    },
+    "method": {
+      "card": "cartão",
+      "pix": "Pix"
+    },
+    "opening": {
+      "plain": "Reembolso integral no {{method}}.",
+      "extension_one": "Reembolso integral da extensão de {{count, number}} mês no {{method}}.",
+      "extension_other": "Reembolso integral da extensão de {{count, number}} meses no {{method}}.",
+      "together_one": "Reembolso integral no {{method}}: {{publication}} da publicação e {{extensions}} da extensão.",
+      "together_other": "Reembolso integral no {{method}}: {{publication}} da publicação e {{extensions}} de {{count, number}} extensões.",
+      "apart_one": "Reembolso integral: {{publication}} da publicação, no {{method}}, e {{extensions}} da extensão, no {{other}}.",
+      "apart_other": "Reembolso integral: {{publication}} da publicação, no {{method}}, e {{extensions}} de {{count, number}} extensões, no {{other}}.",
+      "byMethod": "Reembolso integral: {{card}} no cartão e {{pix}} no Pix."
+    },
+    "draft": "O site volta a rascunho.",
+    "date": "A data de saída do ar volta a {{date}}.",
+    "draftAndCommission_one": "O site volta a rascunho e a comissão de {{value}} de {{name}} é estornada.",
+    "draftAndCommission_other": "O site volta a rascunho e as comissões de {{value}} de {{name}} são estornadas.",
+    "dateAndCommission_one": "A data de saída do ar volta a {{date}} e a comissão de {{value}} de {{name}} é estornada.",
+    "dateAndCommission_other": "A data de saída do ar volta a {{date}} e as comissões de {{value}} de {{name}} são estornadas.",
+    "commissionPaid_one": "A comissão de {{value}} de {{name}} já foi paga e vira um ajuste de {{adjustment}} no próximo repasse.",
+    "commissionPaid_other": "As comissões de {{value}} de {{name}} já foram pagas e viram um ajuste de {{adjustment}} no próximo repasse.",
+    "referrer": {
+      "reversed": "São estornados {{value}} de comissão de {{name}}.",
+      "paid": "{{value}} de comissão de {{name}}, já pagos, viram um ajuste de {{adjustment}} no próximo repasse.",
+      "partial": "Das comissões de {{value}} de {{name}}, {{reversed}} são estornados e {{paid}}, já pagos, viram um ajuste de {{adjustment}} no próximo repasse."
+    },
+    "fee": "A taxa do gateway não volta.",
+    "mismatch": "Reembolso dos {{value}} recebidos no {{method}}. O site não muda. A taxa do gateway não volta.",
+    "pastWindow": "Passou do prazo de estorno do Asaas: o estorno vai falhar. Depois, registre o reembolso feito por fora.",
+    "block": {
+      "disputedUntil": "Pagamento contestado: responda pelo Asaas até {{date}}.",
+      "disputed": "Pagamento contestado: responda pelo Asaas.",
+      "requestedOn": "Reembolso já pedido em {{date}}. O status muda quando o gateway confirmar.",
+      "requested": "Reembolso já pedido. O status muda quando o gateway confirmar.",
+      "not_last_extension": "Há uma extensão mais recente. Reembolse a mais recente primeiro.",
+      "later_courtesy": "Há uma cortesia depois desta extensão. Por isso ela não pode ser reembolsada sozinha."
+    },
+    "done": "Reembolso pedido. O status muda quando o gateway confirmar.",
+    "gatewayDown": "O Asaas não respondeu. Tente de novo em alguns minutos.",
+    "notFailed": "Este reembolso não está com falha. Atualize a tela.",
+    "apply": {
+      "button": "Aplicar mesmo assim",
+      "title": "Aplicar o pagamento {{code}} mesmo assim?",
+      "description": "O Asaas recebeu {{received}} de {{amount}}. Ao aplicar, o Kore trata o pagamento como pago por inteiro: o site vai ao ar e a comissão é gerada. Os {{difference}} de diferença não entram.",
+      "hint": "Fica no log da aplicação. Por exemplo: o casal pagou a diferença por outro meio.",
+      "done": "Pagamento aplicado. O alerta foi resolvido.",
+      "notMismatched": "Este pagamento não está com valor diferente. Atualize a tela."
+    },
+    "retry": {
+      "button": "Tentar o estorno de novo",
+      "title": "Tentar o estorno de {{code}} de novo?",
+      "description": "O Kore consulta o Asaas antes e só pede o estorno se ele ainda não foi feito. O casal continua vendo Reembolso pedido até lá.",
+      "confirm": "Tentar o estorno",
+      "done": "Estorno pedido de novo. O status muda quando o Asaas confirmar.",
+      "already": "O Asaas já tinha feito este estorno. O status foi atualizado."
+    },
+    "manual": {
+      "button": "Registrar reembolso feito por fora",
+      "title": "Registrar o reembolso de {{code}} feito por fora",
+      "description": "Use quando o valor já foi devolvido fora do Asaas. O Kore não chama o gateway: só marca o pagamento como Reembolsado.",
+      "hint": "Fica no log da aplicação. Por exemplo: devolvido por Pix da conta da empresa em 20/09.",
+      "file": "Comprovante",
+      "fileHint": "Anexe o comprovante da devolução.",
+      "missing": "Anexe o comprovante do reembolso.",
+      "invalid": "Use um arquivo PDF, JPG ou PNG de até 10 MB.",
+      "notice": "O casal passa a ver Reembolsado.",
+      "confirm": "Registrar reembolso",
+      "done": "Reembolso registrado."
+    },
+    "receipt": "Ver comprovante",
+    "receiptNotFound": "Comprovante não encontrado. Atualize a tela."
   },
   "reauth": "Por segurança, entre de novo para continuar.",
   "settings": {

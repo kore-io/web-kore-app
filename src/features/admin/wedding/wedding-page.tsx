@@ -6,6 +6,7 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { paths } from '../../../app/paths';
 import { useAdminWeddingsControllerDetailV1 } from '../../../shared/api/generated/admin/admin';
 import type { AdminWeddingGeneralResponse } from '../../../shared/api/generated/model';
+import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import { ApiError } from '../../../shared/api/http-client';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { numericDate } from '../../../shared/date-texts';
@@ -13,6 +14,7 @@ import { useAdminTitle } from '../layout/use-admin-title';
 import { useRefetchFailureToast } from '../layout/use-refetch-failure-toast';
 import { AdminWeddingBadge } from '../weddings/wedding-badge';
 import { WeddingBlockDialog } from '../weddings/wedding-block-dialog';
+import { BillingTab } from './billing-tab';
 import { GeneralTab } from './general-tab';
 import { GuestsTab } from './guests-tab';
 import { LogTab } from './log-tab';
@@ -30,7 +32,11 @@ export function AdminWeddingPage() {
   const { t } = useTranslation('admin');
   const { id = '' } = useParams();
   const [search] = useSearchParams();
-  const tab = readTab(search.get('tab'));
+  const me = useMeControllerMeV1();
+  const admin = me.data?.user.platformRole === 'admin';
+  const asked = readTab(search.get('tab'));
+  // O suporte não tem a aba Cobrança: pelo endereço, cai na Geral (420(19)).
+  const tab = asked === 'billing' && !admin ? 'general' : asked;
   const detail = useAdminWeddingsControllerDetailV1(id, { tab: 'general' });
   useRefetchFailureToast(detail);
   const wedding = detail.data?.general;
@@ -79,10 +85,11 @@ export function AdminWeddingPage() {
     <div className="kore-admin-wedding">
       <BackLink />
       <Header wedding={wedding} />
-      <WeddingTabs current={tab} />
+      <WeddingTabs current={tab} admin={admin} />
       {tab === 'general' && <GeneralTab wedding={wedding} />}
       {tab === 'numbers' && <NumbersTab weddingId={id} />}
       {tab === 'guests' && <GuestsTab weddingId={id} />}
+      {tab === 'billing' && <BillingTab weddingId={id} couple={wedding.coupleNames ?? NO_DATA} />}
       {tab === 'log' && <LogTab weddingId={id} />}
     </div>
   );
