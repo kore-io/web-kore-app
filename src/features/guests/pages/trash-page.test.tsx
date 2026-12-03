@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -264,6 +265,21 @@ describe('Convidados › Lixeira (Lixeira de convidados, RN08 e RN09)', () => {
     await user.click(await screen.findByRole('button', { name: 'Restaurar' }));
     expect(await screen.findByText(toast)).toBeInTheDocument();
     expect(screen.getByText('Presente · Jogo de panelas')).toBeInTheDocument();
+  });
+
+  it('restaurar o presente relê a Lista de presentes', async () => {
+    const user = userEvent.setup();
+    const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+    mockTrash({
+      start: [giftItem()],
+      restore: () =>
+        Response.json({ type: 'gift', id: 'gift-1', name: 'Jogo de panelas', closed: false }),
+    });
+    renderRoute({ url: '/app/convidados/lixeira' });
+    await user.click(await screen.findByRole('button', { name: 'Restaurar' }));
+    await screen.findByText('Jogo de panelas voltou para a lista de presentes.');
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['/v1/weddings/w1/gifts'] });
+    invalidate.mockRestore();
   });
 
   it('restaurar manda um POST só, mesmo com dois cliques antes de o botão desabilitar', async () => {

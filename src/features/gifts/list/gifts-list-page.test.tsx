@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -63,6 +64,8 @@ interface Setup {
   close?: (giftId: string) => Response;
   reopen?: (giftId: string) => Response;
   remove?: (giftId: string) => Response | Promise<Response>;
+  /** Segura as releituras da lista até a promessa resolver. */
+  listGate?: () => Promise<void> | undefined;
 }
 
 function setup({
@@ -76,6 +79,7 @@ function setup({
   close,
   reopen,
   remove,
+  listGate,
 }: Setup = {}) {
   let items = list;
   const calls: Array<{ method: string; path: string; body: unknown }> = [];
@@ -89,7 +93,8 @@ function setup({
     if (path === '/v1/weddings/w1/pix-key') return Response.json(pixKey);
     if (path === '/v1/weddings/w1/gifts' && method === 'GET') {
       if (listFails) return apiError({ status: 500, body: { error: 'INTERNAL' } });
-      return Response.json({ data: items, limit, count: count ?? items.length });
+      const answer = () => Response.json({ data: items, limit, count: count ?? items.length });
+      return listGate?.()?.then(answer) ?? answer();
     }
     const removal = /^\/v1\/weddings\/w1\/gifts\/([^/]+)$/.exec(path);
     if (removal && method === 'DELETE') {
@@ -479,6 +484,47 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
     );
   });
 
+  const fogao = gift({ id: 'g4', title: 'Fogão', amountCents: 90000, position: 4 });
+  const confirmRemoval = async (user: ReturnType<typeof userEvent.setup>, title: string) =>
+    user.click(
+      within(await openRemove(user, title)).getByRole('button', { name: 'Remover presente' }),
+    );
+  const menuOf = (title: string) => screen.getByRole('button', { name: `Ações de ${title}` });
+
+  it('o foco vai ao presente seguinte e, no último da seção, ao anterior', async () => {
+    const user = userEvent.setup();
+    setup({ list: [panelas, lua, fogao] });
+    renderRoute({ url: '/app/presentes' });
+    await confirmRemoval(user, 'Lua de mel em Lisboa');
+    await waitFor(() => expect(menuOf('Fogão')).toHaveFocus());
+    await confirmRemoval(user, 'Fogão');
+    await waitFor(() => expect(menuOf('Jogo de panelas')).toHaveFocus());
+  });
+
+  it('o Dialog só fecha, e o foco só sai, com a lista relida', async () => {
+    const user = userEvent.setup();
+    let release: () => void = () => undefined;
+    const hold: { list?: Promise<void> } = {};
+    setup({
+      list: [panelas, lua],
+      listGate: () => hold.list,
+    });
+    renderRoute({ url: '/app/presentes' });
+    const dialog = await openRemove(user, 'Jogo de panelas');
+    hold.list = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await user.click(within(dialog).getByRole('button', { name: 'Remover presente' }));
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Remover presente' })).toBeDisabled(),
+    );
+    expect(screen.queryByText('Jogo de panelas foi para a lixeira.')).not.toBeInTheDocument();
+    expect(dialog).toBeInTheDocument();
+    release();
+    await waitFor(() => expect(menuOf('Lua de mel em Lisboa')).toHaveFocus());
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
   it('remover manda um DELETE só, mesmo com dois cliques antes de o botão desabilitar', async () => {
     const user = userEvent.setup();
     const { calls } = setup({ remove: () => new Promise<Response>(() => undefined) });
@@ -492,6 +538,53 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
     await waitFor(() => expect(confirm).toBeDisabled());
     expect(confirm).toHaveAttribute('aria-busy', 'true');
     expect(calls).toHaveLength(1);
+  });
+
+  it('depois de um Remover, o Dialog do seguinte vem pronto; Cancelar devolve o foco a ele', async () => {
+    const user = userEvent.setup();
+    const { calls } = setup({ list: [panelas, lua, fogao] });
+    renderRoute({ url: '/app/presentes' });
+    await confirmRemoval(user, 'Jogo de panelas');
+    await waitFor(() => expect(menuOf('Lua de mel em Lisboa')).toHaveFocus());
+
+    const dialog = await openRemove(user, 'Fogão');
+    expect(within(dialog).getByRole('button', { name: 'Remover presente' })).toBeEnabled();
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(menuOf('Fogão')).toHaveFocus());
+
+    await confirmRemoval(user, 'Fogão');
+    await waitFor(() => expect(calls).toHaveLength(2));
+  });
+
+  it('depois de remover, a Lixeira é relida', async () => {
+    const user = userEvent.setup();
+    const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+    setup();
+    renderRoute({ url: '/app/presentes' });
+    await confirmRemoval(user, 'Jogo de panelas');
+    await screen.findByText('Jogo de panelas foi para a lixeira.');
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['/v1/weddings/w1/trash'] });
+    invalidate.mockRestore();
+  });
+
+  it('com o casamento bloqueado, o motivo do Remover é o da trava, e não o dos informados', async () => {
+    const user = userEvent.setup();
+    setup({
+      me: {
+        ...plannerMe(),
+        memberships: coupleMe({ blocked: true }).memberships.map((item) => ({
+          ...item,
+          role: 'collaborator',
+        })),
+      },
+      list: [{ ...panelas, hasDeclarations: true }],
+    });
+    renderRoute({ url: '/cerimonialista/casamentos/w1/presentes' });
+    await screen.findByRole('button', { name: 'Adicionar presente' });
+    await user.click(menuOf('Jogo de panelas'));
+    const item = screen.getByRole('menuitem', { name: /^Remover/ });
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+    expect(item).not.toHaveTextContent('Só o casal pode remover um presente já informado.');
   });
 
   it('remover o encerrado, o único da seção: o foco vai para Adicionar presente', async () => {
