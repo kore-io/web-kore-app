@@ -7,6 +7,14 @@
   @apply flex flex-col gap-6;
 }
 
+.kore-admin-billing__export {
+  @apply gap-2;
+}
+
+.kore-admin-billing__export > svg {
+  @apply size-4;
+}
+
 .kore-admin-billing__filters {
   @apply grid grid-cols-1 gap-3 md:grid-cols-2 lg:max-w-240 lg:grid-cols-4;
 }
@@ -60,9 +68,16 @@
   }
 }
 
-/* O ID no gateway e o último erro, sem espaços, quebram em qualquer ponto. */
-.kore-admin-billing__detail {
-  @apply wrap-anywhere;
+/*
+ * No detalhe, o valor que não cabe ao lado do rótulo (o último erro, o ID no gateway) desce
+ * para a linha de baixo e quebra em qualquer ponto, sem espremer o rótulo.
+ */
+.kore-admin-billing__detail .kore-value-list__label {
+  @apply flex-auto;
+}
+
+.kore-admin-billing__detail .kore-value-list__value {
+  @apply ml-auto min-w-0 shrink wrap-anywhere;
 }
 
 .kore-admin-billing__status-line {

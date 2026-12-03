@@ -64,7 +64,12 @@ export function AdminPaymentsPage() {
             description: t('billing.count', { count: data.total, month }),
           })}
         actions={
-          <Button ref={exportButton} variant="secondary" onClick={() => setExporting(true)}>
+          <Button
+            ref={exportButton}
+            variant="secondary"
+            className="kore-admin-billing__export"
+            onClick={() => setExporting(true)}
+          >
             <Download aria-hidden="true" />
             {t('billing.export.title')}
           </Button>
