@@ -26,7 +26,9 @@ export function PaymentDialog() {
   const { search } = useLocation();
   const detail = useAdminPaymentsControllerDetailV1(id);
   useRefetchFailureToast(detail);
-  const close = () => void navigate({ pathname: `${paths.adminArea}/cobranca`, search });
+  // Sem empilhar no histórico: o Voltar do navegador não reabre o Dialog.
+  const close = () =>
+    void navigate({ pathname: `${paths.adminArea}/cobranca`, search }, { replace: true });
   // Um endereço mexido à mão (não é um uuid) responde 400: o mesmo aviso do que não existe.
   const status = detail.error?.status;
   const missing = status === 404 || status === 400;
