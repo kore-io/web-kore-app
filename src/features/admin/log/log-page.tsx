@@ -11,7 +11,14 @@ import { useAdminTitle } from '../layout/use-admin-title';
 import { useRefetchFailureToast } from '../layout/use-refetch-failure-toast';
 import { useLastPage } from '../wedding/use-tab-page';
 import { LogFilters, type LogNames } from './log-filters';
-import { isFilteringLog, logPeriod, readLogView, writeLogView, type LogView } from './log-params';
+import {
+  isFilteringLog,
+  isPeriodInverted,
+  logPeriod,
+  readLogView,
+  writeLogView,
+  type LogView,
+} from './log-params';
 import { LogTable } from './log-table';
 
 /**
@@ -26,6 +33,7 @@ export function AdminLogPage() {
   const role = me.data?.user.platformRole === 'admin' ? 'admin' : 'support';
   const [search, setSearch] = useSearchParams();
   const view = readLogView(search);
+  const inverted = isPeriodInverted(view);
   const log = useAdminInsightsControllerLogsV1(
     {
       page: view.page,
@@ -36,7 +44,7 @@ export function AdminLogPage() {
       ...logPeriod(view),
     },
     // Ao filtrar ou trocar de página, a lista de antes fica até a nova chegar.
-    { query: { placeholderData: keepPreviousData } },
+    { query: { placeholderData: keepPreviousData, enabled: !inverted } },
   );
   useRefetchFailureToast(log);
   const data = log.data;
@@ -78,8 +86,22 @@ export function AdminLogPage() {
     data: data ?? { total: 0, pageSize: 1 },
     page: view.page,
     setPage: (page) => change({ ...view, page }),
-    busy: !data || log.isPlaceholderData,
+    busy: inverted || !data || log.isPlaceholderData,
   });
+
+  // Um filtro do endereço que nenhuma linha nomeia continua à vista no campo, para se saber
+  // que ele vale e poder limpá-lo (426(2)). Não vai ao estado da navegação.
+  const answered = Boolean(data) && !log.isPlaceholderData;
+  const unnamed = (id: string | undefined, found: boolean, name: string) =>
+    id && answered && !found ? { id, name } : undefined;
+  const shownNames: LogNames = {
+    user: names.user ?? unnamed(view.userId, Boolean(userRow), t('log.filters.userNotFound')),
+    wedding:
+      names.wedding ??
+      unnamed(view.weddingId, Boolean(weddingRow), t('log.filters.weddingNotFound')) ??
+      // As linhas dele existem, sem o nome: o casamento foi apagado.
+      (weddingRow && view.weddingId ? { id: view.weddingId, name: t('log.purged') } : undefined),
+  };
 
   return (
     <div className="kore-admin-log">
@@ -87,12 +109,12 @@ export function AdminLogPage() {
       <LogFilters
         role={role}
         view={view}
-        names={names}
+        names={shownNames}
         onChange={(patch, chosen) =>
           change({ ...view, ...patch, page: 1 }, { ...names, ...chosen })
         }
       />
-      {!data ? (
+      {inverted ? null : !data ? (
         log.isError ? (
           <LoadErrorNotice onRetry={() => void log.refetch()} />
         ) : (

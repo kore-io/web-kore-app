@@ -282,7 +282,7 @@ describe('o Log da aplicação (RN11)', () => {
     await waitFor(() =>
       expect(last()).toEqual({
         page: '1',
-        from: '2026-08-02T02:59:59.999Z',
+        from: '2026-08-02T03:00:00.000Z',
         to: '2026-09-01T02:59:59.999Z',
       }),
     );
@@ -290,6 +290,53 @@ describe('o Log da aplicação (RN11)', () => {
     await waitFor(() => expect(last().from).toBe('2026-08-01T03:00:00.000Z'));
     fireEvent.change(screen.getByLabelText('Até'), { target: { value: '' } });
     await waitFor(() => expect(last()).toEqual({ page: '1', from: '2026-08-01T03:00:00.000Z' }));
+  });
+
+  it('o "De" depois do "Até" não faz o pedido e diz no campo; datas iguais valem', async () => {
+    const { reads, last } = api();
+    await open();
+    fireEvent.change(screen.getByLabelText('Até'), { target: { value: '2026-08-10' } });
+    await waitFor(() => expect(last().to).toBe('2026-08-11T02:59:59.999Z'));
+    const before = reads.length;
+    fireEvent.change(screen.getByLabelText('De'), { target: { value: '2026-08-11' } });
+    expect(await screen.findByText('A data De precisa ser antes da data Até.')).toBeInTheDocument();
+    expect(screen.getByLabelText('De')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('De')).toHaveAccessibleDescription(
+      'A data De precisa ser antes da data Até. Sem datas, os últimos 30 dias.',
+    );
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(reads).toHaveLength(before);
+    fireEvent.change(screen.getByLabelText('De'), { target: { value: '2026-08-10' } });
+    await waitFor(() => expect(last().from).toBe('2026-08-10T03:00:00.000Z'));
+    expect(screen.queryByText('A data De precisa ser antes da data Até.')).not.toBeInTheDocument();
+  });
+
+  it('um ano ainda pela metade não troca o período aplicado', async () => {
+    api();
+    const { router } = await open();
+    fireEvent.change(screen.getByLabelText('De'), { target: { value: '2026-08-01' } });
+    await waitFor(() => expect(router.state.location.search).toBe('?from=2026-08-01'));
+    fireEvent.change(screen.getByLabelText('De'), { target: { value: '0202-08-01' } });
+    expect(router.state.location.search).toBe('?from=2026-08-01');
+  });
+
+  it.each([
+    ['userId', 'Usuário', 'Usuário não encontrado'],
+    ['weddingId', 'Casamento', 'Casamento não encontrado'],
+  ])('aberto com um %s sem linha, o campo mostra o filtro e o limpa', async (key, field, text) => {
+    const { last } = api({ items: [] });
+    const user = userEvent.setup();
+    const { router } = renderRoute({ url: `/admin/log?${key}=${USER}` });
+    await waitFor(() => expect(filter(field)).toHaveValue(text));
+    await user.clear(filter(field));
+    await waitFor(() => expect(last()).toEqual({ page: '1' }));
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('o casamento apagado, filtrado pelo endereço, aparece como apagado', async () => {
+    api({ items: [entry({ coupleNames: null })] });
+    renderRoute({ url: `/admin/log?weddingId=${WEDDING}` });
+    await waitFor(() => expect(filter('Casamento')).toHaveValue('Casamento apagado'));
   });
 
   it('aberto de fora, os nomes dos filtros vêm das linhas; o que não é válido não vai à API', async () => {

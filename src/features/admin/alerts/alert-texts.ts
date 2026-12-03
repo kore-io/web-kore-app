@@ -33,6 +33,17 @@ const WEBHOOK_REASONS = [
   'charge_without_payment',
 ] as const;
 
+/** O nome do tipo; um que o app ainda não conhece é "Alerta do sistema", nunca a chave (426(4)). */
+export function alertType({
+  type,
+  t,
+}: {
+  type: AdminAlertResponse['type'];
+  t: TFunction<'admin'>;
+}): string {
+  return t([`alerts.types.${type}`, 'alerts.unknownType']);
+}
+
 export function alertDetail({
   alert,
   t,
@@ -124,6 +135,9 @@ export function alertDetail({
     // Os dois que a F3 não abre (a chave do casal é da F7 e as fotos, do Mural).
     case 'pix_key_churn':
     case 'photo_flood':
+      return null;
+    // Um tipo que o app ainda não conhece (426(4)).
+    default:
       return null;
   }
 }

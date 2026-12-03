@@ -576,7 +576,10 @@
       },
       "weddings": {
         "hint": "Digite 2 letras ou mais do casal, do slug ou do e-⁠mail."
-      }
+      },
+      "userNotFound": "Usuário não encontrado",
+      "weddingNotFound": "Casamento não encontrado",
+      "periodOrder": "A data De precisa ser antes da data Até."
     }
   },
   "alerts": {
@@ -657,7 +660,9 @@
       "access_email_locked_other": "{{count, number}} conferências falharam em 24 h",
       "by": "por {{name}} ({{role}})",
       "repeated": "{{by}} · 2ª troca em 7 dias"
-    }
+    },
+    "alreadyResolved": "Este alerta já foi resolvido.",
+    "unknownType": "Alerta do sistema"
   },
   "billing": {
     "count_zero": "Nenhum pagamento em {{month}}",
