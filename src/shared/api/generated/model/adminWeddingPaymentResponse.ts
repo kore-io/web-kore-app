@@ -7,6 +7,7 @@
 import type { AdminWeddingPaymentCommissionResponse } from './adminWeddingPaymentCommissionResponse';
 import type { AdminWeddingPaymentResponseKind } from './adminWeddingPaymentResponseKind';
 import type { AdminWeddingPaymentResponseMethod } from './adminWeddingPaymentResponseMethod';
+import type { RefundBlockResponse } from './refundBlockResponse';
 
 export interface AdminWeddingPaymentResponse {
   id: string;
@@ -20,7 +21,16 @@ export interface AdminWeddingPaymentResponse {
   paidAt: string | null;
   /** @nullable */
   commission: AdminWeddingPaymentCommissionResponse | null;
+  /** @nullable */
+  refundBlock: RefundBlockResponse | null;
   amountCents: number;
   status: string;
   applied: boolean;
+  installments: number;
+  /** A parcela ("Cartão 2x de R$ 168,55"); a sobra dos centavos vai na primeira. */
+  installmentCents: number;
+  /** Os meses que o pagamento cobre. */
+  monthsCovered: number;
+  /** O detalhe do pagamento traria o refundPreview: há o botão Reembolsar. */
+  refundable: boolean;
 }

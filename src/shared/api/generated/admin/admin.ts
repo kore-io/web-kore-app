@@ -991,11 +991,12 @@ export const getAdminPaymentsControllerRetryRefundV1Url = (id: string) => {
 };
 
 /**
- * @summary Tentar o estorno de novo (RN11, o estorno que falhou).
+ * @summary Tentar o estorno de novo (RN11, o estorno que falhou): o motivo é
+opcional; `refunded` quando o gateway já tinha estornado (decisão 420(4) e (5)).
  */
 export const adminPaymentsControllerRetryRefundV1 = async (
   id: string,
-  adminReasonBody: AdminReasonBody,
+  adminRefundBody: AdminRefundBody,
   options?: Parameters<typeof httpClient>[1],
 ): Promise<AdminPaymentActionResponse> => {
   const getHeaders = (
@@ -1021,7 +1022,7 @@ export const adminPaymentsControllerRetryRefundV1 = async (
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(adminReasonBody),
+    body: JSON.stringify(adminRefundBody),
   });
 };
 
@@ -1076,7 +1077,7 @@ export const getAdminPaymentsControllerRetryRefundV1MutationOptions = <
 export type AdminPaymentsControllerRetryRefundV1MutationResult = NonNullable<
   Awaited<ReturnType<typeof adminPaymentsControllerRetryRefundV1>>
 >;
-export type AdminPaymentsControllerRetryRefundV1MutationBody = AdminReasonBody;
+export type AdminPaymentsControllerRetryRefundV1MutationBody = AdminRefundBody;
 export type AdminPaymentsControllerRetryRefundV1MutationError = ErrorType<
   | ValidationErrorBody
   | SessionExpiredErrorBody
@@ -1089,11 +1090,12 @@ export type AdminPaymentsControllerRetryRefundV1MutationError = ErrorType<
 >;
 export type AdminPaymentsControllerRetryRefundV1MutationVariables = {
   id: string;
-  data: AdminReasonBody;
+  data: AdminRefundBody;
 };
 
 /**
- * @summary Tentar o estorno de novo (RN11, o estorno que falhou).
+ * @summary Tentar o estorno de novo (RN11, o estorno que falhou): o motivo é
+opcional; `refunded` quando o gateway já tinha estornado (decisão 420(4) e (5)).
  */
 export const useAdminPaymentsControllerRetryRefundV1 = <
   TError = ErrorType<

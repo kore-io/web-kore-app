@@ -29,6 +29,20 @@ export interface AdminReferrerStatementEntryResponse {
   /** @nullable */
   paymentKind: AdminReferrerStatementEntryResponsePaymentKind;
   /**
+   * Os meses que o pagamento cobre ("Extensão (3 meses)").
+   * @nullable
+   */
+  monthsCovered: number | null;
+  /** @nullable */
+  paymentId: string | null;
+  /** @nullable */
+  paymentCode: string | null;
+  /**
+   * O estado atual do casamento: o Dialog avisa antes do pedido (decisão 423(12)).
+   * @nullable
+   */
+  weddingBlocked: boolean | null;
+  /**
    * O pago sem os juros do cartão.
    * @nullable
    */
