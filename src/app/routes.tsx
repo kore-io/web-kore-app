@@ -17,6 +17,7 @@ import { ReferralLinkPage } from '../features/planner/referral/referral-link-pag
 import { TemplatesPage } from '../features/planner/templates/templates-page';
 import { CollaboratorsPage } from '../features/collaborators/pages/collaborators-page';
 import { CoupleAccessSettingsPage } from '../features/access/pages/couple-access-settings-page';
+import { DeclaredGiftsPage } from '../features/gifts/declared/declared-gifts-page';
 import { CancelPixKeyLinkPage } from '../features/gifts/pix-key/cancel-pix-key-link-page';
 import { CouplePixKeyConfirmPage } from '../features/gifts/pix-key/couple-pix-key-confirm-page';
 import { CouplePixKeyHistoryPage } from '../features/gifts/pix-key/couple-pix-key-history-page';
@@ -107,12 +108,13 @@ function areaRoutes({ prefix }: { prefix: 'couple' | 'planner' }): RouteObject[]
       ),
     },
     { id: 'songs', path: 'musicas', element: <SongsPage /> },
-    // Presentes (F7; decisões 381(11) e 396(4)): a Lista é o índice; a Chave Pix, a 2ª aba.
+    // Presentes (F7; decisões 381(11) e 396(4)): a Lista é o índice; Informados, a 2ª aba; a Chave Pix, a 3ª.
     {
       path: 'presentes',
       element: <PresentesLayout />,
       children: [
         { id: 'gifts', index: true, element: <GiftsListPage /> },
+        { id: 'gifts-declared', path: 'informados', element: <DeclaredGiftsPage /> },
         { id: 'gifts-pix-key', path: 'chave-pix', element: <CouplePixKeyPage /> },
       ],
     },

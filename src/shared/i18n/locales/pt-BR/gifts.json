@@ -3,7 +3,8 @@
   "tabs": {
     "label": "Presentes",
     "pixKey": "Chave Pix",
-    "list": "Lista de presentes"
+    "list": "Lista de presentes",
+    "declared": "Informados"
   },
   "pixKey": {
     "title": "Chave Pix",
@@ -346,6 +347,55 @@
         "couple": "Esta foto não existe mais. Escolham outra.",
         "planner": "Esta foto não existe mais. Escolha outra."
       }
+    }
+  },
+  "declared": {
+    "title": "Informados",
+    "subtitle": {
+      "couple": "O Kore não confirma o Pix. Confiram os valores no extrato.",
+      "planner": "O Kore não confirma o Pix."
+    },
+    "filters": {
+      "gift": "Presente",
+      "allGifts": "Todos os presentes",
+      "hidden": "Ocultos"
+    },
+    "columns": {
+      "party": "Grupo",
+      "signer": "Quem assinou",
+      "gift": "Presente",
+      "amount": "Valor informado",
+      "message": "Mensagem",
+      "date": "Data"
+    },
+    "seal": "informado — confira no extrato",
+    "removedParty": "Grupo removido",
+    "removedPerson": "Pessoa removida",
+    "menu": "Ações do presente informado por {{party}}",
+    "hide": "Ocultar",
+    "unhide": "Reexibir",
+    "export": "Exportar",
+    "exported": "Lista exportada.",
+    "exportEmpty": "Não há presentes informados para exportar.",
+    "loading": "Carregando os presentes informados",
+    "empty": {
+      "title": "Ainda não há presentes informados.",
+      "description": "Eles aparecem aqui quando um grupo avisar que fez o Pix."
+    },
+    "filtered": {
+      "title": "Nenhum presente informado com esse filtro.",
+      "clear": "Limpar filtros"
+    },
+    "hidden": {
+      "title": "Nenhum presente informado oculto."
+    },
+    "toasts": {
+      "hidden": "Presente informado ocultado. Ele fica em Ocultos.",
+      "unhidden": "Presente informado de volta à lista."
+    },
+    "errors": {
+      "notFound": "Este presente informado não está mais na lista. Atualizem a tela.",
+      "exportLimit": "Muitas exportações seguidas. Esperem um pouco e tentem de novo."
     }
   }
 }
