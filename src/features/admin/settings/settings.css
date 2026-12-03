@@ -16,6 +16,18 @@
   @apply flex min-w-0 flex-col gap-4;
 }
 
+/*
+ * Os valores vigentes são frases: quando rótulo e valor não cabem juntos, o valor desce para a
+ * linha de baixo, à direita, em vez de espremer o rótulo.
+ */
+.kore-admin-settings .kore-value-list__label {
+  @apply flex-auto;
+}
+
+.kore-admin-settings .kore-value-list__value {
+  @apply ml-auto min-w-0 shrink;
+}
+
 .kore-admin-settings__loading {
   @apply flex justify-center py-12;
 }
