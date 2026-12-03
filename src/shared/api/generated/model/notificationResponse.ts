@@ -7,6 +7,7 @@
 import type { BillingEntryResponse } from './billingEntryResponse';
 import type { CommissionEntryResponse } from './commissionEntryResponse';
 import type { CoupleEntryResponse } from './coupleEntryResponse';
+import type { GiftEntryResponse } from './giftEntryResponse';
 import type { NotificationEntryResponse } from './notificationEntryResponse';
 import type { NotificationResponseType } from './notificationResponseType';
 import type { ReferrerReassignedEntryResponse } from './referrerReassignedEntryResponse';
@@ -23,7 +24,9 @@ export interface NotificationResponse {
    * - commission: `CommissionEntryResponse` (Comissões do indicador RN09);
    * - referrer_reassigned: `ReferrerReassignedEntryResponse` (Backoffice - acesso RN07);
    * - billing: `BillingEntryResponse`, um item por aviso, com o valor só no
-   *   detalhe (Publicar e pagar RN13).
+   *   detalhe (Publicar e pagar RN13);
+   * - gift: `GiftEntryResponse`, um item por aviso, do mais antigo para o mais
+   *   novo; `count` é o número de avisos (Presentes informados RN10).
    */
   payload: (
     | NotificationEntryResponse
@@ -31,6 +34,7 @@ export interface NotificationResponse {
     | CommissionEntryResponse
     | ReferrerReassignedEntryResponse
     | BillingEntryResponse
+    | GiftEntryResponse
   )[];
   /** @nullable */
   readAt: string | null;

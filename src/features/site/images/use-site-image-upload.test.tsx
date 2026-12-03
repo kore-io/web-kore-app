@@ -120,7 +120,7 @@ describe('envio de foto do site (Imagens RN02 a RN07)', () => {
     await run(jpeg());
     expect(
       await screen.findByText(
-        'Muitas fotos foram trocadas neste site hoje. Tentem de novo amanhã.',
+        'Limite de fotos atingido, contando as trocadas e as dos presentes na lixeira. Tentem de novo amanhã ou salvem sem foto.',
       ),
     ).toBeInTheDocument();
     mockUpload({
@@ -191,7 +191,9 @@ describe('envio de foto do site (Imagens RN02 a RN07)', () => {
     mockUpload({ authorize: () => apiError({ status: 409, body: { error: 'SITE_IMAGE_LIMIT' } }) });
     await run(jpeg(), 'planner');
     expect(
-      await screen.findByText('Muitas fotos foram trocadas neste site hoje. Tente de novo amanhã.'),
+      await screen.findByText(
+        'Limite de fotos atingido, contando as trocadas e as dos presentes na lixeira. Tente de novo amanhã ou salve sem foto.',
+      ),
     ).toBeInTheDocument();
     mockUpload({
       authorize: () => apiError({ status: 429, body: { error: 'Too Many Requests' } }),

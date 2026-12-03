@@ -15,18 +15,27 @@ export const REAUTH_STORAGE_KEY = 'kore.reauthReturn';
 /** Janela de sessão recente (Retenção RN08; G1 RN05): 10 minutos. */
 export const RECENT_SESSION_MS = 10 * 60_000;
 
-/** Confere se o login atual tem menos de 10 minutos (Retenção RN08; G1 RN04). */
+/**
+ * Folga da tela ao abrir o cadastro da chave Pix, o Trocar chave e o Mudar nome ou cidade
+ * (decisão 411): só vale como recente o login de menos de 5 minutos, para a sessão não vencer
+ * no meio da digitação. O servidor segue com os 10 minutos de `RECENT_SESSION_MS`.
+ */
+export const OPEN_SESSION_MS = 5 * 60_000;
+
+/** Confere se o login atual tem menos de 10 minutos (Retenção RN08; G1 RN04), ou de `maxAgeMs`. */
 export function isSessionRecent({
   authenticatedAt,
   now = new Date(),
+  maxAgeMs = RECENT_SESSION_MS,
 }: {
   authenticatedAt: string | null | undefined;
   now?: Date;
+  maxAgeMs?: number;
 }): boolean {
   if (!authenticatedAt) return true;
   const at = Date.parse(authenticatedAt);
   if (Number.isNaN(at)) return true;
-  return now.getTime() - at < RECENT_SESSION_MS;
+  return now.getTime() - at < maxAgeMs;
 }
 
 /** A tela de volta e o perfil que estava ativo (nulo: sem perfil, ex.: o staff). */

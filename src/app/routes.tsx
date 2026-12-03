@@ -21,6 +21,8 @@ import { CancelPixKeyLinkPage } from '../features/gifts/pix-key/cancel-pix-key-l
 import { CouplePixKeyConfirmPage } from '../features/gifts/pix-key/couple-pix-key-confirm-page';
 import { CouplePixKeyHistoryPage } from '../features/gifts/pix-key/couple-pix-key-history-page';
 import { CouplePixKeyPage } from '../features/gifts/pix-key/couple-pix-key-page';
+import { EditGiftPage, NewGiftPage } from '../features/gifts/list/gift-form-page';
+import { GiftsListPage } from '../features/gifts/list/gifts-list-page';
 import { PresentesLayout } from '../features/gifts/presentes-layout';
 import { EndDatePage } from '../features/billing/end-date/end-date-page';
 import { PaymentsPage } from '../features/billing/payments/payments-page';
@@ -105,15 +107,18 @@ function areaRoutes({ prefix }: { prefix: 'couple' | 'planner' }): RouteObject[]
       ),
     },
     { id: 'songs', path: 'musicas', element: <SongsPage /> },
-    // Presentes (F7; decisões 381(11) e 396(4)): no W1 abre Chave Pix; no W3 o índice passa à Lista.
+    // Presentes (F7; decisões 381(11) e 396(4)): a Lista é o índice; a Chave Pix, a 2ª aba.
     {
       path: 'presentes',
       element: <PresentesLayout />,
       children: [
-        { id: 'gifts', index: true, element: <Navigate to="chave-pix" replace /> },
+        { id: 'gifts', index: true, element: <GiftsListPage /> },
         { id: 'gifts-pix-key', path: 'chave-pix', element: <CouplePixKeyPage /> },
       ],
     },
+    // O formulário do presente é uma página, fora das abas (molde do formulário de grupo).
+    { id: 'gifts-new', path: 'presentes/novo', element: <NewGiftPage /> },
+    { id: 'gifts-edit', path: 'presentes/:giftId/editar', element: <EditGiftPage /> },
     {
       id: 'gifts-pix-key-history',
       path: 'presentes/chave-pix/historico',

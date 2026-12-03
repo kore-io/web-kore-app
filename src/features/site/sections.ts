@@ -9,6 +9,7 @@ export type SectionKey =
   | 'lodging'
   | 'dress_code'
   | 'faq'
+  | 'gifts'
   | 'song_question';
 
 /**
@@ -24,6 +25,7 @@ export const EDITOR_SECTIONS: readonly { key: SectionKey; slug: string }[] = [
   { key: 'lodging', slug: 'hospedagem-e-transporte' },
   { key: 'dress_code', slug: 'dress-code' },
   { key: 'faq', slug: 'faq' },
+  { key: 'gifts', slug: 'presentes' },
   { key: 'song_question', slug: 'pergunta-de-musica' },
 ];
 
@@ -36,7 +38,7 @@ export function sectionBySlug(slug: string | undefined) {
   return EDITOR_SECTIONS.find((section) => section.slug === slug);
 }
 
-export type SectionState = 'on' | 'off' | 'empty';
+export type SectionState = 'on' | 'off' | 'empty' | 'noKey';
 
 /**
  * O estado na lista (Penpot 1.1): Dados básicos e Aparência estão sempre "ligada"; as
@@ -47,14 +49,19 @@ export function sectionState({
   key,
   sections,
   songQuestionEnabled,
+  hasActiveKey,
 }: {
   key: SectionKey;
   sections: readonly SiteSectionResponse[];
   songQuestionEnabled: boolean;
+  /** A chave Pix em vigor, para os Presentes (nulo enquanto não se sabe; G2 RN08). */
+  hasActiveKey?: boolean | undefined;
 }): SectionState {
   if (key === 'song_question') return songQuestionEnabled ? 'on' : 'off';
   const section = sections.find((item) => item.type === key);
   if (!section) return 'on';
   if (!section.enabled) return 'off';
+  // Os Presentes ligados sem chave: o site mostra o aviso (G2 RN08).
+  if (key === 'gifts' && hasActiveKey === false) return 'noKey';
   return section.empty ? 'empty' : 'on';
 }

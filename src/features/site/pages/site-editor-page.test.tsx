@@ -120,6 +120,7 @@ describe('Site › Editor (Dados básicos RN01, RN10, RN11; decisão 214)', () =
       'Hospedagem e transportedesligada',
       'Dress codeligada',
       'FAQligada',
+      'Presentesligada',
       'Pergunta de músicadesligada',
     ]);
     expect(within(list).getByRole('link', { name: /Dados básicos/ })).toHaveAttribute(

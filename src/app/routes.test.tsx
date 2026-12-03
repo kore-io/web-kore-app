@@ -57,7 +57,7 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
   });
 
   it('os caminhos das telas do casamento, a partir do caminho-base (Colaboradora RN09)', () => {
-    const { guestParty, guestPartyEdit, siteSection, ...couple } = areaPaths('/app');
+    const { guestParty, guestPartyEdit, siteSection, giftsEdit, ...couple } = areaPaths('/app');
     expect(couple).toEqual({
       dashboard: '/app',
       guests: '/app/convidados',
@@ -83,11 +83,13 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       billingPix: '/app/cobranca/pix',
       site: '/app/site',
       gifts: '/app/presentes',
+      giftsNew: '/app/presentes/novo',
       giftsPixKey: '/app/presentes/chave-pix',
       giftsPixKeyHistory: '/app/presentes/chave-pix/historico',
     });
     expect(guestParty({ partyId: 'p1' })).toBe('/app/convidados/grupos/p1');
     expect(guestPartyEdit({ partyId: 'p1' })).toBe('/app/convidados/grupos/p1/editar');
+    expect(giftsEdit({ giftId: 'g1' })).toBe('/app/presentes/g1/editar');
     expect(siteSection({ section: 'faq' })).toBe('/app/site/faq');
     const planner = areaPaths(plannerWeddingBase({ weddingId: 'w9' }));
     expect(planner.guests).toBe('/cerimonialista/casamentos/w9/convidados');
@@ -146,6 +148,8 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
     ['/app/convidados/grupos/p1/editar', 'guest-party-edit'],
     ['/app/site', 'site'],
     ['/app/presentes', 'gifts'],
+    ['/app/presentes/novo', 'gifts-new'],
+    ['/app/presentes/g1/editar', 'gifts-edit'],
     ['/app/presentes/chave-pix', 'gifts-pix-key'],
     ['/app/presentes/chave-pix/historico', 'gifts-pix-key-history'],
     ['/app/musicas', 'songs'],

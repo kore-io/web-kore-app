@@ -247,8 +247,12 @@ export function CouplePixKeyConfirmPage() {
       </div>
     );
   } else {
+    // Só o pedido de quem abre o link, ainda esperando o link, vai à prévia; o da outra pessoa
+    // e o que já vale ou está em carência levam o título e o botão genéricos (396(8)), e o
+    // `POST` diz o que o link é (a sugestão do Crivo no W2).
+    const requested = pixKey.data?.pending;
     const pending =
-      pixKey.data?.pending?.status === 'pending_confirmation' ? pixKey.data.pending : null;
+      requested?.status === 'pending_confirmation' && requested.requestedBy.isMe ? requested : null;
     const kind = pending?.kind ?? 'first';
 
     content = (

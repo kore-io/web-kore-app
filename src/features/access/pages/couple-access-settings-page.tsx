@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useAreaPaths } from '../../../app/area';
 import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
-import { PlannerAccessSettingsPage } from '../../planner/pages/planner-access-settings-page';
+import { AccessSettingsPanel } from '../components/access-settings-panel';
 
 /**
  * Configurações › Acesso na área do casal (`/app/configuracoes/acesso`; G1 RN10;
  * decisão 396(3)): o cabeçalho e as abas das Configurações do casal sobre o mesmo corpo da
- * tela da cerimonialista, com Formas de entrar e Sair de todos os aparelhos (Login RN09).
+ * tela da cerimonialista (`AccessSettingsPanel`), com Formas de entrar e Sair de todos os aparelhos (Login RN09).
  */
 export function CoupleAccessSettingsPage() {
   const area = useAreaPaths();
@@ -34,7 +34,7 @@ export function CoupleAccessSettingsPage() {
           <Link to={area.settingsAccess}>{t('settings.access')}</Link>
         </Tab>
       </Tabs>
-      <PlannerAccessSettingsPage />
+      <AccessSettingsPanel />
     </div>
   );
 }

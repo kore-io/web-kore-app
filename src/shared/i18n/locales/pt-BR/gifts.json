@@ -2,7 +2,8 @@
   "title": "Presentes",
   "tabs": {
     "label": "Presentes",
-    "pixKey": "Chave Pix"
+    "pixKey": "Chave Pix",
+    "list": "Lista de presentes"
   },
   "pixKey": {
     "title": "Chave Pix",
@@ -224,6 +225,114 @@
       },
       "rateLimited": "Muitas tentativas seguidas. Espere um pouco e tente de novo.",
       "networkError": "Não foi possível cancelar. Confira sua conexão e tente de novo."
+    }
+  },
+  "list": {
+    "add": "Adicionar presente",
+    "loading": "Carregando os presentes",
+    "empty": {
+      "couple": {
+        "title": "Vocês ainda não adicionaram presentes.",
+        "description": "Criem itens com valor fixo ou cotas, como a da lua de mel."
+      },
+      "planner": {
+        "title": "Este casamento ainda não tem presentes.",
+        "description": "Crie itens com valor fixo ou cotas, como a da lua de mel."
+      }
+    },
+    "limit": {
+      "couple": "A lista chegou a 100 presentes, contando os encerrados. Removam um para adicionar outro.",
+      "planner": "A lista chegou a 100 presentes, contando os encerrados. Remova um para adicionar outro."
+    },
+    "noKey": {
+      "text": {
+        "couple": "Sem a chave Pix, o site não mostra os presentes. Cadastrem a chave Pix.",
+        "planner": "Sem a chave Pix, o site não mostra os presentes. Só o casal pode cadastrar a chave Pix."
+      },
+      "action": "Cadastrar chave Pix"
+    },
+    "pendingKey": {
+      "text": "A chave Pix ainda espera a confirmação pelo e-mail. Até lá, o site não mostra os presentes.",
+      "action": "Ver a chave Pix"
+    },
+    "imageAlt": "Imagem de {{title}}",
+    "otherAmount": "outro valor",
+    "menuLabel": "Ações de {{title}}",
+    "actions": {
+      "edit": "Editar",
+      "up": "Subir",
+      "down": "Descer",
+      "close": "Encerrar",
+      "reopen": "Reabrir"
+    },
+    "position": "{{title}}: posição {{position}} de {{total}}",
+    "closed": "Encerrados ({{count}})",
+    "closeDialog": {
+      "title": "Encerrar este presente?",
+      "description": "Ele sai da lista do site, mas os presentes já informados continuam.",
+      "cancel": "Cancelar",
+      "confirm": "Encerrar"
+    },
+    "toasts": {
+      "closed": "Presente encerrado.",
+      "reopened": "Presente reaberto.",
+      "created": "Presente adicionado.",
+      "saved": "Alterações salvas."
+    }
+  },
+  "form": {
+    "newTitle": "Adicionar presente",
+    "editTitle": "Editar presente",
+    "back": "Voltar",
+    "kind": "Item · Cota",
+    "kinds": {
+      "item": "Item",
+      "fund": "Cota"
+    },
+    "title": "Título",
+    "titleExample": {
+      "item": "Jogo de panelas",
+      "fund": "Lua de mel em Lisboa"
+    },
+    "description": "Descrição (opcional)",
+    "image": "Imagem (opcional)",
+    "amount": "Valor",
+    "suggestions": "Valores sugeridos",
+    "suggestionLabel": "Valor sugerido {{n}}",
+    "addSuggestion": "Adicionar valor",
+    "removeSuggestion": "Remover o valor {{n}}",
+    "suggestionsHelp": "Quem presenteia escolhe um destes valores ou digita outro.",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "errors": {
+      "titleMissing": {
+        "couple": "Informem o título.",
+        "planner": "Informe o título."
+      },
+      "titleTooLong": "O título passa de 80 caracteres.",
+      "descriptionTooLong": "A descrição passa de 500 caracteres.",
+      "amountMissing": {
+        "couple": "Informem o valor.",
+        "planner": "Informe o valor."
+      },
+      "amountRange": {
+        "couple": "Usem um valor de R$ 1 a R$ 20.000.",
+        "planner": "Use um valor de R$ 1 a R$ 20.000."
+      },
+      "suggestionMissing": {
+        "couple": "Informem pelo menos um valor sugerido.",
+        "planner": "Informe pelo menos um valor sugerido."
+      },
+      "suggestionDuplicate": "Este valor já está na lista.",
+      "suggestionsTooMany": "Uma cota tem até 4 valores sugeridos.",
+      "network": {
+        "couple": "Não foi possível salvar agora. Verifiquem a conexão e tentem de novo.",
+        "planner": "Não foi possível salvar agora. Verifique a conexão e tente de novo."
+      },
+      "notFound": {
+        "couple": "Este presente não está mais na lista. Atualizem a tela.",
+        "planner": "Este presente não está mais na lista. Atualize a tela."
+      }
     }
   }
 }

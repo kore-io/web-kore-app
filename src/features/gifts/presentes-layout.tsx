@@ -5,8 +5,8 @@ import { useAreaPaths } from '../../app/area';
 
 /**
  * Moldura de Presentes (Navegação da Área do Casal; molde de GuestsLayout):
- * título "Presentes" e as abas da área (Chave Pix no W1; Lista de presentes no W3;
- * Informados no W6).
+
+ * título "Presentes" e as abas da área (Lista de presentes, Chave Pix e, no W6, Informados).
  */
 export function PresentesLayout() {
   const area = useAreaPaths();
@@ -18,6 +18,9 @@ export function PresentesLayout() {
       <PageHeader title={t('title')} />
       <div className="kore-gifts__tabs">
         <Tabs aria-label={t('tabs.label')}>
+          <Tab asChild current={!onPixKey}>
+            <Link to={area.gifts}>{t('tabs.list')}</Link>
+          </Tab>
           <Tab asChild current={onPixKey}>
             <Link to={area.giftsPixKey}>{t('tabs.pixKey')}</Link>
           </Tab>

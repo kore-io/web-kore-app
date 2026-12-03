@@ -79,6 +79,9 @@ export function areaPaths(base: string) {
     site: `${base}/site`,
     /** Presentes (F7; decisão 381(11) e 396(4)). */
     gifts: `${base}/presentes`,
+    giftsNew: `${base}/presentes/novo`,
+    giftsEdit: ({ giftId }: { giftId: string }) =>
+      `${base}/presentes/${encodeURIComponent(giftId)}/editar`,
     giftsPixKey: `${base}/presentes/chave-pix`,
     giftsPixKeyHistory: `${base}/presentes/chave-pix/historico`,
     /** O Painel de um grupo: link próprio, para compartilhar e para o voltar (198). */

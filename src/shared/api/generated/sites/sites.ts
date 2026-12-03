@@ -21,10 +21,18 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  DeclarationNotFoundErrorBody,
+  DeclareGiftBody,
+  GiftDeclarationResponse,
+  GiftNotFoundErrorBody,
+  GiftPixCodeResponse,
+  IdempotencyKeyRequiredErrorBody,
+  IdempotencyKeyReusedErrorBody,
   OriginNotAllowedErrorBody,
   PartySessionBody,
   PartySessionInvalidErrorBody,
   PartySessionResponse,
+  PixKeyUnavailableErrorBody,
   PreviewInvalidErrorBody,
   PreviewModeBody,
   PreviewModeResponse,
@@ -33,6 +41,8 @@ import type {
   PreviewRequiredErrorBody,
   PreviewSessionBody,
   PreviewSessionResponse,
+  PublicGiftListResponse,
+  PublicGiftsControllerPixCodeV1Params,
   PublicSiteControllerPreviewPartiesV1Params,
   PublicSiteResponse,
   PutRsvpBody,
@@ -41,6 +51,7 @@ import type {
   RsvpClosedErrorBody,
   RsvpRateLimitedErrorBody,
   RsvpResponse,
+  SectionUnavailableErrorBody,
   SiteDraftErrorBody,
   SiteExpiredConflictErrorBody,
   SiteExpiredErrorBody,
@@ -72,6 +83,682 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+export const getPublicGiftsControllerListV1Url = (slug: string) => {
+  return `/v1/sites/${slug}/gifts`;
+};
+
+/**
+ * @summary A lista do site, só com os presentes na lista; sem a chave e sem o titular (RN09).
+ */
+export const publicGiftsControllerListV1 = async (
+  slug: string,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<PublicGiftListResponse> => {
+  return httpClient<PublicGiftListResponse>(getPublicGiftsControllerListV1Url(slug), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getPublicGiftsControllerListV1QueryKey = (slug: string) => {
+  return [`/v1/sites/${slug}/gifts`] as const;
+};
+
+export const getPublicGiftsControllerListV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof publicGiftsControllerListV1>>,
+  TError = ErrorType<
+    | SiteNotFoundErrorBody
+    | SiteDraftErrorBody
+    | SectionUnavailableErrorBody
+    | SiteExpiredErrorBody
+    | SiteUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  slug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof publicGiftsControllerListV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getPublicGiftsControllerListV1QueryKey(slug);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof publicGiftsControllerListV1>>> = ({
+    signal,
+  }) => publicGiftsControllerListV1(slug, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: slug !== null && slug !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof publicGiftsControllerListV1>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type PublicGiftsControllerListV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicGiftsControllerListV1>>
+>;
+export type PublicGiftsControllerListV1QueryError = ErrorType<
+  | SiteNotFoundErrorBody
+  | SiteDraftErrorBody
+  | SectionUnavailableErrorBody
+  | SiteExpiredErrorBody
+  | SiteUnavailableErrorBody
+  | RateLimitedErrorBody
+>;
+
+export function usePublicGiftsControllerListV1<
+  TData = Awaited<ReturnType<typeof publicGiftsControllerListV1>>,
+  TError = ErrorType<
+    | SiteNotFoundErrorBody
+    | SiteDraftErrorBody
+    | SectionUnavailableErrorBody
+    | SiteExpiredErrorBody
+    | SiteUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  slug: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof publicGiftsControllerListV1>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicGiftsControllerListV1>>,
+          TError,
+          Awaited<ReturnType<typeof publicGiftsControllerListV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function usePublicGiftsControllerListV1<
+  TData = Awaited<ReturnType<typeof publicGiftsControllerListV1>>,
+  TError = ErrorType<
+    | SiteNotFoundErrorBody
+    | SiteDraftErrorBody
+    | SectionUnavailableErrorBody
+    | SiteExpiredErrorBody
+    | SiteUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  slug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof publicGiftsControllerListV1>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicGiftsControllerListV1>>,
+          TError,
+          Awaited<ReturnType<typeof publicGiftsControllerListV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function usePublicGiftsControllerListV1<
+  TData = Awaited<ReturnType<typeof publicGiftsControllerListV1>>,
+  TError = ErrorType<
+    | SiteNotFoundErrorBody
+    | SiteDraftErrorBody
+    | SectionUnavailableErrorBody
+    | SiteExpiredErrorBody
+    | SiteUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  slug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof publicGiftsControllerListV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary A lista do site, só com os presentes na lista; sem a chave e sem o titular (RN09).
+ */
+
+export function usePublicGiftsControllerListV1<
+  TData = Awaited<ReturnType<typeof publicGiftsControllerListV1>>,
+  TError = ErrorType<
+    | SiteNotFoundErrorBody
+    | SiteDraftErrorBody
+    | SectionUnavailableErrorBody
+    | SiteExpiredErrorBody
+    | SiteUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  slug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof publicGiftsControllerListV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getPublicGiftsControllerListV1QueryOptions(slug, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getPublicGiftsControllerPixCodeV1Url = (
+  slug: string,
+  giftId: string,
+  params?: PublicGiftsControllerPixCodeV1Params,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/sites/${slug}/gifts/${giftId}/pix-code?${stringifiedParams}`
+    : `/v1/sites/${slug}/gifts/${giftId}/pix-code`;
+};
+
+/**
+ * @summary O copia e cola e o QR de um presente, com o valor (RN06 a RN09). Limite de 30
+por minuto por IP, contando também as recusas (RN08).
+ */
+export const publicGiftsControllerPixCodeV1 = async (
+  slug: string,
+  giftId: string,
+  params?: PublicGiftsControllerPixCodeV1Params,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<GiftPixCodeResponse> => {
+  return httpClient<GiftPixCodeResponse>(
+    getPublicGiftsControllerPixCodeV1Url(slug, giftId, params),
+    {
+      ...options,
+      method: 'GET',
+    },
+  );
+};
+
+export const getPublicGiftsControllerPixCodeV1QueryKey = (
+  slug: string,
+  giftId: string,
+  params?: PublicGiftsControllerPixCodeV1Params,
+) => {
+  return [`/v1/sites/${slug}/gifts/${giftId}/pix-code`, ...(params ? [params] : [])] as const;
+};
+
+export const getPublicGiftsControllerPixCodeV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SiteNotFoundErrorBody
+    | GiftNotFoundErrorBody
+    | PixKeyUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  slug: string,
+  giftId: string,
+  params?: PublicGiftsControllerPixCodeV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getPublicGiftsControllerPixCodeV1QueryKey(slug, giftId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>> = ({
+    signal,
+  }) => publicGiftsControllerPixCodeV1(slug, giftId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: slug !== null && slug !== undefined && giftId !== null && giftId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type PublicGiftsControllerPixCodeV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>
+>;
+export type PublicGiftsControllerPixCodeV1QueryError = ErrorType<
+  | ValidationErrorBody
+  | SiteNotFoundErrorBody
+  | GiftNotFoundErrorBody
+  | PixKeyUnavailableErrorBody
+  | RateLimitedErrorBody
+>;
+
+export function usePublicGiftsControllerPixCodeV1<
+  TData = Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SiteNotFoundErrorBody
+    | GiftNotFoundErrorBody
+    | PixKeyUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  slug: string,
+  giftId: string,
+  params: undefined | PublicGiftsControllerPixCodeV1Params,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>,
+          TError,
+          Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function usePublicGiftsControllerPixCodeV1<
+  TData = Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SiteNotFoundErrorBody
+    | GiftNotFoundErrorBody
+    | PixKeyUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  slug: string,
+  giftId: string,
+  params?: PublicGiftsControllerPixCodeV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>,
+          TError,
+          Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function usePublicGiftsControllerPixCodeV1<
+  TData = Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SiteNotFoundErrorBody
+    | GiftNotFoundErrorBody
+    | PixKeyUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  slug: string,
+  giftId: string,
+  params?: PublicGiftsControllerPixCodeV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary O copia e cola e o QR de um presente, com o valor (RN06 a RN09). Limite de 30
+por minuto por IP, contando também as recusas (RN08).
+ */
+
+export function usePublicGiftsControllerPixCodeV1<
+  TData = Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SiteNotFoundErrorBody
+    | GiftNotFoundErrorBody
+    | PixKeyUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  slug: string,
+  giftId: string,
+  params?: PublicGiftsControllerPixCodeV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof publicGiftsControllerPixCodeV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getPublicGiftsControllerPixCodeV1QueryOptions(slug, giftId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getPublicGiftsControllerDeclareV1Url = (slug: string, giftId: string) => {
+  return `/v1/sites/${slug}/gifts/${giftId}/declarations`;
+};
+
+/**
+ * @summary "Já fiz o Pix" (Presentes informados RN01 a RN04): só o grupo identificado;
+a repetição do mesmo envio devolve o aviso original.
+ */
+export const publicGiftsControllerDeclareV1 = async (
+  slug: string,
+  giftId: string,
+  declareGiftBody: DeclareGiftBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<GiftDeclarationResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<GiftDeclarationResponse>(getPublicGiftsControllerDeclareV1Url(slug, giftId), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(declareGiftBody),
+  });
+};
+
+export const getPublicGiftsControllerDeclareV1MutationKey = () =>
+  ['publicGiftsControllerDeclareV1'] as const;
+
+export const getPublicGiftsControllerDeclareV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | IdempotencyKeyRequiredErrorBody
+    | PartySessionInvalidErrorBody
+    | OriginNotAllowedErrorBody
+    | PreviewReadOnlyErrorBody
+    | SiteNotFoundErrorBody
+    | GiftNotFoundErrorBody
+    | SiteExpiredConflictErrorBody
+    | PixKeyUnavailableErrorBody
+    | IdempotencyKeyReusedErrorBody
+    | SiteUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof publicGiftsControllerDeclareV1>>,
+    TError,
+    PublicGiftsControllerDeclareV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof publicGiftsControllerDeclareV1>>,
+  TError,
+  PublicGiftsControllerDeclareV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getPublicGiftsControllerDeclareV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof publicGiftsControllerDeclareV1>>,
+    PublicGiftsControllerDeclareV1MutationVariables
+  > = (props) => {
+    const { slug, giftId, data } = props ?? {};
+
+    return publicGiftsControllerDeclareV1(slug, giftId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PublicGiftsControllerDeclareV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof publicGiftsControllerDeclareV1>>
+>;
+export type PublicGiftsControllerDeclareV1MutationBody = DeclareGiftBody;
+export type PublicGiftsControllerDeclareV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | IdempotencyKeyRequiredErrorBody
+  | PartySessionInvalidErrorBody
+  | OriginNotAllowedErrorBody
+  | PreviewReadOnlyErrorBody
+  | SiteNotFoundErrorBody
+  | GiftNotFoundErrorBody
+  | SiteExpiredConflictErrorBody
+  | PixKeyUnavailableErrorBody
+  | IdempotencyKeyReusedErrorBody
+  | SiteUnavailableErrorBody
+  | RateLimitedErrorBody
+>;
+export type PublicGiftsControllerDeclareV1MutationVariables = {
+  slug: string;
+  giftId: string;
+  data: DeclareGiftBody;
+};
+
+/**
+ * @summary "Já fiz o Pix" (Presentes informados RN01 a RN04): só o grupo identificado;
+a repetição do mesmo envio devolve o aviso original.
+ */
+export const usePublicGiftsControllerDeclareV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | IdempotencyKeyRequiredErrorBody
+    | PartySessionInvalidErrorBody
+    | OriginNotAllowedErrorBody
+    | PreviewReadOnlyErrorBody
+    | SiteNotFoundErrorBody
+    | GiftNotFoundErrorBody
+    | SiteExpiredConflictErrorBody
+    | PixKeyUnavailableErrorBody
+    | IdempotencyKeyReusedErrorBody
+    | SiteUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof publicGiftsControllerDeclareV1>>,
+      TError,
+      PublicGiftsControllerDeclareV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof publicGiftsControllerDeclareV1>>,
+  TError,
+  PublicGiftsControllerDeclareV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getPublicGiftsControllerDeclareV1MutationOptions(options), queryClient);
+};
+export const getPublicGiftDeclarationsControllerWithdrawV1Url = (
+  slug: string,
+  declarationId: string,
+) => {
+  return `/v1/sites/${slug}/gift-declarations/${declarationId}`;
+};
+
+/**
+ * @summary Desfaz o aviso do próprio grupo, enquanto o presente está na lista (RN05).
+ */
+export const publicGiftDeclarationsControllerWithdrawV1 = async (
+  slug: string,
+  declarationId: string,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<void> => {
+  return httpClient<void>(getPublicGiftDeclarationsControllerWithdrawV1Url(slug, declarationId), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getPublicGiftDeclarationsControllerWithdrawV1MutationKey = () =>
+  ['publicGiftDeclarationsControllerWithdrawV1'] as const;
+
+export const getPublicGiftDeclarationsControllerWithdrawV1MutationOptions = <
+  TError = ErrorType<
+    | PartySessionInvalidErrorBody
+    | OriginNotAllowedErrorBody
+    | PreviewReadOnlyErrorBody
+    | SiteNotFoundErrorBody
+    | DeclarationNotFoundErrorBody
+    | SiteExpiredConflictErrorBody
+    | PixKeyUnavailableErrorBody
+    | SiteUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof publicGiftDeclarationsControllerWithdrawV1>>,
+    TError,
+    PublicGiftDeclarationsControllerWithdrawV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof publicGiftDeclarationsControllerWithdrawV1>>,
+  TError,
+  PublicGiftDeclarationsControllerWithdrawV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getPublicGiftDeclarationsControllerWithdrawV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof publicGiftDeclarationsControllerWithdrawV1>>,
+    PublicGiftDeclarationsControllerWithdrawV1MutationVariables
+  > = (props) => {
+    const { slug, declarationId } = props ?? {};
+
+    return publicGiftDeclarationsControllerWithdrawV1(slug, declarationId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PublicGiftDeclarationsControllerWithdrawV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof publicGiftDeclarationsControllerWithdrawV1>>
+>;
+
+export type PublicGiftDeclarationsControllerWithdrawV1MutationError = ErrorType<
+  | PartySessionInvalidErrorBody
+  | OriginNotAllowedErrorBody
+  | PreviewReadOnlyErrorBody
+  | SiteNotFoundErrorBody
+  | DeclarationNotFoundErrorBody
+  | SiteExpiredConflictErrorBody
+  | PixKeyUnavailableErrorBody
+  | SiteUnavailableErrorBody
+  | RateLimitedErrorBody
+>;
+export type PublicGiftDeclarationsControllerWithdrawV1MutationVariables = {
+  slug: string;
+  declarationId: string;
+};
+
+/**
+ * @summary Desfaz o aviso do próprio grupo, enquanto o presente está na lista (RN05).
+ */
+export const usePublicGiftDeclarationsControllerWithdrawV1 = <
+  TError = ErrorType<
+    | PartySessionInvalidErrorBody
+    | OriginNotAllowedErrorBody
+    | PreviewReadOnlyErrorBody
+    | SiteNotFoundErrorBody
+    | DeclarationNotFoundErrorBody
+    | SiteExpiredConflictErrorBody
+    | PixKeyUnavailableErrorBody
+    | SiteUnavailableErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof publicGiftDeclarationsControllerWithdrawV1>>,
+      TError,
+      PublicGiftDeclarationsControllerWithdrawV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof publicGiftDeclarationsControllerWithdrawV1>>,
+  TError,
+  PublicGiftDeclarationsControllerWithdrawV1MutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getPublicGiftDeclarationsControllerWithdrawV1MutationOptions(options),
+    queryClient,
+  );
+};
 export const getPublicSiteControllerPreviewSessionV1Url = (slug: string) => {
   return `/v1/sites/${slug}/preview-session`;
 };
@@ -856,9 +1543,7 @@ export const getSiteLinkPreviewControllerPreviewV1QueryKey = (slug: string) => {
 
 export const getSiteLinkPreviewControllerPreviewV1QueryOptions = <
   TData = Awaited<ReturnType<typeof siteLinkPreviewControllerPreviewV1>>,
-  TError = ErrorType<
-    ValidationErrorBody | SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
-  >,
+  TError = ErrorType<SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody>,
 >(
   slug: string,
   options?: {
@@ -892,14 +1577,12 @@ export type SiteLinkPreviewControllerPreviewV1QueryResult = NonNullable<
   Awaited<ReturnType<typeof siteLinkPreviewControllerPreviewV1>>
 >;
 export type SiteLinkPreviewControllerPreviewV1QueryError = ErrorType<
-  ValidationErrorBody | SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
+  SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
 >;
 
 export function useSiteLinkPreviewControllerPreviewV1<
   TData = Awaited<ReturnType<typeof siteLinkPreviewControllerPreviewV1>>,
-  TError = ErrorType<
-    ValidationErrorBody | SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
-  >,
+  TError = ErrorType<SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody>,
 >(
   slug: string,
   options: {
@@ -920,9 +1603,7 @@ export function useSiteLinkPreviewControllerPreviewV1<
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useSiteLinkPreviewControllerPreviewV1<
   TData = Awaited<ReturnType<typeof siteLinkPreviewControllerPreviewV1>>,
-  TError = ErrorType<
-    ValidationErrorBody | SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
-  >,
+  TError = ErrorType<SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody>,
 >(
   slug: string,
   options?: {
@@ -943,9 +1624,7 @@ export function useSiteLinkPreviewControllerPreviewV1<
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useSiteLinkPreviewControllerPreviewV1<
   TData = Awaited<ReturnType<typeof siteLinkPreviewControllerPreviewV1>>,
-  TError = ErrorType<
-    ValidationErrorBody | SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
-  >,
+  TError = ErrorType<SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody>,
 >(
   slug: string,
   options?: {
@@ -962,9 +1641,7 @@ export function useSiteLinkPreviewControllerPreviewV1<
 
 export function useSiteLinkPreviewControllerPreviewV1<
   TData = Awaited<ReturnType<typeof siteLinkPreviewControllerPreviewV1>>,
-  TError = ErrorType<
-    ValidationErrorBody | SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody
-  >,
+  TError = ErrorType<SiteExpiredErrorBody | SiteUnavailableErrorBody | RateLimitedErrorBody>,
 >(
   slug: string,
   options?: {
