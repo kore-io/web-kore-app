@@ -1,4 +1,4 @@
-import { Badge, Button, EmptyState, PageHeader, Spinner, type BadgeTone } from '@kore-io/design';
+import { Badge, Button, EmptyState, PageHeader, Spinner } from '@kore-io/design';
 import type { TFunction } from 'i18next';
 import { CreditCard } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -12,24 +12,15 @@ import { oneDot, shortDayMonth } from '../../../shared/date-texts';
 import { formatCents } from '../../../shared/money';
 import { useActiveWedding } from '../../guests/hooks/use-active-wedding';
 import { siteStatus } from '../../site/site-texts';
+import { PAYMENT_STATUS_TONES } from '../../../shared/payment-tones';
 import { canOpenPublish, publishWaitsCouple } from '../publish/publish-entry';
-import { dayIn, numericDay, visibleStatus, type VisibleStatus } from './payments-texts';
+import { dayIn, numericDay, visibleStatus } from './payments-texts';
 import { RefundSection } from './refund';
 import { canChangeEndDate } from '../end-date/end-date';
 import { lifecycleView } from '../lifecycle/lifecycle';
 import { graceLabel } from '../lifecycle/lifecycle-banner';
 import { useWriteLock } from '../lifecycle/blocked';
 import { useMembership } from '../../guests/hooks/use-membership';
-
-/** O Selo de pagamento do DS (Penpot 04 e 21, A9), por situação. */
-const STATUS_TONES: Record<VisibleStatus, BadgeTone> = {
-  paid: 'success',
-  pending: 'warning',
-  failed: 'danger',
-  refund_requested: 'warning',
-  refunded: 'neutral',
-  disputed: 'warning',
-};
 
 /**
  * Cobrança e publicação › Pagamentos (`…/cobranca`; Pagamentos e arrependimento RN01; Penpot
@@ -229,7 +220,7 @@ function History({
                   : t('payments.method.card')}
             </DataTableCell>
             <DataTableCell label={header.status}>
-              <Badge tone={STATUS_TONES[status]}>{t(`payments.status.${status}`)}</Badge>
+              <Badge tone={PAYMENT_STATUS_TONES[status]}>{t(`payments.status.${status}`)}</Badge>
             </DataTableCell>
           </DataTableRow>
         ))}

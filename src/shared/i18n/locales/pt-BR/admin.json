@@ -658,5 +658,125 @@
       "by": "por {{name}} ({{role}})",
       "repeated": "{{by}} · 2ª troca em 7 dias"
     }
+  },
+  "billing": {
+    "count_zero": "Nenhum pagamento em {{month}}",
+    "count_one": "{{count, number}} pagamento em {{month}}",
+    "count_other": "{{count, number}} pagamentos em {{month}}",
+    "loading": "Carregando os pagamentos",
+    "empty": "Nenhum pagamento em {{month}}.",
+    "noResults": "Nenhum pagamento com esses filtros.",
+    "noResultsHint": "Mude ou limpe os filtros para ver os pagamentos.",
+    "pagination": "Páginas dos pagamentos",
+    "erased": "Casamento apagado",
+    "notApplied": "Não aplicado",
+    "when": "{{date}} às {{time}}",
+    "extensionOf_one": "Extensão ({{count, number}} mês)",
+    "extensionOf_other": "Extensão ({{count, number}} meses)",
+    "card": "Cartão {{installments}}x",
+    "cardMeta": " · {{kind}} · {{date}}",
+    "cardValue": "{{amount}} · {{method}}",
+    "filters": {
+      "status": "Status",
+      "kind": "Tipo",
+      "method": "Forma",
+      "period": "Período",
+      "all": "Todos",
+      "allMethods": "Todas"
+    },
+    "columns": {
+      "code": "Pagamento",
+      "couple": "Casal",
+      "kind": "Tipo",
+      "amount": "Valor",
+      "method": "Forma",
+      "status": "Status",
+      "date": "Data"
+    },
+    "status": {
+      "pending": "Pendente",
+      "paid": "Pago",
+      "failed": "Falhou",
+      "canceled": "Cancelado",
+      "refund_requested": "Reembolso pedido",
+      "refunded": "Reembolsado",
+      "disputed": "Contestado"
+    },
+    "kind": {
+      "publication": "Publicação",
+      "extension": "Extensão"
+    },
+    "method": {
+      "pix": "Pix",
+      "card": "Cartão"
+    },
+    "commissionStatus": {
+      "pending": "Aguardando liberação",
+      "available": "Disponível",
+      "paid": "Paga",
+      "reversed": "Estornada",
+      "blocked": "Bloqueada",
+      "held": "Retida"
+    },
+    "export": {
+      "title": "Exportar CSV",
+      "description": "Um arquivo CSV com os pagamentos e os estornos do período, com juros, taxa do gateway e líquido, para a contabilidade.",
+      "confirm": "Baixar CSV",
+      "cancel": "Cancelar"
+    },
+    "detail": {
+      "title": "Pagamento {{code}}",
+      "untitled": "Pagamento",
+      "loading": "Carregando o pagamento",
+      "notFound": "Pagamento não encontrado.",
+      "close": "Fechar",
+      "period": "De {{from}} até {{to}}",
+      "canceled": "· Pix vencido ou trocado por outro pagamento",
+      "notApplied": "· Recebido e não aplicado",
+      "deadline": "até {{date}}, no Asaas",
+      "payer": "CPF final {{last4}}",
+      "noReferrer": "Sem indicador",
+      "commission": "{{value}} ({{rate, number}}%)",
+      "origin": {
+        "couple": "Arrependimento pelo app",
+        "admin": "Reembolso do Admin",
+        "automatic": "Estorno automático (pagamento sem destino)",
+        "chargeback": "Contestação perdida",
+        "manual": "Reembolso feito por fora"
+      },
+      "originWithReason": {
+        "admin": "Reembolso do Admin: {{reason}}",
+        "manual": "Reembolso feito por fora: {{reason}}"
+      },
+      "rows": {
+        "couple": "Casal",
+        "kind": "Tipo",
+        "months": "Meses",
+        "period": "Período",
+        "activation": "Ativação",
+        "capDiscount": "Preço máximo",
+        "referralDiscount": "Desconto de indicação",
+        "pixDiscount": "Desconto do Pix",
+        "monthly": "Valor dos meses",
+        "interest": "Juros do cartão",
+        "amount": "Valor",
+        "gatewayFee": "Taxa do gateway",
+        "net": "Líquido",
+        "method": "Forma",
+        "status": "Status",
+        "deadline": "Prazo da defesa",
+        "refundedAt": "Reembolsado em",
+        "origin": "Origem",
+        "attempts": "Tentativas de estorno",
+        "lastError": "Último erro",
+        "failedAt": "Estorno falhou em",
+        "paidAt": "Pago em",
+        "payer": "Pagador",
+        "referrer": "Indicador",
+        "commission": "Comissão",
+        "commissionStatus": "Status da comissão",
+        "gatewayId": "ID no gateway"
+      }
+    }
   }
 }

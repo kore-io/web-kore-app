@@ -50,6 +50,8 @@ import { SupportWeddingArea } from './layout/support-wedding-area';
 import { paths } from './paths';
 import { WeddingSettingsPage } from '../features/billing/deletion/wedding-settings-page';
 import { CommissionsPage } from '../features/planner/commissions/commissions-page';
+import { PaymentDialog } from '../features/admin/billing/payment-dialog';
+import { AdminPaymentsPage } from '../features/admin/billing/payments-page';
 import { AdminAlertsPage } from '../features/admin/alerts/alerts-page';
 import { AdminGuard } from '../features/admin/access/admin-guard';
 import { AdminBlank } from '../features/admin/layout/admin-blank';
@@ -213,18 +215,11 @@ export const routes: RouteObject[] = [
             path: 'cobranca',
             element: (
               <AdminOnly screen="billing">
-                <AdminBlank />
+                <AdminPaymentsPage />
               </AdminOnly>
             ),
-          },
-          {
-            id: 'admin-payment',
-            path: 'cobranca/:id',
-            element: (
-              <AdminOnly screen="billing">
-                <AdminBlank />
-              </AdminOnly>
-            ),
+            // O detalhe é um Dialog por cima da lista, no endereço próprio.
+            children: [{ id: 'admin-payment', path: ':id', element: <PaymentDialog /> }],
           },
           { id: 'admin-planners', path: 'cerimonialistas', element: <AdminBlank /> },
           {
