@@ -1,5 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { codeFrom, latestEmail, newEmail } from '../e2e/mailpit';
+import { expect, test, type APIRequestContext } from '@playwright/test';
+import { newEmail } from '../e2e/mailpit';
 import {
   connectBackoffice,
   createPlanner,
@@ -8,6 +8,7 @@ import {
   unique,
   type Db,
 } from '../e2e/support/backoffice';
+import { signInByCode } from './sign-in';
 
 /*
  * E2E da Chave Pix do casal (F7 W2, G1 RN01–RN10, RN14; decisões 381–383 e 396):
@@ -31,27 +32,6 @@ test.afterAll(async () => {
 });
 
 const letters = () => unique().replace(/\d/g, (digit) => 'abcdefghij'[Number(digit)] ?? '');
-
-async function signInByCode({
-  page,
-  email,
-  goto = true,
-}: {
-  page: Page;
-  email: string;
-  /** Falso quando a página já está no Entrar, com a volta guardada. */
-  goto?: boolean;
-}) {
-  if (goto) await page.goto('/entrar');
-  await page.getByRole('textbox', { name: 'E-⁠mail' }).fill(email);
-  const since = new Date(Date.now() - 1000);
-  await page.getByRole('button', { name: 'Receber código' }).click();
-  await expect(page.getByRole('heading', { name: 'Confira seu e-⁠mail' })).toBeVisible();
-  const code = codeFrom({ email: await latestEmail({ request: page.request, to: email, since }) });
-  await page.keyboard.type(code);
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page).not.toHaveURL(/\/entrar/);
-}
 
 const MAILPIT_URL = process.env.MAILPIT_URL ?? 'http://localhost:8025';
 
