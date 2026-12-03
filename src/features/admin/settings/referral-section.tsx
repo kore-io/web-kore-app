@@ -139,10 +139,16 @@ export function ReferralSection({ referral }: { referral: ReferralSettingsRespon
     setRefused((old) => ({ ...old, [field]: undefined }));
   }
 
-  /** Em foco, só o número. */
-  function enter(field: ReferralField) {
+  /**
+   * Em foco, só o número, já selecionado: quem digita o troca. O valor entra no próprio campo
+   * antes da seleção, senão o redesenho a desfaz e o que se digita vai para o fim ("3045").
+   */
+  function enter(field: ReferralField, input: HTMLInputElement) {
     if (invalid[field]) return;
-    type(field, bareReferralValue({ field, value: next[field] }));
+    const bare = bareReferralValue({ field, value: next[field] });
+    input.value = bare;
+    input.select();
+    type(field, bare);
   }
 
   /** Fora do foco, o valor com a unidade; sem mudança, o campo volta a acompanhar a API. */
@@ -187,7 +193,7 @@ export function ReferralSection({ referral }: { referral: ReferralSettingsRespon
                     value={drafts[field] ?? format(field, current[field])}
                     readOnly={save.isPending}
                     onChange={(event) => type(field, event.target.value)}
-                    onFocus={() => enter(field)}
+                    onFocus={(event) => enter(field, event.target)}
                     onBlur={() => leave(field)}
                     {...(describedBy !== undefined && { 'aria-describedby': describedBy })}
                   />

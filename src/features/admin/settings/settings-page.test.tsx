@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -158,6 +158,17 @@ describe('Configurações do Backoffice (RN10)', () => {
     expect(saveButton()).toBeEnabled();
     await retype(user, 'Comissão padrão', '20%');
     expect(saveButton()).toBeDisabled();
+  });
+
+  it('ao entrar no campo, o que se digita troca o número', async () => {
+    api();
+    const user = userEvent.setup();
+    await open();
+    act(() => field('Prazo de liberação').focus());
+    await user.keyboard('45');
+    expect(field('Prazo de liberação')).toHaveValue('45');
+    await user.tab();
+    expect(field('Prazo de liberação')).toHaveValue('45 dias');
   });
 
   it('fora do formato, o erro no campo e nada é salvo', async () => {
