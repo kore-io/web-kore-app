@@ -82,10 +82,13 @@ const json = (body: unknown) => Response.json(body);
 
 function api({
   view = () => me(),
+  site = siteWith,
   wedding = () => json({ summary: {}, total: 0, data: [], nextCursor: null }),
   end = () => json({ status: 'ended' }),
 }: {
   view?: () => object;
+  /** O GET …/site do casamento (data, fuso e a pergunta de música). */
+  site?: () => object;
   /** As outras leituras do casamento. */
   wedding?: (path: string) => Response;
   end?: () => Response;
@@ -100,7 +103,7 @@ function api({
     if (pathname.startsWith('/v1/admin')) {
       return apiError({ status: 404, body: { error: 'WEDDING_NOT_FOUND' } });
     }
-    if (pathname === `/v1/weddings/${WEDDING}/site`) return json(siteWith());
+    if (pathname === `/v1/weddings/${WEDDING}/site`) return json(site());
     if (pathname === `/v1/weddings/${WEDDING}/dashboard`) return json(dashboard);
     if (pathname.startsWith(`/v1/weddings/${WEDDING}/`)) return wedding(pathname);
     return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
@@ -157,6 +160,13 @@ describe('a moldura do Ver como o casal (RN08)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/entrar'));
     expect(calls).toContainEqual({ method: 'POST', path: '/v1/auth/logout' });
     expect(screen.queryByText(ENDED)).not.toBeInTheDocument();
+  });
+
+  it('quem não é da equipe vai ao Sem acesso, mesmo com uma sessão no /me', async () => {
+    api({ view: () => me({ role: 'none' }) });
+    const { router } = renderRoute({ url: BASE });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/sem-acesso'));
+    expect(screen.queryByText(/Você está vendo como/)).not.toBeInTheDocument();
   });
 
   it.each([null, session({ weddingId: 'outro' })])(
@@ -397,5 +407,56 @@ describe('o Painel do grupo e a Cobrança em leitura (RN08)', () => {
     const publish = await screen.findByRole('button', { name: 'Publicar o site' });
     expect(publish).toBeDisabled();
     expect(publish).toHaveAccessibleDescription(READ_ONLY);
+  });
+});
+
+describe('o papel e as leituras do Ver como (RN08)', () => {
+  it('a cobrança é a da colaboradora: o que é só do dono volta à Cobrança', async () => {
+    api();
+    const { router } = await open(`${BASE}/cobranca/data-de-saida`);
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${BASE}/cobranca`));
+    await router.navigate(`${BASE}/cobranca/pix`);
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${BASE}/cobranca/publicar`));
+  });
+
+  it('Colaboradores não pede o casamento de Meus casamentos, que a API recusa ao staff', async () => {
+    const calls = api({
+      wedding: (path) =>
+        path.endsWith('/memberships')
+          ? json({ members: [], pendingInvitations: [] })
+          : apiError({ status: 404, body: { error: 'NOT_FOUND' } }),
+    });
+    await open(`${BASE}/colaboradores`);
+    await screen.findByRole('button', { name: 'Convidar cerimonialista' });
+    expect(calls.filter((call) => call.path.startsWith('/v1/me/weddings'))).toEqual([]);
+  });
+
+  it('as Músicas: o Exportar leva dados para fora e fica fechado, com o motivo', async () => {
+    api({
+      site: () => ({
+        ...siteWith(),
+        songQuestion: { enabled: true, text: 'Que música não pode faltar na festa?' },
+      }),
+      wedding: (path) =>
+        path.includes('/song-suggestions')
+          ? json({
+              items: [
+                {
+                  guestId: 'g1',
+                  song: 'Evidências',
+                  guestName: 'Célia Moreira',
+                  partyName: 'Família Moreira',
+                  suggestedAt: '2026-09-12T23:14:00Z',
+                },
+              ],
+              nextCursor: null,
+              total: 1,
+            })
+          : apiError({ status: 404, body: { error: 'NOT_FOUND' } }),
+    });
+    await open(`${BASE}/musicas`);
+    const exportButton = await screen.findByRole('button', { name: 'Exportar para o DJ' });
+    await waitFor(() => expect(exportButton).toBeDisabled());
+    expect(exportButton).toHaveAccessibleDescription(READ_ONLY);
   });
 });

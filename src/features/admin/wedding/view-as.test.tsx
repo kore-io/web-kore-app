@@ -32,9 +32,12 @@ const generic = 'Não foi possível continuar. Confira sua conexão e tente de n
 function api({
   wedding = {},
   act,
+  holdMe,
 }: {
   wedding?: Partial<AdminWeddingGeneralResponse>;
   act?: () => Response;
+  /** Segura a resposta do /me que vem depois de abrir a sessão, até o teste soltar. */
+  holdMe?: Promise<void>;
 } = {}) {
   const writes: { path: string; body: unknown }[] = [];
   const reads: string[] = [];
@@ -42,21 +45,23 @@ function api({
   mockApi(({ method, path, body }) => {
     const { pathname } = new URL(path, 'http://api.test');
     if (pathname === '/v1/me') {
-      return Response.json(
-        me(
-          started
-            ? {
-                supportSessionId: 's1',
-                weddingId: WEDDING_ID,
-                coupleNames: 'Ana & Marcos',
-                partnerNames: ['Ana', 'Marcos'],
-                lifecycle: { status: 'published', blocked: false, deletionScheduledFor: null },
-                startedAt: '2026-11-14T17:00:00.000Z',
-                expiresAt: '2026-11-14T17:30:00.000Z',
-              }
-            : null,
-        ),
-      );
+      const answer = () =>
+        Response.json(
+          me(
+            started
+              ? {
+                  supportSessionId: 's1',
+                  weddingId: WEDDING_ID,
+                  coupleNames: 'Ana & Marcos',
+                  partnerNames: ['Ana', 'Marcos'],
+                  lifecycle: { status: 'published', blocked: false, deletionScheduledFor: null },
+                  startedAt: '2026-11-14T17:00:00.000Z',
+                  expiresAt: '2026-11-14T17:30:00.000Z',
+                }
+              : null,
+          ),
+        );
+      return started && holdMe ? holdMe.then(answer) : answer();
     }
     if (pathname === '/v1/admin/alerts') {
       return Response.json({ items: [], page: 1, pageSize: 25, total: 0, openCount: 0 });
@@ -144,6 +149,27 @@ describe('Ver como o casal, pelo detalhe (RN08)', () => {
     expect(
       await screen.findByText('Você está vendo como Ana e Marcos · Somente leitura'),
     ).toBeInTheDocument();
+  });
+
+  it('só vai às telas do casal depois de reler o /me, que traz a sessão', async () => {
+    let release = () => {};
+    const holdMe = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const { writes } = api({ holdMe });
+    const user = userEvent.setup();
+    const { router } = await open();
+    await user.click(button());
+    await user.type(reason(), 'O casal pediu ajuda.');
+    await user.click(confirm());
+    await waitFor(() => expect(writes).toHaveLength(1));
+    // Com o /me ainda a caminho, a tela não muda: a área abriria sem a sessão.
+    expect(confirm()).toHaveAttribute('aria-busy', 'true');
+    expect(router.state.location.pathname).toBe(`/admin/casamentos/${WEDDING_ID}`);
+    release();
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/admin/ver-como/${WEDDING_ID}`),
+    );
   });
 
   it.each([
