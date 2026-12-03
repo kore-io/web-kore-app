@@ -50,6 +50,7 @@ import { SupportWeddingArea } from './layout/support-wedding-area';
 import { paths } from './paths';
 import { WeddingSettingsPage } from '../features/billing/deletion/wedding-settings-page';
 import { CommissionsPage } from '../features/planner/commissions/commissions-page';
+import { AdminAlertsPage } from '../features/admin/alerts/alerts-page';
 import { AdminGuard } from '../features/admin/access/admin-guard';
 import { AdminBlank } from '../features/admin/layout/admin-blank';
 import { AdminNoAccessPage } from '../features/admin/access/admin-no-access-page';
@@ -237,7 +238,7 @@ export const routes: RouteObject[] = [
           },
           { id: 'admin-planner', path: 'cerimonialistas/:id', element: <AdminBlank /> },
           { id: 'admin-log', path: 'log', element: <AdminLogPage /> },
-          { id: 'admin-alerts', path: 'alertas', element: <AdminBlank /> },
+          { id: 'admin-alerts', path: 'alertas', element: <AdminAlertsPage /> },
           {
             id: 'admin-settings',
             path: 'configuracoes',

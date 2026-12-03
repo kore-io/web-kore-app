@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  getAdminInsightsControllerAlertsV1QueryKey,
   getAdminWeddingsControllerDetailV1QueryKey,
   getAdminWeddingsControllerListV1QueryKey,
   useAdminWeddingsControllerBlockV1,
@@ -28,7 +29,8 @@ export function WeddingBlockDialog({
   onClose,
 }: {
   /** O casamento como estava ao abrir: o Dialog não muda de ação se ele for relido. */
-  wedding: Pick<AdminWeddingRowResponse, 'id' | 'coupleNames' | 'blocked' | 'status'>;
+  wedding: Pick<AdminWeddingRowResponse, 'id' | 'coupleNames' | 'blocked'> &
+    Partial<Pick<AdminWeddingRowResponse, 'status'>>;
   returnFocusRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 }) {
@@ -45,6 +47,8 @@ export function WeddingBlockDialog({
     void queryClient.invalidateQueries({
       queryKey: getAdminWeddingsControllerDetailV1QueryKey(wedding.id),
     });
+    // O Bloquear do alerta some no casamento já bloqueado (415(11)).
+    void queryClient.invalidateQueries({ queryKey: getAdminInsightsControllerAlertsV1QueryKey() });
     onClose();
   }
   const mutation = {
