@@ -83,3 +83,24 @@
 .kore-admin-billing__status-line {
   @apply inline-flex flex-wrap items-center justify-end gap-2;
 }
+
+/* As ações do detalhe: empilhadas no celular, lado a lado do tablet em diante; o motivo embaixo. */
+.kore-admin-billing__actions {
+  @apply mt-4 flex flex-col items-stretch gap-3 md:flex-row md:flex-wrap md:items-center;
+}
+
+.kore-admin-billing__actions > .kore-admin-billing__caption {
+  @apply m-0 basis-full;
+}
+
+.kore-admin-billing__form {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-billing__file {
+  @apply type-body-md min-h-11 w-full text-ink;
+}
+
+.kore-admin-billing__file::file-selector-button {
+  @apply type-label mr-3 min-h-11 cursor-pointer rounded-md border border-gray-300 bg-white px-4 text-primary-dark;
+}

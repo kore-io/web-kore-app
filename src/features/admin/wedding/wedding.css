@@ -118,3 +118,32 @@
 .kore-admin-wedding__meta {
   @apply type-caption text-gray-700 wrap-anywhere;
 }
+
+/* A aba Cobrança: o título com o Estender como cortesia; no celular, um abaixo do outro. */
+.kore-admin-wedding__billing {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-wedding__billing-header {
+  @apply flex flex-col items-stretch gap-3 md:flex-row md:items-center md:justify-between;
+}
+
+.kore-admin-wedding__billing-title {
+  @apply type-heading m-0 text-ink;
+}
+
+.kore-admin-wedding__payment {
+  @apply inline-flex flex-col items-start gap-1;
+}
+
+.kore-admin-wedding__code {
+  @apply type-body-md inline-flex min-h-11 items-center text-primary-dark underline;
+}
+
+.kore-admin-wedding__refund {
+  @apply inline-flex flex-col items-start gap-1;
+}
+
+.kore-admin-wedding__courtesies {
+  @apply m-0 flex list-none flex-col gap-2 p-0;
+}

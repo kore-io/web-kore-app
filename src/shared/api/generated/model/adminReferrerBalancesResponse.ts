@@ -12,6 +12,9 @@ export interface AdminReferrerBalancesResponse {
   pendingCents: number;
   /** Já recebido. */
   receivedCents: number;
-  /** "(R$ 158,04 em repasse)": num repasse solicitado, retido ou em processamento. */
-  inPayoutCents: number;
+  /**
+   * "(R$ 158,04 em repasse)": num repasse solicitado, retido ou em
+   * processamento. O servidor omite para o suporte (decisões 69 e 423(1)).
+   */
+  inPayoutCents?: number;
 }

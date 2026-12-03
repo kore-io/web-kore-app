@@ -336,6 +336,7 @@ describe('o detalhe: as abas e os Números', () => {
       'Geral',
       'Números',
       'Convidados',
+      'Cobrança',
       'Log',
     ]);
     expect(tabLinks()[0]).toHaveAttribute('aria-current', 'page');
@@ -381,7 +382,7 @@ describe('o detalhe: as abas e os Números', () => {
 
   it('uma aba que não existe é o Geral', async () => {
     api();
-    await open(`${URL_}?tab=billing`);
+    await open(`${URL_}?tab=nada`);
     expect(screen.getByRole('region', { name: 'Datas' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Seção' })).toHaveValue('general');
   });

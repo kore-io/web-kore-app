@@ -7,6 +7,7 @@
 import type { AdminReferrerDetailResponseTab } from './adminReferrerDetailResponseTab';
 import type { AdminReferrerHeaderResponse } from './adminReferrerHeaderResponse';
 import type { AdminReferrerPayoutsPage } from './adminReferrerPayoutsPage';
+import type { AdminReferrerPixKeyResponse } from './adminReferrerPixKeyResponse';
 import type { AdminReferrerStatementPage } from './adminReferrerStatementPage';
 import type { AdminReferrerWeddingsPage } from './adminReferrerWeddingsPage';
 
@@ -17,4 +18,6 @@ export interface AdminReferrerDetailResponse {
   /** O extrato da aba Comissões. */
   statement?: AdminReferrerStatementPage;
   payouts?: AdminReferrerPayoutsPage;
+  /** Na aba Repasses: as chaves que já valeram (424(5)). */
+  pixKeyHistory?: AdminReferrerPixKeyResponse[];
 }

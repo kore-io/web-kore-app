@@ -6,13 +6,22 @@
  */
 import type { AdminHeldCommissionResponse } from './adminHeldCommissionResponse';
 import type { AdminPayoutReferrerResponse } from './adminPayoutReferrerResponse';
+import type { AdminPayoutReleaseBlockResponse } from './adminPayoutReleaseBlockResponse';
 import type { AdminPayoutResponseHoldReason } from './adminPayoutResponseHoldReason';
+import type { AdminPayoutResponsePixKeyType } from './adminPayoutResponsePixKeyType';
 import type { AdminPayoutResponseStatus } from './adminPayoutResponseStatus';
 
 export interface AdminPayoutResponse {
   id: string;
   status: AdminPayoutResponseStatus;
   referrer: AdminPayoutReferrerResponse;
+  /** O tipo da chave gravada no pedido. */
+  pixKeyType: AdminPayoutResponsePixKeyType;
+  /**
+   * Nulo até o Pix de saída do Asaas (424(1)).
+   * @nullable
+   */
+  receiptUrl: string | null;
   requestedAt: string;
   /** @nullable */
   holdReason: AdminPayoutResponseHoldReason;
@@ -27,6 +36,11 @@ export interface AdminPayoutResponse {
    * @nullable
    */
   releaseAmountCents: number | null;
+  /**
+   * No retido, por que o Liberar está desabilitado (424(4)).
+   * @nullable
+   */
+  releaseBlock: AdminPayoutReleaseBlockResponse | null;
   /** @nullable */
   processingAt: string | null;
   /** @nullable */
@@ -39,4 +53,6 @@ export interface AdminPayoutResponse {
   rejectReason: string | null;
   amountCents: number;
   pixKeyMasked: string;
+  /** No em processamento com a falha aberta: há o Tentar o Pix de novo (424(3)). */
+  canRetry: boolean;
 }

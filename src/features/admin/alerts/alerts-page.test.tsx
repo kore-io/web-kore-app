@@ -400,3 +400,17 @@ describe('os Alertas (RN12)', () => {
     expect(await screen.findByText(title)).toBeInTheDocument();
   });
 });
+
+describe('o Ver pagamento dos alertas de dinheiro (RN11; decisão 420(8))', () => {
+  it.each(['gateway_amount_mismatch', 'refund_failed'] as const)(
+    '%s leva ao detalhe do pagamento',
+    async (type) => {
+      api({ items: [alert({ type, entityType: 'payment', entityId: 'p9', data: {} })] });
+      await open();
+      expect(screen.getByRole('link', { name: 'Ver pagamento' })).toHaveAttribute(
+        'href',
+        '/admin/cobranca/p9',
+      );
+    },
+  );
+});

@@ -1,7 +1,7 @@
 import { Button, EmptyState, PageHeader, Spinner } from '@kore-io/design';
 import { keepPreviousData } from '@tanstack/react-query';
 import { Download, Receipt } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useSearchParams } from 'react-router';
 import { useAdminPaymentsControllerListV1 } from '../../../shared/api/generated/admin/admin';
@@ -41,13 +41,22 @@ export function AdminPaymentsPage() {
   });
   useRefetchFailureToast(payments);
   const data = payments.data;
-  const change = (next: PaymentsView) =>
-    setSearch(writePaymentsView({ view: next, now }), { replace: true });
+  // Cada mudança parte do endereço de agora, e não do último desenho: o `setSearch` com função
+  // também parte do desenho.
+  const address = useRef(search);
+  useEffect(() => {
+    address.current = search;
+  }, [search]);
+  const change = (patch: Partial<PaymentsView>) => {
+    const current = readPaymentsView({ search: address.current, now });
+    address.current = writePaymentsView({ view: { ...current, ...patch }, now });
+    setSearch(address.current, { replace: true });
+  };
 
   useLastPage({
     data: data ?? { total: 0, pageSize: 1 },
     page: view.page,
-    setPage: (page) => change({ ...view, page }),
+    setPage: (page) => change({ page }),
     busy: !data || payments.isPlaceholderData,
   });
 
@@ -75,11 +84,7 @@ export function AdminPaymentsPage() {
           </Button>
         }
       />
-      <PaymentsFilters
-        view={view}
-        now={now}
-        onChange={(patch) => change({ ...view, ...patch, page: 1 })}
-      />
+      <PaymentsFilters view={view} now={now} onChange={(patch) => change({ ...patch, page: 1 })} />
       {!data ? (
         payments.isError ? (
           <LoadErrorNotice onRetry={() => void payments.refetch()} />
@@ -95,7 +100,17 @@ export function AdminPaymentsPage() {
             title={t('billing.noResults')}
             description={t('billing.noResultsHint')}
             action={
-              <Button onClick={() => change({ month: currentMonth(now), page: 1 })}>
+              <Button
+                onClick={() =>
+                  change({
+                    status: undefined,
+                    kind: undefined,
+                    method: undefined,
+                    month: currentMonth(now),
+                    page: 1,
+                  })
+                }
+              >
                 {t('weddings.clear')}
               </Button>
             }
@@ -111,7 +126,7 @@ export function AdminPaymentsPage() {
               page={data.page}
               pageSize={data.pageSize}
               total={data.total}
-              onPageChange={(page) => change({ ...view, page })}
+              onPageChange={(page) => change({ page })}
               labels={{
                 navigation: t('billing.pagination'),
                 summary: (range) => t('weddings.pagination.summary', range),

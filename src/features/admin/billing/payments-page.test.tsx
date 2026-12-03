@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -419,5 +419,31 @@ describe('Exportar CSV (RN07)', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: 'Exportar CSV' })).toBeInTheDocument();
     expect(within(box).getByRole('button', { name: 'Baixar CSV' })).toBeEnabled();
+  });
+});
+
+describe('o histórico e os filtros (sugestões do E30)', () => {
+  it('Fechar o detalhe não empilha: o Voltar não reabre o Dialog', async () => {
+    api();
+    const user = userEvent.setup();
+    const { router } = renderRoute({ url: '/admin/cobranca' });
+    await user.click(within(await table()).getByRole('link', { name: 'P-0402' }));
+    await screen.findByRole('dialog');
+    await user.click(screen.getByRole('button', { name: 'Fechar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(router.state.historyAction).toBe('REPLACE');
+  });
+
+  it('dois filtros trocados antes do redesenho valem os dois', async () => {
+    api();
+    const { router } = renderRoute({ url: '/admin/cobranca' });
+    await table();
+    const status = screen.getByLabelText('Status');
+    const kind = screen.getByLabelText('Tipo');
+    act(() => {
+      fireEvent.change(status, { target: { value: 'paid' } });
+      fireEvent.change(kind, { target: { value: 'extension' } });
+    });
+    await waitFor(() => expect(router.state.location.search).toBe('?status=paid&kind=extension'));
   });
 });
