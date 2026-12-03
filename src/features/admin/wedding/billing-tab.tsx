@@ -241,7 +241,7 @@ function Refund({
   const { t } = useTranslation('admin');
   const reasonId = useId();
   const block = payment.refundable ? null : payment.refundBlock;
-  if (!payment.refundable && !block) return null;
+  if (!payment.refundable && !block) return NO_DATA;
   return (
     <span className="kore-admin-wedding__refund">
       <Button

@@ -184,6 +184,12 @@ describe('a aba Cobrança (RN02)', () => {
       'Há uma cortesia depois desta extensão. Por isso ela não pode ser reembolsada sozinha.',
     );
     expect(plain(rows()[1] as Element)).toContain('Estorno automático (pagamento sem destino)');
+    // Sem ação, o traço, como nas outras colunas sem valor.
+    expect(
+      within(rows()[1] as HTMLElement)
+        .getAllByRole('cell')
+        .at(-1),
+    ).toHaveTextContent('—');
   });
 
   it('sem pagamento, o vazio e a cortesia; sem cortesia possível, sem o botão', async () => {
