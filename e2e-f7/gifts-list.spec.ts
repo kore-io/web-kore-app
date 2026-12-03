@@ -9,6 +9,7 @@ import {
   unique,
   type Db,
 } from '../e2e/support/backoffice';
+import { F7_API_ORIGIN, F7_APP_ORIGIN } from '../playwright.f7.config';
 import { signInByCode } from './sign-in';
 
 /*
@@ -27,7 +28,8 @@ test.afterAll(async () => {
   await db.end();
 });
 
-const API_URL = process.env.F7_API_URL ?? 'http://localhost:3100';
+const API_URL = F7_API_ORIGIN;
+const STORAGE_URL = process.env.STORAGE_URL ?? 'http://localhost:9000';
 const letters = () => unique().replace(/\d/g, (digit) => 'abcdefghij'[Number(digit)] ?? '');
 
 const toast = ({ page, text }: { page: Page; text: string }) =>
@@ -80,6 +82,15 @@ test('lista de presentes: criar, ordenar, encerrar, remover e restaurar, Editor 
   const anaContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await anaContext.newPage();
   await signInByCode({ page, email: anaEmail });
+  // O MinIO local só libera o PUT pré-assinado para a 5173 (MINIO_API_CORS_ALLOW_ORIGIN, no
+  // compose da API): na 5183, o Playwright faz o envio e devolve a resposta à página.
+  await page.route(`${STORAGE_URL}/**`, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      headers: { ...response.headers(), 'access-control-allow-origin': F7_APP_ORIGIN },
+    });
+  });
 
   // 1) O item sem foto e a cota com foto.
   await page.getByRole('link', { name: 'Presentes' }).click();
@@ -91,7 +102,7 @@ test('lista de presentes: criar, ordenar, encerrar, remover e restaurar, Editor 
   await expect(toast({ page, text: 'Presente adicionado.' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Adicionar presente' }).click();
-  await page.getByText('Cota', { exact: true }).click();
+  await page.locator('label.kore-segmented__option').filter({ hasText: 'Cota' }).click();
   await page.getByRole('textbox', { name: 'Título' }).fill('Lua de mel em Lisboa');
   await page.getByRole('textbox', { name: 'Valor sugerido 1' }).fill('500');
   await page.getByRole('button', { name: 'Adicionar valor' }).click();
