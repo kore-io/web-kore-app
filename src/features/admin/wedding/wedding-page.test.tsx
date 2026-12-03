@@ -365,6 +365,20 @@ describe('o detalhe: as abas e os Números', () => {
     expect(screen.getByRole('region', { name: 'Datas' })).toBeInTheDocument();
   });
 
+  it('trocar de aba guarda os filtros da lista para o Voltar a Casamentos', async () => {
+    const user = userEvent.setup();
+    api({ detail: byTab({ numbers: () => Response.json(numbers) }) });
+    const { router } = renderRoute({ url: URL_, state: { list: '?status=published' } });
+    await screen.findByRole('heading', { level: 1 });
+    await user.click(screen.getByRole('link', { name: 'Números' }));
+    await screen.findByText('Para ver os convidados, use Ver como o casal.');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Seção' }), 'Geral');
+    expect(router.state.location.state).toEqual({ list: '?status=published' });
+    await user.click(screen.getByRole('link', { name: 'Voltar a Casamentos' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/casamentos'));
+    expect(router.state.location.search).toBe('?status=published');
+  });
+
   it('uma aba que não existe é o Geral', async () => {
     api();
     await open(`${URL_}?tab=billing`);

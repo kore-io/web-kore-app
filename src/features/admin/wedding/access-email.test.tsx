@@ -63,11 +63,13 @@ function api({
   act?: () => Response | Promise<Response>;
 } = {}) {
   const reads: string[] = [];
+  const alertReads: string[] = [];
   const writes: { method: string; path: string; body: unknown }[] = [];
   mockApi(({ method, path, body }) => {
     const url = new URL(path, 'http://api.test');
     if (path === '/v1/me') return Response.json(me(role));
     if (path.startsWith('/v1/admin/alerts')) {
+      alertReads.push(path);
       return Response.json({ items: [], page: 1, pageSize: 25, total: 0, openCount: 0 });
     }
     if (method === 'PUT' || method === 'POST') {
@@ -80,7 +82,7 @@ function api({
     }
     return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
   });
-  return { reads, writes };
+  return { reads, writes, alertReads };
 }
 
 const open = async () => {
@@ -240,6 +242,58 @@ describe('Trocar o e-mail de acesso (RN09)', () => {
       },
     ]);
     expect(reads.length).toBeGreaterThan(before);
+  });
+
+  it.each(['Data e cidade do casamento', 'Nome da outra pessoa do casal'])(
+    'só com "%s" marcada, não confirma',
+    async (only) => {
+      api();
+      const user = userEvent.setup();
+      await open();
+      await user.click(anaButton());
+      await user.type(digits(), '4725');
+      await user.type(emailField(), 'ana.nova@exemplo.com');
+      await user.type(reasonField(), 'A noiva perdeu o acesso ao e-mail antigo.');
+      await user.click(check(only));
+      expect(confirm()).toBeDisabled();
+    },
+  );
+
+  it('o motivo pede 10 caracteres, sem os espaços das pontas', async () => {
+    api();
+    const user = userEvent.setup();
+    await open();
+    await fill(user);
+    await user.clear(reasonField());
+    await user.type(reasonField(), '  123456789  ');
+    expect(confirm()).toBeDisabled();
+    await user.clear(reasonField());
+    await user.type(reasonField(), '1234567890');
+    expect(confirm()).toBeEnabled();
+  });
+
+  it('o novo e-mail vai sem os espaços das pontas', async () => {
+    const { writes } = api();
+    const user = userEvent.setup();
+    await open();
+    await fill(user, { email: '  ana.nova@exemplo.com  ' });
+    await user.click(confirm());
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]?.body).toHaveProperty('newEmail', 'ana.nova@exemplo.com');
+  });
+
+  it.each([
+    ['a troca', () => Response.json({ status: 'changed' })],
+    ['a conferência errada', () => apiError({ status: 422, body: { error: 'CHECKS_FAILED' } })],
+  ])('%s relê os alertas (o contador da Topbar)', async (_, act) => {
+    const { alertReads } = api({ act });
+    const user = userEvent.setup();
+    await open();
+    await fill(user);
+    await waitFor(() => expect(alertReads.length).toBeGreaterThan(0));
+    const before = alertReads.length;
+    await user.click(confirm());
+    await waitFor(() => expect(alertReads.length).toBeGreaterThan(before));
   });
 
   it('sem pagamento, não pede nem manda os 4 dígitos', async () => {

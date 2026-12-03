@@ -170,6 +170,16 @@ describe('a aba Log (RN06, RN11)', () => {
     expect(reads.at(-1)).toBe('?tab=log&page=2');
   });
 
+  it('voltar à página 1 tira o ?page= do endereço', async () => {
+    const user = userEvent.setup();
+    api([entry({})], 120);
+    const { router } = renderRoute({ url: `${url}&page=2` });
+    await screen.findByText('Mostrando 51 a 100 de 120');
+    await user.click(screen.getByRole('button', { name: 'Página anterior' }));
+    await screen.findByText('Mostrando 1 a 50 de 120');
+    expect(router.state.location.search).toBe('?tab=log');
+  });
+
   it('sem registro', async () => {
     api([]);
     renderRoute({ url });
