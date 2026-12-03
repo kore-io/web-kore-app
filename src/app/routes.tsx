@@ -55,6 +55,7 @@ import { AdminBlank } from '../features/admin/layout/admin-blank';
 import { AdminNoAccessPage } from '../features/admin/access/admin-no-access-page';
 import { AdminSignInPage } from '../features/admin/access/admin-sign-in-page';
 import { AdminOnly } from '../features/admin/layout/admin-only';
+import { AdminLogPage } from '../features/admin/log/log-page';
 import { AdminOverviewPage } from '../features/admin/overview/overview-page';
 import { AdminWeddingPage } from '../features/admin/wedding/wedding-page';
 import { AdminWeddingsPage } from '../features/admin/weddings/weddings-page';
@@ -235,7 +236,7 @@ export const routes: RouteObject[] = [
             ),
           },
           { id: 'admin-planner', path: 'cerimonialistas/:id', element: <AdminBlank /> },
-          { id: 'admin-log', path: 'log', element: <AdminBlank /> },
+          { id: 'admin-log', path: 'log', element: <AdminLogPage /> },
           { id: 'admin-alerts', path: 'alertas', element: <AdminBlank /> },
           {
             id: 'admin-settings',

@@ -499,7 +499,8 @@
       "who": "Quem",
       "action": "Ação",
       "detail": "Detalhe",
-      "ip": "IP"
+      "ip": "IP",
+      "wedding": "Casamento"
     },
     "roles": {
       "admin": "Admin",
@@ -511,12 +512,60 @@
     },
     "system": {
       "name": "Kore",
-      "role": "Automático"
+      "role": "Automático",
+      "full": "Kore (automático)"
     },
     "party": {
       "name": "Convidado",
       "role": "Site do casal"
     },
-    "pagination": "Páginas do log"
+    "pagination": "Páginas do log",
+    "subtitle": "Os registros ficam 5 anos.",
+    "noEntries": "Nenhum registro neste período.",
+    "noEntriesHint": "Mude ou limpe os filtros para ver os registros.",
+    "more": "Ver mais",
+    "less": "Ver menos",
+    "purged": "Casamento apagado",
+    "card": {
+      "who": "{{who}} · {{when}}"
+    },
+    "details": {
+      "who": "Quem",
+      "role": "Papel",
+      "when": "Quando",
+      "wedding": "Casamento",
+      "reason": "Motivo",
+      "statusBefore": "Status antes do bloqueio",
+      "ip": "IP"
+    },
+    "filters": {
+      "action": "Ação",
+      "user": "Usuário",
+      "wedding": "Casamento",
+      "period": "Período",
+      "from": "De",
+      "to": "Até",
+      "periodHint": "Sem datas, os últimos 30 dias.",
+      "groups": {
+        "wedding": "Casamento",
+        "payment": "Pagamento",
+        "payout": "Repasse",
+        "commission": "Comissão",
+        "guests": "Convidados",
+        "referrer": "Indicador",
+        "access": "Acesso e conta",
+        "system": "Sistema",
+        "gifts": "Presentes"
+      },
+      "users": {
+        "loading": "Carregando os usuários",
+        "count_zero": "{{count, number}} usuários",
+        "count_one": "{{count, number}} usuário",
+        "count_other": "{{count, number}} usuários"
+      },
+      "weddings": {
+        "hint": "Digite 2 letras ou mais do casal, do slug ou do e-⁠mail."
+      }
+    }
   }
 }
