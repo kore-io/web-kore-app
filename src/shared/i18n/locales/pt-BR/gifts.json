@@ -341,6 +341,10 @@
       "notFound": {
         "couple": "Este presente não está mais na lista. Atualizem a tela.",
         "planner": "Este presente não está mais na lista. Atualize a tela."
+      },
+      "imageGone": {
+        "couple": "Esta foto não existe mais. Escolham outra.",
+        "planner": "Esta foto não existe mais. Escolha outra."
       }
     }
   }

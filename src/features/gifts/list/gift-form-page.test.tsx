@@ -346,6 +346,56 @@ describe('Presentes › Adicionar e editar presente (G2 RN01 a RN05; decisões 3
     expect(router.state.location.pathname).toBe(NEW);
   });
 
+  it.each([
+    { who: 'casal', me: coupleMe(), url: '/app/presentes/g1/editar', text: 'Escolham outra.' },
+    {
+      who: 'cerimonialista',
+      me: plannerMe(),
+      url: '/cerimonialista/casamentos/w1/presentes/g1/editar',
+      text: 'Escolha outra.',
+    },
+  ])(
+    'a foto apagada antes do Salvar (IMAGE_NOT_FOUND), $who: o erro no campo Imagem e o resto mantido (418)',
+    async ({ me, url, text }) => {
+      const user = userEvent.setup();
+      setup({
+        me,
+        list: [panelas],
+        save: () => apiError({ status: 404, body: { error: 'IMAGE_NOT_FOUND' } }),
+      });
+      const { router, container } = renderRoute({ url });
+      const title = await screen.findByLabelText('Título');
+      await user.type(title, ' novas');
+      await user.click(screen.getByRole('button', { name: 'Salvar' }));
+      const message = `Esta foto não existe mais. ${text}`;
+      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+      expect(screen.getByRole('group', { name: 'Imagem (opcional)' })).toHaveAccessibleDescription(
+        message,
+      );
+      expect(title).toHaveValue('Jogo de panelas novas');
+      expect(router.state.location.pathname).toBe(url);
+      await expectNoA11yViolations({ container });
+      // Tirar (ou trocar) a foto apaga o erro.
+      await user.click(screen.getByRole('button', { name: 'Remover foto' }));
+      expect(screen.queryByText(message)).not.toBeInTheDocument();
+    },
+  );
+
+  it('o 400 do servidor no imageId cai no aviso genérico (418)', async () => {
+    const user = userEvent.setup();
+    setup({
+      list: [panelas],
+      save: () =>
+        apiError({ status: 400, body: { errors: [{ path: 'imageId', code: 'IS_UUID' }] } }),
+    });
+    renderRoute({ url: '/app/presentes/g1/editar' });
+    await user.click(await screen.findByRole('button', { name: 'Salvar' }));
+    expect(
+      await screen.findByText('Não foi possível continuar. Confira sua conexão e tente de novo.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Esta foto não existe mais/)).not.toBeInTheDocument();
+  });
+
   it('o 404 do presente na edição volta à lista com o aviso', async () => {
     const user = userEvent.setup();
     setup({

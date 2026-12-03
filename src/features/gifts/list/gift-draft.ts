@@ -43,6 +43,7 @@ export type GiftFieldError =
   | 'amountMissing'
   | 'amountRange'
   | 'suggestionMissing'
+  | 'imageGone'
   | 'suggestionDuplicate'
   | 'suggestionsTooMany';
 
