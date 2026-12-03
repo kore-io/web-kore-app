@@ -22,18 +22,38 @@ const text = (content: Record<string, unknown> | undefined) =>
  * as ligadas e com conteúdo. A contagem fica no Hero. As seções alternam o fundo do site e
  * a superfície.
  */
-export function SiteSections({ sections }: { sections: readonly PublicSectionResponse[] }) {
+export function SiteSections({
+  sections,
+  gifts,
+}: {
+  sections: readonly PublicSectionResponse[];
+  /** O que vai dentro da seção Presentes, que lê a própria lista. */
+  gifts?: ReactNode;
+}) {
   const visible = sections.filter((section) => section.type !== 'countdown');
   return (
     <>
       {visible.map((section, index) => (
-        <SiteSection key={section.type} section={section} tone={index % 2 === 0 ? 'base' : 'alt'} />
+        <SiteSection
+          key={section.type}
+          section={section}
+          tone={index % 2 === 0 ? 'base' : 'alt'}
+          gifts={gifts}
+        />
       ))}
     </>
   );
 }
 
-function SiteSection({ section, tone }: { section: PublicSectionResponse; tone: 'base' | 'alt' }) {
+function SiteSection({
+  section,
+  tone,
+  gifts,
+}: {
+  section: PublicSectionResponse;
+  tone: 'base' | 'alt';
+  gifts: ReactNode;
+}) {
   const { t } = useTranslation('publicSite');
   const titleId = useId();
   const type = section.type;
@@ -51,7 +71,7 @@ function SiteSection({ section, tone }: { section: PublicSectionResponse; tone: 
     >
       <div
         className={
-          type === 'story'
+          type === 'story' || type === 'gifts'
             ? 'kore-site-section__inner kore-site-section__inner--wide'
             : 'kore-site-section__inner'
         }
@@ -67,6 +87,7 @@ function SiteSection({ section, tone }: { section: PublicSectionResponse; tone: 
             )}
             {type === 'dress_code' && <DressCode section={section} />}
             {type === 'faq' && <Faq section={section} />}
+            {type === 'gifts' && gifts}
           </>
         )}
       </div>

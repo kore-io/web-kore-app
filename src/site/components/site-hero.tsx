@@ -24,6 +24,10 @@ export function SiteHero({
   const line = [site.eventDate && LONG_DATE.format(new Date(`${site.eventDate}T12:00:00Z`)), place]
     .filter(Boolean)
     .join(' · ');
+  // Só quando a seção aparece com presentes (Presentes no site RN04).
+  const pix = site.sections.some(
+    (section) => section.type === 'gifts' && section.content?.state === 'available',
+  );
   const showCountdown = site.sections.some((section) => section.type === 'countdown');
   const days = showCountdown
     ? daysUntil({ eventDate: site.eventDate, timezone: site.timezone, now })
@@ -59,6 +63,8 @@ export function SiteHero({
             {t('rsvp.open')}
           </a>
         )}
+        {/* A última linha do topo, depois do Confirmar presença (decisões 421(3) e 422(4)). */}
+        {pix && <p className="kore-site-hero__line">{t('hero.pix')}</p>}
       </div>
     </section>
   );

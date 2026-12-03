@@ -23,6 +23,11 @@
   @apply max-w-5xl items-stretch text-start;
 }
 
+/* Presentes: a largura da grade, com o título e os textos no centro. */
+.kore-site-section--gifts .kore-site-section__inner {
+  @apply items-center text-center;
+}
+
 .kore-site-section__header {
   @apply flex flex-col gap-2;
 }

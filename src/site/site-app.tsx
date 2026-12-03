@@ -9,6 +9,7 @@ import { SiteLayout } from './components/site-layout';
 import { SiteSections } from './components/site-sections';
 import { SystemPage } from './components/system-page';
 import { loadSiteFonts } from './fonts';
+import { SiteGifts } from './gifts/site-gifts';
 import { parseSiteRoute, rsvpPath } from './route';
 import { RsvpPage } from './rsvp/rsvp-page';
 import { useRsvp } from './rsvp/use-rsvp';
@@ -206,7 +207,7 @@ function SiteHome({ site, view }: { site: PublicSiteResponse; view: SiteView }) 
       ) : (
         <>
           <SiteHero site={site} now={new Date()} rsvpHref={rsvpHref} />
-          <SiteSections sections={site.sections} />
+          <SiteSections sections={site.sections} gifts={<SiteGifts site={site} />} />
         </>
       )}
     </SiteLayout>
