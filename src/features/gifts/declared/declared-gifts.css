@@ -80,7 +80,7 @@
 }
 
 .kore-declared__table th {
-  @apply bg-gray-100 py-3 text-left align-bottom type-overline wrap-anywhere text-gray-700 lg:px-2 xl:px-3;
+  @apply bg-gray-100 py-3 text-left align-bottom type-overline wrap-anywhere text-gray-700 lg:px-2;
 }
 
 .kore-declared__table tbody tr {
@@ -88,7 +88,7 @@
 }
 
 .kore-declared__table tbody td {
-  @apply min-w-0 type-body-md wrap-anywhere text-ink lg:border-b lg:border-gray-300 lg:px-2 lg:py-3 lg:align-top xl:px-3;
+  @apply min-w-0 type-body-md wrap-anywhere text-ink lg:border-b lg:border-gray-300 lg:px-2 lg:py-3 lg:align-top;
 }
 
 .kore-declared__table tbody tr:last-child td {
