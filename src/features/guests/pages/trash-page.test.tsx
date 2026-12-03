@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -67,7 +67,7 @@ type Call = { method: string; path: string; body: unknown };
 function mockTrash({
   restore,
   start = items,
-}: { restore?: (call: Call) => Response; start?: typeof items } = {}) {
+}: { restore?: (call: Call) => Response | Promise<Response>; start?: typeof items } = {}) {
   const calls: Call[] = [];
   let current = [...start];
   mockApi((call) => {
@@ -264,6 +264,21 @@ describe('Convidados › Lixeira (Lixeira de convidados, RN08 e RN09)', () => {
     await user.click(await screen.findByRole('button', { name: 'Restaurar' }));
     expect(await screen.findByText(toast)).toBeInTheDocument();
     expect(screen.getByText('Presente · Jogo de panelas')).toBeInTheDocument();
+  });
+
+  it('restaurar manda um POST só, mesmo com dois cliques antes de o botão desabilitar', async () => {
+    const calls = mockTrash({
+      start: [giftItem()],
+      restore: () => new Promise<Response>(() => undefined),
+    });
+    renderRoute({ url: '/app/convidados/lixeira' });
+    const button = await screen.findByRole('button', { name: 'Restaurar' });
+    act(() => {
+      button.click();
+      button.click();
+    });
+    await waitFor(() => expect(button).toBeDisabled());
+    expect(calls).toHaveLength(1);
   });
 
   it('é acessível', async () => {

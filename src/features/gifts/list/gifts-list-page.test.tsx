@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -62,7 +62,7 @@ interface Setup {
   move?: (giftId: string, direction: unknown) => Response;
   close?: (giftId: string) => Response;
   reopen?: (giftId: string) => Response;
-  remove?: (giftId: string) => Response;
+  remove?: (giftId: string) => Response | Promise<Response>;
 }
 
 function setup({
@@ -477,6 +477,21 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Ações de Lua de mel em Lisboa' })).toHaveFocus(),
     );
+  });
+
+  it('remover manda um DELETE só, mesmo com dois cliques antes de o botão desabilitar', async () => {
+    const user = userEvent.setup();
+    const { calls } = setup({ remove: () => new Promise<Response>(() => undefined) });
+    renderRoute({ url: '/app/presentes' });
+    const dialog = await openRemove(user, 'Jogo de panelas');
+    const confirm = within(dialog).getByRole('button', { name: 'Remover presente' });
+    act(() => {
+      confirm.click();
+      confirm.click();
+    });
+    await waitFor(() => expect(confirm).toBeDisabled());
+    expect(confirm).toHaveAttribute('aria-busy', 'true');
+    expect(calls).toHaveLength(1);
   });
 
   it('remover o encerrado, o único da seção: o foco vai para Adicionar presente', async () => {

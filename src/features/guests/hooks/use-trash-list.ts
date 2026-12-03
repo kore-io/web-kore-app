@@ -1,5 +1,6 @@
 import { useToast } from '@kore-io/design';
 import { useQueryClient, type Query } from '@tanstack/react-query';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getGiftsControllerListV1QueryKey } from '../../../shared/api/generated/gifts/gifts';
 import { getTagsControllerListV1QueryKey } from '../../../shared/api/generated/tags/tags';
@@ -26,7 +27,11 @@ export function useTrashList({ weddingId, audience }: { weddingId: string; audie
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const list = useTrashControllerListV1(weddingId);
-  const restore = useTrashControllerRestoreV1();
+  // O segundo clique chega antes de o botão redesenhar desabilitado: quem trava é a ref.
+  const restoringIds = useRef(new Set<string>());
+  const restore = useTrashControllerRestoreV1({
+    mutation: { onSettled: (_data, _error, { data }) => restoringIds.current.delete(data.id) },
+  });
 
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: getTrashControllerListV1QueryKey(weddingId) });
@@ -59,7 +64,9 @@ export function useTrashList({ weddingId, audience }: { weddingId: string; audie
     isError: list.isError,
     retry: () => void list.refetch(),
     restoringId: restore.isPending ? restore.variables.data.id : null,
-    restore: ({ type, id }: { type: RestoreTrashItemBodyType; id: string }) =>
+    restore: ({ type, id }: { type: RestoreTrashItemBodyType; id: string }) => {
+      if (restoringIds.current.has(id)) return;
+      restoringIds.current.add(id);
       restore.mutate(
         { weddingId, data: { type, id } },
         {
@@ -81,6 +88,7 @@ export function useTrashList({ weddingId, audience }: { weddingId: string; audie
             refresh();
           },
         },
-      ),
+      );
+    },
   };
 }
