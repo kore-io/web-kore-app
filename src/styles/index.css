@@ -41,6 +41,8 @@
 @import '../features/admin/search/search.css' layer(components);
 @import '../features/admin/billing/billing.css' layer(components);
 @import '../features/admin/settings/settings.css' layer(components);
+@import '../features/admin/referrers/referrers.css' layer(components);
+@import '../features/admin/referrer/referrer.css' layer(components);
 @import '../features/planner/templates/templates.css' layer(components);
 @import '../features/guests/pages/guests-page.css' layer(components);
 @import '../features/guests/pages/party-panel-page.css' layer(components);
