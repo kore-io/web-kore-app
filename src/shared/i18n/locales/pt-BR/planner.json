@@ -34,18 +34,7 @@
     "title": "Configurações",
     "tabs": "Configurações",
     "access": "Acesso",
-    "notifications": "Notificações",
-    "signInMethods": "Formas de entrar",
-    "providers": {
-      "google": "Google",
-      "email": "E-mail com código"
-    },
-    "connected": "Conectado",
-    "signOutAll": "Sair de todos os aparelhos",
-    "signOutAllTitle": "Sair de todos os aparelhos?",
-    "signOutAllDescription": "Você vai precisar entrar de novo em cada aparelho, inclusive neste.",
-    "signOutAllConfirm": "Sair de todos",
-    "cancel": "Cancelar"
+    "notifications": "Notificações"
   },
   "myWeddings": {
     "title": "Meus casamentos",

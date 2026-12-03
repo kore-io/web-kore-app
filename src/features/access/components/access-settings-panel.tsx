@@ -28,7 +28,7 @@ function connectedProviders({ identities }: { identities: readonly MeIdentityRes
  * Os Aparelhos conectados ficam fora da F6 (decisão 254(1)).
  */
 export function AccessSettingsPanel() {
-  const { t } = useTranslation('planner');
+  const { t } = useTranslation('access');
   const me = useMeControllerMeV1();
   const { signOutEverywhere, pending } = useSignOutEverywhere();
   const [confirming, setConfirming] = useState(false);
@@ -36,16 +36,16 @@ export function AccessSettingsPanel() {
   const providers = connectedProviders({ identities: me.data?.identities ?? [] });
 
   return (
-    <div className="kore-planner-access">
+    <div className="kore-access-settings">
       {providers.length > 0 && (
-        <section className="kore-planner-access__section" aria-labelledby="kore-sign-in-methods">
-          <h2 id="kore-sign-in-methods" className="kore-planner-access__title">
+        <section className="kore-access-settings__section" aria-labelledby="kore-sign-in-methods">
+          <h2 id="kore-sign-in-methods" className="kore-access-settings__title">
             {t('settings.signInMethods')}
           </h2>
-          <ul className="kore-planner-access__list">
+          <ul className="kore-access-settings__list">
             {providers.map((provider) => (
-              <li key={provider} className="kore-planner-access__item">
-                <span className="kore-planner-access__provider">
+              <li key={provider} className="kore-access-settings__item">
+                <span className="kore-access-settings__provider">
                   {t(`settings.providers.${provider}`)}
                 </span>
                 <Badge tone="success">{t('settings.connected')}</Badge>
@@ -58,7 +58,7 @@ export function AccessSettingsPanel() {
         ref={openButton}
         type="button"
         variant="secondary"
-        className="kore-planner-access__sign-out"
+        className="kore-access-settings__sign-out"
         onClick={() => setConfirming(true)}
       >
         {t('settings.signOutAll')}
