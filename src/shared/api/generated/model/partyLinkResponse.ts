@@ -7,7 +7,7 @@
 
 export interface PartyLinkResponse {
   /**
-   * <SITE_URL>/<slug>/grupo/<token>; nulo enquanto o casamento não tem endereço.
+   * <SITE_URL>/<slug>/grupo/<token>; nulo enquanto o casamento não tem endereço e no Ver como o casal.
    * @nullable
    */
   url: string | null;

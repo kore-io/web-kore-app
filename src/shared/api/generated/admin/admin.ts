@@ -33,8 +33,10 @@ import type {
   AdminAlertsResponse,
   AdminBlockStateResponse,
   AdminInsightsControllerAlertsV1Params,
+  AdminInsightsControllerLogActorsV1Params,
   AdminInsightsControllerLogsV1Params,
   AdminInsightsControllerSearchV1Params,
+  AdminLogActorsResponse,
   AdminLogsResponse,
   AdminOverviewResponse,
   AdminPaymentActionResponse,
@@ -4958,6 +4960,168 @@ export function useAdminInsightsControllerLogsV1<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getAdminInsightsControllerLogsV1QueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAdminInsightsControllerLogActorsV1Url = (
+  params: AdminInsightsControllerLogActorsV1Params,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/admin/logs/actors?${stringifiedParams}`
+    : `/v1/admin/logs/actors`;
+};
+
+/**
+ * @summary O filtro Usuário do Log (decisão 415(3)): quem agiu, até 25.
+ */
+export const adminInsightsControllerLogActorsV1 = async (
+  params: AdminInsightsControllerLogActorsV1Params,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<AdminLogActorsResponse> => {
+  return httpClient<AdminLogActorsResponse>(getAdminInsightsControllerLogActorsV1Url(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getAdminInsightsControllerLogActorsV1QueryKey = (
+  params?: AdminInsightsControllerLogActorsV1Params,
+) => {
+  return [`/v1/admin/logs/actors`, ...(params ? [params] : [])] as const;
+};
+
+export const getAdminInsightsControllerLogActorsV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>,
+  TError = ErrorType<
+    ValidationErrorBody | SessionExpiredErrorBody | StaffOnlyErrorBody | RateLimitedErrorBody
+  >,
+>(
+  params: AdminInsightsControllerLogActorsV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAdminInsightsControllerLogActorsV1QueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>> = ({
+    signal,
+  }) => adminInsightsControllerLogActorsV1(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AdminInsightsControllerLogActorsV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>
+>;
+export type AdminInsightsControllerLogActorsV1QueryError = ErrorType<
+  ValidationErrorBody | SessionExpiredErrorBody | StaffOnlyErrorBody | RateLimitedErrorBody
+>;
+
+export function useAdminInsightsControllerLogActorsV1<
+  TData = Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>,
+  TError = ErrorType<
+    ValidationErrorBody | SessionExpiredErrorBody | StaffOnlyErrorBody | RateLimitedErrorBody
+  >,
+>(
+  params: AdminInsightsControllerLogActorsV1Params,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>,
+          TError,
+          Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAdminInsightsControllerLogActorsV1<
+  TData = Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>,
+  TError = ErrorType<
+    ValidationErrorBody | SessionExpiredErrorBody | StaffOnlyErrorBody | RateLimitedErrorBody
+  >,
+>(
+  params: AdminInsightsControllerLogActorsV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>,
+          TError,
+          Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAdminInsightsControllerLogActorsV1<
+  TData = Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>,
+  TError = ErrorType<
+    ValidationErrorBody | SessionExpiredErrorBody | StaffOnlyErrorBody | RateLimitedErrorBody
+  >,
+>(
+  params: AdminInsightsControllerLogActorsV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary O filtro Usuário do Log (decisão 415(3)): quem agiu, até 25.
+ */
+
+export function useAdminInsightsControllerLogActorsV1<
+  TData = Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>,
+  TError = ErrorType<
+    ValidationErrorBody | SessionExpiredErrorBody | StaffOnlyErrorBody | RateLimitedErrorBody
+  >,
+>(
+  params: AdminInsightsControllerLogActorsV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof adminInsightsControllerLogActorsV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAdminInsightsControllerLogActorsV1QueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

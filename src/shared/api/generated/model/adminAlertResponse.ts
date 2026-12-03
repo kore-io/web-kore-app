@@ -26,7 +26,11 @@ export interface AdminAlertResponse {
    */
   user: AdminAlertUserResponse | null;
   /**
-   * O detalhe do tipo; o app monta o texto (RN12).
+   * O detalhe do tipo; o app monta o texto (RN12). Resolvidos na leitura
+   * (decisão 415(8)), nulos quando não há de onde ler: `payout_failed`
+   * `amountCents` e `referrerName`; `manual_adjustment` `referrerName` e
+   * `adminName`; `access_email_changed` e `access_email_unlocked` `byName`;
+   * `webhook_failure` `shortCode` (número).
    * @nullable
    */
   data: AdminAlertResponseData;
@@ -34,6 +38,8 @@ export interface AdminAlertResponse {
   resolvedAt: string | null;
   /** @nullable */
   resolvedByName: string | null;
+  /** Falso sem casamento. */
+  weddingBlocked: boolean;
   entityType: string;
   entityId: string;
 }
