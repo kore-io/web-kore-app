@@ -101,7 +101,10 @@ function mockSite({
   const api = mockApi(({ method, path, body }) => {
     if (path === SITE_PATH) return Response.json(SITE);
     if (path === LIST_PATH)
-      return list?.() ?? Response.json(gifts({ item: saved.g1.at(-1), fund: saved.g2.at(-1) }));
+      return (
+        list?.() ??
+        Response.json(gifts({ item: saved.g1.at(-1) ?? null, fund: saved.g2.at(-1) ?? null }))
+      );
     if (path.includes('/pix-code'))
       return Response.json({
         amountCents: 45000,
