@@ -741,6 +741,7 @@ export const getDeliveriesControllerGetQueueV1Url = (
 
 /**
  * @summary A fila de envio, com as URLs prontas e o contato inteiro só nelas (RN07 e RN11).
+Fechada no Ver como o casal: leva o link do grupo (decisão 412(1)).
  */
 export const deliveriesControllerGetQueueV1 = async (
   weddingId: string,
@@ -770,6 +771,7 @@ export const getDeliveriesControllerGetQueueV1QueryOptions = <
     | SessionExpiredErrorBody
     | ActionNotAllowedErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | DeliveriesClosedErrorBody
     | SiteExpiredConflictErrorBody
@@ -814,6 +816,7 @@ export type DeliveriesControllerGetQueueV1QueryError = ErrorType<
   | SessionExpiredErrorBody
   | ActionNotAllowedErrorBody
   | SupportSessionEndedErrorBody
+  | SupportReadOnlyErrorBody
   | WeddingNotFoundErrorBody
   | DeliveriesClosedErrorBody
   | SiteExpiredConflictErrorBody
@@ -827,6 +830,7 @@ export function useDeliveriesControllerGetQueueV1<
     | SessionExpiredErrorBody
     | ActionNotAllowedErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | DeliveriesClosedErrorBody
     | SiteExpiredConflictErrorBody
@@ -858,6 +862,7 @@ export function useDeliveriesControllerGetQueueV1<
     | SessionExpiredErrorBody
     | ActionNotAllowedErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | DeliveriesClosedErrorBody
     | SiteExpiredConflictErrorBody
@@ -889,6 +894,7 @@ export function useDeliveriesControllerGetQueueV1<
     | SessionExpiredErrorBody
     | ActionNotAllowedErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | DeliveriesClosedErrorBody
     | SiteExpiredConflictErrorBody
@@ -907,6 +913,7 @@ export function useDeliveriesControllerGetQueueV1<
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary A fila de envio, com as URLs prontas e o contato inteiro só nelas (RN07 e RN11).
+Fechada no Ver como o casal: leva o link do grupo (decisão 412(1)).
  */
 
 export function useDeliveriesControllerGetQueueV1<
@@ -916,6 +923,7 @@ export function useDeliveriesControllerGetQueueV1<
     | SessionExpiredErrorBody
     | ActionNotAllowedErrorBody
     | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | DeliveriesClosedErrorBody
     | SiteExpiredConflictErrorBody

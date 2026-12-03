@@ -46,6 +46,7 @@ function checklistPaths(area: AreaPaths): Record<ChecklistItemResponse['key'], s
   return {
     guests: area.guests,
     appearance: area.siteSection({ section: 'aparencia' }),
+    pixKey: area.giftsPixKey,
     publish: area.billingPublish,
     invites: area.deliveryInvites,
     reminders: area.deliveryReminder,

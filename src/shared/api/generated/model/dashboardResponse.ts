@@ -7,6 +7,7 @@
 import type { ActivityResponse } from './activityResponse';
 import type { ChecklistItemResponse } from './checklistItemResponse';
 import type { DashboardDeliveryResponse } from './dashboardDeliveryResponse';
+import type { DashboardGiftsResponse } from './dashboardGiftsResponse';
 import type { DashboardReminderQueueResponse } from './dashboardReminderQueueResponse';
 import type { DashboardResponseRole } from './dashboardResponseRole';
 import type { DashboardSiteResponse } from './dashboardSiteResponse';
@@ -30,6 +31,7 @@ export interface DashboardResponse {
   daysUntilEvent: number | null;
   /** Na ordem da RN03; o lembrete aparece depois do 1º envio. */
   checklist: ChecklistItemResponse[];
+  gifts: DashboardGiftsResponse;
   /** Até 5, da mais recente para a mais antiga (RN04). */
   recentActivity: ActivityResponse[];
 }

@@ -11,6 +11,7 @@ export type ChecklistItemResponseKey =
 export const ChecklistItemResponseKey = {
   guests: 'guests',
   appearance: 'appearance',
+  pixKey: 'pixKey',
   publish: 'publish',
   invites: 'invites',
   reminders: 'reminders',
