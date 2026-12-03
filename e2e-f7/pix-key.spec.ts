@@ -147,6 +147,11 @@ test('chave Pix do casal: 1ª chave, confirmação por link, troca, carência, c
   await signInByCode({ page: anaPage, email: anaEmail });
 
   await anaPage.getByRole('link', { name: 'Presentes' }).click();
+  await expect(anaPage).toHaveURL(/\/app\/presentes$/);
+  await anaPage
+    .getByRole('navigation', { name: 'Presentes' })
+    .getByRole('link', { name: 'Chave Pix' })
+    .click();
   await expect(anaPage).toHaveURL(/\/app\/presentes\/chave-pix$/);
 
   await anaPage.getByRole('combobox', { name: 'Tipo de chave' }).selectOption({ label: 'E-⁠mail' });
