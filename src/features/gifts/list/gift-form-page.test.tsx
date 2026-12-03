@@ -313,6 +313,23 @@ describe('Presentes › Adicionar e editar presente (G2 RN01 a RN05; decisões 3
     expect(screen.getByText('Usem um valor de R$ 1 a R$ 20.000.')).toBeInTheDocument();
   });
 
+  it('a cota sem valor recusada pelo servidor (ARRAY_MIN_SIZE) pede o valor', async () => {
+    const user = userEvent.setup();
+    setup({
+      save: () =>
+        apiError({
+          status: 400,
+          body: { errors: [{ path: 'suggestedAmountsCents', code: 'ARRAY_MIN_SIZE' }] },
+        }),
+    });
+    renderRoute({ url: NEW });
+    await user.type(await screen.findByLabelText('Título'), 'Lua de mel');
+    await user.click(screen.getByRole('radio', { name: 'Cota' }));
+    await user.type(screen.getByLabelText('Valor sugerido 1'), '100');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    expect(await screen.findByText('Informem pelo menos um valor sugerido.')).toBeInTheDocument();
+  });
+
   it('o 409 do limite de 100 mostra o motivo e fica na página', async () => {
     const user = userEvent.setup();
     setup({ save: () => apiError({ status: 409, body: { error: 'GIFT_LIMIT_REACHED' } }) });

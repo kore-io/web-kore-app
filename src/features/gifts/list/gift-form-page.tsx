@@ -133,7 +133,7 @@ function serverErrors({ error }: { error: unknown }): GiftErrors | null {
           ? 'suggestionsTooMany'
           : item.code === 'ARRAY_UNIQUE'
             ? 'suggestionDuplicate'
-            : item.code === 'ARRAY_NOT_EMPTY'
+            : item.code === 'ARRAY_MIN_SIZE'
               ? 'suggestionMissing'
               : 'amountRange';
     }
