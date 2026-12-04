@@ -369,6 +369,24 @@ describe('o filtro Indicador (388(1) e 393)', () => {
     expect(field()).toHaveValue('Juliana Prado');
   });
 
+  it('acima das 25 opções, o rodapé diz o total; com a lista inteira, não há rodapé (398(2))', async () => {
+    const user = userEvent.setup();
+    const many = Array.from({ length: 25 }, (_, position) => ({
+      ...juliana,
+      id: `r${position}`,
+      email: `juliana${position}@exemplo.com.br`,
+    }));
+    api({ referrers: () => referrersPage(many, 1204) });
+    await open();
+    await user.type(field(), 'juli');
+    const footer =
+      'Mostrando 25 de 1.204 indicadores. Digite mais do nome ou do e-\u2060mail para achar os outros.';
+    expect(await screen.findAllByText(footer, { normalizer: (text) => text })).toHaveLength(2);
+    const list = screen.getByRole('listbox', { name: 'Indicador' });
+    expect(within(list).getAllByRole('option')).toHaveLength(25);
+    expect(heard()).toHaveTextContent(/^Mostrando 25 de 1\.204 indicadores/);
+  });
+
   it('apagar o texto tira o filtro; sair sem escolher devolve o nome', async () => {
     const user = userEvent.setup();
     const { reads } = api();

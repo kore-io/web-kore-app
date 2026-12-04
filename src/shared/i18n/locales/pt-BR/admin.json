@@ -208,7 +208,8 @@
       "noResults": "Nenhum resultado para \"{{query}}\".",
       "count_zero": "{{count, number}} indicadores",
       "count_one": "{{count, number}} indicador",
-      "count_other": "{{count, number}} indicadores"
+      "count_other": "{{count, number}} indicadores",
+      "cut": "Mostrando {{shown, number}} de {{total, number}} indicadores. Digite mais do nome ou do e-mail para achar os outros."
     }
   },
   "wedding": {
@@ -592,10 +593,12 @@
         "loading": "Carregando os usuários",
         "count_zero": "{{count, number}} usuários",
         "count_one": "{{count, number}} usuário",
-        "count_other": "{{count, number}} usuários"
+        "count_other": "{{count, number}} usuários",
+        "cut": "Mostrando {{shown, number}} de {{total, number}} usuários. Digite mais do nome ou do e-mail para achar os outros."
       },
       "weddings": {
-        "hint": "Digite 2 letras ou mais do casal, do slug ou do e-⁠mail."
+        "hint": "Digite 2 letras ou mais do casal, do slug ou do e-⁠mail.",
+        "cut": "Mostrando até 10 casamentos. Se não achar, digite mais do casal, do slug ou do e-mail."
       },
       "userNotFound": "Usuário não encontrado",
       "weddingNotFound": "Casamento não encontrado",

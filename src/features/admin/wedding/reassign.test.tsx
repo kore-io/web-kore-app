@@ -48,10 +48,12 @@ function api({
   role = 'admin',
   wedding = {},
   act = () => Response.json({ status: 'reassigned' }),
+  referrersTotal = 1,
 }: {
   role?: 'admin' | 'support';
   wedding?: Partial<AdminWeddingGeneralResponse> | (() => Partial<AdminWeddingGeneralResponse>);
   act?: () => Response | Promise<Response>;
+  referrersTotal?: number;
 } = {}) {
   const reads: string[] = [];
   const searches: string[] = [];
@@ -64,7 +66,7 @@ function api({
     }
     if (url.pathname === '/v1/admin/referrers') {
       searches.push(url.search);
-      return Response.json({ items: [fabiana], page: 1, pageSize: 25, total: 1 });
+      return Response.json({ items: [fabiana], page: 1, pageSize: 25, total: referrersTotal });
     }
     if (method === 'PUT') {
       puts.push({ path, body });
@@ -107,6 +109,17 @@ describe('Reatribuir o indicador (RN07)', () => {
     api({ role: 'support' });
     await open();
     expect(screen.queryByRole('button', { name: /Reatribuir/ })).not.toBeInTheDocument();
+  });
+
+  it('a busca cortada diz o total no rodapé (398(2))', async () => {
+    api({ referrersTotal: 30 });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button());
+    await user.type(field(), 'fabi');
+    expect(
+      (await screen.findAllByText(/^Mostrando 1 de 30 indicadores\. Digite mais/)).length,
+    ).toBeGreaterThan(0);
   });
 
   it.each([

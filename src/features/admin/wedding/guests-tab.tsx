@@ -132,6 +132,7 @@ function GuestMenu({
     <span ref={wrapper}>
       <ActionMenu
         label={t('wedding.guests.menu', { name })}
+        sheetTitle={name}
         groups={[
           [
             {

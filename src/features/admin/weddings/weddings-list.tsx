@@ -141,6 +141,7 @@ function RowMenu({
     <span ref={wrapper}>
       <ActionMenu
         label={t('weddings.menu.label', { couple: wedding.coupleNames })}
+        sheetTitle={wedding.coupleNames}
         groups={[
           [
             {

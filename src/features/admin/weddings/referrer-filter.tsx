@@ -44,6 +44,8 @@ export function ReferrerFilter({
         loading: t('weddings.referrer.loading'),
         noResults: (query) => t('weddings.referrer.noResults', { query }),
         count: (count) => t('weddings.referrer.count', { count }),
+        cut: ({ total, shown }) =>
+          total > shown ? t('weddings.referrer.cut', { shown, total }) : undefined,
       }}
     />
   );

@@ -193,7 +193,9 @@ function ReferrerField({
         ? `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`
         : found?.total === 0
           ? t('weddings.referrer.noResults', { query })
-          : undefined;
+          : found && found.total > found.items.length
+            ? t('weddings.referrer.cut', { shown: found.items.length, total: found.total })
+            : undefined;
 
   return (
     <FormField

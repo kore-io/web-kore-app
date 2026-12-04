@@ -54,11 +54,15 @@ function api({
   items = [entry()],
   total,
   list,
+  actorsTotal = 1,
+  weddingsFound = 1,
 }: {
   role?: 'admin' | 'support';
   items?: AdminLogRowResponse[];
   total?: number;
   list?: () => Response;
+  actorsTotal?: number;
+  weddingsFound?: number;
 } = {}) {
   const reads: string[] = [];
   const searches: string[] = [];
@@ -78,12 +82,15 @@ function api({
       searches.push(path);
       return Response.json({
         items: [{ userId: USER, name: 'Bruno Tavares', email: 'bruno@kore.com.br' }],
-        total: 1,
+        total: actorsTotal,
       });
     }
     if (url.pathname === '/v1/admin/search') {
       searches.push(path);
-      return Response.json({ weddings: [weddingRow({ id: WEDDING })], referrers: [] });
+      const weddings = Array.from({ length: weddingsFound }, (_, position) =>
+        weddingRow({ id: position === 0 ? WEDDING : `w${position}` }),
+      );
+      return Response.json({ weddings, referrers: [] });
     }
     return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
   });
@@ -259,6 +266,20 @@ describe('o Log da aplicação (RN11)', () => {
     await waitFor(() => expect(last()).toEqual({ page: '1', userId: USER }));
     expect(filter('Usuário')).toHaveValue('Bruno Tavares');
     expect(searches).toEqual(['/v1/admin/logs/actors?q=bru']);
+  });
+
+  it('a lista cortada diz isso no rodapé: o Usuário pelo total, o Casamento nos 10 (422(2))', async () => {
+    api({ actorsTotal: 40, weddingsFound: 10 });
+    const user = userEvent.setup();
+    await open();
+    await user.type(filter('Usuário'), 'bru');
+    expect(
+      (await screen.findAllByText(/^Mostrando 1 de 40 usuários\. Digite mais do nome/)).length,
+    ).toBeGreaterThan(0);
+    await user.type(filter('Casamento'), 'ana');
+    expect(
+      (await screen.findAllByText(/^Mostrando até 10 casamentos\. Se não achar/)).length,
+    ).toBeGreaterThan(0);
   });
 
   it('o Casamento, pela busca do Backoffice', async () => {
