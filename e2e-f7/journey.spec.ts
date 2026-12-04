@@ -89,6 +89,8 @@ test('F7, do cadastro da chave ao cancelamento da troca: casal, visitante, grupo
   });
   const ana = await anaContext.newPage();
   await signInByCode({ page: ana, email: anaEmail });
+  // O Entrar ainda está levando ao Dashboard: sem esperar, o redirecionamento desfaz o goto.
+  await expect(ana.getByRole('heading', { level: 1, name: 'Olá, Ana' })).toBeVisible();
   await activateFirstPixKey({ page: ana, email: anaEmail });
 
   await ana.goto('/app/presentes');
