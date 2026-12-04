@@ -11,16 +11,20 @@ import type { Audience } from '../../guests/hooks/use-active-wedding';
  * O cartão Presentes (Presentes informados RN12; Dashboard RN02; decisões 379 e 380): os
  * presentes na lista e os informados ativos, sem total em R$, ou o que falta (a chave Pix, a
  * confirmação dela ou o primeiro presente). Só com números, o cartão inteiro leva a
- * Presentes; com um botão, leva o título.
+ * Presentes; com um botão, leva o título. O motivo da trava não se repete aqui: o botão
+ * aponta para o do topo do Dashboard (decisão 434(4)).
  */
 export function GiftsCard({
   gifts,
   audience,
   collaborator,
+  lockReasonId,
 }: {
   gifts: DashboardGiftsResponse;
   audience: Audience;
   collaborator: boolean;
+  /** Onde o Dashboard escreve o motivo da trava, uma vez. */
+  lockReasonId: string;
 }) {
   const { t } = useTranslation('dashboard');
   const area = useAreaPaths();
@@ -68,7 +72,8 @@ export function GiftsCard({
 
   // Cadastrar a chave é só do casal; ela e o primeiro presente são escritas (a trava).
   const onlyCouple = state === 'noKey' && collaborator;
-  const reason = state === 'awaiting' ? null : onlyCouple ? t('gifts.onlyCouple') : lock.reason;
+  const describedBy =
+    state === 'awaiting' ? null : onlyCouple ? reasonId : lock.locked ? lockReasonId : null;
   const action =
     state === 'noKey'
       ? { label: t('gifts.registerKey'), to: area.giftsPixKey }
@@ -83,9 +88,9 @@ export function GiftsCard({
     </Link>,
     <>
       <p className="kore-dashboard__card-text">{t(`gifts.${state}.${audience}`)}</p>
-      {reason && (
+      {onlyCouple && (
         <p id={reasonId} className="kore-dashboard__card-caption">
-          {reason}
+          {t('gifts.onlyCouple')}
         </p>
       )}
       {action && (
@@ -93,8 +98,8 @@ export function GiftsCard({
           <Button
             size="sm"
             variant="secondary"
-            disabled={reason !== null}
-            {...(reason && { 'aria-describedby': reasonId })}
+            disabled={describedBy !== null}
+            {...(describedBy && { 'aria-describedby': describedBy })}
             onClick={() => void navigate(action.to)}
           >
             {action.label}

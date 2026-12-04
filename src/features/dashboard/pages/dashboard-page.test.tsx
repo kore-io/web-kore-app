@@ -855,12 +855,35 @@ describe('Dashboard › Presentes (Presentes informados RN12; Dashboard RN05; de
     expect(router.state.location.pathname).toMatch(/\/presentes\/novo$/);
   });
 
-  it('bloqueado: o cadastro fica desabilitado com o motivo da trava', async () => {
-    await open({ keyState: 'none' }, { blocked: true });
-    const button = within(card('Presentes')).getByRole('button', { name: 'Cadastrar chave Pix' });
-    expect(button).toBeDisabled();
-    expect(button).toHaveAccessibleDescription(/bloqueado/);
-    expect(quickAction()[0]).toBeDisabled();
-    expect(quickAction()[0]).toHaveAccessibleDescription(/bloqueado/);
+  it.each([
+    ['bloqueado', { blocked: true }],
+    ['com a exclusão agendada', { deletionScheduledFor: '2027-02-25' }],
+  ])(
+    '%s: os botões travados apontam para o motivo do topo, que o cartão não repete (434(4))',
+    async (_, lifecycle) => {
+      for (const [over, name] of [
+        [{ keyState: 'none' }, 'Cadastrar chave Pix'],
+        [{ listed: 0, declared: 0 }, 'Adicionar presente'],
+      ] as const) {
+        const { unmount } = await open(over, lifecycle);
+        const top = document.getElementById('kore-dashboard-closed') as HTMLElement;
+        const reason = top.textContent as string;
+        const button = within(card('Presentes')).getByRole('button', { name });
+        expect(button).toBeDisabled();
+        expect(button).toHaveAttribute('aria-describedby', top.id);
+        expect(within(card('Presentes')).queryByText(reason)).not.toBeInTheDocument();
+        expect(screen.getAllByText(reason)).toHaveLength(1);
+        if (name === 'Cadastrar chave Pix') {
+          expect(quickAction()[0]).toBeDisabled();
+          expect(quickAction()[0]).toHaveAttribute('aria-describedby', top.id);
+        }
+        unmount();
+      }
+    },
+  );
+
+  it('bloqueado, esperando o link: o Ver a chave Pix segue ligado, por ser leitura (434(3))', async () => {
+    await open({ keyState: 'awaiting_confirmation' }, { blocked: true });
+    expect(screen.getByRole('button', { name: 'Ver a chave Pix' })).toBeEnabled();
   });
 });

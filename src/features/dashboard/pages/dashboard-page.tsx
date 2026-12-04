@@ -42,6 +42,9 @@ import {
   lifecycleText,
 } from '../../billing/lifecycle/lifecycle-banner';
 
+/** O motivo do que está fechado, no topo: os botões travados apontam para ele (434(4)). */
+const CLOSED_REASON_ID = 'kore-dashboard-closed';
+
 /** O caminho de cada item do Checklist (RN03), na área da tela. */
 function checklistPaths(area: AreaPaths): Record<ChecklistItemResponse['key'], string> {
   return {
@@ -143,9 +146,7 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
               variant="secondary"
               disabled={pixKeyDisabled}
               {...(pixKeyDisabled && {
-                'aria-describedby': pixKeyReason
-                  ? 'kore-dashboard-pix-key'
-                  : 'kore-dashboard-closed',
+                'aria-describedby': pixKeyReason ? 'kore-dashboard-pix-key' : CLOSED_REASON_ID,
               })}
               onClick={() => void navigate(area.giftsPixKey)}
             >
@@ -154,7 +155,7 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
           )}
           <Button
             disabled={!data || sendClosed}
-            {...(data && sendClosed && { 'aria-describedby': 'kore-dashboard-closed' })}
+            {...(data && sendClosed && { 'aria-describedby': CLOSED_REASON_ID })}
             onClick={() => void navigate(area.deliveryInvites)}
           >
             {t('actions.sendInvites')}
@@ -165,7 +166,7 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
             </p>
           )}
           {data && sendClosed && (
-            <p id="kore-dashboard-closed" className="kore-dashboard__help">
+            <p id={CLOSED_REASON_ID} className="kore-dashboard__help">
               {closedText}
             </p>
           )}
@@ -275,6 +276,7 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
           gifts={data.gifts}
           audience={audience}
           collaborator={data.role === 'collaborator'}
+          lockReasonId={CLOSED_REASON_ID}
         />
         <ChecklistCard items={data.checklist} publishWaits={publishWaitsCouple(data.site.status)} />
         {!empty && <ActivityCard weddingId={weddingId} items={data.recentActivity} now={now} />}
