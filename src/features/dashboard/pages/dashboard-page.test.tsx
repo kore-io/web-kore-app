@@ -814,6 +814,15 @@ describe('Dashboard › Presentes (Presentes informados RN12; Dashboard RN05; de
     expect(router.state.location.pathname).toBe('/app/presentes/chave-pix');
   });
 
+  it('sem chave, o botão do cartão leva à Chave Pix', async () => {
+    const user = userEvent.setup();
+    const { router } = await open({ keyState: 'none' });
+    await user.click(
+      within(card('Presentes')).getByRole('button', { name: 'Cadastrar chave Pix' }),
+    );
+    expect(router.state.location.pathname).toBe('/app/presentes/chave-pix');
+  });
+
   it('sem chave, a cerimonialista vê os dois botões desabilitados com o motivo', async () => {
     profileUnderTest.current = 'planner';
     await open({ keyState: 'none' });

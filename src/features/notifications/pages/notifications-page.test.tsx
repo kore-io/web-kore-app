@@ -374,6 +374,45 @@ describe('Notificações › Presentes (Presentes informados RN10 e RN13)', () =
     );
   });
 
+  it('o aviso que não dá para desenhar fica de fora: payload fora do formato, contagem 0 ou 1 sem presente', async () => {
+    mockNotifications({
+      pages: [
+        [
+          gift('g1', [declared('d1', { amountCents: '200' })]),
+          gift('g2', [declared('d2'), { declaredGiftId: 'd3' }], { count: 2 }),
+          gift('g3', [], { count: 0 }),
+          gift('g4', [], { count: 1 }),
+          gift('g5', [declared('d5', { giftTitle: 'Lua de mel' })]),
+        ],
+      ],
+    });
+    renderRoute({ url: '/app/notificacoes' });
+    const buttons = await screen.findAllByRole('button', { name: /presente/ });
+    const notices = buttons.filter((button) => button.closest('li'));
+    expect(notices).toHaveLength(1);
+    expect(notices[0]).toHaveTextContent('Lua de mel');
+  });
+
+  it('a hora é a do presente mais recente, e abrir um aviso já lido não grava de novo', async () => {
+    const user = userEvent.setup();
+    const calls = mockNotifications({
+      pages: [
+        [
+          gift('g1', [declared('d1', { at: today(9, 5) })], {
+            readAt: today(20, 0),
+            updatedAt: today(19, 40),
+          }),
+        ],
+      ],
+    });
+    const { router } = renderRoute({ url: '/app/notificacoes' });
+    const notice = await screen.findByRole('button', { name: /informou um presente/ });
+    expect(notice).toHaveTextContent('Jogo de panelas · hoje às 9h05');
+    await user.click(notice);
+    expect(router.state.location.pathname).toBe('/app/presentes/informados');
+    expect(calls.filter((call) => call.method === 'POST')).toEqual([]);
+  });
+
   it('o filtro Presentes pede o tipo gift', async () => {
     const user = userEvent.setup();
     const calls = mockNotifications();
