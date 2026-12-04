@@ -18,6 +18,18 @@
   @apply flex justify-center py-6;
 }
 
+/*
+ * Nas listas de valor (o Perfil e os saldos), o valor que não cabe ao lado do rótulo (as
+ * cidades, o e-mail) desce para a linha de baixo e quebra em qualquer ponto.
+ */
+.kore-admin-referrer .kore-value-list__label {
+  @apply flex-auto;
+}
+
+.kore-admin-referrer .kore-value-list__value {
+  @apply ml-auto min-w-0 shrink wrap-anywhere;
+}
+
 .kore-admin-referrer__summary {
   @apply flex flex-wrap items-center gap-2 wrap-anywhere;
 }
