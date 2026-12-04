@@ -14,6 +14,7 @@ import { FormField } from '../../../shared/components/form-field';
 import { useDebouncedValue } from '../../../shared/hooks/use-debounced-value';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
 import { shortDay } from './wedding-texts';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const SEARCH_MIN = 2;
 const SEARCH_MAX = 100;
@@ -63,33 +64,35 @@ export function ReassignDialog({
     void queryClient.invalidateQueries({ queryKey: getAdminWeddingsControllerListV1QueryKey() });
     onClose();
   }
-  const reassign = useAdminWeddingsControllerReferrerV1({
-    mutation: {
-      onSuccess: () => {
-        showToast({ tone: 'success', message: t('wedding.reassign.done') });
-        finish();
+  const reassign = useOneRequest(
+    useAdminWeddingsControllerReferrerV1({
+      mutation: {
+        onSuccess: () => {
+          showToast({ tone: 'success', message: t('wedding.reassign.done') });
+          finish();
+        },
+        onError: (error: unknown) => {
+          const code = apiErrorCode({ error });
+          // A recusa do indicador escolhido fica no campo, para escolher outro.
+          if (code === 'REFERRER_NOT_ACTIVE') return setRefused('notActive');
+          if (code === 'SELF_REFERRAL') return setRefused('self');
+          // Pagaram ou geraram um pagamento nesse meio-tempo: o botão passa a dizer por quê.
+          if (code === 'ALREADY_PAID' || code === 'PAYMENT_PENDING') {
+            const paidAt = (error as ApiError<{ paidAt?: string }>).body.paidAt;
+            showToast({
+              tone: 'danger',
+              message: paidAt
+                ? t('wedding.reassign.paid', { date: shortDay({ at: paidAt, now: new Date() }) })
+                : t('wedding.reassign.pending'),
+            });
+            return finish();
+          }
+          showError();
+          if (error instanceof ApiError && error.status === 404) finish();
+        },
       },
-      onError: (error: unknown) => {
-        const code = apiErrorCode({ error });
-        // A recusa do indicador escolhido fica no campo, para escolher outro.
-        if (code === 'REFERRER_NOT_ACTIVE') return setRefused('notActive');
-        if (code === 'SELF_REFERRAL') return setRefused('self');
-        // Pagaram ou geraram um pagamento nesse meio-tempo: o botão passa a dizer por quê.
-        if (code === 'ALREADY_PAID' || code === 'PAYMENT_PENDING') {
-          const paidAt = (error as ApiError<{ paidAt?: string }>).body.paidAt;
-          showToast({
-            tone: 'danger',
-            message: paidAt
-              ? t('wedding.reassign.paid', { date: shortDay({ at: paidAt, now: new Date() }) })
-              : t('wedding.reassign.pending'),
-          });
-          return finish();
-        }
-        showError();
-        if (error instanceof ApiError && error.status === 404) finish();
-      },
-    },
-  });
+    }),
+  );
 
   const short = reason.trim().length < REASON_MIN;
   const same = chosen === null || (chosen.id === NONE ? null : chosen.id) === currentId;

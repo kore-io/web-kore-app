@@ -19,6 +19,7 @@ import { invalidPixKeyMessage, pixKeyFailure } from './pix-key-errors';
 import { EMPTY_PIX_KEY, PixKeyFields } from './pix-key-fields';
 import { formatTaxId, taxIdBody } from './tax-id';
 import { usePayoutDataRefresh } from './use-payout-data-refresh';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /** O Toast do DS sai sozinho depois de 5 s. */
 const TOAST_MS = 5000;
@@ -44,8 +45,8 @@ export function PayoutDataForm({ askTaxId, askPixKey }: { askTaxId: boolean; ask
   const location = useLocation();
   const refresh = usePayoutDataRefresh();
   const requestReauth = useRequestReauth();
-  const setTaxId = usePayoutDataControllerSetTaxIdV1();
-  const requestPixKey = usePayoutDataControllerRequestPixKeyV1();
+  const setTaxId = useOneRequest(usePayoutDataControllerSetTaxIdV1());
+  const requestPixKey = useOneRequest(usePayoutDataControllerRequestPixKeyV1());
   const [taxId, setTaxIdValue] = useState('');
   const [taxIdError, setTaxIdError] = useState<string | null>(null);
   const [pixKey, setPixKey] = useState(EMPTY_PIX_KEY);

@@ -15,6 +15,7 @@ import type { BillingPaymentDto } from '../../../shared/api/generated/model';
 import { dayMonthIn, oneDot, shortDayMonth } from '../../../shared/date-texts';
 import { formatCents } from '../../../shared/money';
 import { useErrorMessage, type WriteLockKind } from '../lifecycle/blocked';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 
 /** De 7x a 12x, o cartão tem os juros do gateway, que voltam junto (322(2); 327(5)). */
 const INTEREST_FROM = 7;
@@ -242,6 +243,8 @@ function RefundDialog({
   const reasonId = useId();
   const [reason, setReason] = useState('');
   const [sending, setSending] = useState(false);
+  // Um toque, um envio (430).
+  const lock = useRequestLock();
   const kind = payment.kind;
 
   // O site muda no pedido (RN07): o /me, o billing e o site (o selo da Topbar) relidos.
@@ -357,7 +360,7 @@ function RefundDialog({
           <Button variant="secondary" disabled={sending} onClick={onClose}>
             {t(`refund.${kind}.keep`)}
           </Button>
-          <Button variant="destructive" disabled={sending} onClick={() => void confirm()}>
+          <Button variant="destructive" disabled={sending} onClick={() => void lock.hold(confirm)}>
             {t('refund.action')}
           </Button>
         </>

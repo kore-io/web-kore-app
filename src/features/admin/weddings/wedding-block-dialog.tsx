@@ -14,6 +14,7 @@ import { ApiError } from '../../../shared/api/http-client';
 import { FormField } from '../../../shared/components/form-field';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
 import { STATUS_OPTIONS } from './weddings-params';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /** O motivo, sem os espaços das pontas, como a API conta. */
 const REASON_MIN = 10;
@@ -65,7 +66,7 @@ export function WeddingBlockDialog({
   };
   const block = useAdminWeddingsControllerBlockV1({ mutation });
   const unblock = useAdminWeddingsControllerUnblockV1({ mutation });
-  const request = wedding.blocked ? unblock : block;
+  const request = useOneRequest(wedding.blocked ? unblock : block);
   const short = reason.trim().length < REASON_MIN;
   // O status guardado, para onde o desbloqueio volta.
   const previous = STATUS_OPTIONS.find((status) => status === wedding.status);

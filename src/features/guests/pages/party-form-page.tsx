@@ -24,6 +24,7 @@ import {
   type PartyDraft,
 } from '../party-form';
 import { useAreaPaths } from '../../../app/area';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /** Novo grupo (Grupos e convidados RN03 a RN07; Penpot; decisão 213). */
 export function NewPartyPage() {
@@ -60,7 +61,7 @@ function NewParty({ weddingId, audience }: { weddingId: string; audience: Audien
   const { showToast } = useToast();
   const navigate = useNavigate();
   const tags = useTagsControllerListV1(weddingId);
-  const create = usePartiesControllerCreateV1();
+  const create = useOneRequest(usePartiesControllerCreateV1());
   const refresh = useRefreshWedding({ weddingId });
   const saveErrors = useSaveErrors();
   const [draft, setDraft] = useState<PartyDraft>(emptyDraft);
@@ -130,7 +131,7 @@ function EditParty({
   const { showToast } = useToast();
   const navigate = useNavigate();
   const tags = useTagsControllerListV1(weddingId);
-  const update = usePartiesControllerUpdateV1();
+  const update = useOneRequest(usePartiesControllerUpdateV1());
   const refresh = useRefreshWedding({ weddingId });
   const saveErrors = useSaveErrors();
   const original = useRef(draftFromParty(party));

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { paths } from '../../../app/paths';
 import { getMeControllerMeV1QueryKey } from '../../../shared/api/generated/me/me';
 import { useSetActiveProfile } from '../api/me-active-profile';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Abre o casamento da pessoa: passa a sessão ao perfil de casal (POST /v1/me/active-profile,
@@ -12,7 +13,7 @@ import { useSetActiveProfile } from '../api/me-active-profile';
 export function useOpenCoupleArea() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const setActiveProfile = useSetActiveProfile();
+  const setActiveProfile = useOneRequest(useSetActiveProfile());
   return {
     open: () =>
       setActiveProfile.mutate(

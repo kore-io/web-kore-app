@@ -24,6 +24,7 @@ import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { TemplateFormDialog } from './template-form-dialog';
 import { TemplatesList } from './templates-list';
 import { KIND_BY_TAB, TEMPLATE_TABS, type TemplateTab } from './templates-model';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const TAB_PARAM = 'aba';
 /** A aba na URL: Textos é a padrão, sem parâmetro. */
@@ -126,7 +127,7 @@ function DeleteTemplateDialog({
   const { t: tAccess } = useTranslation('access');
   const { showToast } = useToast();
   const queryClient = useQueryClient();
-  const remove = usePlannerTemplatesControllerRemoveV1();
+  const remove = useOneRequest(usePlannerTemplatesControllerRemoveV1());
 
   function confirm() {
     if (!template) return;

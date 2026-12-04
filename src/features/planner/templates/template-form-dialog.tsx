@@ -35,6 +35,7 @@ import {
   type TemplateTab,
   type TextSection,
 } from './templates-model';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 
 const NUMBER = new Intl.NumberFormat('pt-BR');
 const EMPTY_QUESTION: FaqQuestion = { question: '', answer: '' };
@@ -69,9 +70,16 @@ export function TemplateFormDialog({
   const [saveError, setSaveError] = useState(false);
   const pending = create.isPending || update.isPending;
   const editing = template !== null;
+  // Um toque, um envio (430).
+  const lock = useRequestLock();
+
+  /** Um toque, um modelo gravado (430): o segundo, com o primeiro a caminho, não faz nada. */
+  async function save(body: Parameters<typeof send>[0]): Promise<SaveResult> {
+    return (await lock.hold(() => send(body))) ?? { ok: false };
+  }
 
   /** Grava o modelo (POST no Criar, PATCH no Editar) e fecha com o Toast da Voz. */
-  async function save(body: {
+  async function send(body: {
     name: string;
     content: object;
     sectionType?: TextSection;

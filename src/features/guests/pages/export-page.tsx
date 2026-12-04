@@ -13,6 +13,7 @@ import { downloadExport } from '../export-download';
 import { useActiveWedding } from '../hooks/use-active-wedding';
 import { useWriteLock } from '../../billing/lifecycle/blocked';
 import { GUESTS_LOCK_ID } from '../guests-lock-id';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /** As colunas na ordem do Penpot e do arquivo (RN04). */
 const COLUMNS = [
@@ -65,14 +66,16 @@ function ExportForm({ weddingId }: { weddingId: string }) {
   // (Backoffice - acesso RN08). No bloqueio ele segue valendo.
   const lock = useWriteLock();
   const support = lock.kind === 'support';
-  const download = useMutation({
-    mutationFn: downloadExport,
-    onError: () =>
-      showToast({
-        tone: 'danger',
-        message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
-      }),
-  });
+  const download = useOneRequest(
+    useMutation({
+      mutationFn: downloadExport,
+      onError: () =>
+        showToast({
+          tone: 'danger',
+          message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
+        }),
+    }),
+  );
 
   const count =
     who === 'all'

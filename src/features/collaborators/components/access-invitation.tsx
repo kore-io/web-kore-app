@@ -21,6 +21,7 @@ import {
   useWriteLock,
   WriteLockReason,
 } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Os status em que o site está no ar, como o `live` da API (publicado, depois do evento e
@@ -125,7 +126,7 @@ function InviteDialog({
   const { showToast } = useToast();
   const errorMessage = useErrorMessage();
   const refresh = useRefreshMembers({ weddingId });
-  const send = useAccessInvitationsControllerSendV1();
+  const send = useOneRequest(useAccessInvitationsControllerSendV1());
   const me = useMeControllerMeV1();
   const site = useSiteControllerGetV1(weddingId, { query: { enabled: kind === 'planner' } });
   const [email, setEmail] = useState('');
@@ -248,8 +249,8 @@ export function PendingInvitation({
   const { t } = useTranslation('collaborators');
   const { showToast } = useToast();
   const refresh = useRefreshMembers({ weddingId });
-  const send = useAccessInvitationsControllerSendV1();
-  const cancel = useAccessInvitationsControllerCancelV1();
+  const send = useOneRequest(useAccessInvitationsControllerSendV1());
+  const cancel = useOneRequest(useAccessInvitationsControllerCancelV1());
   const errorMessage = useErrorMessage();
   // Bloqueado RN04: reenviar e cancelar o convite são escrita.
   const lock = useWriteLock();

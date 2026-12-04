@@ -20,6 +20,7 @@ import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { DEFAULT_TIMEZONE, dayMonthIn, dayMonthTimeIn, oneDot } from '../../../shared/date-texts';
 import { useIdempotencyKeys } from '../../../shared/idempotency';
 import { formatCents, formatRulePrice } from '../../../shared/money';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 
 /** O repasse aberto (um por vez): `requested`, `held` ou `processing` (RN04; 247(2)). */
 const OPEN_STATUSES = new Set(['requested', 'held', 'processing']);
@@ -165,6 +166,8 @@ export function PayoutRequest({
   const [amountCents, setAmountCents] = useState(balances.availableCents);
   const [changed, setChanged] = useState(false);
   const [sending, setSending] = useState(false);
+  // Um toque, um envio (430).
+  const lock = useRequestLock();
 
   if (!payouts || !referrer) return null;
   const settings = payouts;
@@ -292,7 +295,7 @@ export function PayoutRequest({
               {t('commissions.request.dialog.cancel')}
             </Button>
             <Button
-              onClick={() => void confirm()}
+              onClick={() => void lock.hold(confirm)}
               disabled={sending}
               aria-busy={sending || undefined}
             >

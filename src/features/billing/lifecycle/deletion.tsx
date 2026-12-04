@@ -7,6 +7,7 @@ import type { MeLifecycleResponse } from '../../../shared/api/generated/model';
 import { oneDot, shortDayMonth } from '../../../shared/date-texts';
 import type { Audience } from '../../guests/hooks/use-active-wedding';
 import { useErrorMessage } from './blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /** O site está no ar depois de cancelar a exclusão (Retenção RN05; Data de saída RN08). */
 const LIVE = ['published', 'post_event', 'grace'];
@@ -21,7 +22,7 @@ export function useCancelDeletion({ weddingId }: { weddingId: string }) {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const errorMessage = useErrorMessage();
-  const cancel = useWeddingDeletionControllerCancelV1();
+  const cancel = useOneRequest(useWeddingDeletionControllerCancelV1());
   return {
     pending: cancel.isPending,
     cancel: () =>

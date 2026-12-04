@@ -16,6 +16,7 @@ import { useDeliveriesPostEvent, useSiteExpired, useSiteExpiredRead } from '../u
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { DELIVERY_LIMIT, useDeliverySelection } from '../hooks/use-delivery-selection';
 import { useBlockedToast } from '../../billing/lifecycle/blocked';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 
 /**
  * A fila do QR code (Envios RN09; Penpot A6 "QR code" e "QR code baixado"): sem cartões,
@@ -37,6 +38,8 @@ export function QrStep({ weddingId }: { weddingId: string }) {
     { query: { enabled: ids.length > 0, refetchOnWindowFocus: false } },
   );
   const [downloading, setDownloading] = useState(false);
+  // Um toque, um envio (430).
+  const lock = useRequestLock();
   const siteExpired = useSiteExpired({ weddingId });
   const postEvent = useDeliveriesPostEvent({ weddingId });
   const blockedToast = useBlockedToast();
@@ -117,7 +120,10 @@ export function QrStep({ weddingId }: { weddingId: string }) {
         })}
       </ul>
       <div className="kore-send__bar">
-        <Button disabled={downloading || items.length === 0} onClick={() => void download()}>
+        <Button
+          disabled={downloading || items.length === 0}
+          onClick={() => void lock.hold(download)}
+        >
           {t(`qr.${format}`)}
         </Button>
       </div>
