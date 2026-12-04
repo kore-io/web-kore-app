@@ -30,12 +30,16 @@ export function PayoutsTab({ referrerId }: { referrerId: string }) {
     >
       {(payouts, detail) => (
         <>
-          <PixKey detail={detail} />
+          {/* Quantos são, só para o leitor de tela (424(17)). */}
+          <p role="status" className="kore-admin-payouts__sr-only">
+            {payouts.total > 0 ? t('payoutQueue.count', { count: payouts.total }) : ''}
+          </p>
           {payouts.total === 0 ? (
             <EmptyState icon={<Banknote />} title={t('referrer.payouts.empty')} titleAs="h2" />
           ) : (
             <Payouts payouts={payouts.items} />
           )}
+          <PixKey detail={detail} />
         </>
       )}
     </TabContent>
@@ -123,7 +127,7 @@ function Payouts({ payouts }: { payouts: AdminReferrerPayoutResponse[] }) {
     { id: 'amount', header: header.amount },
     { id: 'requestedAt', header: header.requestedAt, size: { minRem: 6, maxPx: 120 } },
     { id: 'closedAt', header: header.closedAt, size: { minRem: 7, maxPx: 160 } },
-    { id: 'status', header: header.status, size: { minRem: 10, maxPx: 200 } },
+    { id: 'status', header: header.status, size: { minRem: 9.5, maxPx: 200 } },
     { id: 'outcome', header: header.outcome },
   ];
   return (

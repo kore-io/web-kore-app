@@ -6,6 +6,10 @@
   @apply flex flex-col gap-6;
 }
 
+.kore-admin-payouts__sr-only {
+  @apply sr-only;
+}
+
 .kore-admin-payouts__tabs {
   @apply hidden md:flex;
 }

@@ -162,6 +162,7 @@ describe('a fila (RN09; 424)', () => {
       'Pedido em',
       'Ações',
     ]);
+    expect(screen.getByText('3 repasses')).toHaveClass('kore-admin-payouts__sr-only');
     for (const text of ['Fabiana Soares', 'Cerimonialista', 'R$ 158,04', '25/09/2026']) {
       expect(plain(row())).toContain(text);
     }
@@ -583,6 +584,7 @@ describe('a aba Repasses do detalhe (424)', () => {
     api({ tabDetail });
     const { container } = renderRoute({ url: address });
     const table = await screen.findByRole('table', { name: 'Repasses' });
+    expect(screen.getByText('1 repasse')).toHaveClass('kore-admin-payouts__sr-only');
     const text = plain(table);
     for (const value of ['R$ 158,04', '01/09/2026', '03/09/2026', 'Pago', '—']) {
       expect(text).toContain(value);

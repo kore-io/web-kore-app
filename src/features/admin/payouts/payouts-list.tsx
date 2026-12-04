@@ -57,7 +57,7 @@ export function PayoutsList({
           { id: 'closedAt', header: header.closedAt, size: { minRem: 7, maxPx: 144 } },
           { id: 'outcome', header: header.outcome },
         ]
-      : [{ id: 'actions', header: header.actions, size: { minRem: 10, maxPx: 200 } }]),
+      : [{ id: 'actions', header: header.actions, size: { minRem: 10, maxPx: 216 } }]),
   ];
   return (
     <DataTable

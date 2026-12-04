@@ -146,6 +146,7 @@ test('o Admin recusa, libera e paga o repasse de quem indica; o suporte não ent
   await admin.getByRole('link', { name: /^Repasses \d/ }).click();
   await expect(admin).toHaveURL(/\/admin\/cerimonialistas\/repasses$/);
   await expect(admin).toHaveTitle('Repasses · Backoffice do Kore');
+  await expect(admin.getByRole('heading', { level: 1, name: 'Cerimonialistas' })).toBeVisible();
   const table = admin.getByRole('table', { name: 'Repasses' });
   const row = table.getByRole('row').filter({ hasText: name });
   // A fila é de todos os testes: o pedido novo pode estar numa página adiante.

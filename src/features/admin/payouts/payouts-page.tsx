@@ -64,11 +64,11 @@ export function AdminPayoutsPage() {
 
   return (
     <div className="kore-admin-payouts">
-      <PageHeader
-        title={t('nav.planners')}
-        {...(data &&
-          data.total > 0 && { description: t('payoutQueue.count', { count: data.total }) })}
-      />
+      <PageHeader title={t('nav.planners')} />
+      {/* Quantos há na aba, só para o leitor de tela (424(17)). */}
+      <p role="status" className="kore-admin-payouts__sr-only">
+        {data && data.total > 0 ? t('payoutQueue.count', { count: data.total }) : ''}
+      </p>
       <AreaTabs current="payouts" />
       <Tabs aria-label={t('payoutQueue.tabs.label')} className="kore-admin-payouts__tabs">
         {TABS.map((item) => (
