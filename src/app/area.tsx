@@ -82,6 +82,7 @@ export function areaPaths(base: string) {
     giftsNew: `${base}/presentes/novo`,
     giftsEdit: ({ giftId }: { giftId: string }) =>
       `${base}/presentes/${encodeURIComponent(giftId)}/editar`,
+    giftsDeclared: `${base}/presentes/informados`,
     giftsPixKey: `${base}/presentes/chave-pix`,
     giftsPixKeyHistory: `${base}/presentes/chave-pix/historico`,
     /** O Painel de um grupo: link próprio, para compartilhar e para o voltar (198). */

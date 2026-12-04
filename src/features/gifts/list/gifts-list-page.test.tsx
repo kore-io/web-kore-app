@@ -540,6 +540,20 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
     expect(calls).toHaveLength(1);
   });
 
+  it('depois de uma falha, o Remover do mesmo presente manda de novo (a trava solta)', async () => {
+    const user = userEvent.setup();
+    const { calls } = setup({
+      remove: () => apiError({ status: 500, body: { error: 'X' } }),
+    });
+    renderRoute({ url: '/app/presentes' });
+    for (const times of [1, 2]) {
+      const dialog = await openRemove(user, 'Jogo de panelas');
+      await user.click(within(dialog).getByRole('button', { name: 'Remover presente' }));
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+      expect(calls).toHaveLength(times);
+    }
+  });
+
   it('depois de um Remover, o Dialog do seguinte vem pronto; Cancelar devolve o foco a ele', async () => {
     const user = userEvent.setup();
     const { calls } = setup({ list: [panelas, lua, fogao] });

@@ -14,6 +14,11 @@ export interface AdminReferrerPayoutResponse {
   holdReason: AdminReferrerPayoutResponseHoldReason;
   amountCents: number;
   pixKeyMasked: string;
+  /**
+   * Nulo até o Pix de saída do Asaas (424(1)).
+   * @nullable
+   */
+  receiptUrl: string | null;
   requestedAt: string;
   /** @nullable */
   processingAt: string | null;

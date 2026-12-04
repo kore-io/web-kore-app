@@ -55,3 +55,4 @@
 @import '../features/collaborators/pages/collaborators-page.css' layer(components);
 @import '../features/planner/new-wedding/new-wedding.css' layer(components);
 @import '../features/gifts/gifts.css' layer(components);
+@import '../features/gifts/declared/declared-gifts.css' layer(components);

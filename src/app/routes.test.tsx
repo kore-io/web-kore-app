@@ -84,6 +84,7 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       site: '/app/site',
       gifts: '/app/presentes',
       giftsNew: '/app/presentes/novo',
+      giftsDeclared: '/app/presentes/informados',
       giftsPixKey: '/app/presentes/chave-pix',
       giftsPixKeyHistory: '/app/presentes/chave-pix/historico',
     });
@@ -105,6 +106,7 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
     ['/cerimonialista/casamentos/w9/envios/convites', 'planner-delivery-invites'],
     ['/cerimonialista/casamentos/w9/site/dados-basicos', 'planner-site-editor'],
     ['/cerimonialista/casamentos/w9/presentes', 'planner-gifts'],
+    ['/cerimonialista/casamentos/w9/presentes/informados', 'planner-gifts-declared'],
     ['/cerimonialista/casamentos/w9/presentes/chave-pix', 'planner-gifts-pix-key'],
     [
       '/cerimonialista/casamentos/w9/presentes/chave-pix/historico',
@@ -150,6 +152,7 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
     ['/app/presentes', 'gifts'],
     ['/app/presentes/novo', 'gifts-new'],
     ['/app/presentes/g1/editar', 'gifts-edit'],
+    ['/app/presentes/informados', 'gifts-declared'],
     ['/app/presentes/chave-pix', 'gifts-pix-key'],
     ['/app/presentes/chave-pix/historico', 'gifts-pix-key-history'],
     ['/app/musicas', 'songs'],

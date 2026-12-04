@@ -102,12 +102,46 @@
 /* No site escuro o texto é claro: o campo e o aviso ficam na superfície, e não no branco. */
 .kore-site-gift-dialog .kore-site-rsvp__input,
 .kore-site-gift-dialog .kore-site-rsvp__notice,
+.kore-site-gift-dialog .kore-site-rsvp__option:not([data-checked='true']),
 .kore-site-gifts__error .kore-site-rsvp__notice {
   @apply bg-site-surface;
 }
 
 .kore-site-gift-dialog__holder {
   @apply m-0 rounded-lg bg-site-surface p-4 type-body-md text-site-foreground;
+}
+
+.kore-site-gift-dialog__steps {
+  @apply flex flex-col gap-4;
+}
+
+.kore-site-gift-dialog__message {
+  @apply resize-y py-2;
+}
+
+.kore-site-gift-dialog__previous {
+  @apply flex flex-col gap-3 border-t border-site-border pt-4;
+}
+
+.kore-site-gift-dialog__undo {
+  @apply inline-flex min-h-11 cursor-pointer items-center self-start border-0 bg-transparent p-0 type-label text-site-foreground underline;
+  @apply focus-visible:shadow-focus-ring focus-visible:outline-2 focus-visible:outline-paper disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.kore-site-gift-dialog__done-title {
+  @apply m-0 font-site-display type-display-sm text-site-foreground;
+}
+
+.kore-site-gift-dialog__summary {
+  @apply m-0 flex flex-col gap-3 rounded-xl bg-site-surface p-4;
+}
+
+.kore-site-gift-dialog__summary dt {
+  @apply type-caption text-site-muted-foreground;
+}
+
+.kore-site-gift-dialog__summary dd {
+  @apply m-0 type-body-md break-words whitespace-pre-line text-site-foreground;
 }
 
 .kore-site-gift-dialog__visitor {

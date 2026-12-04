@@ -1,4 +1,5 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { focusManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -217,6 +218,19 @@ describe('Site do casal › seção Presentes (Presentes no site RN02 a RN04 e R
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('a seção que sumiu não vira aviso de erro, mesmo antes de o site mudar', async () => {
+    const api = mockSite({
+      gifts: () => apiError({ status: 404, body: { error: 'SECTION_UNAVAILABLE' } }),
+    });
+    open();
+    // O endereço exato: o da lista começa com o do site.
+    const siteReads = () => calls(api, SITE_PATH).filter((path) => path === SITE_PATH).length;
+    await waitFor(() => expect(siteReads()).toBeGreaterThan(1));
+    await act(async () => undefined);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).not.toBeInTheDocument();
+  });
+
   it('o site que expirou (410) leva à página de site fora do ar', async () => {
     let gone = false;
     mockSite({
@@ -424,6 +438,93 @@ describe('Site do casal › Dar presente (Presentes no site RN05 a RN08 e RN10)'
     expect(await screen.findByRole('textbox', { name: 'Pix copia e cola' })).toBeInTheDocument();
     expect(calls(api, ITEM_CODE)).toHaveLength(2);
   });
+
+  it('um clique, um pedido: duplo clique no Gerar código Pix e no Tentar de novo (430)', async () => {
+    const gate: { release?: () => void } = {};
+    const api = mockSite({
+      code: () =>
+        new Promise<Response>((resolve) => {
+          gate.release = () => resolve(apiError({ status: 503, body: { error: 'X' } }));
+        }),
+    });
+    const { user } = open();
+    await user.click(await give('Lua de mel em Lisboa'));
+    await user.click(screen.getByRole('radio', { name: /^R\$\s100$/ }));
+    const generate = screen.getByRole('button', { name: 'Gerar código Pix' });
+    act(() => {
+      generate.click();
+      generate.click();
+    });
+    expect(generate).toBeDisabled();
+    expect(generate).toHaveAttribute('aria-busy', 'true');
+    // Um segundo envio do formulário que passe pelo botão (Enter) para na trava.
+    fireEvent.submit(generate.closest('form') as HTMLFormElement);
+    expect(calls(api, FUND_CODE)).toHaveLength(1);
+    await act(async () => gate.release?.());
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
+    expect(generate).toBeEnabled();
+    act(() => {
+      retry.click();
+      retry.click();
+    });
+    expect(calls(api, FUND_CODE)).toHaveLength(2);
+    // Outro valor é outro pedido, mesmo com o anterior ainda a caminho.
+    await user.click(screen.getByRole('radio', { name: /^R\$\s500$/ }));
+    await user.click(generate);
+    expect(calls(api, FUND_CODE)).toHaveLength(3);
+    await act(async () => gate.release?.());
+  });
+
+  it('cota: os limites R$ 1 e R$ 20.000 valem (RN06)', async () => {
+    const api = mockSite();
+    const { user } = open();
+    await user.click(await give('Lua de mel em Lisboa'));
+    await user.click(screen.getByRole('radio', { name: 'Outro valor' }));
+    const amount = screen.getByRole('textbox', { name: 'Valor em reais' });
+    for (const [text, cents] of [
+      ['1', 100],
+      ['20.000', 2000000],
+    ] as const) {
+      await user.clear(amount);
+      await user.type(amount, text);
+      await user.click(screen.getByRole('button', { name: 'Gerar código Pix' }));
+      await screen.findByRole('textbox', { name: 'Pix copia e cola' });
+      expect(calls(api, FUND_CODE).at(-1)).toBe(`${FUND_CODE}?amountCents=${cents}`);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    }
+  });
+
+  it('o copia e cola é só leitura', async () => {
+    mockSite();
+    const { user } = open();
+    await user.click(await give('Jogo de panelas'));
+    expect(await screen.findByRole('textbox', { name: 'Pix copia e cola' })).toHaveAttribute(
+      'readonly',
+    );
+  });
+
+  it.each([
+    [429, 'RATE_LIMITED'],
+    [503, 'X'],
+  ])(
+    '%i: voltar à aba não pede outro código, e fechar não relê a lista nem o site',
+    async (status, error) => {
+      const api = mockSite({ code: () => apiError({ status, body: { error } }) });
+      const { user } = open();
+      await user.click(await give('Jogo de panelas'));
+      await screen.findByRole('alert');
+      act(() => {
+        focusManager.setFocused(false);
+        focusManager.setFocused(true);
+      });
+      focusManager.setFocused(undefined);
+      expect(calls(api, ITEM_CODE)).toHaveLength(1);
+      const before = api.mock.calls.length;
+      await user.click(screen.getByRole('button', { name: 'Fechar' }));
+      await act(async () => undefined);
+      expect(api.mock.calls).toHaveLength(before);
+    },
+  );
 
   it('o 400 do valor mostra a faixa aceita', async () => {
     mockSite({ code: () => apiError({ status: 400, body: { error: 'Bad Request', errors: [] } }) });
