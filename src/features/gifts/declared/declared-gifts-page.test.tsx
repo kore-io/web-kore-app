@@ -346,3 +346,29 @@ describe('Presentes › Informados (Presentes informados RN06 a RN09 e RN13)', (
     expect(await rows()).toHaveLength(3);
   });
 });
+
+describe('Presentes › Informados: bordas', () => {
+  const download = () => {
+    URL.createObjectURL = vi.fn(() => 'blob:x');
+    URL.revokeObjectURL = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+  };
+
+  it('terminada a exportação, o Exportar manda de novo', async () => {
+    download();
+    const view = await open();
+    await waitFor(() => expect(exportButton()).toBeEnabled());
+    await view.user.click(exportButton());
+    await screen.findByText('Lista exportada.');
+    await waitFor(() => expect(exportButton()).toBeEnabled());
+    await view.user.click(exportButton());
+    await waitFor(() => expect(view.api.writes).toEqual(['export', 'export']));
+  });
+
+  it('a colaboradora de um casamento bloqueado não vê o motivo das escritas que não tem', async () => {
+    mockDeclared({ me: plannerMe({ blocked: true }) });
+    renderRoute({ url: '/cerimonialista/casamentos/w1/presentes/informados' });
+    await rows();
+    expect(document.querySelector('.kore-declared__help')).toBeNull();
+  });
+});

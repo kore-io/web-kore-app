@@ -88,7 +88,9 @@ function mockSite({
   declare,
   withdraw,
   list,
+  timezone = SITE.timezone,
 }: {
+  timezone?: string;
   history?: { g1?: Mine[]; g2?: Mine[] };
   declare?: () => Response | Promise<Response> | undefined;
   withdraw?: () => Response | Promise<Response> | undefined;
@@ -99,7 +101,7 @@ function mockSite({
   const undone: string[] = [];
   let count = 0;
   const api = mockApi(({ method, path, body }) => {
-    if (path === SITE_PATH) return Response.json(SITE);
+    if (path === SITE_PATH) return Response.json({ ...SITE, timezone });
     if (path === LIST_PATH)
       return (
         list?.() ??
@@ -481,5 +483,109 @@ describe('Site do casal › Dar presente, passo 3 (Presentes informados RN03 a R
     mockSite();
     const view = await open();
     expect(view.step().getByRole('radio', { name: 'Bruno' })).toBeChecked();
+  });
+});
+
+describe('Site do casal › Dar presente, passo 3: bordas (decisões 431 e 433)', () => {
+  const REMEMBERED = 'kore.giftSigner.ana-e-marcos';
+
+  it('a data do aviso é a do fuso do casamento, e não a do aparelho (431(6))', async () => {
+    // 03:30Z: ainda dia 27 em Manaus; já dia 28 em São Paulo e em UTC.
+    mockSite({
+      timezone: 'America/Manaus',
+      history: { g1: [mine({ createdAt: '2026-09-28T03:30:00Z' })] },
+    });
+    const view = await open();
+    expect(view.dialog.getByText(/Vocês informaram/)).toHaveTextContent('em 27/09');
+  });
+
+  it('R$ 1 exato é aceito, e o contador não conta as pontas em branco', async () => {
+    const api = mockSite();
+    const view = await open();
+    await view.sign();
+    await view.user.clear(view.amount());
+    await view.user.type(view.amount(), '1');
+    await view.user.type(view.message(), '  Oi  ');
+    expect(view.step().getByText('2/500')).toBeInTheDocument();
+    await view.send();
+    await view.done();
+    expect(api.sent[0]?.body.amountCents).toBe(100);
+  });
+
+  it('quem saiu do grupo deixa de estar marcado, e o envio pede outro nome', async () => {
+    let left = false;
+    const api = mockSite({
+      list: () =>
+        left ? Response.json({ ...gifts({}), signers: SIGNERS.slice(0, 1) }) : undefined,
+      declare: () => {
+        left = true;
+        return apiError({
+          status: 400,
+          body: {
+            error: 'VALIDATION_ERROR',
+            errors: [{ path: 'signedByGuestId', code: 'SIGNER_INVALID' }],
+          },
+        });
+      },
+    });
+    const view = await open();
+    await view.sign();
+    await view.send();
+    await waitFor(() =>
+      expect(view.step().queryByRole('radio', { name: 'Carla' })).not.toBeInTheDocument(),
+    );
+    await view.send();
+    expect(await view.dialog.findByText('Escolham quem assina o presente.')).toBeInTheDocument();
+    expect(api.sent).toHaveLength(1);
+  });
+
+  it('lembra quem assinou da última vez neste aparelho', async () => {
+    mockSite();
+    const view = await open();
+    await view.sign();
+    await view.send();
+    await view.done();
+    expect(window.localStorage.getItem(REMEMBERED)).toBe('c2');
+  });
+
+  it('quem foi lembrado e saiu do grupo dá lugar a quem respondeu o convite', async () => {
+    window.localStorage.setItem(REMEMBERED, 'saiu');
+    window.localStorage.setItem('kore.rsvpSigner.p1', 'c1');
+    mockSite();
+    const view = await open();
+    expect(view.step().getByRole('radio', { name: 'Bruno' })).toBeChecked();
+  });
+
+  it('o aviso desfeito sai da tela mesmo que a lista relida ainda o traga', async () => {
+    mockSite({ history: { g1: [mine()] }, list: () => Response.json(gifts({ item: mine() })) });
+    const view = await open();
+    await view.undo();
+    expect(await view.dialog.findByText('Aviso desfeito.')).toBeInTheDocument();
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(view.dialog.queryByText(/Vocês informaram/)).not.toBeInTheDocument();
+  });
+
+  it('o Desfazer de um aviso que já saiu relê a lista', async () => {
+    const api = mockSite({
+      history: { g1: [mine()] },
+      withdraw: () => apiError({ status: 404, body: { error: 'DECLARATION_NOT_FOUND' } }),
+    });
+    const view = await open();
+    const before = api.reads(LIST_PATH);
+    await view.undo();
+    await waitFor(() => expect(api.reads(LIST_PATH)).toBeGreaterThan(before));
+  });
+
+  it('com o site fora do ar no envio, fechar relê o site', async () => {
+    const api = mockSite({
+      declare: () => apiError({ status: 423, body: { error: 'SITE_UNAVAILABLE' } }),
+    });
+    const view = await open();
+    await view.sign();
+    await view.send();
+    await view.dialog.findByRole('alert');
+    const before = api.reads(SITE_PATH);
+    await view.user.click(view.dialog.getByRole('button', { name: 'Fechar' }));
+    await waitFor(() => expect(api.reads(SITE_PATH)).toBeGreaterThan(before));
   });
 });

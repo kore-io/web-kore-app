@@ -38,11 +38,11 @@ export const coupleMe = (lifecycleOverrides: Record<string, unknown> = {}) => ({
 });
 
 /** O /me da cerimonialista colaboradora do mesmo casamento. */
-export const plannerMe = () => ({
+export const plannerMe = (lifecycleOverrides: Record<string, unknown> = {}) => ({
   user: { ...user, id: 'u-juliana', name: 'Juliana Prado', email: 'juliana@prado.com.br' },
   activeProfile: 'planner',
   authenticatedAt: new Date().toISOString(),
-  memberships: [membership('collaborator')],
+  memberships: [membership('collaborator', lifecycleOverrides)],
   profiles: ['planner'],
   lastProfileOnDevice: 'planner',
   planner: { organization: 'Prado Assessoria', weddingsCount: 1 },

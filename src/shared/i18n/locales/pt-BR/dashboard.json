@@ -101,5 +101,30 @@
     "yesterday": "ontem às {{time}}",
     "on": "{{date}} às {{time}}",
     "empty": "Ainda não há respostas. Elas aparecem aqui conforme os grupos respondem."
+  },
+  "gifts": {
+    "title": "Presentes",
+    "listed_zero": "{{count}} presentes na lista",
+    "listed_one": "{{count}} presente na lista",
+    "listed_other": "{{count}} presentes na lista",
+    "declared_one": "{{count}} presente informado",
+    "declared_other": "{{count}} presentes informados",
+    "noneDeclared": "Nenhum presente informado ainda.",
+    "noKey": {
+      "couple": "Cadastrem a chave Pix para o site mostrar os presentes.",
+      "planner": "Sem a chave Pix, o site não mostra os presentes."
+    },
+    "awaiting": {
+      "couple": "Confirmem a chave Pix pelo e-mail.",
+      "planner": "A chave Pix ainda espera confirmação."
+    },
+    "empty": {
+      "couple": "Vocês ainda não adicionaram presentes.",
+      "planner": "Este casamento ainda não tem presentes."
+    },
+    "registerKey": "Cadastrar chave Pix",
+    "onlyCouple": "Só o casal pode cadastrar a chave Pix.",
+    "seeKey": "Ver a chave Pix",
+    "add": "Adicionar presente"
   }
 }

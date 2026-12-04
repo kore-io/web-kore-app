@@ -139,7 +139,7 @@ const card = (title: string) =>
   screen.getByRole('heading', { name: title, level: 2 }).closest('section') as HTMLElement;
 
 describe('Dashboard do casal (RN01 a RN08)', () => {
-  it('a saudação, os números do casamento e os cartões da F5, sem os das fases futuras', async () => {
+  it('a saudação, os números do casamento e os cartões da F5 e da F7, sem os das fases futuras', async () => {
     mockDashboard();
     renderRoute({ url: '/app' });
     expect(await screen.findByRole('heading', { name: 'Olá, Ana', level: 1 })).toBeInTheDocument();
@@ -150,7 +150,7 @@ describe('Dashboard do casal (RN01 a RN08)', () => {
     expect(screen.getByText('82 adultos, 11 crianças e 3 bebês confirmados')).toBeInTheDocument();
     expect(screen.getByText('80%')).toBeInTheDocument();
     expect(screen.getByText('114 de 142 responderam · sem prazo')).toBeInTheDocument();
-    expect(within(screen.getByRole('main')).queryByText(/Presentes|Recados|chave Pix/)).toBeNull();
+    expect(within(screen.getByRole('main')).queryByText(/Recados|Cadastrar chave Pix/)).toBeNull();
     // Os cartões levam às telas deles.
     expect(screen.getByRole('link', { name: /^Convidados142/ })).toHaveAttribute(
       'href',
@@ -749,5 +749,150 @@ describe('Dashboard do casal (RN01 a RN08)', () => {
       );
       await waitFor(() => expect(router.state.location.pathname).toBe('/app/convidados/exportar'));
     });
+  });
+});
+
+describe('Dashboard › Presentes (Presentes informados RN12; Dashboard RN05; decisão 396(7))', () => {
+  afterEach(() => {
+    profileUnderTest.current = 'couple';
+  });
+
+  type Gifts = DashboardResponse['gifts'];
+  const gifts = (over: Partial<Gifts>): Gifts => ({
+    keyState: 'active',
+    listed: 2,
+    declared: 23,
+    ...over,
+  });
+  const quickAction = () =>
+    screen
+      .queryAllByRole('button', { name: 'Cadastrar chave Pix' })
+      .filter((button) => !button.closest('section'));
+
+  async function open(over: Partial<Gifts>, lifecycle?: Record<string, unknown>) {
+    const planner = profileUnderTest.current === 'planner';
+    mockDashboard({
+      data: dashboard({ gifts: gifts(over), role: planner ? 'collaborator' : 'owner' }),
+      ...(lifecycle && { lifecycle }),
+    });
+    const view = planner ? renderAreaScreen({ url: '/app' }) : renderRoute({ url: '/app' });
+    await screen.findByRole('heading', { name: 'Presentes', level: 2 });
+    return view;
+  }
+
+  it.each([
+    [2, 23, '2 presentes na lista', '23 presentes informados'],
+    [1, 1, '1 presente na lista', '1 presente informado'],
+    [3, 0, '3 presentes na lista', 'Nenhum presente informado ainda.'],
+    [0, 2, '0 presentes na lista', '2 presentes informados'],
+  ])(
+    '%i na lista e %i informados: os números, sem R$, e o cartão leva a Presentes',
+    async (listed, declared, first, second) => {
+      const { container } = await open({ listed, declared });
+      const link = card('Presentes').closest('a') as HTMLElement;
+      expect(link).toHaveAttribute('href', '/app/presentes');
+      expect(within(link).getByText(first)).toBeInTheDocument();
+      expect(within(link).getByText(second)).toBeInTheDocument();
+      expect(link).not.toHaveTextContent('R$');
+      expect(quickAction()).toHaveLength(0);
+      await expectNoA11yViolations({ container });
+    },
+  );
+
+  it('sem chave: o cartão e a ação rápida levam ao cadastro', async () => {
+    const user = userEvent.setup();
+    const { router, container } = await open({ keyState: 'none' });
+    const section = card('Presentes');
+    expect(section).toHaveTextContent('Cadastrem a chave Pix para o site mostrar os presentes.');
+    expect(within(section).getByRole('link', { name: 'Presentes' })).toHaveAttribute(
+      'href',
+      '/app/presentes',
+    );
+    expect(within(section).getByRole('button', { name: 'Cadastrar chave Pix' })).toBeEnabled();
+    await expectNoA11yViolations({ container });
+    await user.click(quickAction()[0] as HTMLElement);
+    expect(router.state.location.pathname).toBe('/app/presentes/chave-pix');
+  });
+
+  it('sem chave, o botão do cartão leva à Chave Pix', async () => {
+    const user = userEvent.setup();
+    const { router } = await open({ keyState: 'none' });
+    await user.click(
+      within(card('Presentes')).getByRole('button', { name: 'Cadastrar chave Pix' }),
+    );
+    expect(router.state.location.pathname).toBe('/app/presentes/chave-pix');
+  });
+
+  it('sem chave, a cerimonialista vê os dois botões desabilitados com o motivo', async () => {
+    profileUnderTest.current = 'planner';
+    await open({ keyState: 'none' });
+    expect(card('Presentes')).toHaveTextContent('Sem a chave Pix, o site não mostra os presentes.');
+    const buttons = screen.getAllByRole('button', { name: 'Cadastrar chave Pix' });
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) {
+      expect(button).toBeDisabled();
+      expect(button).toHaveAccessibleDescription('Só o casal pode cadastrar a chave Pix.');
+    }
+  });
+
+  it('a primeira chave esperando o link: Ver a chave Pix, sem a ação rápida', async () => {
+    const user = userEvent.setup();
+    const { router } = await open({ keyState: 'awaiting_confirmation' });
+    // O "e-mail" leva o WORD JOINER depois do hífen (decisão 161).
+    expect(card('Presentes')).toHaveTextContent(/Confirmem a chave Pix pelo e-.?mail\./u);
+    expect(quickAction()).toHaveLength(0);
+    await user.click(screen.getByRole('button', { name: 'Ver a chave Pix' }));
+    expect(router.state.location.pathname).toBe('/app/presentes/chave-pix');
+  });
+
+  it('esperando o link, a cerimonialista só lê', async () => {
+    profileUnderTest.current = 'planner';
+    await open({ keyState: 'awaiting_confirmation' });
+    expect(card('Presentes')).toHaveTextContent('A chave Pix ainda espera confirmação.');
+    expect(within(card('Presentes')).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['couple', 'Vocês ainda não adicionaram presentes.'],
+    ['planner', 'Este casamento ainda não tem presentes.'],
+  ] as const)('sem presentes (%s): o texto e o Adicionar presente', async (profile, text) => {
+    profileUnderTest.current = profile;
+    const user = userEvent.setup();
+    const { router } = await open({ listed: 0, declared: 0 });
+    expect(card('Presentes')).toHaveTextContent(text);
+    await user.click(screen.getByRole('button', { name: 'Adicionar presente' }));
+    expect(router.state.location.pathname).toMatch(/\/presentes\/novo$/);
+  });
+
+  it.each([
+    ['bloqueado', { blocked: true }],
+    ['com a exclusão agendada', { deletionScheduledFor: '2027-02-25' }],
+  ])(
+    '%s: os botões travados apontam para o motivo do topo, que o cartão não repete (434(4))',
+    async (_, lifecycle) => {
+      for (const [over, name] of [
+        [{ keyState: 'none' }, 'Cadastrar chave Pix'],
+        [{ listed: 0, declared: 0 }, 'Adicionar presente'],
+      ] as const) {
+        const { unmount } = await open(over, lifecycle);
+        const top = document.getElementById('kore-dashboard-closed') as HTMLElement;
+        const reason = top.textContent as string;
+        const button = within(card('Presentes')).getByRole('button', { name });
+        expect(button).toBeDisabled();
+        expect(button).toHaveAttribute('aria-describedby', top.id);
+        expect(within(card('Presentes')).queryByText(reason)).not.toBeInTheDocument();
+        expect(screen.getAllByText(reason)).toHaveLength(1);
+        if (name === 'Cadastrar chave Pix') {
+          expect(quickAction()[0]).toBeDisabled();
+          expect(quickAction()[0]).toHaveAttribute('aria-describedby', top.id);
+        }
+        unmount();
+      }
+    },
+  );
+
+  it('bloqueado, esperando o link: o Ver a chave Pix segue ligado, por ser leitura (434(3))', async () => {
+    await open({ keyState: 'awaiting_confirmation' }, { blocked: true });
+    expect(screen.getByRole('button', { name: 'Ver a chave Pix' })).toBeEnabled();
   });
 });

@@ -22,23 +22,27 @@ import { useActiveWedding } from '../../guests/hooks/use-active-wedding';
 import { useMarkNotificationRead } from '../hooks/use-mark-notification-read';
 import { isResponseItem, responseGroups } from '../notification-shape';
 import { billingEntry, billingTexts } from '../billing-notification';
+import { giftEntries } from '../gift-notification';
+import { formatRulePrice } from '../../../shared/money';
 import { guestsByRespondedAt } from '../../guests/hooks/use-party-filters';
 import { useAreaPaths } from '../../../app/area';
 
 type Filter = '' | NotificationsControllerListV1Type;
 
 /**
- * Os tipos que a central do casal desenha: a resposta do convite, com ao menos um grupo, e
- * os avisos de cobrança (E12; Publicar e pagar RN13; 241(4)).
+ * Os tipos que a central do casal desenha: a resposta do convite, com ao menos um grupo, os
+ * presentes informados (Presentes informados RN10) e os avisos de cobrança (E12; Publicar e
+ * pagar RN13; 241(4)).
  */
 function isDrawn(item: NotificationResponse): boolean {
   if (item.type === 'billing') return billingEntry(item.payload) !== null;
+  if (item.type === 'gift') return giftEntries(item) !== null;
   return item.type === 'rsvp' && isResponseItem(item.payload);
 }
 
 /**
  * Notificações (/app/notificacoes; Central RN04 a RN06; Penpot 25): as do casamento ativo,
- * mais novas primeiro, com o filtro por tipo (Todas · Respostas na F5), Marcar todas como
+ * mais novas primeiro, com o filtro por tipo (Todas · Respostas · Presentes · Cobrança), Marcar todas como
  * lidas e Carregar mais (20 por vez). Abrir uma leva ao Painel do grupo (1 grupo) ou à
  * lista (agrupada) e marca como lida.
  */
@@ -95,7 +99,7 @@ function Notifications({ weddingId }: { weddingId: string }) {
         message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
       }),
   });
-  // Só os tipos que o app desenha: as respostas e a cobrança (Central RN01; E12).
+  // Só os tipos que o app desenha (Central RN01; E12).
   const items = (list.data?.pages.flatMap((page) => page.items) ?? []).filter(isDrawn);
   const hasUnread = items.some((item) => item.readAt === null);
 
@@ -112,6 +116,7 @@ function Notifications({ weddingId }: { weddingId: string }) {
             >
               <option value="">{t('filter.all')}</option>
               <option value="rsvp">{t('filter.rsvp')}</option>
+              <option value="gift">{t('filter.gift')}</option>
               <option value="billing">{t('filter.billing')}</option>
             </Select>
             <Button
@@ -146,6 +151,8 @@ function Notifications({ weddingId }: { weddingId: string }) {
             {items.map((item) =>
               item.type === 'billing' ? (
                 <BillingItem key={item.id} weddingId={weddingId} item={item} />
+              ) : item.type === 'gift' ? (
+                <GiftItem key={item.id} weddingId={weddingId} item={item} />
               ) : (
                 <NotificationItem key={item.id} weddingId={weddingId} item={item} />
               ),
@@ -263,6 +270,56 @@ function BillingItem({ weddingId, item }: { weddingId: string; item: Notificatio
           </span>
           <span className="kore-notifications__detail">
             {[texts.detail, date].filter(Boolean).join(' · ')}
+          </span>
+        </span>
+      </button>
+    </li>
+  );
+}
+
+/**
+ * Presentes informados (RN10 e RN13; decisões 379, 380 e 422(1)): um aviso, com o grupo, o
+ * valor e o presente; vários, a contagem e o mais recente, sem total em R$. Nunca "recebeu".
+ * Abrir marca como lida e leva a Informados.
+ */
+function GiftItem({ weddingId, item }: { weddingId: string; item: NotificationResponse }) {
+  const area = useAreaPaths();
+  const { t } = useTranslation('notifications');
+  const { t: tDashboard } = useTranslation('dashboard');
+  const navigate = useNavigate();
+  const markRead = useMarkNotificationRead({ weddingId });
+  const latest = giftEntries(item)?.at(-1);
+  const date = activityDate({ t: tDashboard, at: latest?.at ?? item.updatedAt, now: new Date() });
+  const single = item.count === 1 && latest;
+  const title = single
+    ? t(latest.name === null ? 'gift.oneRemoved' : 'gift.one', {
+        party: latest.name,
+        amount: formatRulePrice({ cents: latest.amountCents }),
+      })
+    : t('gift.many', { count: item.count });
+  const subject = single
+    ? latest.giftTitle
+    : latest && t('gift.latest', { party: latest.name ?? t('gift.removedParty') });
+  const unread = item.readAt === null;
+  return (
+    <li>
+      <button
+        type="button"
+        className="kore-notifications__item"
+        data-unread={unread || undefined}
+        onClick={() => {
+          if (unread) markRead({ id: item.id });
+          void navigate(area.giftsDeclared);
+        }}
+      >
+        {unread && <span className="kore-notifications__dot" aria-hidden="true" />}
+        <span className="kore-notifications__text">
+          <span className="kore-notifications__title">
+            {title}
+            {unread && <span className="kore-notifications__sr">, {t('unread')}</span>}
+          </span>
+          <span className="kore-notifications__detail">
+            {[subject, date].filter(Boolean).join(' · ')}
           </span>
         </span>
       </button>

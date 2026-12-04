@@ -9,11 +9,12 @@
     "label": "Tipo",
     "all": "Todas",
     "rsvp": "Respostas",
+    "gift": "Presentes",
     "billing": "Cobrança"
   },
   "empty": {
     "title": "Ainda não há notificações",
-    "description": "Elas aparecem aqui quando um grupo responder o convite ou houver um aviso sobre o site e os pagamentos."
+    "description": "Elas aparecem aqui quando um grupo responder o convite ou informar um presente, ou houver um aviso sobre o site e os pagamentos."
   },
   "filterEmpty": "Nenhuma notificação deste tipo.",
   "collaborator": "Por enquanto, os avisos deste casamento vão só para o casal.",
@@ -35,9 +36,10 @@
     "push": "Push no celular (app instalado)",
     "pushDenied": "O navegador bloqueou as notificações do Kore. Libere nas configurações do navegador ou do aparelho.",
     "pushInstall": "Para receber push, instale o Kore no seu celular.",
-    "note": "A central do app sempre recebe tudo. O push mostra só o nome do grupo, sem valores nem o texto do recado.",
+    "note": "A central do app sempre recebe tudo. O push não mostra valores nem o texto das mensagens.",
     "billingNote": "Os avisos de pagamento, de saída do ar e de exclusão do casamento sempre chegam por e-mail.",
-    "saved": "Preferências salvas."
+    "saved": "Preferências salvas.",
+    "gift": "Presentes informados"
   },
   "billing": {
     "paymentConfirmed": "Pagamento confirmado. O site está no ar até {{date}}",
@@ -55,5 +57,12 @@
     "card": "{{amount}} no cartão final {{last4}}",
     "cardInstallments": "{{amount}} no cartão final {{last4}}, {{count}}x",
     "pix": "{{amount}} por Pix"
+  },
+  "gift": {
+    "one": "{{party}} informou um presente de {{amount}} — confira no seu extrato",
+    "oneRemoved": "Um grupo removido informou um presente de {{amount}} — confira no seu extrato",
+    "many": "{{count}} presentes informados — confira no seu extrato",
+    "latest": "O mais recente: {{party}}",
+    "removedParty": "Grupo removido"
   }
 }

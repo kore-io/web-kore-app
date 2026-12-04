@@ -27,6 +27,7 @@ import {
   longDate,
   rateDetail,
 } from '../dashboard-texts';
+import { GiftsCard } from './gifts-card';
 import { guestsByRespondedAt } from '../../guests/hooks/use-party-filters';
 import { useArea, useAreaPaths, type AreaPaths } from '../../../app/area';
 import { formatRsvpPercent } from '../../../shared/rsvp-percent';
@@ -40,6 +41,9 @@ import {
   lifecycleActionLabel,
   lifecycleText,
 } from '../../billing/lifecycle/lifecycle-banner';
+
+/** O motivo do que está fechado, no topo: os botões travados apontam para ele (434(4)). */
+const CLOSED_REASON_ID = 'kore-dashboard-closed';
 
 /** O caminho de cada item do Checklist (RN03), na área da tela. */
 function checklistPaths(area: AreaPaths): Record<ChecklistItemResponse['key'], string> {
@@ -112,6 +116,12 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
       ? tDeliveries('closed.postEvent')
       : t(`actions.closed.${audience}`));
 
+  // Cadastrar a chave é só do casal. Com a escrita travada, o motivo é o da trava, que já
+  // aparece uma vez, no do Enviar convites.
+  const pixKey = data?.gifts.keyState === 'none' ? data : null;
+  const pixKeyReason = pixKey?.role === 'collaborator' ? t('gifts.onlyCouple') : null;
+  const pixKeyDisabled = pixKeyReason !== null || lock.locked;
+
   const header = (
     <PageHeader
       title={firstName ? t('header.greeting', { name: firstName }) : t('title')}
@@ -130,15 +140,33 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
           <Button variant="secondary" onClick={() => void navigate(area.site)}>
             {t('actions.editSite')}
           </Button>
+          {/* Dashboard RN05 e decisão 396(7): some com a chave ativa ou um pedido pendente. */}
+          {pixKey && (
+            <Button
+              variant="secondary"
+              disabled={pixKeyDisabled}
+              {...(pixKeyDisabled && {
+                'aria-describedby': pixKeyReason ? 'kore-dashboard-pix-key' : CLOSED_REASON_ID,
+              })}
+              onClick={() => void navigate(area.giftsPixKey)}
+            >
+              {t('gifts.registerKey')}
+            </Button>
+          )}
           <Button
             disabled={!data || sendClosed}
-            {...(data && sendClosed && { 'aria-describedby': 'kore-dashboard-closed' })}
+            {...(data && sendClosed && { 'aria-describedby': CLOSED_REASON_ID })}
             onClick={() => void navigate(area.deliveryInvites)}
           >
             {t('actions.sendInvites')}
           </Button>
+          {pixKeyReason && (
+            <p id="kore-dashboard-pix-key" className="kore-dashboard__help">
+              {pixKeyReason}
+            </p>
+          )}
           {data && sendClosed && (
-            <p id="kore-dashboard-closed" className="kore-dashboard__help">
+            <p id={CLOSED_REASON_ID} className="kore-dashboard__help">
               {closedText}
             </p>
           )}
@@ -243,6 +271,12 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
           now={now}
           audience={audience}
           membership={me?.memberships.find((item) => item.weddingId === weddingId)}
+        />
+        <GiftsCard
+          gifts={data.gifts}
+          audience={audience}
+          collaborator={data.role === 'collaborator'}
+          lockReasonId={CLOSED_REASON_ID}
         />
         <ChecklistCard items={data.checklist} publishWaits={publishWaitsCouple(data.site.status)} />
         {!empty && <ActivityCard weddingId={weddingId} items={data.recentActivity} now={now} />}

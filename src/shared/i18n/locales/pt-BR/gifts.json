@@ -351,6 +351,7 @@
   },
   "declared": {
     "title": "Informados",
+    "dateAndTime": "{{date}} às {{time}}",
     "subtitle": {
       "couple": "O Kore não confirma o Pix. Confiram os valores no extrato.",
       "planner": "O Kore não confirma o Pix."

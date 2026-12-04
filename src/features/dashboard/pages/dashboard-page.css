@@ -10,7 +10,8 @@
 }
 
 .kore-dashboard__help {
-  @apply col-span-2 m-0 type-caption text-gray-700 md:basis-full lg:text-right;
+  /* Sem largura própria no desktop: um motivo comprido não alarga as ações e espreme o título. */
+  @apply col-span-2 m-0 type-caption text-gray-700 md:basis-full lg:w-0 lg:min-w-full lg:text-right;
 }
 
 .kore-dashboard__grid {
@@ -68,6 +69,10 @@
 
 .kore-dashboard__card-title {
   @apply m-0 type-overline text-gray-700;
+}
+
+.kore-dashboard__title-link {
+  @apply -my-3 inline-flex min-h-11 items-center self-start rounded-md text-inherit underline focus-visible:shadow-focus-ring focus-visible:outline-none;
 }
 
 .kore-dashboard__card-text {
