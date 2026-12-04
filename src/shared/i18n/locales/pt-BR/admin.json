@@ -1040,7 +1040,7 @@
       "confirm": "Salvar",
       "done": "CPF ou CNPJ corrigido.",
       "invalid": "Este CPF ou CNPJ não é válido. Confira os números.",
-      "inUse": "Este CPF ou CNPJ já é de outro indicador."
+      "inUse": "Este CPF ou CNPJ já é de outro indicador. Confira os números."
     },
     "tabs": {
       "weddings": "Casamentos",
@@ -1110,6 +1110,7 @@
       "button": "Bloquear comissão",
       "title": "Bloquear a comissão de {{value}}?",
       "description": "A comissão sai do saldo e não entra em repasse até o desbloqueio.",
+      "inPayout": "Esta comissão está num repasse pedido, e ele fica retido até ser liberado ou recusado.",
       "hint": "Fica no log da aplicação. Por exemplo: pagamento em análise pelo Kore.",
       "confirm": "Bloquear",
       "done": "Comissão bloqueada.",
@@ -1236,6 +1237,7 @@
       "notHeld": "Este repasse não está mais retido. Atualize a tela.",
       "belowRefund": "Abaixo de {{minimum}} depois do estorno. Recuse o pedido.",
       "belowBlock": "Abaixo de {{minimum}} depois do bloqueio. Recuse o pedido.",
+      "belowNothing": "Abaixo do repasse mínimo de {{minimum}}. Recuse o pedido.",
       "held": "Ainda há uma comissão bloqueada ou retida neste repasse. Resolva a comissão antes de liberar.",
       "referrerBlocked": "Desbloqueie o cadastro antes de liberar.",
       "keyChange": "A troca da chave Pix ainda não vale."

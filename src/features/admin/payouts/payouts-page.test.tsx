@@ -450,6 +450,13 @@ describe('Liberar (RN09; 424)', () => {
       [commission({ status: 'blocked' })],
       'Abaixo de R$ 50 depois do bloqueio. Recuse o pedido.',
     ],
+    // Nada saiu do repasse: foi o mínimo que subiu (438(2)).
+    ['below_minimum', [], 'Abaixo do repasse mínimo de R$ 50. Recuse o pedido.'],
+    [
+      'below_minimum',
+      [commission({ status: 'held' })],
+      'Abaixo do repasse mínimo de R$ 50. Recuse o pedido.',
+    ],
     [
       'held',
       [commission({ status: 'held' })],
