@@ -50,6 +50,8 @@ async function ownedWedding({ eventDate = '2031-05-15' }: { eventDate?: string }
   return { weddingId, partner, partyId, userId: couple };
 }
 
+const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
+
 test('o suporte abre pelo detalhe, lê as telas sem escrever e sai', async ({ page }) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -103,10 +105,10 @@ test('o suporte abre pelo detalhe, lê as telas sem escrever e sai', async ({ pa
   await expect(page).toHaveURL(new RegExp(`${base}$`));
 
   // A API também recusa a escrita: o banco não muda.
-  const refused = await page.request.post(
-    `http://localhost:3000/v1/weddings/${wedding.weddingId}/tags`,
-    { headers: { Origin: 'http://localhost:5173' }, data: { name: 'Intruso', color: 'rose' } },
-  );
+  const refused = await page.request.post(`${API_URL}/v1/weddings/${wedding.weddingId}/tags`, {
+    headers: { Origin: new URL(page.url()).origin },
+    data: { name: 'Intruso', color: 'rose' },
+  });
   expect(refused.status()).toBe(403);
   expect(((await refused.json()) as { error: string }).error).toBe('SUPPORT_READ_ONLY');
 
