@@ -351,7 +351,10 @@ function DeclaredTable({
                 />
               )}
               {owner && <Cell label={t('declared.columns.message')} value={item.message ?? null} />}
-              <Cell label={t('declared.columns.date')} value={`${date} às ${time}`} />
+              <Cell
+                label={t('declared.columns.date')}
+                value={t('declared.dateAndTime', { date, time })}
+              />
               {owner && (
                 <td className="kore-declared__actions">
                   <ActionMenu
