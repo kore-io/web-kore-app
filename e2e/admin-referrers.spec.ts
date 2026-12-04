@@ -204,6 +204,7 @@ test('o Admin cuida do cadastro e das comissões de quem indica; o suporte só l
     'Publicação',
     { timeout: 20_000 },
   );
+  await expect(read.getByRole('row').filter({ hasText: couple }).first()).toContainText(/P-\d{4,}/);
   await expect(read.getByRole('link', { name: /^P-\d{4,}$/ })).toHaveCount(0);
   for (const button of [
     'Ajustar comissão',

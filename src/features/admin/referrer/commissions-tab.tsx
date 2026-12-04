@@ -194,7 +194,7 @@ function Subject({ entry }: { entry: AdminReferrerStatementEntryResponse }) {
   );
 }
 
-/** "Publicação" ou "Extensão (3 meses)"; o Admin abre o pagamento pelo código. */
+/** "Publicação" ou "Extensão (3 meses)" e o código: o Admin abre o pagamento; o suporte só lê (423(2)). */
 function Source({ entry, admin }: { entry: AdminReferrerStatementEntryResponse; admin: boolean }) {
   const { t } = useTranslation('admin');
   if (!entry.paymentKind) return NO_DATA;
@@ -206,14 +206,18 @@ function Source({ entry, admin }: { entry: AdminReferrerStatementEntryResponse; 
           payment: { kind: entry.paymentKind, monthsCovered: entry.monthsCovered ?? 0 },
         })}
       </span>
-      {admin && entry.paymentId && entry.paymentCode && (
-        <Link
-          className="kore-admin-referrer__link"
-          to={paths.adminPayment.replace(':id', entry.paymentId)}
-        >
-          {entry.paymentCode}
-        </Link>
-      )}
+      {entry.paymentId && entry.paymentCode ? (
+        admin ? (
+          <Link
+            className="kore-admin-referrer__link"
+            to={paths.adminPayment.replace(':id', entry.paymentId)}
+          >
+            {entry.paymentCode}
+          </Link>
+        ) : (
+          <span>{entry.paymentCode}</span>
+        )
+      ) : null}
     </span>
   );
 }

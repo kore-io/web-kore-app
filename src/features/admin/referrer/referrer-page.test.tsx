@@ -167,11 +167,12 @@ describe('o detalhe (RN08)', () => {
     expect(await screen.findByText('Cadastro não encontrado.')).toBeInTheDocument();
   });
 
-  it('o suporte lê, sem nenhum botão de ação nem o link do pagamento (RN01)', async () => {
+  it('o suporte lê, sem nenhum botão de ação, e vê o código do pagamento só como texto (423(2))', async () => {
     api({ role: 'support', entries: [entry()] });
     await open(commissions);
     const [row] = await rows();
     expect(plain(row as HTMLElement)).toContain('Publicação');
+    expect(plain(row as HTMLElement)).toContain('P-0402');
     for (const name of ['Ajustar comissão', 'Bloquear', 'Bloquear comissão']) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     }
