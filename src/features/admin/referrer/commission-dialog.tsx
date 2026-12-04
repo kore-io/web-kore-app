@@ -65,17 +65,23 @@ export function CommissionDialog({
   const block = useAdminReferrersControllerBlockCommissionV1({ mutation });
   const unblock = useAdminReferrersControllerUnblockCommissionV1({ mutation });
   const request = commission.status === 'blocked' ? unblock : block;
-  const description = t(`referrer.${action}.description`);
+  // O que o Dialog diz antes da frase da ação, ou depois dela.
+  const description = [
+    action === 'unblockCommission' &&
+      commission.weddingBlocked &&
+      t('referrer.unblockCommission.weddingBlocked'),
+    t(`referrer.${action}.description`),
+    // Bloquear a comissão de um repasse pedido o retém (438(3)).
+    action === 'blockCommission' && commission.payoutId && t('referrer.blockCommission.inPayout'),
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
     <ReasonDialog
       title={t(`referrer.${action}.title`, {
         value: formatCents({ cents: commission.amountCents }),
       })}
-      description={
-        action === 'unblockCommission' && commission.weddingBlocked
-          ? `${t('referrer.unblockCommission.weddingBlocked')} ${description}`
-          : description
-      }
+      description={description}
       hint={t(`referrer.${action}.hint`)}
       confirm={t(`referrer.${action}.confirm`)}
       destructive={action === 'blockCommission'}

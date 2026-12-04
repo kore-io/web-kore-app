@@ -32,6 +32,7 @@ import { savedAtText, siteStatus } from '../site-texts';
 import { useAreaPaths } from '../../../app/area';
 import { canOpenPublish, publishWaitsCouple } from '../../billing/publish/publish-entry';
 import { lockedProps, useWriteLock, WriteLockReason } from '../../billing/lifecycle/blocked';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 
 type MobileTab = 'sections' | 'edit' | 'preview';
 
@@ -62,6 +63,8 @@ function SiteEditor({
   const site = useSiteControllerGetV1(weddingId);
   const [form, setForm] = useState<SectionForm | null>(null);
   const [saving, setSaving] = useState(false);
+  // Um toque, um envio (430).
+  const saveLock = useRequestLock();
   const [tab, setTab] = useState<MobileTab>('edit');
   const dirty = form?.dirty === true;
   const openPreview = useOpenPreview({ weddingId });
@@ -188,7 +191,7 @@ function SiteEditor({
             )}
             <Button
               disabled={!dirty || form?.canSave === false || saving}
-              onClick={() => void save()}
+              onClick={() => void saveLock.hold(save)}
               {...lockedProps({ locked: lock.locked, id: 'kore-site-locked' })}
             >
               {t('save')}

@@ -13,6 +13,7 @@ import { apiErrorCode } from '../../../shared/api/http-client';
 import type { Audience } from './use-active-wedding';
 import { useAreaPaths } from '../../../app/area';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /** Recusas do arquivo inteiro, com o texto na Importação RN03 e na decisão 209. */
 const REFUSALS = ['TEMPLATE_MISMATCH', 'TOO_MANY_ROWS', 'NOT_XLSX', 'FILE_TOO_LARGE'] as const;
@@ -38,8 +39,8 @@ export function useSpreadsheetImport({
   const errorMessage = useErrorMessage();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const preview = useGuestImportsControllerSpreadsheetPreviewV1();
-  const confirm = useGuestImportsControllerSpreadsheetV1();
+  const preview = useOneRequest(useGuestImportsControllerSpreadsheetPreviewV1());
+  const confirm = useOneRequest(useGuestImportsControllerSpreadsheetV1());
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<SpreadsheetPreviewResponse | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);

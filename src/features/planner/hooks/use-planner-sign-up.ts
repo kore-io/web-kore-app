@@ -20,6 +20,7 @@ import {
   type PlannerFieldErrors,
   type PlannerProfileValues,
 } from '../planner-profile-form';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const EMPTY: PlannerProfileValues = {
   creditName: '',
@@ -48,7 +49,7 @@ export function usePlannerSignUp() {
   const location = useLocation();
   const me = useMeControllerMeV1({ query: { retry: false } });
   const signIn = useSignIn({ origin: 'planner_signup' });
-  const create = usePlannerControllerCreateV1();
+  const create = useOneRequest(usePlannerControllerCreateV1());
   const [step, setStep] = useState<Step>('start');
   const [values, setValues] = useState<PlannerProfileValues>(EMPTY);
   const [errors, setErrors] = useState<PlannerFieldErrors>({});

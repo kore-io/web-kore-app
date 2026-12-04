@@ -29,6 +29,7 @@ import {
   useWriteLock,
   WriteLockReason,
 } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Colaboradores (Papéis RN02, RN03 e RN06a; Colaboradora RN05; decisões 270 e 271), nas
@@ -93,7 +94,7 @@ function CoupleCollaborators({ weddingId }: { weddingId: string }) {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const { members, timezone } = useMembers({ weddingId });
-  const remove = useWeddingMembersControllerRemoveV1();
+  const remove = useOneRequest(useWeddingMembersControllerRemoveV1());
   const [removing, setRemoving] = useState<WeddingMemberResponse | null>(null);
   const ownersId = useId();
   const plannersId = useId();
@@ -258,7 +259,7 @@ function PlannerCollaborators({ weddingId }: { weddingId: string }) {
   // O nome do casal para o Sair, que o staff não tem (a API recusa a leitura dele).
   const { support } = useArea();
   const detail = useMyWeddingsControllerDetailV1(weddingId, { query: { enabled: !support } });
-  const leave = useWeddingMembersControllerRemoveV1();
+  const leave = useOneRequest(useWeddingMembersControllerRemoveV1());
   const [leaving, setLeaving] = useState(false);
   const ownersId = useId();
   const plannersId = useId();

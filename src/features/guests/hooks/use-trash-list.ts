@@ -11,6 +11,7 @@ import type { RestoreTrashItemBodyType } from '../../../shared/api/generated/mod
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import type { Audience } from './use-active-wedding';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Lixeira (Lixeira de convidados, RN08 e RN09): os itens ainda não expurgados e o
@@ -23,7 +24,7 @@ export function useTrashList({ weddingId, audience }: { weddingId: string; audie
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const list = useTrashControllerListV1(weddingId);
-  const restore = useTrashControllerRestoreV1();
+  const restore = useOneRequest(useTrashControllerRestoreV1());
 
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: getTrashControllerListV1QueryKey(weddingId) });

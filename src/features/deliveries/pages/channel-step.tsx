@@ -23,6 +23,7 @@ import {
 import { useDeliverySelection } from '../hooks/use-delivery-selection';
 import type { Closed } from './send-page';
 import { useBlockedToast } from '../../billing/lifecycle/blocked';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 
 const BODY_MAX = 1000;
 const SUBJECT_MAX = 120;
@@ -81,6 +82,8 @@ function ChannelForm({
   const [body, setBody] = useState(template.body);
   const [subject, setSubject] = useState(template.subject);
   const [saving, setSaving] = useState(false);
+  // Um toque, um envio (430).
+  const lock = useRequestLock();
   const channels = channelsOf(kind);
   const channel = channels.includes(selection.channel) ? selection.channel : 'whatsapp';
   // O QR leva só o link do grupo, sem a mensagem (RN09): a etapa fica só com o canal.
@@ -210,7 +213,7 @@ function ChannelForm({
               if (template.isDefault) {
                 setBody(template.body);
                 setSubject(template.subject);
-              } else void restore();
+              } else void lock.hold(restore);
             }}
           >
             {t('message.restore')}
@@ -237,7 +240,7 @@ function ChannelForm({
         <Button variant="secondary" onClick={() => setSearch({})}>
           {t('message.back')}
         </Button>
-        <Button disabled={linkMissing || saving} onClick={() => void toQueue()}>
+        <Button disabled={linkMissing || saving} onClick={() => void lock.hold(toQueue)}>
           {t('message.toQueue', { count: selection.count })}
         </Button>
       </div>

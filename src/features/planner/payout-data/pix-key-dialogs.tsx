@@ -13,6 +13,7 @@ import { pixKeyBody } from './pix-key';
 import { invalidPixKeyMessage, pixKeyFailure } from './pix-key-errors';
 import { EMPTY_PIX_KEY, PixKeyFields } from './pix-key-fields';
 import { usePayoutDataRefresh } from './use-payout-data-refresh';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * O Dialog "Trocar chave Pix" (Repasse RN03; Voz; 302(5); 316(14)): Tipo de chave e Chave, o
@@ -34,7 +35,7 @@ export function ChangePixKeyDialog({
   const formId = useId();
   const refresh = usePayoutDataRefresh();
   const requestReauth = useRequestReauth();
-  const request = usePayoutDataControllerRequestPixKeyV1();
+  const request = useOneRequest(usePayoutDataControllerRequestPixKeyV1());
   const [values, setValues] = useState(EMPTY_PIX_KEY);
   const [error, setError] = useState<string | null>(null);
   const [blockedUntil, setBlockedUntil] = useState<string | null>(null);
@@ -164,7 +165,7 @@ export function CancelChangeDialog({
   const { showToast } = useToast();
   const refresh = usePayoutDataRefresh();
   const requestReauth = useRequestReauth();
-  const cancel = usePayoutDataControllerCancelPixKeyV1();
+  const cancel = useOneRequest(usePayoutDataControllerCancelPixKeyV1());
 
   function confirm() {
     cancel.mutate(

@@ -14,6 +14,7 @@ import type {
 import { Panel } from '../../../shared/components/panel';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
 import { testMoment } from './integration-texts';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const TONES: Record<IntegrationStatusResponseStatus, 'success' | 'danger' | 'neutral'> = {
   connected: 'success',
@@ -56,28 +57,30 @@ function Integration({ integration }: { integration: IntegrationStatusResponse }
   const { name, status, testedAt, local } = integration;
   const configured = status !== 'not_configured';
 
-  const test = useAdminSettingsControllerTestIntegrationV1({
-    mutation: {
-      onSuccess: (result) => {
-        queryClient.setQueryData<AdminSettingsResponse>(
-          getAdminSettingsControllerReadV1QueryKey(),
-          (old) =>
-            old && {
-              ...old,
-              integrations: old.integrations.map((item) =>
-                item.name === name ? { ...item, ...result } : item,
-              ),
-            },
-        );
+  const test = useOneRequest(
+    useAdminSettingsControllerTestIntegrationV1({
+      mutation: {
+        onSuccess: (result) => {
+          queryClient.setQueryData<AdminSettingsResponse>(
+            getAdminSettingsControllerReadV1QueryKey(),
+            (old) =>
+              old && {
+                ...old,
+                integrations: old.integrations.map((item) =>
+                  item.name === name ? { ...item, ...result } : item,
+                ),
+              },
+          );
+        },
+        onError: () => {
+          showError();
+          void queryClient.invalidateQueries({
+            queryKey: getAdminSettingsControllerReadV1QueryKey(),
+          });
+        },
       },
-      onError: () => {
-        showError();
-        void queryClient.invalidateQueries({
-          queryKey: getAdminSettingsControllerReadV1QueryKey(),
-        });
-      },
-    },
-  });
+    }),
+  );
 
   // O botão desabilitado durante o teste perde o foco: ele volta quando o teste acaba.
   useEffect(() => {

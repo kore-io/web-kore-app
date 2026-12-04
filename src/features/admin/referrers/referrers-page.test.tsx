@@ -37,8 +37,10 @@ function api({
   fail?: boolean;
 } = {}) {
   const reads: string[] = [];
+  const paths: string[] = [];
   mockApi(({ path }) => {
     const { pathname, search } = new URL(path, 'http://api.test');
+    paths.push(pathname);
     if (pathname === '/v1/me') return Response.json(me(role));
     if (pathname === '/v1/admin/alerts') {
       return Response.json({ items: [], page: 1, pageSize: 25, total: 0, openCount: 0 });
@@ -50,7 +52,7 @@ function api({
     }
     return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
   });
-  return { reads };
+  return { reads, paths };
 }
 
 const table = () => screen.findByRole('table', { name: 'Cerimonialistas' });
@@ -90,7 +92,7 @@ describe('a lista de Cerimonialistas (RN08)', () => {
       balances: { availableCents: 0, pendingCents: 0, receivedCents: 0 },
     });
     delete bare.payoutRequested;
-    const { reads } = api({ role: 'support', items: [bare] });
+    const { reads, paths } = api({ role: 'support', items: [bare] });
     renderRoute({ url: '/admin/cerimonialistas?hasPayout=true' });
     const row = plain(await table());
     expect(row).toContain('Inativo');
@@ -98,6 +100,9 @@ describe('a lista de Cerimonialistas (RN08)', () => {
     expect(row).not.toContain('repasse');
     expect(screen.queryByLabelText('Com repasse pedido')).not.toBeInTheDocument();
     expect(reads).toEqual(['?kind=planner&page=1']);
+    // Nem as abas da área, nem a leitura da fila (424).
+    expect(screen.queryByRole('link', { name: /^Repasses/ })).not.toBeInTheDocument();
+    expect(paths).not.toContain('/v1/admin/payouts');
   });
 
   it('a busca filtra de 2 letras em diante; a cidade, no Enter; tudo no endereço', async () => {

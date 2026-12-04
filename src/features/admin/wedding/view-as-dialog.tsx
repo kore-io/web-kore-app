@@ -13,6 +13,7 @@ import { getMeControllerMeV1QueryKey } from '../../../shared/api/generated/me/me
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { FormField } from '../../../shared/components/form-field';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const REASON_MIN = 10;
 const REASON_MAX = 500;
@@ -40,31 +41,33 @@ export function ViewAsDialog({
   const showError = useGenericErrorToast();
   const formId = useId();
   const [reason, setReason] = useState('');
-  const start = useSupportSessionsControllerStartV1({
-    mutation: {
-      // A área lê a sessão do /me: ele é relido antes de abrir.
-      onSuccess: async () => {
-        await queryClient.invalidateQueries({ queryKey: getMeControllerMeV1QueryKey() });
-        void navigate(supportViewBase({ weddingId }));
+  const start = useOneRequest(
+    useSupportSessionsControllerStartV1({
+      mutation: {
+        // A área lê a sessão do /me: ele é relido antes de abrir.
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({ queryKey: getMeControllerMeV1QueryKey() });
+          void navigate(supportViewBase({ weddingId }));
+        },
+        onError: (error: unknown) => {
+          // O casal deixou de ter dono nesse meio-tempo: a ficha e a lista relidas desabilitam
+          // o botão e o item.
+          const noOwner = apiErrorCode({ error }) === 'NO_OWNER';
+          if (noOwner) showToast({ tone: 'danger', message: t('wedding.viewAs.noOwner') });
+          else showError();
+          if (noOwner || (error instanceof ApiError && error.status === 404)) {
+            void queryClient.invalidateQueries({
+              queryKey: getAdminWeddingsControllerDetailV1QueryKey(weddingId),
+            });
+            void queryClient.invalidateQueries({
+              queryKey: getAdminWeddingsControllerListV1QueryKey(),
+            });
+            onClose();
+          }
+        },
       },
-      onError: (error: unknown) => {
-        // O casal deixou de ter dono nesse meio-tempo: a ficha e a lista relidas desabilitam
-        // o botão e o item.
-        const noOwner = apiErrorCode({ error }) === 'NO_OWNER';
-        if (noOwner) showToast({ tone: 'danger', message: t('wedding.viewAs.noOwner') });
-        else showError();
-        if (noOwner || (error instanceof ApiError && error.status === 404)) {
-          void queryClient.invalidateQueries({
-            queryKey: getAdminWeddingsControllerDetailV1QueryKey(weddingId),
-          });
-          void queryClient.invalidateQueries({
-            queryKey: getAdminWeddingsControllerListV1QueryKey(),
-          });
-          onClose();
-        }
-      },
-    },
-  });
+    }),
+  );
   const disabled = reason.trim().length < REASON_MIN || start.isPending;
 
   function submit(event: FormEvent<HTMLFormElement>) {

@@ -60,7 +60,10 @@ export function releaseDescription({ t, payout }: { t: T; payout: AdminPayoutRes
   );
 }
 
-/** "Abaixo de R$ 50 depois do estorno" (ou "do bloqueio", quando há comissão bloqueada). */
+/**
+ * "Abaixo de R$ 50 depois do estorno" (ou "do bloqueio", quando há comissão bloqueada); sem
+ * nenhuma comissão ter saído, foi o mínimo que subiu (438(2)).
+ */
 export function belowMinimum({
   t,
   payout,
@@ -70,10 +73,13 @@ export function belowMinimum({
   payout: AdminPayoutResponse;
   minimumCents: number;
 }) {
-  const blocked = leaving(payout).some((item) => item.status === 'blocked');
-  return t(blocked ? 'payoutQueue.release.belowBlock' : 'payoutQueue.release.belowRefund', {
-    minimum: formatRulePrice({ cents: minimumCents }),
-  });
+  const out = leaving(payout);
+  const cause = out.some((item) => item.status === 'blocked')
+    ? 'belowBlock'
+    : out.length > 0
+      ? 'belowRefund'
+      : 'belowNothing';
+  return t(`payoutQueue.release.${cause}`, { minimum: formatRulePrice({ cents: minimumCents }) });
 }
 
 /** Por que o Liberar está desabilitado (424(4)). */

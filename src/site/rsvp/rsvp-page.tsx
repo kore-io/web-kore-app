@@ -24,6 +24,7 @@ import {
   type RsvpGuestForm,
 } from './rsvp-form';
 import { deadlineText, rsvpQueryKey, sendRsvp, useRsvp } from './use-rsvp';
+import { useRequestLock } from '../../shared/hooks/use-request-lock';
 
 /** Uma frase com a data curta ("15 de out."): um ponto só no fim. */
 function sentence(text: string): string {
@@ -90,6 +91,8 @@ function RsvpBody({
   const [errors, setErrors] = useState<RsvpErrors>({ guests: {} });
   const [notice, setNotice] = useState<Notice | null>(null);
   const [sending, setSending] = useState(false);
+  // Um toque, um envio (430).
+  const lock = useRequestLock();
   // Quem já respondeu vê a confirmação; Alterar respostas reabre o formulário (RN09).
   const answered = named.length > 0 && named.every((guest) => guest.status !== 'pending');
   // Depois do 409, o formulário abre com as respostas atuais e o aviso (RN07).
@@ -188,7 +191,7 @@ function RsvpBody({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        void submit();
+        void lock.hold(submit);
       }}
     >
       {/* O prazo fica com o formulário aberto; na confirmação, a nota diz o mesmo (232(3)). */}

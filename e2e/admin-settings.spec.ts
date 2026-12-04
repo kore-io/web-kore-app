@@ -56,7 +56,7 @@ test('Admin: salva a Indicação com a sessão recente e testa as integrações'
 
   try {
     await changeHold({ page, days: changed });
-    await expect(page.getByText('Configurações salvas.')).toBeVisible();
+    await expect(page.getByText('Configurações salvas.', { exact: true })).toBeVisible();
     await page.reload();
     await expect(holdField(page)).toHaveValue(`${changed} dias`);
     await expect(
@@ -66,7 +66,7 @@ test('Admin: salva a Indicação com a sessão recente e testa as integrações'
     await page.goto('/admin/configuracoes');
     if ((await holdField(page).inputValue()) !== `${original} dias`) {
       await changeHold({ page, days: original });
-      await expect(page.getByText('Configurações salvas.').first()).toBeVisible();
+      await expect(page.getByText('Configurações salvas.', { exact: true }).first()).toBeVisible();
     }
   }
 

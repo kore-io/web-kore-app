@@ -26,6 +26,7 @@ import { coupleName } from '../my-weddings/my-weddings-filters';
 import { useCoupleLinkActions } from '../my-weddings/use-couple-link-actions';
 import { coupleInvitations } from '../my-weddings/wedding-detail-texts';
 import { WeddingStatusBadge } from '../my-weddings/wedding-status-badge';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const MESSAGE_MAX = 500;
 
@@ -57,7 +58,7 @@ export function InviteStep({
   const queryClient = useQueryClient();
   const me = useMeControllerMeV1();
   const referrer = useMyReferrerControllerReferrerV1({ query: { retry: false } });
-  const send = useAccessInvitationsControllerSendV1();
+  const send = useOneRequest(useAccessInvitationsControllerSendV1());
   const [values, setValues] = useState<Record<InviteField, string>>({
     email: '',
     otherEmail: '',

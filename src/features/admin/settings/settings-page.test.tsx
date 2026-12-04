@@ -383,6 +383,19 @@ describe('Configurações do Backoffice (RN10)', () => {
     expect(writes.map((write) => write.path)).toEqual(['/v1/admin/integrations/email/test']);
   });
 
+  it('dois toques seguidos no Testar mandam um teste só (430)', async () => {
+    const { writes } = api({ test: () => new Promise<Response>(() => {}) });
+    await open();
+    const first = screen.getAllByRole('button', { name: 'Testar conexão' })[0] as HTMLElement;
+    act(() => {
+      fireEvent.click(first);
+      fireEvent.click(first);
+    });
+    await waitFor(() => expect(writes).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(writes).toHaveLength(1);
+  });
+
   it.each([429, 409])('o pedido do teste que falha (%i) avisa e relê', async (status) => {
     const { reads } = api({
       test: () => apiError({ status, body: { error: 'INTEGRATION_NOT_CONFIGURED' } }),

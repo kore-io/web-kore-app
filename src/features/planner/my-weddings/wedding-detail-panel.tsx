@@ -32,6 +32,7 @@ import { coupleInvitations, deleteCase, longWeddingDate, sentDay } from './weddi
 import { isWriteLocked, lockedProps, useErrorMessage } from '../../billing/lifecycle/blocked';
 import { lifecycleView } from '../../billing/lifecycle/lifecycle';
 import { lifecycleText } from '../../billing/lifecycle/lifecycle-banner';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * O Detalhe do casamento (Meus casamentos RN08 a RN11; Penpot 03; decisão 260): o painel
@@ -110,10 +111,10 @@ function DetailContent({
   const { t } = useTranslation('planner');
   const { showToast } = useToast();
   const queryClient = useQueryClient();
-  const send = useAccessInvitationsControllerSendV1();
+  const send = useOneRequest(useAccessInvitationsControllerSendV1());
   const linkActions = useCoupleLinkActions({ weddingId: detail.weddingId });
-  const leave = useWeddingMembersControllerRemoveV1();
-  const remove = useWeddingsControllerRemoveV1();
+  const leave = useOneRequest(useWeddingMembersControllerRemoveV1());
+  const remove = useOneRequest(useWeddingsControllerRemoveV1());
   const navigate = useNavigate();
   const [dialog, setDialog] = useState<'invite' | 'leave' | 'delete' | null>(null);
 
@@ -464,7 +465,7 @@ export function InviteAnotherDialog({
   const { showToast } = useToast();
   // O bloqueio em corrida (Bloqueado RN04): o motivo, no lugar do genérico.
   const errorMessage = useErrorMessage();
-  const send = useAccessInvitationsControllerSendV1();
+  const send = useOneRequest(useAccessInvitationsControllerSendV1());
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string>();
   const formId = 'kore-invite-another';

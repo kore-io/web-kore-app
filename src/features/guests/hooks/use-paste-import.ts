@@ -12,6 +12,7 @@ import { draftFromPreview, draftToBody, removeGuest, type PasteDraft } from '../
 import type { Audience } from './use-active-wedding';
 import { useAreaPaths } from '../../../app/area';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Colar a lista (Importação RN10 a RN12): o texto vai para a prévia (nada é gravado), o
@@ -27,8 +28,8 @@ export function usePasteImport({ weddingId, audience }: { weddingId: string; aud
   const errorMessage = useErrorMessage();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const preview = useGuestImportsControllerPastePreviewV1();
-  const confirm = useGuestImportsControllerPasteV1();
+  const preview = useOneRequest(useGuestImportsControllerPastePreviewV1());
+  const confirm = useOneRequest(useGuestImportsControllerPasteV1());
   const [text, setText] = useState('');
   const [draft, setDraft] = useState<PasteDraft | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);

@@ -15,6 +15,7 @@ import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { FormField } from '../../../shared/components/form-field';
 import type { Audience } from '../hooks/use-active-wedding';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 
 const DIET_MAX = 200;
 const PLUS_ONE_NAME_MAX = 80;
@@ -67,6 +68,8 @@ function ChangeResponseForm({
   const [name, setName] = useState(guest.isPlusOne ? (guest.name ?? '') : '');
   const [nameMissing, setNameMissing] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Um toque, um envio (430).
+  const lock = useRequestLock();
 
   function refresh() {
     void queryClient.invalidateQueries({
@@ -153,7 +156,7 @@ function ChangeResponseForm({
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          void save();
+          void lock.hold(save);
         }}
       >
         {/* Sem rótulo visível (Penpot A8): o grupo leva o nome do Dialog. */}

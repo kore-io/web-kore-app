@@ -24,6 +24,7 @@ import { isResponseItem, responseGroups } from '../notification-shape';
 import { billingEntry, billingTexts } from '../billing-notification';
 import { guestsByRespondedAt } from '../../guests/hooks/use-party-filters';
 import { useAreaPaths } from '../../../app/area';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 type Filter = '' | NotificationsControllerListV1Type;
 
@@ -75,26 +76,28 @@ function Notifications({ weddingId }: { weddingId: string }) {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
-  const markAll = useMutation({
-    mutationFn: () => notificationsControllerReadAllV1({ weddingId }),
-    onSuccess: async () => {
-      showToast({ tone: 'success', message: t('markedAll') });
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: getNotificationsControllerListV1QueryKey() }),
-        queryClient.invalidateQueries({
-          queryKey: getNotificationsControllerUnreadV1QueryKey(),
+  const markAll = useOneRequest(
+    useMutation({
+      mutationFn: () => notificationsControllerReadAllV1({ weddingId }),
+      onSuccess: async () => {
+        showToast({ tone: 'success', message: t('markedAll') });
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: getNotificationsControllerListV1QueryKey() }),
+          queryClient.invalidateQueries({
+            queryKey: getNotificationsControllerUnreadV1QueryKey(),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: getDashboardControllerGetV1QueryKey(weddingId),
+          }),
+        ]);
+      },
+      onError: () =>
+        showToast({
+          tone: 'danger',
+          message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
         }),
-        queryClient.invalidateQueries({
-          queryKey: getDashboardControllerGetV1QueryKey(weddingId),
-        }),
-      ]);
-    },
-    onError: () =>
-      showToast({
-        tone: 'danger',
-        message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
-      }),
-  });
+    }),
+  );
   // Só os tipos que o app desenha: as respostas e a cobrança (Central RN01; E12).
   const items = (list.data?.pages.flatMap((page) => page.items) ?? []).filter(isDrawn);
   const hasUnread = items.some((item) => item.readAt === null);

@@ -5,6 +5,7 @@ import { useAccessInvitationsControllerSendV1 } from '../../../shared/api/genera
 import { apiErrorCode } from '../../../shared/api/http-client';
 import type { SignInNotice } from '../components/sign-in-alert';
 import { isValidEmail } from '../email';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Convidar o parceiro depois de criar o casamento (RN10 do Cadastro; Convites de acesso,
@@ -14,7 +15,7 @@ import { isValidEmail } from '../email';
 export function useInvitePartner({ weddingId, onDone }: { weddingId: string; onDone: () => void }) {
   const { t } = useTranslation('access');
   const { showToast } = useToast();
-  const send = useAccessInvitationsControllerSendV1();
+  const send = useOneRequest(useAccessInvitationsControllerSendV1());
   const [emailError, setEmailError] = useState<string>();
   const [notice, setNotice] = useState<SignInNotice>();
 

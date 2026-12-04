@@ -11,6 +11,7 @@ import {
 import type { TagResponseColor } from '../../../shared/api/generated/model';
 import { apiErrorCode } from '../../../shared/api/http-client';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /** Erro do campo do nome, pelo código da API (decisão 189(1)): o app monta o texto. */
 export type TagNameError = 'taken' | 'empty' | 'limit' | null;
@@ -26,9 +27,9 @@ export function useTags({ weddingId }: { weddingId: string }) {
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const list = useTagsControllerListV1(weddingId);
-  const create = useTagsControllerCreateV1();
-  const update = useTagsControllerUpdateV1();
-  const trash = useTagsControllerTrashV1();
+  const create = useOneRequest(useTagsControllerCreateV1());
+  const update = useOneRequest(useTagsControllerUpdateV1());
+  const trash = useOneRequest(useTagsControllerTrashV1());
 
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: getTagsControllerListV1QueryKey(weddingId) });

@@ -31,6 +31,7 @@ import { SITE_BACKGROUND_NAMES } from '../../../site/theme';
 import { StartFromTemplate } from '../templates/apply-template';
 import { DoneStep, InviteStep, type InviteOutcome } from './invite-steps';
 import { DEFAULT_APPEARANCE, useNewWedding, type NewWeddingField } from './use-new-wedding';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 
 const STEPS = ['data', 'appearance', 'invite', 'done'] as const;
 type Step = (typeof STEPS)[number];
@@ -61,6 +62,8 @@ function CreateFlow() {
   useEffect(() => {
     if (step === 'appearance') void loadEditorFonts();
   }, [step]);
+  // Um toque, um casamento criado (430).
+  const lock = useRequestLock();
 
   async function create() {
     if (!appearance.canSave) return;
@@ -102,7 +105,7 @@ function CreateFlow() {
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
-              void create();
+              void lock.hold(create);
             }}
           >
             <StartFromTemplate
