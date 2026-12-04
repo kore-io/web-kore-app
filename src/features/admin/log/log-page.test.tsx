@@ -299,16 +299,20 @@ describe('o Log da aplicação (RN11)', () => {
     await waitFor(() => expect(last().to).toBe('2026-08-11T02:59:59.999Z'));
     const before = reads.length;
     fireEvent.change(screen.getByLabelText('De'), { target: { value: '2026-08-11' } });
-    expect(await screen.findByText('A data De precisa ser antes da data Até.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('A data De não pode ser depois da data Até. Troque uma das duas.'),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText('De')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByLabelText('De')).toHaveAccessibleDescription(
-      'A data De precisa ser antes da data Até. Sem datas, os últimos 30 dias.',
+      'A data De não pode ser depois da data Até. Troque uma das duas. Sem datas, os últimos 30 dias.',
     );
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(reads).toHaveLength(before);
     fireEvent.change(screen.getByLabelText('De'), { target: { value: '2026-08-10' } });
     await waitFor(() => expect(last().from).toBe('2026-08-10T03:00:00.000Z'));
-    expect(screen.queryByText('A data De precisa ser antes da data Até.')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('A data De não pode ser depois da data Até. Troque uma das duas.'),
+    ).not.toBeInTheDocument();
   });
 
   it('um ano ainda pela metade não troca o período aplicado', async () => {

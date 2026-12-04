@@ -192,6 +192,27 @@ describe('a aba Cobrança (RN02)', () => {
     ).toHaveTextContent('—');
   });
 
+  it('"Não aplicado" só no pago sem destino; o Pix; a data é a do pagamento', async () => {
+    api({
+      data: billing({
+        payments: [
+          payment({ createdAt: '2026-08-01T13:00:00.000Z', paidAt: '2026-08-12T13:00:00.000Z' }),
+          payment({ id: 'p2', code: 'P-0403', applied: false, method: 'pix' }),
+          payment({ id: 'p3', code: 'P-0404', applied: false, status: 'pending' }),
+        ],
+      }),
+    });
+    await open();
+    const [paid, unapplied, pending] = rows().map(plain);
+    expect(paid).toContain('12/08/2026');
+    expect(paid).not.toContain('Não aplicado');
+    expect(paid).not.toContain('Estorno automático');
+    expect(unapplied).toContain('Não aplicado');
+    expect(unapplied).toContain('Pix');
+    expect(unapplied).not.toContain('Cartão');
+    expect(pending).not.toContain('Não aplicado');
+  });
+
   it('sem pagamento, o vazio e a cortesia; sem cortesia possível, sem o botão', async () => {
     api({ data: billing({ payments: [], courtesy: null }) });
     await open();
@@ -262,6 +283,50 @@ describe('Estender como cortesia (RN06)', () => {
       selector: '.kore-toast__message',
     });
     expect(writes).toHaveLength(1);
+  });
+
+  it('de 1 a 12 meses', async () => {
+    api();
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole('button', { name: 'Estender como cortesia' }));
+    const months = screen.getByLabelText('Meses') as HTMLSelectElement;
+    expect([...months.options].map((option) => option.value)).toEqual(
+      Array.from({ length: 12 }, (_, index) => String(index + 1)),
+    );
+  });
+
+  it('422: o limite fica no campo do mês recusado, e a aba é relida', async () => {
+    const { tabs } = api({
+      act: () => apiError({ status: 422, body: { error: 'END_DATE_OUT_OF_RANGE' } }),
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole('button', { name: 'Estender como cortesia' }));
+    await user.type(within(dialog()).getByRole('textbox'), 'Falha no envio de convites.');
+    const before = tabs.length;
+    await user.click(confirm());
+    expect(
+      await screen.findByText('Passa do limite: até 14/07/2027, 12 meses depois do casamento.'),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Meses')).toHaveAttribute('aria-invalid', 'true');
+    expect(confirm()).toBeDisabled();
+    await waitFor(() => expect(tabs.length).toBeGreaterThan(before));
+    await user.selectOptions(screen.getByLabelText('Meses'), '2');
+    expect(confirm()).toBeEnabled();
+  });
+
+  it('depois de uma falha, o Estender manda de novo', async () => {
+    const { writes } = api({ act: () => apiError({ status: 500, body: { error: 'INTERNAL' } }) });
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole('button', { name: 'Estender como cortesia' }));
+    await user.type(within(dialog()).getByRole('textbox'), 'Falha no envio de convites.');
+    await user.click(confirm());
+    await screen.findByText('Não foi possível continuar. Confira sua conexão e tente de novo.');
+    await waitFor(() => expect(confirm()).toBeEnabled());
+    await user.click(confirm());
+    await waitFor(() => expect(writes).toHaveLength(2));
   });
 
   it('o casamento deixou de aceitar: o aviso genérico e o Dialog fecha', async () => {

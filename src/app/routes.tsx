@@ -61,6 +61,8 @@ import { AdminSignInPage } from '../features/admin/access/admin-sign-in-page';
 import { AdminOnly } from '../features/admin/layout/admin-only';
 import { AdminLogPage } from '../features/admin/log/log-page';
 import { AdminOverviewPage } from '../features/admin/overview/overview-page';
+import { AdminReferrerPage } from '../features/admin/referrer/referrer-page';
+import { AdminReferrersPage } from '../features/admin/referrers/referrers-page';
 import { AdminWeddingPage } from '../features/admin/wedding/wedding-page';
 import { AdminWeddingsPage } from '../features/admin/weddings/weddings-page';
 import { PayoutDataPage } from '../features/planner/payout-data/payout-data-page';
@@ -222,7 +224,7 @@ export const routes: RouteObject[] = [
             // O detalhe é um Dialog por cima da lista, no endereço próprio.
             children: [{ id: 'admin-payment', path: ':id', element: <PaymentDialog /> }],
           },
-          { id: 'admin-planners', path: 'cerimonialistas', element: <AdminBlank /> },
+          { id: 'admin-planners', path: 'cerimonialistas', element: <AdminReferrersPage /> },
           {
             id: 'admin-payouts',
             path: 'cerimonialistas/repasses',
@@ -232,7 +234,7 @@ export const routes: RouteObject[] = [
               </AdminOnly>
             ),
           },
-          { id: 'admin-planner', path: 'cerimonialistas/:id', element: <AdminBlank /> },
+          { id: 'admin-planner', path: 'cerimonialistas/:id', element: <AdminReferrerPage /> },
           { id: 'admin-log', path: 'log', element: <AdminLogPage /> },
           { id: 'admin-alerts', path: 'alertas', element: <AdminAlertsPage /> },
           {

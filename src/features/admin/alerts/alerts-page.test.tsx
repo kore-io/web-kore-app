@@ -413,4 +413,13 @@ describe('o Ver pagamento dos alertas de dinheiro (RN11; decisão 420(8))', () =
       );
     },
   );
+
+  it.each(['orphan_payment', 'payment_disputed'] as const)(
+    '%s, também de um pagamento, não tem o Ver pagamento',
+    async (type) => {
+      api({ items: [alert({ type, entityType: 'payment', entityId: 'p9', data: {} })] });
+      await open();
+      expect(screen.queryByRole('link', { name: 'Ver pagamento' })).not.toBeInTheDocument();
+    },
+  );
 });

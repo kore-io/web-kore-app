@@ -62,8 +62,8 @@ function api({
   act,
   receipt,
 }: {
-  detail?: AdminPaymentDetailResponse;
-  act?: (path: string) => Response | undefined;
+  detail?: AdminPaymentDetailResponse | (() => AdminPaymentDetailResponse);
+  act?: (path: string) => Response | Promise<Response> | undefined;
   receipt?: () => Response;
 } = {}) {
   const writes: { path: string; body: unknown }[] = [];
@@ -94,7 +94,7 @@ function api({
     if (receipt && pathname.endsWith('/refund/receipt')) return receipt();
     if (pathname === `/v1/admin/payments/${PAYMENT_ID}`) {
       reads.push(path);
-      return Response.json(detail);
+      return Response.json(typeof detail === 'function' ? detail() : detail);
     }
     return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
   });
@@ -108,6 +108,23 @@ const open = async () => {
 const button = (name: string) => screen.getByRole('button', { name });
 const field = (name: string) => screen.getByLabelText(name, { exact: false, selector: 'textarea' });
 const base = `/v1/admin/payments/${PAYMENT_ID}`;
+const generic = 'Não foi possível continuar. Confira sua conexão e tente de novo.';
+const inDialog = (name: string) => within(screen.getByRole('dialog')).getByRole('button', { name });
+const confirmRefund = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(button('Reembolsar'));
+  await screen.findByRole('dialog', { name: /^Reembolsar R/ });
+  await user.click(inDialog('Reembolsar'));
+};
+const pdf = (size?: number) => {
+  const file = new File(['%PDF'], 'a.pdf', { type: 'application/pdf' });
+  if (size !== undefined) Object.defineProperty(file, 'size', { value: size });
+  return file;
+};
+const openManual = async (user: ReturnType<typeof userEvent.setup>, file = pdf()) => {
+  await user.click(button('Registrar reembolso feito por fora'));
+  await user.type(field('Motivo'), 'Devolvido por Pix em 20/09.');
+  await user.upload(screen.getByLabelText('Comprovante'), file);
+};
 
 describe('o Reembolsar (RN05)', () => {
   it('o Dialog da prévia, com o motivo opcional, pede e relê', async () => {
@@ -177,11 +194,6 @@ describe('o Reembolsar (RN05)', () => {
       'REFUND_ALREADY_REQUESTED',
       'Reembolso já pedido. O status muda quando o gateway confirmar.',
     ],
-    [
-      409,
-      'REFUND_NOT_LAST_EXTENSION',
-      'Há uma extensão mais recente. Reembolse a mais recente primeiro.',
-    ],
     [409, 'PAYMENT_NOT_PAID', 'Não foi possível continuar. Confira sua conexão e tente de novo.'],
   ])('%i %s: o aviso, o Dialog fecha e a tela relê', async (status, error, message) => {
     const { reads } = api({ act: () => apiError({ status, body: { error } }) });
@@ -200,6 +212,90 @@ describe('o Reembolsar (RN05)', () => {
     expect(reads.length).toBeGreaterThan(before);
   });
 
+  it.each([
+    [
+      { reason: 'not_last_extension', date: null } as const,
+      'Há uma extensão mais recente. Reembolse a mais recente primeiro.',
+    ],
+    [
+      { reason: 'later_courtesy', date: null } as const,
+      'Há uma cortesia depois desta extensão. Por isso ela não pode ser reembolsada sozinha.',
+    ],
+    [null, 'Não foi possível continuar. Confira sua conexão e tente de novo.'],
+  ])('REFUND_NOT_LAST_EXTENSION: o aviso é o do motivo relido (%o)', async (block, message) => {
+    let refused = false;
+    api({
+      detail: () => paymentDetail(refused ? { refundBlock: block } : { refundPreview: preview }),
+      act: () => {
+        refused = true;
+        return apiError({ status: 409, body: { error: 'REFUND_NOT_LAST_EXTENSION' } });
+      },
+    });
+    const user = userEvent.setup();
+    await open();
+    await confirmRefund(user);
+    const toast = await screen.findByText(message, { selector: '.kore-toast__message' });
+    expect(toast).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Pagamento P-0402' })).toBeInTheDocument();
+  });
+
+  it('a prévia é relida ao abrir; se ela sumiu, o Dialog fecha e o botão diz o motivo', async () => {
+    let reads = 0;
+    api({
+      detail: () => {
+        reads += 1;
+        return paymentDetail(
+          reads === 1
+            ? { refundPreview: preview }
+            : { refundBlock: { reason: 'already_requested', date: null } },
+        );
+      },
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Reembolsar'));
+    await waitFor(() => expect(button('Reembolsar')).toBeDisabled());
+    expect(reads).toBe(2);
+    expect(screen.getByRole('dialog', { name: 'Pagamento P-0402' })).toBeInTheDocument();
+  });
+
+  it('na extensão, a ajuda do Motivo é a da extensão', async () => {
+    api({
+      detail: paymentDetail({
+        kind: 'extension',
+        refundPreview: {
+          ...preview,
+          items: [
+            {
+              code: 'P-0402',
+              kind: 'extension',
+              method: 'pix',
+              monthsCovered: 1,
+              amountCents: 2900,
+            },
+          ],
+        },
+      }),
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Reembolsar'));
+    await screen.findByRole('dialog', { name: /^Reembolsar R/ });
+    expect(field('Motivo (opcional)')).toHaveAccessibleDescription(
+      'Fica no log da aplicação. Por exemplo: extensão comprada por engano.',
+    );
+    expect(field('Motivo (opcional)')).toHaveAttribute('maxlength', '500');
+  });
+
+  it('com o pedido em curso, o Esc não fecha', async () => {
+    api({ act: () => new Promise<Response>(() => {}) });
+    const user = userEvent.setup();
+    await open();
+    await confirmRefund(user);
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', { name: /^Reembolsar R/ })).toBeInTheDocument();
+  });
+
   it('com o Asaas fora, o Dialog fica para tentar de novo', async () => {
     api({ act: () => apiError({ status: 503, body: { error: 'GATEWAY_UNAVAILABLE' } }) });
     const user = userEvent.setup();
@@ -216,15 +312,18 @@ describe('o Reembolsar (RN05)', () => {
   });
 });
 
-describe('as ações dos alertas de dinheiro (RN11)', () => {
-  const mismatch = paymentDetail({
-    applied: false,
-    amountCents: 33710,
-    mismatch: { receivedCents: 30000 },
-  });
+const mismatchDetail = paymentDetail({
+  applied: false,
+  amountCents: 33710,
+  mismatch: { receivedCents: 30000 },
+});
 
+describe('as ações dos alertas de dinheiro (RN11)', () => {
   it('Aplicar mesmo assim: o texto com os valores e o motivo obrigatório', async () => {
-    const { writes } = api({ detail: mismatch, act: () => Response.json({ status: 'applied' }) });
+    const { writes } = api({
+      detail: mismatchDetail,
+      act: () => Response.json({ status: 'applied' }),
+    });
     const user = userEvent.setup();
     await open();
     await user.click(button('Aplicar mesmo assim'));
@@ -245,7 +344,7 @@ describe('as ações dos alertas de dinheiro (RN11)', () => {
 
   it('já sem diferença: o aviso próprio', async () => {
     api({
-      detail: mismatch,
+      detail: mismatchDetail,
       act: () => apiError({ status: 409, body: { error: 'PAYMENT_NOT_MISMATCHED' } }),
     });
     const user = userEvent.setup();
@@ -348,6 +447,153 @@ describe('as ações dos alertas de dinheiro (RN11)', () => {
     expect(
       await screen.findByText('Comprovante não encontrado. Atualize a tela.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('o que cada situação oferece (RN05 e RN11; decisão 262)', () => {
+  const requested = paymentDetail({
+    status: 'refund_requested',
+    refund: { ...failed.refund, failedAt: null },
+  });
+
+  it('o estorno pedido e ainda sem falha não tem Tentar de novo nem Registrar por fora', async () => {
+    api({ detail: requested });
+    await open();
+    expect(
+      screen.queryByRole('button', { name: 'Tentar o estorno de novo' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Registrar reembolso feito por fora' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('sem diferença de valor não tem Aplicar; estornado pelo Asaas não tem comprovante', async () => {
+    api({
+      detail: paymentDetail({
+        status: 'refunded',
+        applied: false,
+        refund: { ...paymentDetail().refund, origin: 'admin', outsideGateway: false },
+      }),
+    });
+    await open();
+    expect(screen.queryByRole('button', { name: 'Aplicar mesmo assim' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ver comprovante' })).not.toBeInTheDocument();
+  });
+});
+
+describe('o comprovante e as recusas (RN11; decisão 420(14))', () => {
+  it('10 MB exatos entram; um byte a mais, não', async () => {
+    api({ detail: failed });
+    const user = userEvent.setup({ applyAccept: false });
+    await open();
+    await openManual(user, pdf(10_485_761));
+    expect(screen.getByText('Use um arquivo PDF, JPG ou PNG de até 10 MB.')).toBeInTheDocument();
+    await user.upload(screen.getByLabelText('Comprovante'), pdf(10_485_760));
+    expect(
+      screen.queryByText('Use um arquivo PDF, JPG ou PNG de até 10 MB.'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('422 REFUND_RECEIPT_MISSING marca o campo, e o Dialog fica', async () => {
+    api({
+      detail: failed,
+      act: (path) =>
+        path.endsWith('/manual')
+          ? apiError({ status: 422, body: { error: 'REFUND_RECEIPT_MISSING' } })
+          : undefined,
+    });
+    const user = userEvent.setup();
+    await open();
+    await openManual(user);
+    await user.click(button('Registrar reembolso'));
+    expect(await screen.findByText('Anexe o comprovante do reembolso.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Comprovante')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByText(generic)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [409, 'REFUND_NOT_REQUESTED', 'Este reembolso não está com falha. Atualize a tela.'],
+    [409, 'REFUND_NOT_FAILED', 'Este reembolso não está com falha. Atualize a tela.'],
+    [404, 'PAYMENT_NOT_FOUND', generic],
+  ])('no Registrar por fora, %i %s: o aviso, fecha e relê', async (status, error, message) => {
+    const { reads } = api({
+      detail: failed,
+      act: (path) => (path.endsWith('/manual') ? apiError({ status, body: { error } }) : undefined),
+    });
+    const user = userEvent.setup();
+    await open();
+    await openManual(user);
+    const before = reads.length;
+    await user.click(button('Registrar reembolso'));
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Pagamento P-0402' })).toBeInTheDocument();
+    await waitFor(() => expect(reads.length).toBeGreaterThan(before));
+  });
+
+  it.each([
+    [409, 'REFUND_NOT_FAILED', 'Este reembolso não está com falha. Atualize a tela.'],
+    [404, 'PAYMENT_NOT_FOUND', generic],
+  ])('no Tentar o estorno, %i %s: o aviso, fecha e relê', async (status, error, message) => {
+    const { reads } = api({ detail: failed, act: () => apiError({ status, body: { error } }) });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Tentar o estorno de novo'));
+    const before = reads.length;
+    await user.click(button('Tentar o estorno'));
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Pagamento P-0402' })).toBeInTheDocument();
+    await waitFor(() => expect(reads.length).toBeGreaterThan(before));
+  });
+
+  it.each([
+    [503, 'GATEWAY_UNAVAILABLE'],
+    [500, 'INTERNAL'],
+  ])(
+    'no Tentar o estorno, depois do %i o Dialog fica e o pedido sai de novo',
+    async (status, error) => {
+      const { writes } = api({ detail: failed, act: () => apiError({ status, body: { error } }) });
+      const user = userEvent.setup();
+      await open();
+      await user.click(button('Tentar o estorno de novo'));
+      await user.click(button('Tentar o estorno'));
+      await waitFor(() => expect(inDialog('Tentar o estorno')).toBeEnabled());
+      await user.click(inDialog('Tentar o estorno'));
+      await waitFor(() => expect(writes).toHaveLength(2));
+    },
+  );
+
+  it('no Aplicar, o motivo só de espaços não vale; depois da falha o pedido sai de novo', async () => {
+    const { writes } = api({
+      detail: mismatchDetail,
+      act: () => apiError({ status: 500, body: { error: 'INTERNAL' } }),
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Aplicar mesmo assim'));
+    await user.type(field('Motivo'), '            ');
+    expect(inDialog('Aplicar mesmo assim')).toBeDisabled();
+    await user.type(field('Motivo'), 'Diferença paga por fora.');
+    await user.click(inDialog('Aplicar mesmo assim'));
+    await screen.findByText(generic);
+    await waitFor(() => expect(inDialog('Aplicar mesmo assim')).toBeEnabled());
+    await user.click(inDialog('Aplicar mesmo assim'));
+    await waitFor(() => expect(writes).toHaveLength(2));
+  });
+
+  it('no Registrar por fora, depois da falha no envio o registro sai de novo', async () => {
+    vi.mocked(putFile).mockRejectedValueOnce(new Error('rede'));
+    api({
+      detail: failed,
+      act: (path) => (path.endsWith('/manual') ? Response.json({ status: 'refunded' }) : undefined),
+    });
+    const user = userEvent.setup();
+    await open();
+    await openManual(user);
+    await user.click(button('Registrar reembolso'));
+    await screen.findByText(generic);
+    await waitFor(() => expect(inDialog('Registrar reembolso')).toBeEnabled());
+    await user.click(inDialog('Registrar reembolso'));
+    expect(await screen.findByText('Reembolso registrado.')).toBeInTheDocument();
   });
 });
 

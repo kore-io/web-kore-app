@@ -2,6 +2,7 @@ import { Alert, Button, Dialog, Spinner, useToast } from '@kore-io/design';
 import { useEffect, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  adminPaymentsControllerDetailV1,
   useAdminPaymentsControllerDetailV1,
   useAdminPaymentsControllerRefundPaymentV1,
 } from '../../../shared/api/generated/admin/admin';
@@ -95,7 +96,7 @@ function Confirm({
         showToast({ tone: 'success', message: t('refund.done') });
         finish();
       },
-      onError: (error: unknown) => {
+      onError: async (error: unknown) => {
         lock.release();
         const code = apiErrorCode({ error });
         // Alguém chegou antes: o motivo que o botão passaria a mostrar (420(12)).
@@ -104,14 +105,23 @@ function Confirm({
             ? 'disputed'
             : code === 'REFUND_ALREADY_REQUESTED'
               ? 'already_requested'
-              : code === 'REFUND_NOT_LAST_EXTENSION'
-                ? 'not_last_extension'
-                : null;
+              : null;
         if (reason) {
           showToast({
             tone: 'danger',
             message: refundBlockText({ t, block: { reason, date: null } }),
           });
+          return finish();
+        }
+        // O código vale também para a cortesia que veio depois: o motivo é o da releitura.
+        if (code === 'REFUND_NOT_LAST_EXTENSION') {
+          const fresh = await adminPaymentsControllerDetailV1(payment.id).catch(() => null);
+          if (fresh?.refundBlock) {
+            showToast({
+              tone: 'danger',
+              message: refundBlockText({ t, block: fresh.refundBlock }),
+            });
+          } else showError();
           return finish();
         }
         if (code === 'GATEWAY_UNAVAILABLE') {

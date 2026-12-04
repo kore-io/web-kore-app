@@ -599,7 +599,7 @@
       },
       "userNotFound": "Usuário não encontrado",
       "weddingNotFound": "Casamento não encontrado",
-      "periodOrder": "A data De precisa ser antes da data Até."
+      "periodOrder": "A data De não pode ser depois da data Até. Troque uma das duas."
     }
   },
   "alerts": {
@@ -969,6 +969,167 @@
       "testing": "Testando…",
       "unavailable": "Disponível quando o serviço de mapas for configurado.",
       "help": "As credenciais ficam no servidor, fora desta tela."
+    }
+  },
+  "referrers": {
+    "status": {
+      "active": "Ativo",
+      "blocked": "Bloqueado",
+      "inactive": "Inativo"
+    },
+    "filters": {
+      "search": "Nome ou e-mail",
+      "status": "Status",
+      "all": "Todos",
+      "city": "Cidade",
+      "hasPayout": "Com repasse pedido"
+    },
+    "columns": {
+      "name": "Nome",
+      "email": "E-mail",
+      "cities": "Cidades",
+      "couples": "Casais trazidos",
+      "available": "Comissão disponível",
+      "received": "Já recebido",
+      "status": "Status"
+    },
+    "count_zero": "{{count, number}} cerimonialistas",
+    "count_one": "{{count, number}} cerimonialista",
+    "count_other": "{{count, number}} cerimonialistas",
+    "empty": "Nenhum cadastro ainda.",
+    "noResults": "Nenhuma pessoa com esses filtros.",
+    "noResultsHint": "Mude ou limpe os filtros para ver quem faz o cerimonial.",
+    "clear": "Limpar filtros",
+    "loading": "Carregando os cadastros",
+    "payoutRequested": "Repasse pedido",
+    "inPayout": "({{value}} em repasse)",
+    "pagination": {
+      "navigation": "Páginas dos cadastros",
+      "summary": "Mostrando {{from, number}} a {{to, number}} de {{total, number}}",
+      "previous": "Página anterior",
+      "next": "Próxima página"
+    }
+  },
+  "referrer": {
+    "back": "Voltar a Cerimonialistas",
+    "loading": "Carregando o cadastro",
+    "notFound": "Cadastro não encontrado.",
+    "blockedBy": "Bloqueio de {{date}} por {{name}}",
+    "blockedOn": "Bloqueio de {{date}}",
+    "blockReason": "Motivo: {{reason}}",
+    "profile": {
+      "title": "Perfil",
+      "email": "E-mail",
+      "creditName": "Nome para a assinatura",
+      "cities": "Cidades",
+      "since": "Cerimonialista desde",
+      "rate": "Percentual",
+      "percent": "{{rate, number}}%",
+      "defaultRate": "{{rate}} · padrão das Configurações"
+    },
+    "taxId": {
+      "label": "CPF ou CNPJ",
+      "button": "Corrigir CPF ou CNPJ",
+      "title": "Corrigir o CPF ou CNPJ de {{name}}",
+      "hint": "Fica no log da aplicação. Por exemplo: erro de digitação no cadastro.",
+      "notice": "A checagem de autoindicação roda de novo em todos os casamentos de {{name}}.",
+      "confirm": "Salvar",
+      "done": "CPF ou CNPJ corrigido.",
+      "invalid": "Este CPF ou CNPJ não é válido. Confira os números.",
+      "inUse": "Este CPF ou CNPJ já é de outro indicador."
+    },
+    "tabs": {
+      "weddings": "Casamentos",
+      "commissions": "Comissões"
+    },
+    "weddings": {
+      "loading": "Carregando os casamentos",
+      "pagination": "Páginas dos casamentos",
+      "empty": "Nenhum casamento ainda.",
+      "columns": {
+        "couple": "Casal",
+        "origin": "Origem",
+        "status": "Status"
+      },
+      "origin": {
+        "created_by_planner": "Criado no painel",
+        "referral_link": "Link de indicação",
+        "admin_reassigned": "Indicação alterada",
+        "invited_before_payment": "Convite do casal"
+      }
+    },
+    "commissions": {
+      "loading": "Carregando as comissões",
+      "pagination": "Páginas das comissões",
+      "empty": "Nenhuma comissão ainda. Elas aparecem aqui quando um casal indicado por esta pessoa pagar.",
+      "pending": "Aguardando liberação",
+      "available": "Disponível",
+      "received": "Já recebido",
+      "columns": {
+        "wedding": "Casamento",
+        "source": "Pagamento de origem",
+        "paid": "Valor pago pelo casal",
+        "commission": "Comissão",
+        "status": "Status",
+        "date": "Data"
+      },
+      "manual": "Ajuste manual",
+      "reversal": "Ajuste (estorno)",
+      "by": "por {{name}}",
+      "adds": "Soma no próximo repasse",
+      "deducts": "Desconta no próximo repasse",
+      "availableOn": "Libera em {{date}}",
+      "paidOn": "Paga em {{date}}",
+      "blockReason": {
+        "wedding_blocked": "Casamento bloqueado",
+        "self_referral": "Autoindicação",
+        "referrer_blocked": "Cadastro bloqueado",
+        "admin": "Bloqueio do Admin"
+      }
+    },
+    "block": {
+      "title": "Bloquear {{name}}?",
+      "description": "{{name}} perde o acesso ao Kore até o desbloqueio. O link de indicação para de funcionar, os pagamentos feitos durante o bloqueio geram comissão bloqueada, e o repasse pedido fica retido.",
+      "hint": "Fica no log da aplicação. Por exemplo: autoindicação em análise.",
+      "confirm": "Bloquear",
+      "done": "Acesso bloqueado."
+    },
+    "unblock": {
+      "title": "Desbloquear {{name}}?",
+      "description": "O acesso e o link de indicação voltam. As comissões bloqueadas continuam bloqueadas: libere uma a uma na aba Comissões.",
+      "hint": "Fica no log da aplicação. Por exemplo: cadastro conferido com a assessoria.",
+      "confirm": "Desbloquear",
+      "done": "Acesso desbloqueado."
+    },
+    "blockCommission": {
+      "button": "Bloquear comissão",
+      "title": "Bloquear a comissão de {{value}}?",
+      "description": "A comissão sai do saldo e não entra em repasse até o desbloqueio.",
+      "hint": "Fica no log da aplicação. Por exemplo: pagamento em análise pelo Kore.",
+      "confirm": "Bloquear",
+      "done": "Comissão bloqueada.",
+      "conflict": "Esta comissão não pode mais ser bloqueada. Atualize a tela."
+    },
+    "unblockCommission": {
+      "button": "Desbloquear comissão",
+      "title": "Desbloquear a comissão de {{value}}?",
+      "description": "A comissão volta a seguir o prazo de liberação.",
+      "weddingBlocked": "O casamento continua bloqueado.",
+      "hint": "Fica no log da aplicação. Por exemplo: autoindicação descartada: o CPF não é de ninguém do casal.",
+      "confirm": "Desbloquear",
+      "done": "Comissão desbloqueada.",
+      "conflict": "Esta comissão não está mais bloqueada. Atualize a tela."
+    },
+    "adjust": {
+      "button": "Ajustar comissão",
+      "title": "Ajustar a comissão de {{name}}",
+      "description": "O ajuste entra no extrato e no próximo repasse.",
+      "add": "Somar (+)",
+      "subtract": "Descontar (−)",
+      "amount": "Valor",
+      "invalid": "Informe um valor de R$ 0,01 a R$ 100.000,00.",
+      "confirm": "Ajustar",
+      "done": "Comissão ajustada."
     }
   }
 }
