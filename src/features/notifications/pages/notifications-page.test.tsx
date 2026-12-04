@@ -267,7 +267,7 @@ describe('Notificações (Central RN04 a RN06)', () => {
     const filter = screen.getByRole('combobox', { name: 'Tipo' });
     expect(
       Array.from((filter as HTMLSelectElement).options).map((option) => option.textContent),
-    ).toEqual(['Todas', 'Respostas', 'Cobrança']);
+    ).toEqual(['Todas', 'Respostas', 'Presentes', 'Cobrança']);
     await user.selectOptions(filter, 'Cobrança');
     await waitFor(() =>
       expect(calls.map((call) => call.path)).toContain(
@@ -292,7 +292,7 @@ describe('Notificações (Central RN04 a RN06)', () => {
     expect(await screen.findByText('Ainda não há notificações')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Elas aparecem aqui quando um grupo responder o convite ou houver um aviso sobre o site e os pagamentos.',
+        'Elas aparecem aqui quando um grupo responder o convite ou informar um presente, ou houver um aviso sobre o site e os pagamentos.',
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Marcar todas como lidas' })).toBeDisabled();
@@ -312,5 +312,74 @@ describe('Notificações (Central RN04 a RN06)', () => {
     const { container } = renderRoute({ url: '/app/notificacoes' });
     await screen.findAllByRole('listitem');
     await expectNoA11yViolations({ container });
+  });
+});
+
+describe('Notificações › Presentes (Presentes informados RN10 e RN13)', () => {
+  const declared = (id: string, over: object = {}) => ({
+    declaredGiftId: id,
+    partyId: 'p1',
+    name: 'Família Silva',
+    amountCents: 20000,
+    at: today(19, 40),
+    giftTitle: 'Jogo de panelas',
+    ...over,
+  });
+  const gift = (id: string, payload: object[], over: object = {}) =>
+    notification(id, { type: 'gift', count: payload.length, payload, ...over });
+  const plain = (element: HTMLElement) => (element.textContent ?? '').replaceAll('\u00a0', ' ');
+
+  it('um aviso, o agrupado e o do grupo removido, sem total em R$', async () => {
+    mockNotifications({
+      pages: [
+        [
+          gift('g1', [declared('d1')]),
+          gift('g2', [declared('d2'), declared('d3', { name: 'Família Lima' })], { count: 60 }),
+          gift('g3', [declared('d4', { name: null })]),
+          gift('g4', [declared('d5'), declared('d6', { name: null })]),
+          // As 50 do teto saíram pelo Desfazer: fica a contagem e a hora (422(1)).
+          gift('g5', [], { count: 7 }),
+        ],
+      ],
+    });
+    const { container } = renderRoute({ url: '/app/notificacoes' });
+    const [one, many, removed, manyRemoved, bare] = (await screen.findAllByRole('listitem')).map(
+      plain,
+    );
+    expect(one).toContain('Família Silva informou um presente de R$ 200 — confira no seu extrato');
+    expect(one).toContain('Jogo de panelas · hoje às 19h40');
+    expect(many).toContain('60 presentes informados — confira no seu extrato');
+    expect(many).toContain('O mais recente: Família Lima · hoje às 19h40');
+    expect(many).not.toContain('R$');
+    expect(many).not.toContain('e mais');
+    expect(removed).toContain(
+      'Um grupo removido informou um presente de R$ 200 — confira no seu extrato',
+    );
+    expect(manyRemoved).toContain('O mais recente: Grupo removido · hoje às 19h40');
+    expect(bare).toContain('7 presentes informados — confira no seu extrato');
+    expect(bare).toContain('hoje às 19h40');
+    expect(bare).not.toContain('O mais recente');
+    expect(plain(container)).not.toMatch(/recebeu/i);
+    await expectNoA11yViolations({ container });
+  });
+
+  it('abrir leva a Informados e marca como lida', async () => {
+    const user = userEvent.setup();
+    const calls = mockNotifications({ pages: [[gift('g1', [declared('d1')])]] });
+    const { router } = renderRoute({ url: '/app/notificacoes' });
+    await user.click(await screen.findByRole('button', { name: /informou um presente/ }));
+    expect(router.state.location.pathname).toBe('/app/presentes/informados');
+    await waitFor(() =>
+      expect(calls).toContainEqual({ method: 'POST', path: '/v1/me/notifications/g1/read' }),
+    );
+  });
+
+  it('o filtro Presentes pede o tipo gift', async () => {
+    const user = userEvent.setup();
+    const calls = mockNotifications();
+    renderRoute({ url: '/app/notificacoes' });
+    await screen.findAllByRole('listitem');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Tipo' }), 'Presentes');
+    await waitFor(() => expect(calls.some((call) => call.path.includes('type=gift'))).toBe(true));
   });
 });

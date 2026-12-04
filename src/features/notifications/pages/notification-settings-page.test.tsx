@@ -20,7 +20,9 @@ function mockPreferences({
   save = 'ok',
   push = { vapidPublicKey: 'AQID', subscribed: false },
   billing = false,
+  gift = false,
 }: {
+  gift?: boolean;
   save?: 'ok' | 'fail';
   billing?: boolean;
   push?: { vapidPublicKey: string | null; subscribed: boolean };
@@ -33,6 +35,7 @@ function mockPreferences({
       return Response.json({
         items: [
           { type: 'rsvp', email: 'daily', inApp: true, push: false },
+          ...(gift ? [{ type: 'gift', email: 'daily', inApp: true, push: false }] : []),
           ...(billing ? [{ type: 'billing', email: 'immediate', inApp: true, push: false }] : []),
         ],
         push,
@@ -117,9 +120,30 @@ describe('Configurações › Notificações (Central RN07; decisão 221)', () =
     ).toEqual(['Na hora', 'Resumo diário às 20h', 'Desligado']);
     expect(
       screen.getByText(
-        'A central do app sempre recebe tudo. O push mostra só o nome do grupo, sem valores nem o texto do recado.',
+        'A central do app sempre recebe tudo. O push não mostra valores nem o texto das mensagens.',
       ),
     ).toBeInTheDocument();
+  });
+
+  it('Presentes informados: a linha própria grava o tipo gift e não mexe nas respostas', async () => {
+    const user = userEvent.setup();
+    const calls = mockPreferences({ gift: true });
+    const { container } = renderRoute({ url: '/app/configuracoes/notificacoes' });
+    expect(await screen.findByText('Presentes informados')).toBeInTheDocument();
+    const [rsvp, gift] = screen.getAllByRole('combobox');
+    expect(gift).toHaveAccessibleDescription('Presentes informados');
+    await expectNoA11yViolations({ container });
+    await user.selectOptions(gift as HTMLElement, 'Na hora');
+    expect(await screen.findByText('Preferências salvas.')).toBeInTheDocument();
+    expect(calls).toEqual([
+      {
+        method: 'PUT',
+        path: '/v1/me/notification-preferences',
+        body: { weddingId: 'w1', type: 'gift', email: 'immediate' },
+      },
+    ]);
+    expect(gift).toHaveDisplayValue('Na hora');
+    expect(rsvp).toHaveDisplayValue('Resumo diário às 20h');
   });
 
   it('Cobrança e pagamentos: o e-mail fixo "Sempre", sem seletor, e a legenda (236(3)(4))', async () => {

@@ -5,8 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import type {
+  PreferenceResponseEmail,
   PreferencesResponse,
   SavePreferenceBodyEmail,
+  SavePreferenceBodyType,
 } from '../../../shared/api/generated/model';
 import {
   getNotificationsControllerGetPreferencesV1QueryKey,
@@ -18,11 +20,15 @@ import { useActiveWedding } from '../../guests/hooks/use-active-wedding';
 import { disablePush, enablePush, pushAvailability, type PushAvailability } from '../push';
 import { useAreaPaths } from '../../../app/area';
 
+/** Os avisos do casamento com o e-mail à escolha. */
+type EmailType = Extract<SavePreferenceBodyType, 'rsvp' | 'gift'>;
+
 const EMAIL_OPTIONS: SavePreferenceBodyEmail[] = ['immediate', 'daily', 'off'];
 
 /**
  * Configurações › Notificações (/app/configuracoes/notificacoes; Central RN07; decisão 221;
- * Penpot 27): por pessoa e por casamento, a linha Respostas do convite com o E-mail (Na
+ * Penpot 27): por pessoa e por casamento, as linhas Respostas do convite e Presentes
+ * informados (só das pessoas donas) com o E-mail (Na
  * hora · Resumo diário às 20h · Desligado, padrão o resumo). Cada mudança grava na hora,
  * sem botão Salvar, com o Toast "Preferências salvas.". A central sempre recebe tudo. O
  * Push vale para este aparelho (Notificações e push RN07): ligar pede a permissão e assina;
@@ -43,10 +49,13 @@ function NotificationSettings({ weddingId }: { weddingId: string }) {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const emailId = useId();
+  const giftEmailId = useId();
   const { data: me } = useMeControllerMeV1();
   const params = { weddingId };
   const preferences = useNotificationsControllerGetPreferencesV1(params);
   const rsvp = preferences.data?.items.find((item) => item.type === 'rsvp');
+  // Presentes informados, só para quem recebe (as pessoas donas; Presentes informados RN11).
+  const gift = preferences.data?.items.find((item) => item.type === 'gift');
   // Os avisos de cobrança, só para quem os recebe (o casal; decisão 236).
   const billing = preferences.data?.items.find((item) => item.type === 'billing');
   const queryKey = getNotificationsControllerGetPreferencesV1QueryKey(params);
@@ -80,7 +89,7 @@ function NotificationSettings({ weddingId }: { weddingId: string }) {
     }
   }
 
-  async function saveEmail(email: SavePreferenceBodyEmail) {
+  async function saveEmail({ type, email }: { type: EmailType; email: SavePreferenceBodyEmail }) {
     const before = queryClient.getQueryData<PreferencesResponse>(queryKey);
     // Na hora, na tela; se a gravação falhar, volta ao que estava.
     queryClient.setQueryData<PreferencesResponse>(
@@ -88,11 +97,11 @@ function NotificationSettings({ weddingId }: { weddingId: string }) {
       (current) =>
         current && {
           ...current,
-          items: current.items.map((item) => (item.type === 'rsvp' ? { ...item, email } : item)),
+          items: current.items.map((item) => (item.type === type ? { ...item, email } : item)),
         },
     );
     try {
-      await notificationsControllerSavePreferenceV1({ weddingId, type: 'rsvp', email });
+      await notificationsControllerSavePreferenceV1({ weddingId, type, email });
       showToast({ tone: 'success', message: t('settings.saved') });
     } catch {
       queryClient.setQueryData(queryKey, before);
@@ -130,25 +139,20 @@ function NotificationSettings({ weddingId }: { weddingId: string }) {
             {t('settings.section')}
           </h2>
           <p className="kore-settings__subtitle">{t('settings.subtitle')}</p>
-          <div className="kore-settings__row">
-            <p className="kore-settings__type">{t('settings.rsvp')}</p>
-            <div className="kore-settings__field">
-              <label htmlFor={emailId} className="kore-settings__label">
-                {t('settings.email')}
-              </label>
-              <Select
-                id={emailId}
-                value={rsvp.email}
-                onChange={(event) => void saveEmail(event.target.value as SavePreferenceBodyEmail)}
-              >
-                {EMAIL_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {t(`settings.emailOptions.${option}`)}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </div>
+          <EmailRow
+            id={emailId}
+            label={t('settings.rsvp')}
+            email={rsvp.email}
+            onChange={(email) => void saveEmail({ type: 'rsvp', email })}
+          />
+          {gift && (
+            <EmailRow
+              id={giftEmailId}
+              label={t('settings.gift')}
+              email={gift.email}
+              onChange={(email) => void saveEmail({ type: 'gift', email })}
+            />
+          )}
           {billing && (
             // Cobrança e pagamentos (236(3)): o e-mail fixo, sem seletor, "Sempre".
             <div className="kore-settings__row">
@@ -169,6 +173,47 @@ function NotificationSettings({ weddingId }: { weddingId: string }) {
           {billing && <p className="kore-settings__note">{t('settings.billingNote')}</p>}
         </section>
       )}
+    </div>
+  );
+}
+
+/** Um aviso com o seletor do E-mail (Central RN07). */
+function EmailRow({
+  id,
+  label,
+  email,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  email: PreferenceResponseEmail;
+  onChange: (email: SavePreferenceBodyEmail) => void;
+}) {
+  const { t } = useTranslation('notifications');
+  const typeId = `${id}-type`;
+  return (
+    <div className="kore-settings__row">
+      <p id={typeId} className="kore-settings__type">
+        {label}
+      </p>
+      <div className="kore-settings__field">
+        <label htmlFor={id} className="kore-settings__label">
+          {t('settings.email')}
+        </label>
+        <Select
+          id={id}
+          value={email}
+          // Com mais de uma linha "E-mail", o leitor de tela ouve de qual aviso é.
+          aria-describedby={typeId}
+          onChange={(event) => onChange(event.target.value as SavePreferenceBodyEmail)}
+        >
+          {EMAIL_OPTIONS.map((option) => (
+            <option key={option} value={option}>
+              {t(`settings.emailOptions.${option}`)}
+            </option>
+          ))}
+        </Select>
+      </div>
     </div>
   );
 }
