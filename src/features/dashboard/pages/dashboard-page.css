@@ -70,6 +70,10 @@
   @apply m-0 type-overline text-gray-700;
 }
 
+.kore-dashboard__title-link {
+  @apply inline-flex min-h-11 items-center self-start rounded-md text-inherit underline focus-visible:shadow-focus-ring focus-visible:outline-none;
+}
+
 .kore-dashboard__card-text {
   @apply m-0 type-body-md text-gray-700;
 }

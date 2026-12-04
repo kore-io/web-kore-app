@@ -27,6 +27,7 @@ import {
   longDate,
   rateDetail,
 } from '../dashboard-texts';
+import { GiftsCard } from './gifts-card';
 import { guestsByRespondedAt } from '../../guests/hooks/use-party-filters';
 import { useArea, useAreaPaths, type AreaPaths } from '../../../app/area';
 import { formatRsvpPercent } from '../../../shared/rsvp-percent';
@@ -112,6 +113,15 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
       ? tDeliveries('closed.postEvent')
       : t(`actions.closed.${audience}`));
 
+  // Cadastrar a chave é só do casal; com a escrita travada, o motivo é o da trava, que o
+  // Enviar convites já mostra.
+  const pixKeyReason =
+    data?.gifts.keyState !== 'none'
+      ? null
+      : data.role === 'collaborator'
+        ? t('gifts.onlyCouple')
+        : lock.reason;
+
   const header = (
     <PageHeader
       title={firstName ? t('header.greeting', { name: firstName }) : t('title')}
@@ -130,6 +140,17 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
           <Button variant="secondary" onClick={() => void navigate(area.site)}>
             {t('actions.editSite')}
           </Button>
+          {/* Dashboard RN05 e decisão 396(7): some com a chave ativa ou um pedido pendente. */}
+          {data?.gifts.keyState === 'none' && (
+            <Button
+              variant="secondary"
+              disabled={pixKeyReason !== null}
+              {...(pixKeyReason && { 'aria-describedby': 'kore-dashboard-pix-key' })}
+              onClick={() => void navigate(area.giftsPixKey)}
+            >
+              {t('gifts.registerKey')}
+            </Button>
+          )}
           <Button
             disabled={!data || sendClosed}
             {...(data && sendClosed && { 'aria-describedby': 'kore-dashboard-closed' })}
@@ -137,6 +158,11 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
           >
             {t('actions.sendInvites')}
           </Button>
+          {pixKeyReason && (
+            <p id="kore-dashboard-pix-key" className="kore-dashboard__help">
+              {pixKeyReason}
+            </p>
+          )}
           {data && sendClosed && (
             <p id="kore-dashboard-closed" className="kore-dashboard__help">
               {closedText}
@@ -243,6 +269,11 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
           now={now}
           audience={audience}
           membership={me?.memberships.find((item) => item.weddingId === weddingId)}
+        />
+        <GiftsCard
+          gifts={data.gifts}
+          audience={audience}
+          collaborator={data.role === 'collaborator'}
         />
         <ChecklistCard items={data.checklist} publishWaits={publishWaitsCouple(data.site.status)} />
         {!empty && <ActivityCard weddingId={weddingId} items={data.recentActivity} now={now} />}
