@@ -83,6 +83,10 @@
   @apply bg-gray-100 py-3 text-left align-bottom type-overline wrap-anywhere text-gray-700 lg:px-2;
 }
 
+.kore-declared__table thead td {
+  @apply bg-gray-100;
+}
+
 .kore-declared__table tbody tr {
   @apply relative flex flex-col gap-2 border-b border-gray-300 px-4 py-3 last:border-b-0 lg:table-row lg:p-0;
 }
@@ -150,5 +154,6 @@
 }
 
 .kore-declared__seal {
-  @apply mt-1 whitespace-normal;
+  /* Na coluna estreita o texto quebra: o selo cresce com ele, em vez da altura fixa. */
+  @apply mt-1 h-auto min-h-6 rounded-xl py-1 whitespace-normal;
 }
