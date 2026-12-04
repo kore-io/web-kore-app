@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -423,6 +423,42 @@ describe('Site do casal › Dar presente (Presentes no site RN05 a RN08 e RN10)'
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(await screen.findByRole('textbox', { name: 'Pix copia e cola' })).toBeInTheDocument();
     expect(calls(api, ITEM_CODE)).toHaveLength(2);
+  });
+
+  it('um clique, um pedido: duplo clique no Gerar código Pix e no Tentar de novo (430)', async () => {
+    const gate: { release?: () => void } = {};
+    const api = mockSite({
+      code: () =>
+        new Promise<Response>((resolve) => {
+          gate.release = () => resolve(apiError({ status: 503, body: { error: 'X' } }));
+        }),
+    });
+    const { user } = open();
+    await user.click(await give('Lua de mel em Lisboa'));
+    await user.click(screen.getByRole('radio', { name: /^R\$\s100$/ }));
+    const generate = screen.getByRole('button', { name: 'Gerar código Pix' });
+    act(() => {
+      generate.click();
+      generate.click();
+    });
+    expect(generate).toBeDisabled();
+    expect(generate).toHaveAttribute('aria-busy', 'true');
+    // Um segundo envio do formulário que passe pelo botão (Enter) para na trava.
+    fireEvent.submit(generate.closest('form') as HTMLFormElement);
+    expect(calls(api, FUND_CODE)).toHaveLength(1);
+    await act(async () => gate.release?.());
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
+    expect(generate).toBeEnabled();
+    act(() => {
+      retry.click();
+      retry.click();
+    });
+    expect(calls(api, FUND_CODE)).toHaveLength(2);
+    // Outro valor é outro pedido, mesmo com o anterior ainda a caminho.
+    await user.click(screen.getByRole('radio', { name: /^R\$\s500$/ }));
+    await user.click(generate);
+    expect(calls(api, FUND_CODE)).toHaveLength(3);
+    await act(async () => gate.release?.());
   });
 
   it('o 400 do valor mostra a faixa aceita', async () => {

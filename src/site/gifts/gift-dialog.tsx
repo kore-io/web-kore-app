@@ -60,6 +60,18 @@ export function GiftDialog({
     gift.kind === 'item' ? { amountCents: null, attempt: 0 } : null,
   );
   const { code, generating, error } = usePixCode({ slug, giftId: gift.id, request });
+  // Um clique, um pedido (430): cada código conta no limite por IP (Presentes no site RN08),
+  // e o segundo clique chega antes de o botão redesenhar desabilitado. Quem trava é a ref.
+  const asking = useRef(false);
+  useEffect(() => {
+    if (!generating) asking.current = false;
+  }, [generating]);
+
+  function ask(next: (current: PixCodeRequest | null) => PixCodeRequest | null) {
+    if (asking.current) return;
+    asking.current = true;
+    setRequest(next);
+  }
   const [chosenCents, setChosenCents] = useState<number | null>(null);
   const declarations = useDeclarations({ slug, giftId: gift.id, keys });
   const { sent, failure, withdrawError, withdrawn } = declarations;
@@ -87,8 +99,7 @@ export function GiftDialog({
     onClose();
   }
 
-  const again = () =>
-    setRequest((current) => current && { ...current, attempt: current.attempt + 1 });
+  const again = () => ask((current) => current && { ...current, attempt: current.attempt + 1 });
 
   return (
     <dialog
@@ -125,13 +136,16 @@ export function GiftDialog({
           ) : (
             <AmountStep
               suggestions={gift.suggestedAmountsCents ?? []}
+              generating={generating}
               onChange={(amountCents) => {
+                // Outro valor é outro pedido, mesmo com o anterior ainda a caminho.
+                asking.current = false;
                 setRequest(null);
                 setChosenCents(amountCents);
               }}
               onGenerate={(amountCents) => {
                 setChosenCents(amountCents);
-                setRequest((current) => ({ amountCents, attempt: (current?.attempt ?? 0) + 1 }));
+                ask((current) => ({ amountCents, attempt: (current?.attempt ?? 0) + 1 }));
               }}
             />
           )}
@@ -189,10 +203,12 @@ export function GiftDialog({
 /** O passo 1 da cota (RN06): uma sugestão ou outro valor, e o Gerar código Pix. */
 function AmountStep({
   suggestions,
+  generating,
   onChange,
   onGenerate,
 }: {
   suggestions: readonly number[];
+  generating: boolean;
   /** O valor marcado ou escrito, quando vale; o passo 3 o segue (431(4)). */
   onChange: (amountCents: number | null) => void;
   onGenerate: (amountCents: number) => void;
@@ -284,7 +300,12 @@ function AmountStep({
           {t(`gifts.dialog.errors.${error}`)}
         </p>
       )}
-      <button type="submit" className="kore-site-rsvp__submit">
+      <button
+        type="submit"
+        className="kore-site-rsvp__submit"
+        disabled={generating}
+        aria-busy={generating}
+      >
         {t('gifts.dialog.generate')}
       </button>
     </form>
