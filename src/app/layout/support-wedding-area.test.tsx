@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../tests/a11y';
 import { apiError, mockApi, renderRoute } from '../../../tests/render-route';
+import { gift } from '../../features/gifts/list/gifts-test-fixtures';
 import { siteWith } from '../../features/site/sections/section-test-fixtures';
 
 /*
@@ -480,5 +481,152 @@ describe('o papel e as leituras do Ver como (RN08)', () => {
     const exportButton = await screen.findByRole('button', { name: 'Exportar para o DJ' });
     await waitFor(() => expect(exportButton).toBeDisabled());
     expect(exportButton).toHaveAccessibleDescription(READ_ONLY);
+  });
+});
+
+describe('os Presentes no Ver como o casal (RN08; Chave Pix do casal RN12; 437(9), (10) e 438(4))', () => {
+  const admin = () => me({ role: 'admin' });
+  const shown = {
+    keyType: 'cpf',
+    keyMasked: '***.456.789-**',
+    holderName: 'Ana Moreira',
+    city: 'Campinas',
+    activeFrom: '2026-09-01T12:00:00.000Z',
+  };
+  const history = [
+    {
+      ...shown,
+      id: 'k1',
+      requestedAt: '2026-09-01T12:00:00.000Z',
+      requestedByName: 'Ana Moreira',
+      kind: 'first',
+      status: 'active',
+      previousKeyMasked: null,
+      canceledAt: null,
+      cancelReason: null,
+    },
+  ];
+  const keyState = (over: object = {}) => ({
+    restricted: false,
+    current: shown,
+    pending: null,
+    changeInProgressUntil: null,
+    history,
+    recentAccessChangeUntil: null,
+    recentAccessChangeCause: null,
+    ...over,
+  });
+  const restricted = keyState({ restricted: true, current: null, history: null });
+  const pixKey = (state: object) => (path: string) =>
+    path.endsWith('/pix-key') ? json(state) : apiError({ status: 404, body: { error: 'X' } });
+
+  it('o Admin vê a tela das pessoas donas em leitura, com "Só o casal pode trocar a chave Pix."', async () => {
+    api({ view: admin, wedding: pixKey(keyState()) });
+    const { router } = await open(`${BASE}/presentes/chave-pix`);
+    const change = await screen.findByRole('button', { name: 'Trocar chave' });
+    for (const button of [change, screen.getByRole('button', { name: /nome ou cidade/i })]) {
+      expect(button).toBeDisabled();
+      expect(button).toHaveAccessibleDescription('Só o casal pode trocar a chave Pix.');
+    }
+    expect(screen.getByText('***.456.789-**')).toBeInTheDocument();
+    expect(screen.queryByText(/Peça ao casal/)).not.toBeInTheDocument();
+    expect(screen.queryByText(READ_ONLY)).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`${BASE}/presentes/chave-pix`);
+  });
+
+  it('o Admin sem chave: o cadastro fechado com "Só o casal pode cadastrar a chave Pix.", sem ir ao Entrar', async () => {
+    // A sessão do staff é antiga: no casal, o cadastro pediria o novo login.
+    api({ view: admin, wedding: pixKey(keyState({ current: null, history: [] })) });
+    const { router } = await open(`${BASE}/presentes/chave-pix`);
+    const submit = await screen.findByRole('button', { name: 'Testar o QR' });
+    expect(submit).toBeDisabled();
+    expect(submit).toHaveAccessibleDescription('Só o casal pode cadastrar a chave Pix.');
+    expect(router.state.location.pathname).toBe(`${BASE}/presentes/chave-pix`);
+  });
+
+  it('o Admin vê o Histórico de trocas', async () => {
+    api({ view: admin, wedding: pixKey(keyState()) });
+    await open(`${BASE}/presentes/chave-pix/historico`);
+    expect(await screen.findByRole('table', { name: 'Histórico de trocas' })).toHaveTextContent(
+      '***.456.789-**',
+    );
+  });
+
+  it.each(['chave-pix', 'chave-pix/historico'])(
+    'o suporte em %s: "Só o admin vê a chave Pix.", sem dado nenhum',
+    async (path) => {
+      api({ wedding: pixKey(restricted) });
+      await open(`${BASE}/presentes/${path}`);
+      expect(await screen.findByText('Só o admin vê a chave Pix.')).toBeInTheDocument();
+      expect(document.body).not.toHaveTextContent('456.789');
+    },
+  );
+
+  const declared = {
+    data: [
+      {
+        id: 'd1',
+        giftId: 'g1',
+        partyName: 'Família Rocha',
+        createdAt: '2026-09-28T01:30:00Z',
+        signerName: 'Carla Rocha',
+        amountCents: 20000,
+        message: 'Aproveitem muito!',
+        giftTitle: 'Jogo de panelas',
+      },
+    ],
+    nextCursor: null,
+    options: [],
+  };
+  const informed = (path: string) =>
+    path.endsWith('/declared-gifts')
+      ? json(declared)
+      : apiError({ status: 404, body: { error: 'X' } });
+
+  const list = (path: string) => {
+    if (path.endsWith('/pix-key')) return json(restricted);
+    if (path.endsWith('/gifts')) {
+      return json({ limit: 100, count: 1, data: [gift({ id: 'g1', title: 'Jogo de panelas' })] });
+    }
+    return apiError({ status: 404, body: { error: 'X' } });
+  };
+
+  it.each([
+    ['presentes', 'Adicionar presente'],
+    ['presentes/novo', 'Salvar'],
+  ])('%s: "%s" desabilitado, com o motivo do Ver como', async (path, name) => {
+    api({ wedding: list });
+    await open(`${BASE}/${path}`);
+    const button = await screen.findByRole('button', { name });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription(READ_ONLY);
+  });
+
+  it('Informados, o Admin: como o casal, com o Exportar e o Ocultar fechados', async () => {
+    api({ view: admin, wedding: informed });
+    const user = userEvent.setup();
+    await open(`${BASE}/presentes/informados`);
+    const table = await screen.findByRole('table', { name: 'Informados' });
+    expect(table).toHaveTextContent('Carla Rocha');
+    expect(table).toHaveTextContent('Aproveitem muito!');
+    expect(screen.getByRole('switch', { name: 'Ocultos' })).toBeEnabled();
+    const exportButton = screen.getByRole('button', { name: /Exportar/ });
+    expect(exportButton).toBeDisabled();
+    expect(exportButton).toHaveAccessibleDescription(READ_ONLY);
+    await user.click(screen.getByRole('button', { name: /Família Rocha/ }));
+    expect(screen.getByRole('menuitem', { name: /Ocultar/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
+  it('Informados, o suporte: como a colaboradora, sem valor, quem assinou nem Exportar', async () => {
+    api({ wedding: informed });
+    await open(`${BASE}/presentes/informados`);
+    const table = await screen.findByRole('table', { name: 'Informados' });
+    expect(table).not.toHaveTextContent('Carla Rocha');
+    expect(table).not.toHaveTextContent('R$');
+    expect(screen.queryByRole('button', { name: /Exportar/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: 'Ocultos' })).not.toBeInTheDocument();
   });
 });

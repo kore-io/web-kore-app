@@ -11,13 +11,14 @@ import { ValueList, ValueRow } from '../../../shared/components/value-list';
 import { numericDate } from '../../../shared/date-texts';
 import { formatCents } from '../../../shared/money';
 import { CouplePanel } from './couple-panel';
+import { PixKeyPanel } from './pix-key-panel';
 import { ReassignDialog } from './reassign-dialog';
 import { fullDay, hourOf, NO_DATA, shortDay } from './wedding-texts';
 
 /**
  * A aba Geral do detalhe (Backoffice - acesso RN06; Voz, página 07; decisões 316(11)(f), 320
  * e 395): o bloqueio e o pagamento pendente, o casal, as datas, o indicador e as pessoas com
- * acesso. A chave Pix do casal entra com o front da F7 (395(10)).
+ * acesso, com a chave Pix do casal embaixo, na largura toda.
  */
 export function GeneralTab({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
   return (
@@ -30,6 +31,7 @@ export function GeneralTab({ wedding }: { wedding: AdminWeddingGeneralResponse }
         <Referrer wedding={wedding} />
         <People wedding={wedding} />
       </div>
+      <PixKeyPanel wedding={wedding} />
     </div>
   );
 }

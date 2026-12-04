@@ -13,6 +13,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Gift } from 'lucide-react';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useArea } from '../../../app/area';
 import { downloadFile } from '../../../shared/api/download-file';
 import {
   declaredGiftsControllerHideV1,
@@ -36,6 +37,7 @@ import { useLoadMoreOnScroll } from '../../guests/hooks/use-load-more-on-scroll'
 import { useDeclaredGifts } from './use-declared-gifts';
 
 const EXPORT_HELP_ID = 'kore-declared-export-help';
+const LOCK_REASON_ID = 'kore-declared-locked';
 
 /**
  * Presentes › Informados (`/app/presentes/informados`; Presentes informados RN06 a RN09 e
@@ -46,13 +48,16 @@ const EXPORT_HELP_ID = 'kore-declared-export-help';
 export function DeclaredGiftsPage() {
   const { weddingId, audience, role } = useActiveWedding();
   const { data: me } = useMeControllerMeV1();
+  const { support } = useArea();
   if (!weddingId) return null;
+  // No Ver como o casal, o Admin vê como o casal e o suporte, como a colaboradora (RN08).
+  const supportAdmin = support === true && me?.user.platformRole === 'admin';
   const timezone = me?.memberships.find((item) => item.weddingId === weddingId)?.timezone ?? null;
   return (
     <DeclaredGifts
       weddingId={weddingId}
       audience={audience}
-      owner={role === 'owner'}
+      owner={role === 'owner' || supportAdmin}
       timezone={timezone}
     />
   );
@@ -75,6 +80,8 @@ function DeclaredGifts({
   const queryClient = useQueryClient();
   const errorMessage = useErrorMessage();
   const lock = useWriteLock();
+  // O arquivo leva os dados para fora: no Ver como o casal, a API o recusa (437(10)).
+  const exportReason = lock.kind === 'support' ? lock.reason : null;
   const filterId = useId();
   const hiddenId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -160,14 +167,18 @@ function DeclaredGifts({
           <div className="kore-declared__export">
             <Button
               variant="secondary"
-              disabled={active.isLoading || nothingToExport || exporting.isPending}
+              disabled={
+                exportReason !== null || active.isLoading || nothingToExport || exporting.isPending
+              }
               aria-busy={exporting.isPending || undefined}
-              {...(nothingToExport && { 'aria-describedby': EXPORT_HELP_ID })}
+              {...((exportReason !== null || nothingToExport) && {
+                'aria-describedby': exportReason !== null ? LOCK_REASON_ID : EXPORT_HELP_ID,
+              })}
               onClick={() => exportLock.run(() => exporting.mutate())}
             >
               {t('declared.export')}
             </Button>
-            {nothingToExport && (
+            {nothingToExport && exportReason === null && (
               <p id={EXPORT_HELP_ID} className="kore-declared__help">
                 {t('declared.exportEmpty')}
               </p>
@@ -213,7 +224,11 @@ function DeclaredGifts({
         )}
       </div>
 
-      {owner && lock.reason && <p className="kore-declared__help">{lock.reason}</p>}
+      {owner && lock.reason && (
+        <p id={LOCK_REASON_ID} className="kore-declared__help">
+          {lock.reason}
+        </p>
+      )}
 
       {list.isError ? (
         <LoadErrorNotice onRetry={list.retry} />

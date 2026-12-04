@@ -406,3 +406,88 @@ describe('o detalhe: as abas e os Números', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ana & Marcos');
   });
 });
+
+describe('o Geral: a Chave Pix (Chave Pix do casal RN12; decisões 379(a) e 437(1) a (3))', () => {
+  const shown = {
+    keyType: 'email' as const,
+    keyMasked: 'a***@exemplo.com',
+    holderName: 'Ana Moreira',
+    city: 'Campinas',
+    activeFrom: '2026-09-01T12:00:00.000Z',
+  };
+  const item = (id: string, over: object = {}) => ({
+    ...shown,
+    id,
+    requestedAt: '2026-09-01T12:00:00.000Z',
+    requestedByName: 'Ana Moreira',
+    kind: 'first' as const,
+    status: 'active' as const,
+    previousKeyMasked: null,
+    canceledAt: null,
+    cancelReason: null,
+    ...over,
+  });
+  // 23h30 de 28/09 em Brasília.
+  const until = '2026-09-29T02:30:00.000Z';
+  const changing = 'Troca da chave Pix em andamento até 28/09';
+
+  it('o Admin vê a chave mascarada, o titular, a cidade, a troca em andamento e o histórico', async () => {
+    api({
+      detail: serving({
+        pixKey: {
+          current: shown,
+          history: [
+            item('k3', {
+              kind: 'change',
+              status: 'canceled',
+              previousKeyMasked: 'a***@exemplo.com',
+              keyMasked: '***.456.789-**',
+              keyType: 'cpf',
+              cancelReason: 'link',
+            }),
+            item('k2', { kind: 'holder', status: 'replaced', holderName: 'Ana B. Moreira' }),
+            item('k1'),
+          ],
+        },
+        pixKeyChangeInProgressUntil: until,
+      }),
+    });
+    const { container } = await open();
+    const panel = block('Chave Pix');
+    expect(panel).toHaveTextContent('a***@exemplo.com');
+    expect(panel).toHaveTextContent(/E-.?mail · Ana Moreira · Campinas/u);
+    expect(within(panel).getByText(changing, { exact: false })).toBeInTheDocument();
+    expect(
+      within(panel).getByRole('heading', { level: 3, name: 'Histórico de trocas' }),
+    ).toBeInTheDocument();
+    const table = within(panel).getByRole('table', { name: 'Histórico de trocas' });
+    expect(within(table).getAllByRole('row')).toHaveLength(4);
+    expect(table).toHaveTextContent('Mesma chave');
+    expect(table).toHaveTextContent('Nome ou cidade: Ana B. Moreira · Campinas');
+    expect(panel).not.toHaveTextContent('Só o casal vê e troca a chave Pix.');
+    await expectNoA11yViolations({ container });
+  });
+
+  it('o Admin sem chave: a frase e o histórico vazio', async () => {
+    api({ detail: serving({ pixKey: { current: null, history: [] } }) });
+    await open();
+    const panel = block('Chave Pix');
+    expect(panel).toHaveTextContent('O casal ainda não cadastrou a chave Pix.');
+    expect(panel).toHaveTextContent('Nenhuma troca registrada.');
+    expect(panel).not.toHaveTextContent('Troca da chave Pix em andamento');
+  });
+
+  it('o suporte vê só a troca em andamento', async () => {
+    api({ role: 'support', detail: serving({ pixKey: null, pixKeyChangeInProgressUntil: until }) });
+    await open();
+    const panel = block('Chave Pix');
+    expect(panel.textContent).toBe(`Chave Pix${changing}`);
+  });
+
+  it('o suporte sem troca em andamento não vê o bloco (437(3))', async () => {
+    api({ role: 'support', detail: serving({ pixKey: null, pixKeyChangeInProgressUntil: null }) });
+    await open();
+    expect(screen.getByRole('region', { name: 'Datas' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Chave Pix' })).not.toBeInTheDocument();
+  });
+});
