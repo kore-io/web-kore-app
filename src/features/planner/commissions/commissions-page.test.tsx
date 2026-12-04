@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -657,6 +657,20 @@ describe('Pedir repasse (Repasse RN01 e RN04; E19)', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]?.body).toEqual({ expectedAmountCents: 5582 });
     expect(sent[0]?.key).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it('dois toques seguidos no Dialog mandam um pedido de repasse só (430)', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { sent } = mockRequest({ post: () => Response.json(payout(), { status: 201 }) });
+    renderRoute({ url: URL });
+    await user.click(await screen.findByRole('button', { name: 'Pedir repasse' }));
+    const dialog = await screen.findByRole('alertdialog');
+    const confirm = within(dialog).getByRole('button', { name: 'Pedir repasse' });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    const region = screen.getByRole('region', { name: /^Avisos/ });
+    expect(await within(region).findByText('Repasse de R$ 55,82 solicitado.')).toBeInTheDocument();
+    expect(sent).toHaveLength(1);
   });
 
   it.each([

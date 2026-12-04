@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
+import { keepFocus } from './keep-focus';
 
 /**
  * Um clique, um pedido (decisão 430) para as mutações do TanStack Query: o `mutate` devolvido
  * não manda de novo um pedido igual (as mesmas variáveis) que ainda não terminou. Pedidos
  * diferentes (outra linha, outro valor) saem normalmente, e o mesmo volta a sair depois da
- * resposta, com sucesso ou falha.
+ * resposta, com sucesso ou falha. Na volta, o foco que o botão desabilitado perdeu volta a ele.
  */
 export function useOneRequest<
   Mutation extends {
@@ -19,11 +20,15 @@ export function useOneRequest<
       const key = requestKey(args[0]);
       if (flying.has(key)) return;
       flying.add(key);
+      const refocus = keepFocus();
       // O `mutateAsync` do observador é o `mutate` que se pode esperar: os mesmos callbacks.
       // A falha já é tratada neles.
       void mutateAsync(...(args as Parameters<Mutation['mutateAsync']>))
         .catch(() => undefined)
-        .finally(() => flying.delete(key));
+        .finally(() => {
+          flying.delete(key);
+          refocus();
+        });
     },
     [flying, mutateAsync],
   );
