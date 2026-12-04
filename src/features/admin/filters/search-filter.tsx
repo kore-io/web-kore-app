@@ -48,6 +48,8 @@ export function SearchFilter({
     loading: string;
     noResults: (query: string) => string;
     count: (total: number) => string;
+    /** O rodapé quando a lista vem cortada (398(2) e 422(2)); nulo quando ela está inteira. */
+    cut?: (found: { total: number; shown: number }) => string | undefined;
   };
 }) {
   const { t } = useTranslation('admin');
@@ -69,7 +71,7 @@ export function SearchFilter({
         ? `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`
         : found?.total === 0
           ? texts.noResults(query)
-          : undefined;
+          : found && texts.cut?.({ total: found.total, shown: found.options.length });
   // O "Carregando" é só para o leitor de tela (decisão 393).
   const announcement = searching ? texts.loading : (message ?? texts.count(found?.total ?? 0));
 

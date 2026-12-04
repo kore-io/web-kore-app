@@ -37,6 +37,7 @@ export function PartyRowMenu({
     <span ref={wrapper}>
       <ActionMenu
         label={t('row.menu.label', { name: party.name })}
+        sheetTitle={party.name}
         groups={[
           [
             { id: 'open', label: t('row.menu.open'), onSelect: () => select('open') },

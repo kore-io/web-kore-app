@@ -111,14 +111,15 @@ export function ApplyTemplate({
           <div className="kore-apply-template__empty">
             <p className="kore-apply-template__empty-text">{t('templates.apply.empty')}</p>
             {/* Um link para a aba nova: o leitor de tela anuncia que abre outra aba. */}
-            <a
-              className="kore-button kore-button--primary kore-button--md"
-              href={`${paths.plannerTemplates}${TAB_QUERY[kind]}`}
-              target="_blank"
-              rel="noopener"
-            >
-              {t('templates.apply.create')}
-            </a>
+            <Button asChild>
+              <a
+                href={`${paths.plannerTemplates}${TAB_QUERY[kind]}`}
+                target="_blank"
+                rel="noopener"
+              >
+                {t('templates.apply.create')}
+              </a>
+            </Button>
           </div>
         ) : (
           <ul className="kore-apply-template__list">

@@ -7,15 +7,20 @@
 }
 
 .kore-combobox__popup {
-  @apply absolute inset-x-0 top-full z-50 mt-1 max-h-72 overflow-y-auto rounded-md border border-gray-300 bg-white p-1.5 shadow-md;
+  @apply absolute inset-x-0 top-full z-50 mt-1 flex max-h-72 flex-col rounded-md border border-gray-300 bg-white p-1.5 shadow-md;
 }
 
+/* Só as opções rolam: o rodapé fica à vista, mesmo com a lista cheia (398(2)). */
 .kore-combobox__list {
-  @apply m-0 list-none p-0;
+  @apply m-0 min-h-0 list-none overflow-y-auto p-0;
 }
 
 .kore-combobox__message {
-  @apply type-body-md m-0 px-2.5 py-2 text-gray-700;
+  @apply type-body-md m-0 shrink-0 px-2.5 py-2 text-gray-700;
+}
+
+.kore-combobox__list + .kore-combobox__message {
+  @apply mt-1 border-t border-gray-300;
 }
 
 .kore-combobox__option {
