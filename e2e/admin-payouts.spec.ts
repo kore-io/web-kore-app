@@ -61,11 +61,9 @@ test('o Admin recusa, libera e paga o repasse de quem indica; o suporte não ent
   const name = `Juliana ${letters()}`;
   const plannerEmail = newEmail({ label: `repasses-${unique()}` });
   const plannerId = await createUser({ db, email: plannerEmail, name });
-  const referrerId = await createPlanner({
-    db,
-    userId: plannerId,
-    creditName: `Prado ${letters()}`,
-  });
+  // Na fila, o indicador cerimonialista vem pelo Nome para a assinatura (contrato da fila).
+  const credit = `Prado ${letters()}`;
+  const referrerId = await createPlanner({ db, userId: plannerId, creditName: credit });
   const coupleEmail = newEmail({ label: `repasses-casal-${unique()}` });
   const ownerId = await createUser({ db, email: coupleEmail, name: 'Ana Souza' });
   const first = `Ana${letters()}`;
@@ -148,12 +146,13 @@ test('o Admin recusa, libera e paga o repasse de quem indica; o suporte não ent
   await expect(admin).toHaveTitle('Repasses · Backoffice do Kore');
   await expect(admin.getByRole('heading', { level: 1, name: 'Cerimonialistas' })).toBeVisible();
   const table = admin.getByRole('table', { name: 'Repasses' });
-  const row = table.getByRole('row').filter({ hasText: name });
+  const row = table.getByRole('row').filter({ hasText: credit });
   // A fila é de todos os testes: o pedido novo pode estar numa página adiante.
   const find = async () => {
     const next = admin.getByRole('button', { name: 'Próxima' });
     await expect(table).toBeVisible();
-    while ((await row.count()) === 0 && (await next.isEnabled().catch(() => false))) {
+    // Sem a paginação (uma página só) não há botão a esperar.
+    while ((await row.count()) === 0 && (await next.count()) > 0 && (await next.isEnabled())) {
       await next.click();
       await admin.waitForLoadState('networkidle');
     }
@@ -191,7 +190,7 @@ test('o Admin recusa, libera e paga o repasse de quem indica; o suporte não ent
   await admin.goto('/admin/cerimonialistas/repasses?tab=held');
   await find();
   await row.getByRole('button', { name: 'Liberar' }).click();
-  const release = admin.getByRole('dialog', { name: `Liberar o repasse de ${name}?` });
+  const release = admin.getByRole('dialog', { name: `Liberar o repasse de ${credit}?` });
   await release.getByRole('button', { name: 'Liberar', exact: true }).click();
   await expect(toast({ page: admin, text: 'Repasse liberado.' })).toBeVisible();
 
