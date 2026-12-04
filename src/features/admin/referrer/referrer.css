@@ -67,6 +67,11 @@
   }
 }
 
+/* No título do cartão (o casal ou o ajuste), o texto fica à esquerda. */
+.kore-data-table__cell--primary .kore-admin-referrer__stack {
+  @apply items-start;
+}
+
 .kore-admin-referrer__meta {
   @apply type-caption text-gray-700;
 }
