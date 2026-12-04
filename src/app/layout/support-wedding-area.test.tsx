@@ -576,7 +576,7 @@ describe('os Presentes no Ver como o casal (RN08; Chave Pix do casal RN12; 437(9
       },
     ],
     nextCursor: null,
-    options: [],
+    giftOptions: [],
   };
   const informed = (path: string) =>
     path.endsWith('/declared-gifts')
