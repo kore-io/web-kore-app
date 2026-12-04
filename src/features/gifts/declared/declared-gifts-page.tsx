@@ -29,6 +29,7 @@ import { apiErrorCode } from '../../../shared/api/http-client';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { dayAndTimeIn } from '../../../shared/date-texts';
 import { formatRulePrice } from '../../../shared/money';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 import { useErrorMessage, useWriteLock } from '../../billing/lifecycle/blocked';
 import { useActiveWedding, type Audience } from '../../guests/hooks/use-active-wedding';
 import { useLoadMoreOnScroll } from '../../guests/hooks/use-load-more-on-scroll';
@@ -124,7 +125,7 @@ function DeclaredGifts({
     );
   }
 
-  const exportingNow = useRef(false);
+  const exportLock = useRequestLock();
   const exporting = useMutation({
     mutationFn: () => downloadFile({ path: getDeclaredGiftsControllerExportV1Url(weddingId) }),
     onSuccess: () => showToast({ tone: 'success', message: t('declared.exported') }),
@@ -140,9 +141,7 @@ function DeclaredGifts({
         message: code === 'RATE_LIMITED' ? t('declared.errors.exportLimit') : errorMessage(error),
       });
     },
-    onSettled: () => {
-      exportingNow.current = false;
-    },
+    onSettled: () => exportLock.release(),
   });
   const nothingToExport = !active.isLoading && !active.isError && active.items.length === 0;
 
@@ -164,11 +163,7 @@ function DeclaredGifts({
               disabled={active.isLoading || nothingToExport || exporting.isPending}
               aria-busy={exporting.isPending || undefined}
               {...(nothingToExport && { 'aria-describedby': EXPORT_HELP_ID })}
-              onClick={() => {
-                if (exportingNow.current) return;
-                exportingNow.current = true;
-                exporting.mutate();
-              }}
+              onClick={() => exportLock.run(() => exporting.mutate())}
             >
               {t('declared.export')}
             </Button>
