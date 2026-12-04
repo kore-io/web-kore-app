@@ -18,12 +18,10 @@ import { TabContent } from './tab-content';
  * A aba Repasses do detalhe, só leitura e só do Admin (Backoffice - cobrança RN09; Voz, página
  * 11; decisão 424): a Chave Pix mascarada com o Histórico de trocas, e os repasses.
  */
-export function PayoutsTab({ referrerId }: { referrerId: string }) {
+export function PayoutsTab() {
   const { t } = useTranslation('admin');
   return (
     <TabContent
-      referrerId={referrerId}
-      tab="payouts"
       pick={(detail) => detail.payouts}
       loading={t('payoutQueue.loading')}
       pagination={t('payoutQueue.pagination')}

@@ -42,8 +42,6 @@ export function CommissionsTab({ referrerId, admin }: { referrerId: string; admi
   return (
     <div ref={area} tabIndex={-1} className="kore-admin-referrer__commissions">
       <TabContent
-        referrerId={referrerId}
-        tab="commissions"
         pick={(detail) => detail.statement}
         loading={t('referrer.commissions.loading')}
         pagination={t('referrer.commissions.pagination')}

@@ -10,8 +10,11 @@ import {
 export function useRefreshReferrer(referrerId: string) {
   const queryClient = useQueryClient();
   return useCallback(() => {
+    const detail = getAdminReferrersReadControllerDetailV1QueryKey(referrerId);
+    // As abas fechadas saem do cache: o cabeçalho delas é o de antes da ação.
+    queryClient.removeQueries({ queryKey: detail, type: 'inactive' });
     for (const queryKey of [
-      getAdminReferrersReadControllerDetailV1QueryKey(referrerId),
+      detail,
       getAdminReferrersReadControllerListV1QueryKey(),
       getAdminInsightsControllerAlertsV1QueryKey(),
     ]) {

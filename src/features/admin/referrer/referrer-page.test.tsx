@@ -46,6 +46,9 @@ function api({
   weddings = [weddingRow()],
   act,
   missing = false,
+  failing,
+  header,
+  stalled,
 }: {
   role?: 'admin' | 'support';
   referrer?: AdminReferrerHeaderResponse;
@@ -53,6 +56,12 @@ function api({
   weddings?: ReturnType<typeof weddingRow>[];
   act?: () => Response;
   missing?: boolean;
+  /** A aba que responde com falha. */
+  failing?: string;
+  /** O cabeçalho que muda com uma ação. */
+  header?: () => AdminReferrerHeaderResponse;
+  /** A leitura que não responde mais. */
+  stalled?: (search: string) => boolean;
 } = {}) {
   const writes: { method: string; path: string; body: unknown }[] = [];
   const reads: string[] = [];
@@ -68,13 +77,18 @@ function api({
     }
     if (pathname === `/v1/admin/referrers/${REFERRER_ID}` && !missing) {
       reads.push(search);
-      const detail = referrerDetail({ referrer, entries });
+      if (stalled?.(search)) return new Promise<Response>(() => {});
+      if (failing && search.includes(failing)) {
+        return apiError({ status: 500, body: { error: 'INTERNAL' } });
+      }
+      const current = header ? header() : referrer;
+      const detail = referrerDetail({ referrer: current, entries });
       return Response.json(
         search.includes('commissions')
-          ? { tab: 'commissions', referrer, statement: detail.statement }
+          ? { tab: 'commissions', referrer: current, statement: detail.statement }
           : {
               tab: 'weddings',
-              referrer,
+              referrer: current,
               weddings: { items: weddings, page: 1, pageSize: 25, total: weddings.length },
             },
       );
@@ -525,5 +539,70 @@ describe('as travas das ações (Crivo no E32)', () => {
     await rows();
     expect(screen.queryAllByRole('button', { name: 'Bloquear comissão' })).toHaveLength(count);
     expect(screen.queryByRole('button', { name: 'Desbloquear comissão' })).not.toBeInTheDocument();
+  });
+});
+
+describe('uma leitura por visita a cada aba (435(2))', () => {
+  const tabLink = (name: string) =>
+    within(screen.getByRole('navigation', { name: 'Seção' })).getByRole('link', { name });
+
+  it.each([
+    [url, ['?tab=weddings']],
+    [commissions, ['?tab=commissions']],
+  ])('%s: um pedido só', async (address, expected) => {
+    const { reads } = api();
+    await open(address);
+    await screen.findByRole('table');
+    expect(reads).toEqual(expected);
+  });
+
+  it('trocar de aba lê só a nova, com o cabeçalho no lugar', async () => {
+    const { reads } = api();
+    const user = userEvent.setup();
+    await open();
+    await screen.findByRole('table', { name: 'Casamentos' });
+    await user.click(tabLink('Comissões'));
+    expect(screen.getByRole('heading', { level: 1, name: 'Juliana Prado' })).toBeInTheDocument();
+    await rows();
+    expect(reads).toEqual(['?tab=weddings', '?tab=commissions']);
+  });
+
+  it('a aba que falha: o cabeçalho fica, e o Tentar de novo lê a aba', async () => {
+    const { reads } = api({ failing: 'commissions' });
+    const user = userEvent.setup();
+    await open();
+    await screen.findByRole('table', { name: 'Casamentos' });
+    await user.click(tabLink('Comissões'));
+    await user.click(await screen.findByRole('button', { name: 'Tentar de novo' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Juliana Prado' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(reads.filter((read) => read === '?tab=commissions').length).toBeGreaterThan(1),
+    );
+    expect(reads.filter((read) => read === '?tab=weddings')).toHaveLength(1);
+  });
+
+  it('depois de uma ação, a aba fechada não volta com o cabeçalho de antes', async () => {
+    let status: 'active' | 'blocked' = 'active';
+    api({
+      header: () => referrerHeader({ status }),
+      // Depois da ação, as Comissões demoram: o que vier do cache seria o cabeçalho antigo.
+      stalled: (search) => status === 'blocked' && search.includes('commissions'),
+      act: () => {
+        status = 'blocked';
+        return Response.json({ status: 'blocked', heldPayoutIds: [] });
+      },
+    });
+    const user = userEvent.setup();
+    await open(commissions);
+    await rows();
+    await user.click(tabLink('Casamentos'));
+    await screen.findByRole('table', { name: 'Casamentos' });
+    await user.click(button('Bloquear'));
+    await user.type(reason(), 'Autoindicação em análise.');
+    await user.click(inDialog('Bloquear'));
+    expect(await screen.findByRole('button', { name: 'Desbloquear' })).toBeInTheDocument();
+    await user.click(tabLink('Comissões'));
+    expect(button('Desbloquear')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Bloquear' })).not.toBeInTheDocument();
   });
 });

@@ -17,12 +17,10 @@ const ORIGINS = [
 ] as const;
 
 /** A aba Casamentos: Casal · Origem · Status (Voz, página 11; decisão 423(8)). */
-export function WeddingsTab({ referrerId }: { referrerId: string }) {
+export function WeddingsTab() {
   const { t } = useTranslation('admin');
   return (
     <TabContent
-      referrerId={referrerId}
-      tab="weddings"
       pick={(detail) => detail.weddings}
       loading={t('referrer.weddings.loading')}
       pagination={t('referrer.weddings.pagination')}

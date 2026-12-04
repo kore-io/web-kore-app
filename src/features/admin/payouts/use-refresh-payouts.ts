@@ -12,9 +12,12 @@ export function useRefreshPayouts() {
   const queryClient = useQueryClient();
   return useCallback(
     (referrerId: string) => {
+      const detail = getAdminReferrersReadControllerDetailV1QueryKey(referrerId);
+      // As abas fechadas do cadastro saem do cache, como no useRefreshReferrer.
+      queryClient.removeQueries({ queryKey: detail, type: 'inactive' });
       for (const queryKey of [
         getAdminPayoutsControllerListV1QueryKey(),
-        getAdminReferrersReadControllerDetailV1QueryKey(referrerId),
+        detail,
         getAdminReferrersReadControllerListV1QueryKey(),
         getAdminInsightsControllerAlertsV1QueryKey(),
       ]) {

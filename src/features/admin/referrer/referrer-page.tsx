@@ -4,19 +4,18 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { paths } from '../../../app/paths';
-import { useAdminReferrersReadControllerDetailV1 } from '../../../shared/api/generated/admin/admin';
 import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import type { AdminReferrerHeaderResponse } from '../../../shared/api/generated/model';
 import { ApiError } from '../../../shared/api/http-client';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { useAdminTitle } from '../layout/use-admin-title';
-import { useRefetchFailureToast } from '../layout/use-refetch-failure-toast';
 import { ReferrerBadge } from '../referrers/referrer-badge';
 import { fullDay } from '../wedding/wedding-texts';
 import { AdjustmentDialog } from './adjustment-dialog';
 import { CommissionsTab } from './commissions-tab';
 import { PayoutsTab } from './payouts-tab';
 import { ReferrerBlockDialog } from './referrer-block-dialog';
+import { ReferrerDetailContext, useReferrerDetail } from './referrer-detail';
 import { ReferrerProfile } from './referrer-profile';
 import { readTab, ReferrerTabs } from './referrer-tabs';
 import { WeddingsTab } from './weddings-tab';
@@ -33,10 +32,7 @@ export function AdminReferrerPage() {
   const me = useMeControllerMeV1();
   const admin = me.data?.user.platformRole === 'admin';
   const tab = readTab({ value: search.get('tab'), admin });
-  // O cabeçalho vem em todas as abas: o da 1ª página dos Casamentos.
-  const detail = useAdminReferrersReadControllerDetailV1(id, { tab: 'weddings' });
-  useRefetchFailureToast(detail);
-  const referrer = detail.data?.referrer;
+  const { query: detail, referrer } = useReferrerDetail({ referrerId: id, tab });
   useAdminTitle(referrer?.name ?? t('nav.planners'));
 
   if (!referrer) {
@@ -67,9 +63,11 @@ export function AdminReferrerPage() {
       {referrer.block && <BlockNotice block={referrer.block} />}
       <ReferrerProfile referrer={referrer} admin={admin} />
       <ReferrerTabs current={tab} admin={admin} />
-      {tab === 'weddings' && <WeddingsTab referrerId={id} />}
-      {tab === 'commissions' && <CommissionsTab referrerId={id} admin={admin} />}
-      {tab === 'payouts' && <PayoutsTab referrerId={id} />}
+      <ReferrerDetailContext value={detail}>
+        {tab === 'weddings' && <WeddingsTab />}
+        {tab === 'commissions' && <CommissionsTab referrerId={id} admin={admin} />}
+        {tab === 'payouts' && <PayoutsTab />}
+      </ReferrerDetailContext>
     </div>
   );
 }
