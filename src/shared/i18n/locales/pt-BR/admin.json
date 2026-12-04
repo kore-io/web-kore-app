@@ -599,7 +599,7 @@
       },
       "userNotFound": "Usuário não encontrado",
       "weddingNotFound": "Casamento não encontrado",
-      "periodOrder": "A data De precisa ser antes da data Até."
+      "periodOrder": "A data De não pode ser depois da data Até. Troque uma das duas."
     }
   },
   "alerts": {
