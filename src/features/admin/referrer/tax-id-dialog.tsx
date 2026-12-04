@@ -14,6 +14,13 @@ import { useRefreshReferrer } from './use-refresh-referrer';
 
 type FieldError = 'invalid' | 'inUse';
 
+/** O `400` com o erro no campo `taxId` (`IS_TAX_ID`). */
+function isTaxIdRefused(error: unknown) {
+  if (!(error instanceof ApiError) || error.status !== 400) return false;
+  const body = error.body as { errors?: { path?: unknown }[] } | null;
+  return body?.errors?.some((item) => item.path === 'taxId') ?? false;
+}
+
 /**
  * Corrigir o CPF ou CNPJ de quem indica (Backoffice - cobrança RN08; decisões 74 e 423(14) e
  * (15)): o tipo sai do que se digitou, e a autoindicação roda de novo. Pede a sessão recente.
@@ -50,7 +57,8 @@ export function TaxIdDialog({
         lock.release();
         if (isReauthRequired({ error: failure })) return reauth();
         if (apiErrorCode({ error: failure }) === 'TAX_ID_IN_USE') return setError('inUse');
-        if (failure instanceof ApiError && failure.status === 422) return setError('invalid');
+        // O documento que a API não aceita vem como falha de validação do campo.
+        if (isTaxIdRefused(failure)) return setError('invalid');
         showError();
         if (failure instanceof ApiError && failure.status === 404) {
           refresh();

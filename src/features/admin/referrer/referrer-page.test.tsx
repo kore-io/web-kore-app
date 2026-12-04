@@ -402,12 +402,26 @@ describe('as ações do cabeçalho e do Perfil', () => {
     expect(
       await screen.findByText('Este CPF ou CNPJ já é de outro indicador.'),
     ).toBeInTheDocument();
+    // O documento que a API recusa fica no campo, e não no aviso genérico.
+    answer = () =>
+      apiError({
+        status: 400,
+        body: { error: 'Bad Request', errors: [{ path: 'taxId', code: 'IS_TAX_ID', params: {} }] },
+      });
+    await waitFor(() => expect(inDialog('Salvar')).toBeEnabled());
+    await user.click(inDialog('Salvar'));
+    expect(
+      await screen.findByText('Este CPF ou CNPJ não é válido. Confira os números.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('Não foi possível continuar. Confira sua conexão e tente de novo.'),
+    ).not.toBeInTheDocument();
     answer = () => Response.json({ taxIdType: 'cpf', taxIdMasked: '***.982.247-**' });
     await waitFor(() => expect(inDialog('Salvar')).toBeEnabled());
     twice('Salvar');
     expect(await screen.findByText('CPF ou CNPJ corrigido.')).toBeInTheDocument();
-    expect(writes).toHaveLength(2);
-    expect(writes[1]).toEqual({
+    expect(writes).toHaveLength(3);
+    expect(writes[2]).toEqual({
       method: 'PUT',
       path: `${base}/document`,
       body: { taxIdType: 'cpf', taxId: '52998224725', reason: 'Erro de digitação.' },
