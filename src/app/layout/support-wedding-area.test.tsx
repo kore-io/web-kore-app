@@ -86,6 +86,7 @@ function api({
   site = siteWith,
   wedding = () => json({ summary: {}, total: 0, data: [], nextCursor: null }),
   end = () => json({ status: 'ended' }),
+  board = dashboard,
 }: {
   view?: () => object;
   /** O GET …/site do casamento (data, fuso e a pergunta de música). */
@@ -93,6 +94,7 @@ function api({
   /** As outras leituras do casamento. */
   wedding?: (path: string) => Response;
   end?: () => Response;
+  board?: object;
 } = {}) {
   const calls: { method: string; path: string }[] = [];
   mockApi(({ method, path }) => {
@@ -105,7 +107,7 @@ function api({
       return apiError({ status: 404, body: { error: 'WEDDING_NOT_FOUND' } });
     }
     if (pathname === `/v1/weddings/${WEDDING}/site`) return json(site());
-    if (pathname === `/v1/weddings/${WEDDING}/dashboard`) return json(dashboard);
+    if (pathname === `/v1/weddings/${WEDDING}/dashboard`) return json(board);
     if (pathname.startsWith(`/v1/weddings/${WEDDING}/`)) return wedding(pathname);
     return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
   });
@@ -150,6 +152,24 @@ describe('a moldura do Ver como o casal (RN08)', () => {
     expect(calls.filter((call) => call.path.includes('notification'))).toEqual([]);
     await expectNoA11yViolations({ container });
   });
+
+  it.each([
+    [{ keyState: 'none', listed: 0, declared: 0 }, 'Cadastrar chave Pix', 2],
+    [{ keyState: 'active', listed: 0, declared: 0 }, 'Adicionar presente', 1],
+  ])(
+    'o Dashboard sem escrever presentes: o motivo é o do Ver como, e não o da colaboradora (403(6))',
+    async (gifts, name, total) => {
+      api({ board: { ...dashboard, gifts } });
+      await open();
+      const buttons = await screen.findAllByRole('button', { name });
+      expect(buttons).toHaveLength(total);
+      for (const button of buttons) {
+        expect(button).toBeDisabled();
+        expect(button).toHaveAccessibleDescription(READ_ONLY);
+      }
+      expect(screen.queryByText('Só o casal pode cadastrar a chave Pix.')).not.toBeInTheDocument();
+    },
+  );
 
   it('o Menu do usuário é o do staff, só com Sair, que sai do Kore', async () => {
     const calls = api();

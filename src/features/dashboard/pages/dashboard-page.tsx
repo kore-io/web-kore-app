@@ -119,9 +119,11 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
       : t(`actions.closed.${audience}`));
 
   // Cadastrar a chave é só do casal. Com a escrita travada, o motivo é o da trava, que já
-  // aparece uma vez, no do Enviar convites.
+  // aparece uma vez, no do Enviar convites; no Ver como o casal, ele vem à frente também
+  // para quem a área trata como colaboradora (403(6)).
   const pixKey = data?.gifts.keyState === 'none' ? data : null;
-  const pixKeyReason = pixKey?.role === 'collaborator' ? t('gifts.onlyCouple') : null;
+  const pixKeyReason =
+    pixKey?.role === 'collaborator' && lock.kind !== 'support' ? t('gifts.onlyCouple') : null;
   const pixKeyDisabled = pixKeyReason !== null || lock.locked;
 
   const header = (
