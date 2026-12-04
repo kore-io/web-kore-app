@@ -145,6 +145,7 @@ describe('a moldura da colaboradora dentro do casamento (Colaboradora RN01 a RN0
               daysUntilEvent: null,
               checklist: [],
               activity: [],
+              gifts: { keyState: 'active', listed: 0, declared: 0 },
             })
           : undefined,
     });
