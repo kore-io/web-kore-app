@@ -372,6 +372,7 @@
     "removedParty": "Grupo removido",
     "removedPerson": "Pessoa removida",
     "menu": "Ações do presente informado por {{party}}",
+    "menuRemovedParty": "Ações do presente informado por um grupo removido",
     "hide": "Ocultar",
     "unhide": "Reexibir",
     "export": "Exportar",

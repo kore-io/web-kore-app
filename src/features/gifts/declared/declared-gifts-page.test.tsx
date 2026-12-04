@@ -169,7 +169,9 @@ describe('Presentes › Informados (Presentes informados RN06 a RN09 e RN13)', (
       '—',
     ]);
     expect(cells(third as HTMLElement)[1]).toBe('Quem assinou: Pessoa removida');
-    expect(menu('Grupo removido')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Ações do presente informado por um grupo removido' }),
+    ).toBeInTheDocument();
     expect(plain(container.textContent)).not.toContain('R$ 600');
     await waitFor(() => expect(exportButton()).toBeEnabled());
     await expectNoA11yViolations({ container });

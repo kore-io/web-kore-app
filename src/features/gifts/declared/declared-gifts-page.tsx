@@ -355,7 +355,11 @@ function DeclaredTable({
               {owner && (
                 <td className="kore-declared__actions">
                   <ActionMenu
-                    label={t('declared.menu', { party })}
+                    label={
+                      item.partyName
+                        ? t('declared.menu', { party })
+                        : t('declared.menuRemovedParty')
+                    }
                     groups={[
                       [
                         {

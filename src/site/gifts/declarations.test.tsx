@@ -346,9 +346,21 @@ describe('Site do casal › Dar presente, passo 3 (Presentes informados RN03 a R
       'GIFT_NOT_FOUND',
       'Este presente saiu da lista, e o aviso não foi enviado. Se vocês já fizeram o Pix, falem com o casal.',
     ],
-    [409, 'PIX_KEY_UNAVAILABLE', 'A lista de presentes ainda não está disponível.'],
-    [409, 'SITE_EXPIRED', 'Este site não está mais disponível.'],
-    [423, 'SITE_UNAVAILABLE', 'Este site não está mais disponível.'],
+    [
+      409,
+      'PIX_KEY_UNAVAILABLE',
+      'A lista de presentes não está disponível agora, e o aviso não foi enviado. Se vocês já fizeram o Pix, falem com o casal.',
+    ],
+    [
+      409,
+      'SITE_EXPIRED',
+      'Este site não está mais disponível, e o aviso não foi enviado. Se vocês já fizeram o Pix, falem com o casal.',
+    ],
+    [
+      423,
+      'SITE_UNAVAILABLE',
+      'Este site não está mais disponível, e o aviso não foi enviado. Se vocês já fizeram o Pix, falem com o casal.',
+    ],
     [401, 'PARTY_SESSION_INVALID', 'Este link não funciona mais. Peça um novo link ao casal.'],
     [
       429,
@@ -406,8 +418,16 @@ describe('Site do casal › Dar presente, passo 3 (Presentes informados RN03 a R
 
   it.each([
     [404, 'DECLARATION_NOT_FOUND', 'Este aviso já foi desfeito, ou o presente saiu da lista.'],
-    [409, 'PIX_KEY_UNAVAILABLE', 'A lista de presentes ainda não está disponível.'],
-    [423, 'SITE_UNAVAILABLE', 'Este site não está mais disponível.'],
+    [
+      409,
+      'PIX_KEY_UNAVAILABLE',
+      'A lista de presentes não está disponível agora, e o aviso não foi desfeito. Falem com o casal.',
+    ],
+    [
+      423,
+      'SITE_UNAVAILABLE',
+      'Este site não está mais disponível, e o aviso não foi desfeito. Falem com o casal.',
+    ],
     [429, 'RATE_LIMITED', 'Muitos pedidos seguidos. Esperem um minuto e tentem de novo.'],
     [500, 'X', 'Não foi possível desfazer. Confiram a conexão e tentem de novo.'],
   ])('o Desfazer com %i %s avisa no modal', async (status, error, text) => {
