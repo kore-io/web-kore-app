@@ -61,8 +61,9 @@ test('o Admin recusa, libera e paga o repasse de quem indica; o suporte não ent
   const name = `Juliana ${letters()}`;
   const plannerEmail = newEmail({ label: `repasses-${unique()}` });
   const plannerId = await createUser({ db, email: plannerEmail, name });
-  // Na fila, o indicador cerimonialista vem pelo Nome para a assinatura (contrato da fila).
   const credit = `Prado ${letters()}`;
+  // Na fila, o indicador passa do Nome para a assinatura ao nome da pessoa (436): vale um ou outro.
+  const who = `(?:${name}|${credit})`;
   const referrerId = await createPlanner({ db, userId: plannerId, creditName: credit });
   const coupleEmail = newEmail({ label: `repasses-casal-${unique()}` });
   const ownerId = await createUser({ db, email: coupleEmail, name: 'Ana Souza' });
@@ -146,7 +147,7 @@ test('o Admin recusa, libera e paga o repasse de quem indica; o suporte não ent
   await expect(admin).toHaveTitle('Repasses · Backoffice do Kore');
   await expect(admin.getByRole('heading', { level: 1, name: 'Cerimonialistas' })).toBeVisible();
   const table = admin.getByRole('table', { name: 'Repasses' });
-  const row = table.getByRole('row').filter({ hasText: credit });
+  const row = table.getByRole('row').filter({ hasText: new RegExp(who) });
   // A fila é de todos os testes: o pedido novo pode estar numa página adiante.
   const find = async () => {
     const next = admin.getByRole('button', { name: 'Próxima' });
@@ -190,7 +191,9 @@ test('o Admin recusa, libera e paga o repasse de quem indica; o suporte não ent
   await admin.goto('/admin/cerimonialistas/repasses?tab=held');
   await find();
   await row.getByRole('button', { name: 'Liberar' }).click();
-  const release = admin.getByRole('dialog', { name: `Liberar o repasse de ${credit}?` });
+  const release = admin.getByRole('dialog', {
+    name: new RegExp(`^Liberar o repasse de ${who}\\?$`),
+  });
   await release.getByRole('button', { name: 'Liberar', exact: true }).click();
   await expect(toast({ page: admin, text: 'Repasse liberado.' })).toBeVisible();
 
