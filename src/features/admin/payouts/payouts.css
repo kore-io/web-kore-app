@@ -1,0 +1,62 @@
+/*
+ * A fila de Repasses do Backoffice (Backoffice - cobrança RN09; sem o Penpot, 361): as
+ * sub-abas (no celular, um Select) e a tabela larga, com cartões até 1279.
+ */
+.kore-admin-payouts {
+  @apply flex flex-col gap-6;
+}
+
+.kore-admin-payouts__tabs {
+  @apply hidden md:flex;
+}
+
+.kore-admin-payouts__tab-select {
+  @apply md:hidden;
+}
+
+.kore-admin-payouts__results {
+  @apply flex flex-col gap-4 outline-none;
+}
+
+.kore-admin-payouts__loading {
+  @apply flex justify-center py-6;
+}
+
+.kore-admin-payouts__link {
+  @apply inline-flex min-h-11 items-center text-primary-dark underline wrap-anywhere;
+}
+
+.kore-admin-payouts__wrap .kore-data-table__cell-value {
+  @apply wrap-anywhere;
+}
+
+/* No cartão, o valor fica à direita; na tabela (≥ 1280 px), à esquerda. */
+.kore-admin-payouts__stack {
+  @apply inline-flex flex-col items-end gap-1;
+}
+
+.kore-admin-payouts__actions {
+  @apply flex flex-wrap justify-end gap-1;
+}
+
+@media (width >= 80rem) {
+  .kore-admin-payouts__stack {
+    @apply items-start;
+  }
+
+  .kore-admin-payouts__actions {
+    @apply justify-start;
+  }
+}
+
+.kore-admin-payouts__meta {
+  @apply type-caption text-gray-700;
+}
+
+.kore-admin-payouts__dialog {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-payouts__text {
+  @apply type-body-md m-0 text-gray-700;
+}

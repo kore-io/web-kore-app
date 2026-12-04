@@ -9,7 +9,7 @@ import { Pagination } from '../../../shared/components/pagination';
 import { useRefetchFailureToast } from '../layout/use-refetch-failure-toast';
 import { useLastPage, useTabPage } from '../wedding/use-tab-page';
 
-type TabName = 'weddings' | 'commissions';
+type TabName = 'weddings' | 'commissions' | 'payouts';
 
 /**
  * Uma aba do detalhe, lida pelo `?tab=` da API: o carregamento, a falha com Tentar de novo e a

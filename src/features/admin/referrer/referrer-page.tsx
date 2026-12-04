@@ -15,6 +15,7 @@ import { ReferrerBadge } from '../referrers/referrer-badge';
 import { fullDay } from '../wedding/wedding-texts';
 import { AdjustmentDialog } from './adjustment-dialog';
 import { CommissionsTab } from './commissions-tab';
+import { PayoutsTab } from './payouts-tab';
 import { ReferrerBlockDialog } from './referrer-block-dialog';
 import { ReferrerProfile } from './referrer-profile';
 import { readTab, ReferrerTabs } from './referrer-tabs';
@@ -22,16 +23,16 @@ import { WeddingsTab } from './weddings-tab';
 
 /**
  * O detalhe de quem indica (`/admin/cerimonialistas/:id`; Backoffice - cobrança RN08; Voz,
- * página 11; decisão 423): o cabeçalho com as ações do Admin, o Perfil e as abas Casamentos e
- * Comissões (a Repasses entra com a fila). Admin e suporte.
+ * página 11; decisões 423 e 424): o cabeçalho com as ações do Admin, o Perfil e as abas
+ * Casamentos, Comissões e, só no Admin, Repasses. Admin e suporte.
  */
 export function AdminReferrerPage() {
   const { t } = useTranslation('admin');
   const { id = '' } = useParams();
   const [search] = useSearchParams();
-  const tab = readTab(search.get('tab'));
   const me = useMeControllerMeV1();
   const admin = me.data?.user.platformRole === 'admin';
+  const tab = readTab({ value: search.get('tab'), admin });
   // O cabeçalho vem em todas as abas: o da 1ª página dos Casamentos.
   const detail = useAdminReferrersReadControllerDetailV1(id, { tab: 'weddings' });
   useRefetchFailureToast(detail);
@@ -65,9 +66,10 @@ export function AdminReferrerPage() {
       <Header referrer={referrer} admin={admin} />
       {referrer.block && <BlockNotice block={referrer.block} />}
       <ReferrerProfile referrer={referrer} admin={admin} />
-      <ReferrerTabs current={tab} />
+      <ReferrerTabs current={tab} admin={admin} />
       {tab === 'weddings' && <WeddingsTab referrerId={id} />}
       {tab === 'commissions' && <CommissionsTab referrerId={id} admin={admin} />}
+      {tab === 'payouts' && <PayoutsTab referrerId={id} />}
     </div>
   );
 }

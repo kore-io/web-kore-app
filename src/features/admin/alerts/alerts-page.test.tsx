@@ -422,4 +422,15 @@ describe('o Ver pagamento dos alertas de dinheiro (RN11; decisão 420(8))', () =
       expect(screen.queryByRole('link', { name: 'Ver pagamento' })).not.toBeInTheDocument();
     },
   );
+
+  it('o repasse que falhou leva à fila pelo Ver repasse (424)', async () => {
+    api({
+      items: [alert({ type: 'payout_failed', entityType: 'payout', entityId: 'po1', data: {} })],
+    });
+    await open();
+    expect(screen.getByRole('link', { name: 'Ver repasse' })).toHaveAttribute(
+      'href',
+      '/admin/cerimonialistas/repasses',
+    );
+  });
 });

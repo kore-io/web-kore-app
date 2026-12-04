@@ -324,6 +324,15 @@ function Actions({
           {t('alerts.openPayment')}
         </Link>
       )}
+      {alert.type === 'payout_failed' && (
+        <Link
+          className="kore-button kore-button--ghost kore-button--md"
+          to={paths.adminPayouts}
+          aria-description={about}
+        >
+          {t('alerts.openPayout')}
+        </Link>
+      )}
       {canBlock(alert) && (
         <Button
           variant="ghost"
