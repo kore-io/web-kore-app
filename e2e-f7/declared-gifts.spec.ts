@@ -10,7 +10,7 @@ import {
   type Db,
 } from '../e2e/support/backoffice';
 import { F7_API_ORIGIN, F7_APP_ORIGIN, F7_SITE_ORIGIN } from '../playwright.f7.config';
-import { emailLink } from './email-link';
+import { activateFirstPixKey } from './pix-key-setup';
 import { signInByCode } from './sign-in';
 
 /*
@@ -102,25 +102,7 @@ test('presentes informados: o grupo avisa, desfaz e reenvia; o casal oculta, ree
   await ana.getByRole('button', { name: 'Salvar' }).click();
   await expect(toast({ page: ana, text: 'Alterações salvas.' })).toBeVisible();
 
-  await ana.goto('/app/presentes/chave-pix');
-  await ana.getByRole('combobox', { name: 'Tipo de chave' }).selectOption({ label: 'E-⁠mail' });
-  await ana.getByRole('textbox', { name: 'Chave' }).fill(anaEmail);
-  await ana.getByRole('textbox', { name: 'Nome do titular' }).fill('Ana Beatriz Moreira');
-  await ana.getByRole('textbox', { name: 'Cidade' }).fill('Campinas');
-  await ana.getByRole('button', { name: 'Testar o QR' }).click();
-  await expect(ana.getByRole('heading', { name: 'Teste o QR no seu banco' })).toBeVisible();
-  const requestedAt = new Date(Date.now() - 1000);
-  await ana.getByRole('button', { name: 'Deu certo' }).click();
-  await ana.goto(
-    await emailLink({
-      request: ana.request,
-      to: anaEmail,
-      since: requestedAt,
-      route: '/chave-pix/confirmar',
-    }),
-  );
-  await ana.getByRole('button', { name: 'Confirmar chave Pix' }).click();
-  await expect(ana).toHaveURL(/\/app\/presentes\/chave-pix$/);
+  await activateFirstPixKey({ page: ana, email: anaEmail });
 
   // 1) O grupo avisa, desfaz e avisa de novo (RN03 a RN05; 431(5)).
   const guestContext = await browser.newContext();
