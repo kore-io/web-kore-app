@@ -61,6 +61,15 @@
   @apply flex flex-col gap-4;
 }
 
+/* A Chave Pix comprida desce de linha e quebra em qualquer ponto, sem sair do Dialog. */
+.kore-admin-payouts__dialog .kore-value-list__label {
+  @apply flex-auto;
+}
+
+.kore-admin-payouts__dialog .kore-value-list__value {
+  @apply ml-auto min-w-0 shrink wrap-anywhere;
+}
+
 .kore-admin-payouts__text {
   @apply type-body-md m-0 text-gray-700;
 }
