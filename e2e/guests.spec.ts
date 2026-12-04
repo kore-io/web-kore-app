@@ -9,6 +9,7 @@ import {
   type Db,
 } from './support/backoffice';
 import { signIn, toast } from './support/app';
+import { sheetItem } from './support/sheet';
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
 
@@ -180,7 +181,7 @@ test.describe('Convidados › Grupos e convidados (RN13)', () => {
     await page.getByRole('link', { name: 'Família Moreira' }).click();
 
     await page.getByRole('button', { name: 'Ações de Pedro Moreira' }).click();
-    await page.getByRole('menuitem', { name: 'Mover de grupo' }).click();
+    await sheetItem({ page, name: 'Mover de grupo' }).click();
     const dialog = page.getByRole('dialog', { name: 'Mover Pedro Moreira para outro grupo' });
     await dialog.getByRole('searchbox', { name: 'Buscar por nome' }).fill('helena');
     const select = dialog.getByRole('combobox', { name: 'Grupo' });
@@ -206,7 +207,7 @@ test.describe('Convidados › Grupos e convidados (RN13)', () => {
     await page.getByRole('searchbox', { name: 'Buscar por nome' }).fill('E2E 01');
     await page.getByRole('link', { name: 'Grupo E2E 01' }).click();
     await page.getByRole('button', { name: 'Ações de Pessoa 01' }).click();
-    await page.getByRole('menuitem', { name: 'Mover de grupo' }).click();
+    await sheetItem({ page, name: 'Mover de grupo' }).click();
     await expect(
       toast({
         page,
@@ -298,7 +299,7 @@ test.describe('Convidados › Grupos e convidados (RN13)', () => {
     await page.getByRole('link', { name: 'Família Moreira' }).click();
 
     await page.getByRole('button', { name: 'Ações de Pedro Moreira' }).click();
-    await page.getByRole('menuitem', { name: 'Mover para a lixeira' }).click();
+    await sheetItem({ page, name: 'Mover para a lixeira' }).click();
     await page
       .getByRole('alertdialog', { name: 'Mover Pedro Moreira para a lixeira?' })
       .getByRole('button', { name: 'Mover para a lixeira' })
@@ -650,7 +651,7 @@ test.describe('Convidados › Grupos e convidados (RN13)', () => {
 
     // 4. Mover de grupo: Pedro vai para a Vó Helena.
     await page.getByRole('button', { name: 'Ações de Pedro Lima' }).click();
-    await page.getByRole('menuitem', { name: 'Mover de grupo' }).click();
+    await sheetItem({ page, name: 'Mover de grupo' }).click();
     const move = page.getByRole('dialog', { name: 'Mover Pedro Lima para outro grupo' });
     await move.getByRole('searchbox', { name: 'Buscar por nome' }).fill('helena');
     const target = move.getByRole('combobox', { name: 'Grupo' });
@@ -669,13 +670,13 @@ test.describe('Convidados › Grupos e convidados (RN13)', () => {
 
     // 6. ⋮ da linha: Copiar link (o site do convidado) e Mover para a lixeira.
     await page.getByRole('button', { name: 'Ações de Beatriz e Leonardo' }).click();
-    await page.getByRole('menuitem', { name: 'Copiar link' }).click();
+    await sheetItem({ page, name: 'Copiar link' }).click();
     await expect(toast({ page, text: 'Link copiado.' })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(
       new RegExp(`^${SITE_URL.replace(/[.:/]/g, '\\$&')}/e2e-[^/]+/grupo/\\S+$`),
     );
     await page.getByRole('button', { name: 'Ações de Beatriz e Leonardo' }).click();
-    await page.getByRole('menuitem', { name: 'Mover para a lixeira' }).click();
+    await sheetItem({ page, name: 'Mover para a lixeira' }).click();
     const trash = page.getByRole('alertdialog', {
       name: 'Mover o grupo Beatriz e Leonardo para a lixeira?',
     });
