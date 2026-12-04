@@ -859,7 +859,8 @@ describe('Dashboard › Presentes (Presentes informados RN12; Dashboard RN05; de
     await open({ keyState: 'none' }, { blocked: true });
     const button = within(card('Presentes')).getByRole('button', { name: 'Cadastrar chave Pix' });
     expect(button).toBeDisabled();
-    expect(button).toHaveAccessibleDescription(/./);
+    expect(button).toHaveAccessibleDescription(/bloqueado/);
     expect(quickAction()[0]).toBeDisabled();
+    expect(quickAction()[0]).toHaveAccessibleDescription(/bloqueado/);
   });
 });

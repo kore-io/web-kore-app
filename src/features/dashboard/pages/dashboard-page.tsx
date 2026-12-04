@@ -113,14 +113,11 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
       ? tDeliveries('closed.postEvent')
       : t(`actions.closed.${audience}`));
 
-  // Cadastrar a chave é só do casal; com a escrita travada, o motivo é o da trava, que o
-  // Enviar convites já mostra.
-  const pixKeyReason =
-    data?.gifts.keyState !== 'none'
-      ? null
-      : data.role === 'collaborator'
-        ? t('gifts.onlyCouple')
-        : lock.reason;
+  // Cadastrar a chave é só do casal. Com a escrita travada, o motivo é o da trava, que já
+  // aparece uma vez, no do Enviar convites.
+  const pixKey = data?.gifts.keyState === 'none' ? data : null;
+  const pixKeyReason = pixKey?.role === 'collaborator' ? t('gifts.onlyCouple') : null;
+  const pixKeyDisabled = pixKeyReason !== null || lock.locked;
 
   const header = (
     <PageHeader
@@ -141,11 +138,15 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
             {t('actions.editSite')}
           </Button>
           {/* Dashboard RN05 e decisão 396(7): some com a chave ativa ou um pedido pendente. */}
-          {data?.gifts.keyState === 'none' && (
+          {pixKey && (
             <Button
               variant="secondary"
-              disabled={pixKeyReason !== null}
-              {...(pixKeyReason && { 'aria-describedby': 'kore-dashboard-pix-key' })}
+              disabled={pixKeyDisabled}
+              {...(pixKeyDisabled && {
+                'aria-describedby': pixKeyReason
+                  ? 'kore-dashboard-pix-key'
+                  : 'kore-dashboard-closed',
+              })}
               onClick={() => void navigate(area.giftsPixKey)}
             >
               {t('gifts.registerKey')}
