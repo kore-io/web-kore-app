@@ -148,7 +148,8 @@ function Payments({
     { id: 'method', header: header.method },
     { id: 'status', header: header.status, size: { minRem: 8.5, maxPx: 152 } },
     { id: 'commission', header: header.commission },
-    { id: 'actions', header: header.actions, size: { minRem: 10, maxPx: 184 } },
+    // Os mínimos somam 952 px: cabe nos 958 do quadro em 1280, sem rolar por dentro.
+    { id: 'actions', header: header.actions, size: { minRem: 8.5, maxPx: 184 } },
   ];
   return (
     <DataTable
