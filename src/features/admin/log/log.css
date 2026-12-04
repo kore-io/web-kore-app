@@ -1,0 +1,84 @@
+/* As linhas do Log no Backoffice (Backoffice - acesso RN06 e RN11). */
+/*
+ * O código técnico na fonte de código do navegador (o `code`), numa linha só (340(8)): o que
+ * não cabe na coluna termina em "…", com o código inteiro na dica.
+ */
+.kore-admin-log__code {
+  @apply inline-block max-w-full truncate align-bottom text-ink;
+}
+
+.kore-admin-log__who {
+  @apply inline-flex flex-col;
+}
+
+.kore-admin-log__role {
+  @apply type-caption text-gray-700;
+}
+
+/* O motivo numa linha só, cortado em "…" (Voz). */
+.kore-admin-log__detail {
+  @apply inline-block max-w-full truncate align-bottom;
+}
+
+/*
+ * O Log da aplicação (sem o Penpot, 361): os filtros um por linha no celular, dois no tablet;
+ * no computador, Ação, Usuário e Casamento numa linha, com o período abaixo.
+ */
+.kore-admin-log {
+  @apply flex flex-col gap-6;
+}
+
+.kore-admin-log__filters {
+  @apply grid grid-cols-1 gap-3 md:grid-cols-2 lg:max-w-240 lg:grid-cols-3;
+}
+
+.kore-admin-log__period {
+  @apply grid min-w-0 grid-cols-1 gap-x-3 gap-y-1.5 md:col-span-2 md:grid-cols-2 lg:max-w-160;
+}
+
+.kore-admin-log__period-hint {
+  @apply type-caption text-gray-700 md:col-span-2;
+}
+
+.kore-admin-log__sr-only {
+  @apply sr-only;
+}
+
+.kore-admin-log__loading {
+  @apply flex justify-center py-6;
+}
+
+.kore-admin-log__results {
+  @apply flex flex-col gap-4;
+}
+
+/* A linha expandida: rótulo e valor, o motivo inteiro, quebrando onde for preciso. */
+.kore-admin-log__expanded {
+  @apply flex flex-col gap-2;
+}
+
+.kore-admin-log__expanded-item {
+  @apply flex flex-col md:flex-row md:gap-3;
+}
+
+.kore-admin-log__expanded-item > dt {
+  @apply type-caption shrink-0 text-gray-700 md:w-48;
+}
+
+.kore-admin-log__expanded-item > dd {
+  @apply type-body-md min-w-0 whitespace-pre-line wrap-anywhere text-ink;
+}
+
+/*
+ * No cartão da lista geral (Voz): a ação e o Ver mais; "quem · data"; "casamento · detalhe",
+ * numa linha, cortado em "…" (inteiro na linha expandida).
+ */
+@media (width < 80rem) {
+  .kore-admin-log__table .kore-admin-log__table-only {
+    @apply hidden;
+  }
+
+  .kore-admin-log__table .kore-admin-log__summary .kore-data-table__card-text {
+    @apply block min-w-0 truncate;
+  }
+}

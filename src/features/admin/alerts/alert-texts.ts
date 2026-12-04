@@ -1,0 +1,208 @@
+import type { TFunction } from 'i18next';
+import type { AdminAlertResponse } from '../../../shared/api/generated/model';
+import { formatCents } from '../../../shared/money';
+import { dayIn } from '../../billing/payments/payments-texts';
+import { BRASILIA, hourOf, shortDay } from '../wedding/wedding-texts';
+
+/*
+ * O que os Alertas dizem (Backoffice - acesso RN12; Voz, página 19; decisões 255, 318 e 415):
+ * tipo · detalhe. O detalhe não repete o casal, que está na coluna ao lado. O `data` varia com
+ * o tipo; o que falta nele deixa o detalhe de fora.
+ */
+
+type Data = Record<string, unknown>;
+const text = (data: Data, key: string) =>
+  typeof data[key] === 'string' && data[key] !== '' ? (data[key] as string) : null;
+const count = (data: Data, key: string) =>
+  typeof data[key] === 'number' ? (data[key] as number) : null;
+
+/** O código curto do pagamento: "P-0402". */
+const payment = (data: Data) => {
+  const code = count(data, 'shortCode');
+  return code === null ? null : `P-${String(code).padStart(4, '0')}`;
+};
+
+/** O prazo da defesa vem como dia (AAAA-MM-DD) ou instante. */
+const deadlineDay = ({ value, now }: { value: string; now: Date }) =>
+  shortDay({ at: value.length === 10 ? `${value}T12:00:00Z` : value, now });
+
+const WEBHOOK_REASONS = [
+  'state_mismatch',
+  'refund_not_concluded',
+  'charge_not_found',
+  'charge_without_payment',
+] as const;
+
+/** O nome do tipo; um que o app ainda não conhece é "Alerta do sistema", nunca a chave (426(4)). */
+export function alertType({
+  type,
+  t,
+}: {
+  type: AdminAlertResponse['type'];
+  t: TFunction<'admin'>;
+}): string {
+  return t([`alerts.types.${type}`, 'alerts.unknownType']);
+}
+
+export function alertDetail({
+  alert,
+  t,
+  now,
+}: {
+  alert: Pick<AdminAlertResponse, 'type' | 'data'>;
+  t: TFunction<'admin'>;
+  now: Date;
+}): string | null {
+  const data: Data = alert.data ?? {};
+  const code = payment(data);
+  switch (alert.type) {
+    case 'orphan_payment':
+      return code && t('alerts.detail.orphan_payment', { code });
+    case 'gateway_amount_mismatch': {
+      const charged = count(data, 'chargedCents');
+      const amount = count(data, 'amountCents');
+      if (!code || charged === null || amount === null) return code;
+      return t('alerts.detail.gateway_amount_mismatch', {
+        code,
+        charged: formatCents({ cents: charged }),
+        amount: formatCents({ cents: amount }),
+      });
+    }
+    case 'refund_failed': {
+      const attempts = count(data, 'attempts');
+      if (!code || attempts === null) return code;
+      return t('alerts.detail.refund_failed', { code, count: attempts });
+    }
+    case 'payment_disputed': {
+      const deadline = text(data, 'disputeDeadline');
+      if (!code || !deadline) return code;
+      return t('alerts.detail.payment_disputed', {
+        code,
+        day: deadlineDay({ value: deadline, now }),
+      });
+    }
+    case 'dispute_lost':
+      return code && t('alerts.detail.dispute_lost', { code });
+    case 'repeated_refund':
+      return t('alerts.detail.repeated_refund');
+    case 'payout_failed': {
+      const amount = count(data, 'amountCents');
+      const name = text(data, 'referrerName');
+      if (amount === null || !name) return null;
+      return t('alerts.detail.payout_failed', { value: formatCents({ cents: amount }), name });
+    }
+    case 'manual_adjustment': {
+      const amount = count(data, 'amountCents');
+      const name = text(data, 'referrerName');
+      if (amount === null || !name) return null;
+      const values = { value: formatCents({ cents: Math.abs(amount) }), name };
+      const admin = text(data, 'adminName');
+      return admin
+        ? t('alerts.detail.manual_adjustmentBy', { ...values, admin })
+        : t('alerts.detail.manual_adjustment', values);
+    }
+    case 'webhook_failure': {
+      // Um motivo desconhecido deixa só o tipo (415(9)).
+      const reason = WEBHOOK_REASONS.find((item) => item === text(data, 'reason'));
+      if (reason === 'charge_without_payment') {
+        return t('alerts.detail.webhook.charge_without_payment');
+      }
+      return reason && code ? t(`alerts.detail.webhook.${reason}`, { code }) : null;
+    }
+    case 'login_abuse': {
+      const failures = count(data, 'failures');
+      return failures === null ? null : t('alerts.detail.login_abuse', { count: failures });
+    }
+    case 'purge_failed':
+      return text(data, 'error');
+    case 'access_email_changed': {
+      const role = text(data, 'byRole') === 'admin' ? 'admin' : 'support';
+      const name = text(data, 'byName');
+      const label = t(`shell.roles.${role}`);
+      // Os alertas antigos não dizem quem trocou: só o papel (415(8)).
+      const by = name ? t('alerts.detail.by', { name, role: label }) : label;
+      return data.repeatWithin7Days === true ? t('alerts.detail.repeated', { by }) : by;
+    }
+    case 'access_email_locked': {
+      const failures = count(data, 'failures');
+      return failures === null ? null : t('alerts.detail.access_email_locked', { count: failures });
+    }
+    case 'access_email_unlocked': {
+      const name = text(data, 'byName');
+      const label = t('shell.roles.admin');
+      return name ? t('alerts.detail.by', { name, role: label }) : label;
+    }
+    // Os dois que a F3 não abre (a chave do casal é da F7 e as fotos, do Mural).
+    case 'pix_key_churn':
+    case 'photo_flood':
+      return null;
+    // Um tipo que o app ainda não conhece (426(4)).
+    default:
+      return null;
+  }
+}
+
+/** "Casamento ou usuário": o casal, a lápide, a pessoa, o e-mail mascarado ou o IP (415(10)). */
+export function alertSubject({
+  alert,
+  t,
+}: {
+  alert: Pick<AdminAlertResponse, 'weddingId' | 'coupleNames' | 'user' | 'data'>;
+  t: TFunction<'admin'>;
+}): string | null {
+  if (alert.coupleNames) return alert.coupleNames;
+  if (alert.weddingId) return t('log.purged');
+  const data: Data = alert.data ?? {};
+  const person =
+    alert.user?.name ??
+    alert.user?.email ??
+    text(data, 'referrerName') ??
+    text(data, 'emailMasked');
+  if (person) return person;
+  const ip = text(data, 'ipHashShort');
+  return ip && t('alerts.ip', { hash: ip });
+}
+
+/** "22/09 às 14h03", em Brasília; com o ano só fora do corrente. */
+export const alertWhen = ({ at, t, now }: { at: string; t: TFunction<'admin'>; now: Date }) =>
+  t('log.when', { date: shortDay({ at, now }), time: hourOf(at) });
+
+/** Os de dinheiro, que o suporte não vê e que não levam Bloquear (decisões 255 e 338(9)). */
+const MONEY_TYPES: ReadonlySet<AdminAlertResponse['type']> = new Set([
+  'orphan_payment',
+  'gateway_amount_mismatch',
+  'refund_failed',
+  'payment_disputed',
+  'dispute_lost',
+  'repeated_refund',
+  'payout_failed',
+  'manual_adjustment',
+  'pix_key_churn',
+  'webhook_failure',
+]);
+
+/** Bloquear: só no alerta de um casamento que existe e não está bloqueado, fora os de dinheiro. */
+export const canBlock = (alert: AdminAlertResponse) =>
+  Boolean(alert.weddingId && alert.coupleNames) &&
+  !alert.weddingBlocked &&
+  !MONEY_TYPES.has(alert.type);
+
+/** Sem casamento, o Abrir no log filtra pela ação que gerou o alerta (415(11)). */
+const ACTION_OF: Partial<Record<AdminAlertResponse['type'], string>> = {
+  login_abuse: 'login.code_failed',
+  manual_adjustment: 'commission.adjusted',
+  payout_failed: 'payout.failed',
+};
+
+const DAY_MS = 86_400_000;
+
+/** O endereço do Log para um alerta: o "De" vai 30 dias antes dele (415(11)). */
+export function alertLogSearch(alert: AdminAlertResponse): string {
+  const search = new URLSearchParams();
+  const action = ACTION_OF[alert.type];
+  if (alert.weddingId) search.set('weddingId', alert.weddingId);
+  else if (action) search.set('action', action);
+  const from = new Date(new Date(alert.createdAt).getTime() - 30 * DAY_MS).toISOString();
+  search.set('from', dayIn({ at: from, timezone: BRASILIA }));
+  return search.toString();
+}

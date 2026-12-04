@@ -15,7 +15,18 @@
     "search": {
       "placeholder": "Buscar casal, slug, e-mail, cerimonialista ou código de indicação",
       "placeholderShort": "Buscar",
-      "label": "Buscar"
+      "label": "Buscar",
+      "mobile": "Buscar",
+      "close": "Fechar busca",
+      "loading": "Carregando os resultados",
+      "count_one": "{{count, number}} resultado",
+      "count_other": "{{count, number}} resultados",
+      "weddings": "Casamentos",
+      "planners": "Cerimonialistas",
+      "status": {
+        "inactive": "Inativo",
+        "blocked": "Bloqueado"
+      }
     },
     "alerts": "Alertas ({{count}})",
     "alertsNone": "Alertas",
@@ -198,6 +209,1044 @@
       "count_zero": "{{count, number}} indicadores",
       "count_one": "{{count, number}} indicador",
       "count_other": "{{count, number}} indicadores"
+    }
+  },
+  "wedding": {
+    "back": "Voltar a Casamentos",
+    "loading": "Carregando o casamento",
+    "notFound": "Casamento não encontrado.",
+    "tombstone": {
+      "title": "Casamento apagado",
+      "text": "Casamento apagado em {{date}}. Ficam só os pagamentos e as comissões."
+    },
+    "blocked": {
+      "by": "Casamento bloqueado em {{date}} às {{time}} por {{name}}.",
+      "alone": "Casamento bloqueado em {{date}} às {{time}}.",
+      "reason": "Motivo: {{reason}}",
+      "before": "Status antes do bloqueio: {{status}}"
+    },
+    "pending": {
+      "pix": "Pix de {{amount}} gerado em {{date}}, aguardando pagamento.",
+      "card": "Cartão de {{amount}} em {{date}}, em análise."
+    },
+    "couple": "Casal",
+    "dates": {
+      "title": "Datas",
+      "published": "Publicação",
+      "endDate": "Saída do ar",
+      "graceUntil": "Carência até",
+      "purgeAt": "Expurgo previsto"
+    },
+    "referrer": {
+      "title": "Indicador",
+      "none": "Sem indicador · Casal",
+      "value": "{{name}} · {{origin}}",
+      "origin": {
+        "referral_link": "Link de indicação",
+        "admin_reassigned": "Indicação alterada",
+        "invited_before_payment": "Convite do casal",
+        "created_by_planner": "Criado pelo indicador",
+        "created_by_seller": "Criado pelo indicador"
+      }
+    },
+    "viewAs": {
+      "button": "Ver como o casal",
+      "title": "Ver como {{couple}}",
+      "description": "Você vê as telas do casal sem poder alterar nada. O início e o fim ficam no log com o motivo.",
+      "hint": "Fica no log da aplicação. Por exemplo: casal não achou o envio de convites.",
+      "confirm": "Abrir",
+      "noOwner": "O casal ainda não aceitou o convite."
+    },
+    "accessEmail": {
+      "button": "Ajudar a recuperar o acesso",
+      "title": "Trocar o e-mail de acesso de {{name}}",
+      "description": "Confira com o casal, pelo e-mail:",
+      "dateAndCity": "Data e cidade do casamento",
+      "partnerName": "Nome da outra pessoa do casal",
+      "digits": "Últimos 4 dígitos do CPF de quem pagou",
+      "noPayment": "Sem pagamento, não há CPF para conferir.",
+      "newEmail": "Novo e-mail",
+      "confirm": "Trocar e-mail",
+      "done": "E-mail de acesso trocado. Enviamos o link para o novo e-mail.",
+      "inUse": "Este e-mail já é de outra conta do Kore. Peça ao casal outro endereço.",
+      "checksFailed": "Os dados não conferem. Confira com o casal, pelo e-mail, e tente de novo.",
+      "locked": "A troca está travada neste casamento: 3 conferências falharam em 24 h. Peça ao Admin para liberar.",
+      "limit": "Você chegou ao limite de trocas de e-mail de acesso de hoje. Peça a troca ao Admin ou tente de novo amanhã.",
+      "adminOnly": "O e-mail de acesso desta conta já foi trocado nos últimos 7 dias. Só o Admin pode fazer outra troca. Peça ao Admin.",
+      "until": "Chave Pix e remoção de pessoas travadas até {{when}}.",
+      "lockedAdmin": "A troca está travada neste casamento: 3 conferências falharam em 24 h.",
+      "unlock": {
+        "button": "Liberar trava",
+        "title": "Liberar a trava da troca de e-mail?",
+        "description": "A troca ganha mais 3 tentativas, com as mesmas conferências. Uma nova liberação só é possível depois de 24 h.",
+        "hint": "Fica no log da aplicação. Por exemplo: identidade confirmada com o casal por telefone.",
+        "done": "Trava liberada.",
+        "tooSoon": "A trava deste casamento já foi liberada nas últimas 24 h. Tente de novo a partir de {{when}}.",
+        "notLocked": "Este casamento não está com a troca travada. Atualize a tela."
+      }
+    },
+    "people": {
+      "title": "Pessoas com acesso",
+      "since": "{{role}} · desde {{date}}",
+      "role": {
+        "owner": "Casal",
+        "collaborator": "Cerimonialista (colaboração)"
+      }
+    },
+    "tabs": {
+      "label": "Seção",
+      "general": "Geral",
+      "numbers": "Números",
+      "guests": "Convidados",
+      "log": "Log",
+      "billing": "Cobrança"
+    },
+    "numbers": {
+      "guests": "Convidados",
+      "confirmed": "Confirmados",
+      "declined": "Recusados",
+      "pending": "Pendentes",
+      "note": "Para ver os convidados, use Ver como o casal."
+    },
+    "guests": {
+      "loading": "Carregando os convidados",
+      "empty": "Nenhum convidado ainda.",
+      "inTrash": "Na lixeira",
+      "menu": "Ações de {{name}}",
+      "columns": {
+        "group": "Grupo",
+        "name": "Nome"
+      },
+      "pagination": "Páginas dos convidados"
+    },
+    "erase": {
+      "menu": "Remover dados a pedido do titular",
+      "title": "Remover os dados de {{name}}?",
+      "description": "Apagamos nome, telefone, respostas e recados desta pessoa. O casal deixa de vê-la na lista. Não dá para desfazer.",
+      "channel": "Como o pedido chegou",
+      "channelMissing": "Escolha como o pedido chegou.",
+      "channels": {
+        "email": "E-mail",
+        "whatsapp": "WhatsApp",
+        "phone": "Telefone",
+        "couple": "Repassado pelo casal",
+        "other": "Outro meio"
+      },
+      "confirm": "Remover dados",
+      "done": "Dados removidos."
+    },
+    "reassign": {
+      "button": "Reatribuir indicador",
+      "title": "Reatribuir o indicador de {{couple}}",
+      "field": "Novo indicador",
+      "none": "Sem indicador",
+      "notice": "Os dois indicadores recebem um aviso.",
+      "confirm": "Reatribuir",
+      "done": "Indicador reatribuído.",
+      "paid": "Indisponível: a publicação foi paga em {{date}}.",
+      "pending": "Indisponível: há um pagamento aguardando confirmação.",
+      "notActive": "Este indicador não está ativo. Escolha outro ou Sem indicador.",
+      "self": "Este indicador é dono do casamento. Escolha outro ou Sem indicador.",
+      "history": "Reatribuído em {{date}} · antes: {{name}}"
+    },
+    "billing": {
+      "title": "Pagamentos",
+      "loading": "Carregando a cobrança",
+      "empty": "Nenhum pagamento ainda. Ele aparece aqui quando o casal publicar o site.",
+      "columns": {
+        "date": "Data",
+        "kind": "Tipo",
+        "amount": "Valor",
+        "method": "Forma",
+        "status": "Status",
+        "commission": "Comissão"
+      },
+      "installments": "Cartão {{installments}}x de {{value}}",
+      "commission": "{{value}} de {{name}}, {{status}}",
+      "courtesy_one": "Cortesia de {{count, number}} mês em {{date}}",
+      "courtesy_other": "Cortesia de {{count, number}} meses em {{date}}",
+      "courtesyBy_one": "Cortesia de {{count, number}} mês em {{date}} por {{name}}",
+      "courtesyBy_other": "Cortesia de {{count, number}} meses em {{date}} por {{name}}"
+    }
+  },
+  "logActions": {
+    "access_cleanup": {
+      "purged": "Acessos encerrados apagados"
+    },
+    "access_ip_log": {
+      "purged": "Registros de IP apagados"
+    },
+    "admin": {
+      "access_email_unlocked": "Liberar trava da troca de e-mail",
+      "guests_listed": "Ver convidados do casamento",
+      "referrer_viewed": "Ver indicador",
+      "search": "Buscar",
+      "wedding_viewed": "Ver casamento"
+    },
+    "alert": {
+      "resolved": "Resolver alerta"
+    },
+    "application_log": {
+      "purged": "Log antigo apagado"
+    },
+    "commission": {
+      "adjusted": "Ajustar comissão",
+      "available": "Comissão disponível",
+      "blocked": "Bloquear comissão",
+      "created": "Comissão criada",
+      "held": "Comissão retida",
+      "reversed": "Comissão estornada",
+      "unblocked": "Desbloquear comissão"
+    },
+    "guest": {
+      "deleted": "Excluir convidado",
+      "erased_on_request": "Remover dados a pedido do titular",
+      "moved": "Mover convidado",
+      "response_changed": "Alterar resposta do convidado",
+      "restored": "Restaurar convidado",
+      "updated": "Editar convidado"
+    },
+    "guests": {
+      "exported": "Exportar convidados",
+      "purged": "Itens da lixeira apagados"
+    },
+    "integration": {
+      "tested": "Testar conexão"
+    },
+    "login": {
+      "code_failed": "Código de entrada recusado"
+    },
+    "membership": {
+      "left": "Sair do casamento",
+      "removed": "Remover colaborador"
+    },
+    "notification": {
+      "email_failed": "E-mail não enviado"
+    },
+    "party": {
+      "deleted": "Excluir grupo",
+      "link_regenerated": "Regenerar link do grupo",
+      "restored": "Restaurar grupo"
+    },
+    "payment": {
+      "applied_by_admin": "Aplicar pagamento mesmo assim",
+      "canceled": "Pagamento cancelado",
+      "created": "Criar pagamento",
+      "dispute_lost": "Contestação perdida",
+      "dispute_won": "Contestação ganha",
+      "disputed": "Pagamento contestado",
+      "failed": "Pagamento falhou",
+      "paid": "Pagamento confirmado",
+      "refund_failed": "Reembolso falhou",
+      "refund_recorded_manually": "Registrar reembolso feito por fora",
+      "refund_requested": "Reembolso pedido",
+      "refund_retried": "Tentar o estorno de novo",
+      "refunded": "Reembolso concluído"
+    },
+    "payments": {
+      "exported": "Exportar pagamentos"
+    },
+    "payout": {
+      "failed": "Repasse falhou",
+      "held": "Repasse retido",
+      "paid": "Repasse pago",
+      "processing": "Pagar repasse",
+      "rejected": "Recusar repasse",
+      "released": "Liberar repasse",
+      "requested": "Pedir repasse",
+      "retried": "Tentar o Pix de novo"
+    },
+    "pix_key": {
+      "changed": "Troca de chave Pix"
+    },
+    "planner": {
+      "created": "Criar conta de cerimonialista",
+      "credit_name_changed": "Alterar nome do crédito da assessoria"
+    },
+    "product_event": {
+      "purged": "Eventos de uso apagados"
+    },
+    "referrer": {
+      "blocked": "Bloquear indicador",
+      "tax_id_corrected": "Corrigir CPF ou CNPJ",
+      "tax_id_set": "Cadastrar CPF ou CNPJ",
+      "unblocked": "Desbloquear indicador"
+    },
+    "settings": {
+      "referral_updated": "Alterar configurações da indicação"
+    },
+    "site_images": {
+      "cleaned": "Imagens do site limpas"
+    },
+    "site_preview_tokens": {
+      "cleaned": "Links de prévia do site limpos"
+    },
+    "support_session": {
+      "ended": "Ver como o casal (fim)",
+      "request": "Pedir para ver como o casal",
+      "started": "Ver como o casal (início)"
+    },
+    "tag": {
+      "deleted": "Excluir tag",
+      "restored": "Restaurar tag"
+    },
+    "user": {
+      "access_email_changed": "Trocar e-mail de acesso",
+      "access_email_checks_failed": "Conferência do e-mail de acesso falhou",
+      "platform_role_changed": "Cargo na plataforma alterado"
+    },
+    "wedding": {
+      "awaiting_couple_reverted": "Voltar para Rascunho",
+      "blocked": "Bloquear casamento",
+      "courtesy_extended": "Estender como cortesia",
+      "deleted_by_creator": "Excluir casamento (por quem criou)",
+      "deletion_canceled": "Cancelar a exclusão do casamento",
+      "deletion_requested": "Pedir a exclusão do casamento",
+      "end_date_brought_forward": "Antecipar a data de saída do ar",
+      "end_date_restored": "Restaurar a data de saída do ar",
+      "expired": "Casamento expirado",
+      "extended": "Data de saída do ar estendida",
+      "grace": "Casamento em carência",
+      "identity_changed": "Alterar data, estado ou endereço do site",
+      "planner_credit_changed": "Alterar crédito da assessoria no casamento",
+      "post_event": "Casamento em pós-evento",
+      "published": "Publicar o casamento",
+      "purge_notice_failed": "Aviso de exclusão não enviado",
+      "purge_notice_sent": "Aviso de exclusão enviado",
+      "purged": "Casamento apagado",
+      "referrer_reassigned": "Reatribuir indicador",
+      "unblocked": "Desbloquear casamento"
+    },
+    "wedding_stats": {
+      "recomputed": "Números do casamento recalculados"
+    }
+  },
+  "log": {
+    "loading": "Carregando o log",
+    "empty": "Nenhum registro ainda.",
+    "when": "{{date}} às {{time}}",
+    "columns": {
+      "when": "Data e hora",
+      "who": "Quem",
+      "action": "Ação",
+      "detail": "Detalhe",
+      "ip": "IP",
+      "wedding": "Casamento"
+    },
+    "roles": {
+      "admin": "Admin",
+      "support": "Suporte",
+      "owner": "Casal",
+      "collaborator": "Cerimonialista (colaboração)",
+      "planner": "Cerimonialista",
+      "seller": "Vendedor"
+    },
+    "system": {
+      "name": "Kore",
+      "role": "Automático",
+      "full": "Kore (automático)"
+    },
+    "party": {
+      "name": "Convidado",
+      "role": "Site do casal"
+    },
+    "pagination": "Páginas do log",
+    "subtitle": "Os registros ficam 5 anos.",
+    "noEntries": "Nenhum registro neste período.",
+    "noEntriesHint": "Mude ou limpe os filtros para ver os registros.",
+    "more": "Ver mais",
+    "less": "Ver menos",
+    "purged": "Casamento apagado",
+    "card": {
+      "who": "{{who}} · {{when}}"
+    },
+    "details": {
+      "who": "Quem",
+      "role": "Papel",
+      "when": "Quando",
+      "wedding": "Casamento",
+      "reason": "Motivo",
+      "statusBefore": "Status antes do bloqueio",
+      "ip": "IP"
+    },
+    "filters": {
+      "action": "Ação",
+      "user": "Usuário",
+      "wedding": "Casamento",
+      "period": "Período",
+      "from": "De",
+      "to": "Até",
+      "periodHint": "Sem datas, os últimos 30 dias.",
+      "groups": {
+        "wedding": "Casamento",
+        "payment": "Pagamento",
+        "payout": "Repasse",
+        "commission": "Comissão",
+        "guests": "Convidados",
+        "referrer": "Indicador",
+        "access": "Acesso e conta",
+        "system": "Sistema",
+        "gifts": "Presentes"
+      },
+      "users": {
+        "loading": "Carregando os usuários",
+        "count_zero": "{{count, number}} usuários",
+        "count_one": "{{count, number}} usuário",
+        "count_other": "{{count, number}} usuários"
+      },
+      "weddings": {
+        "hint": "Digite 2 letras ou mais do casal, do slug ou do e-⁠mail."
+      },
+      "userNotFound": "Usuário não encontrado",
+      "weddingNotFound": "Casamento não encontrado",
+      "periodOrder": "A data De não pode ser depois da data Até. Troque uma das duas."
+    }
+  },
+  "alerts": {
+    "count_zero": "{{count, number}} alertas abertos",
+    "count_one": "{{count, number}} alerta aberto",
+    "count_other": "{{count, number}} alertas abertos",
+    "loading": "Carregando os alertas",
+    "tabs": {
+      "label": "Status",
+      "open": "Abertos",
+      "resolved": "Resolvidos",
+      "openCount": "Abertos {{count, number}}",
+      "openOption": "Abertos ({{count, number}})"
+    },
+    "columns": {
+      "type": "Tipo",
+      "subject": "Casamento ou usuário",
+      "detail": "Detalhe",
+      "date": "Data",
+      "status": "Status",
+      "actions": "Ações",
+      "resolution": "Resolução"
+    },
+    "status": {
+      "open": "Aberto",
+      "resolved": "Resolvido"
+    },
+    "empty": {
+      "open": "Nenhum alerta aberto.",
+      "resolved": "Nenhum alerta resolvido."
+    },
+    "openLog": "Abrir no log",
+    "resolve": "Resolver",
+    "done": "Alerta resolvido.",
+    "resolved": "Resolvido em {{when}}",
+    "resolvedBy": "Resolvido em {{when}} por {{name}}",
+    "about": "{{type}}: {{subject}}",
+    "pagination": "Páginas dos alertas",
+    "ip": "IP #{{hash}}",
+    "types": {
+      "orphan_payment": "Pagamento sem destino",
+      "gateway_amount_mismatch": "Valor diferente no gateway",
+      "refund_failed": "Reembolso falhou",
+      "payment_disputed": "Pagamento contestado",
+      "dispute_lost": "Contestação perdida",
+      "repeated_refund": "Segundo reembolso",
+      "payout_failed": "Repasse falhou",
+      "manual_adjustment": "Ajuste manual alto",
+      "pix_key_churn": "Várias trocas de chave Pix",
+      "webhook_failure": "Falha no webhook de pagamento",
+      "login_abuse": "Muitos códigos de login errados",
+      "photo_flood": "Muitas fotos do mesmo IP",
+      "purge_failed": "Expurgo não rodou",
+      "access_email_changed": "E-⁠mail de acesso trocado",
+      "access_email_locked": "Troca de e-⁠mail de acesso travada",
+      "access_email_unlocked": "Trava da troca de e-⁠mail liberada",
+      "pix_key_change_canceled": "Troca de chave Pix cancelada",
+      "pix_key_shared": "Mesma chave Pix em outra conta",
+      "pix_code_flood": "Muitos códigos Pix gerados",
+      "pix_key_notice_stuck": "E-mail da chave Pix atrasado"
+    },
+    "detail": {
+      "orphan_payment": "{{code}} estornado automaticamente",
+      "gateway_amount_mismatch": "{{code}}: {{charged}} no Asaas, {{amount}} no Kore",
+      "refund_failed_one": "{{code}}: {{count, number}} tentativa recusada pelo Asaas",
+      "refund_failed_other": "{{code}}: {{count, number}} tentativas recusadas pelo Asaas",
+      "payment_disputed": "{{code}} · defesa até {{day}} no Asaas",
+      "dispute_lost": "{{code}}: o valor voltou a quem pagou",
+      "repeated_refund": "2º reembolso de publicação deste casamento",
+      "payout_failed": "{{value}} a {{name}}",
+      "manual_adjustment": "+{{value}} a {{name}}",
+      "manual_adjustmentBy": "+{{value}} a {{name}}, por {{admin}}",
+      "webhook": {
+        "state_mismatch": "{{code}}: o status no Asaas não bate com o do Kore",
+        "refund_not_concluded": "{{code}}: estorno pedido e não concluído",
+        "charge_not_found": "{{code}}: cobrança não encontrada no Asaas",
+        "charge_without_payment": "Cobrança no Asaas sem pagamento no Kore"
+      },
+      "login_abuse_one": "{{count, number}} código errado em 1 h",
+      "login_abuse_other": "{{count, number}} códigos errados em 1 h",
+      "access_email_locked_one": "{{count, number}} conferência falhou em 24 h",
+      "access_email_locked_other": "{{count, number}} conferências falharam em 24 h",
+      "by": "por {{name}} ({{role}})",
+      "repeated": "{{by}} · 2ª troca em 7 dias"
+    },
+    "openPayment": "Ver pagamento",
+    "alreadyResolved": "Este alerta já foi resolvido.",
+    "unknownType": "Alerta do sistema",
+    "openPayout": "Ver repasse"
+  },
+  "billing": {
+    "count_zero": "Nenhum pagamento em {{month}}",
+    "count_one": "{{count, number}} pagamento em {{month}}",
+    "count_other": "{{count, number}} pagamentos em {{month}}",
+    "loading": "Carregando os pagamentos",
+    "empty": "Nenhum pagamento em {{month}}.",
+    "noResults": "Nenhum pagamento com esses filtros.",
+    "noResultsHint": "Mude ou limpe os filtros para ver os pagamentos.",
+    "pagination": "Páginas dos pagamentos",
+    "erased": "Casamento apagado",
+    "notApplied": "Não aplicado",
+    "when": "{{date}} às {{time}}",
+    "extensionOf_one": "Extensão ({{count, number}} mês)",
+    "extensionOf_other": "Extensão ({{count, number}} meses)",
+    "card": "Cartão {{installments}}x",
+    "cardMeta": " · {{kind}} · {{date}}",
+    "cardValue": "{{amount}} · {{method}}",
+    "filters": {
+      "status": "Status",
+      "kind": "Tipo",
+      "method": "Forma",
+      "period": "Período",
+      "all": "Todos",
+      "allMethods": "Todas"
+    },
+    "columns": {
+      "code": "Pagamento",
+      "couple": "Casal",
+      "kind": "Tipo",
+      "amount": "Valor",
+      "method": "Forma",
+      "status": "Status",
+      "date": "Data"
+    },
+    "status": {
+      "pending": "Pendente",
+      "paid": "Pago",
+      "failed": "Falhou",
+      "canceled": "Cancelado",
+      "refund_requested": "Reembolso pedido",
+      "refunded": "Reembolsado",
+      "disputed": "Contestado"
+    },
+    "kind": {
+      "publication": "Publicação",
+      "extension": "Extensão"
+    },
+    "method": {
+      "pix": "Pix",
+      "card": "Cartão"
+    },
+    "commissionStatus": {
+      "pending": "Aguardando liberação",
+      "available": "Disponível",
+      "paid": "Paga",
+      "reversed": "Estornada",
+      "blocked": "Bloqueada",
+      "held": "Retida"
+    },
+    "export": {
+      "title": "Exportar CSV",
+      "description": "Um arquivo CSV com os pagamentos e os estornos do período, com juros, taxa do gateway e líquido, para a contabilidade.",
+      "confirm": "Baixar CSV",
+      "cancel": "Cancelar"
+    },
+    "detail": {
+      "title": "Pagamento {{code}}",
+      "untitled": "Pagamento",
+      "loading": "Carregando o pagamento",
+      "notFound": "Pagamento não encontrado.",
+      "close": "Fechar",
+      "period": "De {{from}} até {{to}}",
+      "canceled": "· Pix vencido ou trocado por outro pagamento",
+      "notApplied": "· Recebido e não aplicado",
+      "deadline": "até {{date}}, no Asaas",
+      "payer": "CPF final {{last4}}",
+      "noReferrer": "Sem indicador",
+      "commission": "{{value}} ({{rate, number}}%)",
+      "origin": {
+        "couple": "Arrependimento pelo app",
+        "admin": "Reembolso do Admin",
+        "automatic": "Estorno automático (pagamento sem destino)",
+        "chargeback": "Contestação perdida",
+        "manual": "Reembolso feito por fora"
+      },
+      "originWithReason": {
+        "admin": "Reembolso do Admin: {{reason}}",
+        "manual": "Reembolso feito por fora: {{reason}}"
+      },
+      "rows": {
+        "couple": "Casal",
+        "kind": "Tipo",
+        "months": "Meses",
+        "period": "Período",
+        "activation": "Ativação",
+        "capDiscount": "Preço máximo",
+        "referralDiscount": "Desconto de indicação",
+        "pixDiscount": "Desconto do Pix",
+        "monthly": "Valor dos meses",
+        "interest": "Juros do cartão",
+        "amount": "Valor",
+        "gatewayFee": "Taxa do gateway",
+        "net": "Líquido",
+        "method": "Forma",
+        "status": "Status",
+        "deadline": "Prazo da defesa",
+        "refundedAt": "Reembolsado em",
+        "origin": "Origem",
+        "attempts": "Tentativas de estorno",
+        "lastError": "Último erro",
+        "failedAt": "Estorno falhou em",
+        "paidAt": "Pago em",
+        "payer": "Pagador",
+        "referrer": "Indicador",
+        "commission": "Comissão",
+        "commissionStatus": "Status da comissão",
+        "gatewayId": "ID no gateway"
+      }
+    }
+  },
+  "courtesy": {
+    "title": "Estender como cortesia",
+    "months": "Meses",
+    "newDate": "Nova data de saída do ar: {{date}}",
+    "limit": "Passa do limite: até {{date}}, 12 meses depois do casamento.",
+    "hint": "Fica no log da aplicação. Por exemplo: falha no envio de convites em setembro.",
+    "notice": "Sem cobrança e sem comissão. O casal recebe um aviso na central.",
+    "confirm": "Estender",
+    "done": "Data de saída do ar estendida para {{date}}."
+  },
+  "refund": {
+    "button": "Reembolsar",
+    "title": "Reembolsar {{value}} de {{couple}}?",
+    "optionalReason": "Motivo (opcional)",
+    "hint": {
+      "publication": "Fica no log da aplicação. Por exemplo: o casal cancelou o casamento.",
+      "extension": "Fica no log da aplicação. Por exemplo: extensão comprada por engano."
+    },
+    "method": {
+      "card": "cartão",
+      "pix": "Pix"
+    },
+    "opening": {
+      "plain": "Reembolso integral no {{method}}.",
+      "extension_one": "Reembolso integral da extensão de {{count, number}} mês no {{method}}.",
+      "extension_other": "Reembolso integral da extensão de {{count, number}} meses no {{method}}.",
+      "together_one": "Reembolso integral no {{method}}: {{publication}} da publicação e {{extensions}} da extensão.",
+      "together_other": "Reembolso integral no {{method}}: {{publication}} da publicação e {{extensions}} de {{count, number}} extensões.",
+      "apart_one": "Reembolso integral: {{publication}} da publicação, no {{method}}, e {{extensions}} da extensão, no {{other}}.",
+      "apart_other": "Reembolso integral: {{publication}} da publicação, no {{method}}, e {{extensions}} de {{count, number}} extensões, no {{other}}.",
+      "byMethod": "Reembolso integral: {{card}} no cartão e {{pix}} no Pix."
+    },
+    "draft": "O site volta a rascunho.",
+    "date": "A data de saída do ar volta a {{date}}.",
+    "draftAndCommission_one": "O site volta a rascunho e a comissão de {{value}} de {{name}} é estornada.",
+    "draftAndCommission_other": "O site volta a rascunho e as comissões de {{value}} de {{name}} são estornadas.",
+    "dateAndCommission_one": "A data de saída do ar volta a {{date}} e a comissão de {{value}} de {{name}} é estornada.",
+    "dateAndCommission_other": "A data de saída do ar volta a {{date}} e as comissões de {{value}} de {{name}} são estornadas.",
+    "commissionPaid_one": "A comissão de {{value}} de {{name}} já foi paga e vira um ajuste de {{adjustment}} no próximo repasse.",
+    "commissionPaid_other": "As comissões de {{value}} de {{name}} já foram pagas e viram um ajuste de {{adjustment}} no próximo repasse.",
+    "referrer": {
+      "reversed": "São estornados {{value}} de comissão de {{name}}.",
+      "paid": "{{value}} de comissão de {{name}}, já pagos, viram um ajuste de {{adjustment}} no próximo repasse.",
+      "partial": "Das comissões de {{value}} de {{name}}, {{reversed}} são estornados e {{paid}}, já pagos, viram um ajuste de {{adjustment}} no próximo repasse."
+    },
+    "fee": "A taxa do gateway não volta.",
+    "mismatch": "Reembolso dos {{value}} recebidos no {{method}}. O site não muda. A taxa do gateway não volta.",
+    "pastWindow": "Passou do prazo de estorno do Asaas: o estorno vai falhar. Depois, registre o reembolso feito por fora.",
+    "block": {
+      "disputedUntil": "Pagamento contestado: responda pelo Asaas até {{date}}.",
+      "disputed": "Pagamento contestado: responda pelo Asaas.",
+      "requestedOn": "Reembolso já pedido em {{date}}. O status muda quando o gateway confirmar.",
+      "requested": "Reembolso já pedido. O status muda quando o gateway confirmar.",
+      "not_last_extension": "Há uma extensão mais recente. Reembolse a mais recente primeiro.",
+      "later_courtesy": "Há uma cortesia depois desta extensão. Por isso ela não pode ser reembolsada sozinha."
+    },
+    "done": "Reembolso pedido. O status muda quando o gateway confirmar.",
+    "gatewayDown": "O Asaas não respondeu. Tente de novo em alguns minutos.",
+    "notFailed": "Este reembolso não está com falha. Atualize a tela.",
+    "apply": {
+      "button": "Aplicar mesmo assim",
+      "title": "Aplicar o pagamento {{code}} mesmo assim?",
+      "description": "O Asaas recebeu {{received}} de {{amount}}. Ao aplicar, o Kore trata o pagamento como pago por inteiro: o site vai ao ar e a comissão é gerada. Os {{difference}} de diferença não entram.",
+      "hint": "Fica no log da aplicação. Por exemplo: o casal pagou a diferença por outro meio.",
+      "done": "Pagamento aplicado. O alerta foi resolvido.",
+      "notMismatched": "Este pagamento não está com valor diferente. Atualize a tela."
+    },
+    "retry": {
+      "button": "Tentar o estorno de novo",
+      "title": "Tentar o estorno de {{code}} de novo?",
+      "description": "O Kore consulta o Asaas antes e só pede o estorno se ele ainda não foi feito. O casal continua vendo Reembolso pedido até lá.",
+      "confirm": "Tentar o estorno",
+      "done": "Estorno pedido de novo. O status muda quando o Asaas confirmar.",
+      "already": "O Asaas já tinha feito este estorno. O status foi atualizado."
+    },
+    "manual": {
+      "button": "Registrar reembolso feito por fora",
+      "title": "Registrar o reembolso de {{code}} feito por fora",
+      "description": "Use quando o valor já foi devolvido fora do Asaas. O Kore não chama o gateway: só marca o pagamento como Reembolsado.",
+      "hint": "Fica no log da aplicação. Por exemplo: devolvido por Pix da conta da empresa em 20/09.",
+      "file": "Comprovante",
+      "fileHint": "Anexe o comprovante da devolução.",
+      "missing": "Anexe o comprovante do reembolso.",
+      "invalid": "Use um arquivo PDF, JPG ou PNG de até 10 MB.",
+      "notice": "O casal passa a ver Reembolsado.",
+      "confirm": "Registrar reembolso",
+      "done": "Reembolso registrado."
+    },
+    "receipt": "Ver comprovante",
+    "receiptNotFound": "Comprovante não encontrado. Atualize a tela."
+  },
+  "reauth": "Por segurança, entre de novo para continuar.",
+  "settings": {
+    "loading": "Carregando as configurações",
+    "current": {
+      "title": "Valores vigentes",
+      "description": "Mudam só por uma nova versão do Kore.",
+      "activation": "Ativação",
+      "monthly": "Por mês",
+      "cap": "Preço máximo da publicação",
+      "pixDiscount": "Desconto do Pix",
+      "installments": "Parcelamento",
+      "interestFree": "Até {{count}}x sem juros",
+      "withInterest": "De {{from}}x a {{to}}x",
+      "interest": "{{percent}}% + {{fixed}} sobre o valor",
+      "minInstallment": "Parcela mínima",
+      "endDate": "Data de saída do ar",
+      "endDateValue": "Até {{count}} meses depois do casamento",
+      "retention": "Retenção",
+      "retentionValue": "{{count}} meses depois de expirar",
+      "payoutInterval": "Pedido de repasse",
+      "payoutIntervalValue": "No máximo a cada {{count}} dias, contados do último",
+      "priceVersion": "Versão de preço"
+    },
+    "referral": {
+      "title": "Indicação",
+      "description": "Vale para cerimonialistas.",
+      "fields": {
+        "defaultRatePercent": "Comissão padrão",
+        "referralDiscountPercent": "Desconto de indicação",
+        "commissionHoldDays": "Prazo de liberação",
+        "payoutMinCents": "Repasse mínimo"
+      },
+      "days_one": "{{count}} dia",
+      "days_other": "{{count}} dias",
+      "errors": {
+        "percent": "Informe um percentual de 0 a 100.",
+        "days": "Informe um prazo de 0 a 90 dias.",
+        "payoutMin": "Informe um valor a partir de R$ 1.",
+        "payoutMax": "Informe um valor menor."
+      },
+      "lastChange": "Última mudança em {{date}}",
+      "lastChangeBy": "Última mudança em {{date}} por {{name}}",
+      "save": "Salvar",
+      "confirm": {
+        "title": "Salvar as mudanças da indicação?",
+        "change": "{{label}}: {{before}} → {{after}}",
+        "payments": "Vale para os pagamentos novos. Os já feitos não mudam.",
+        "payoutMin": "O repasse mínimo novo vale para os próximos pedidos e para liberar os retidos.",
+        "action": "Salvar mudanças"
+      },
+      "saved": "Configurações salvas."
+    },
+    "integrations": {
+      "title": "Integrações",
+      "names": {
+        "asaas": "Asaas",
+        "email": "Amazon SES",
+        "maps": "Serviço de mapas"
+      },
+      "status": {
+        "connected": "Conectado",
+        "local": "Conectado (local)",
+        "failed": "Falhou",
+        "not_tested": "Não testado",
+        "not_configured": "Não configurado"
+      },
+      "testedAt": "Teste em {{date}} às {{time}}",
+      "failedToday": "Sem resposta às {{time}}. Tente de novo ou confira a variável no Railway.",
+      "failedOn": "Sem resposta em {{date}} às {{time}}. Tente de novo ou confira a variável no Railway.",
+      "test": "Testar conexão",
+      "testing": "Testando…",
+      "unavailable": "Disponível quando o serviço de mapas for configurado.",
+      "help": "As credenciais ficam no servidor, fora desta tela."
+    }
+  },
+  "referrers": {
+    "status": {
+      "active": "Ativo",
+      "blocked": "Bloqueado",
+      "inactive": "Inativo"
+    },
+    "filters": {
+      "search": "Nome ou e-mail",
+      "status": "Status",
+      "all": "Todos",
+      "city": "Cidade",
+      "hasPayout": "Com repasse pedido"
+    },
+    "columns": {
+      "name": "Nome",
+      "email": "E-mail",
+      "cities": "Cidades",
+      "couples": "Casais trazidos",
+      "available": "Comissão disponível",
+      "received": "Já recebido",
+      "status": "Status"
+    },
+    "count_zero": "{{count, number}} cerimonialistas",
+    "count_one": "{{count, number}} cerimonialista",
+    "count_other": "{{count, number}} cerimonialistas",
+    "empty": "Nenhum cadastro ainda.",
+    "noResults": "Nenhuma pessoa com esses filtros.",
+    "noResultsHint": "Mude ou limpe os filtros para ver quem faz o cerimonial.",
+    "clear": "Limpar filtros",
+    "loading": "Carregando os cadastros",
+    "payoutRequested": "Repasse pedido",
+    "inPayout": "({{value}} em repasse)",
+    "pagination": {
+      "navigation": "Páginas dos cadastros",
+      "summary": "Mostrando {{from, number}} a {{to, number}} de {{total, number}}",
+      "previous": "Página anterior",
+      "next": "Próxima página"
+    }
+  },
+  "referrer": {
+    "back": "Voltar a Cerimonialistas",
+    "loading": "Carregando o cadastro",
+    "notFound": "Cadastro não encontrado.",
+    "blockedBy": "Bloqueio de {{date}} por {{name}}",
+    "blockedOn": "Bloqueio de {{date}}",
+    "blockReason": "Motivo: {{reason}}",
+    "profile": {
+      "title": "Perfil",
+      "email": "E-mail",
+      "creditName": "Nome para a assinatura",
+      "cities": "Cidades",
+      "since": "Cerimonialista desde",
+      "rate": "Percentual",
+      "percent": "{{rate, number}}%",
+      "defaultRate": "{{rate}} · padrão das Configurações"
+    },
+    "taxId": {
+      "label": "CPF ou CNPJ",
+      "button": "Corrigir CPF ou CNPJ",
+      "title": "Corrigir o CPF ou CNPJ de {{name}}",
+      "hint": "Fica no log da aplicação. Por exemplo: erro de digitação no cadastro.",
+      "notice": "A checagem de autoindicação roda de novo em todos os casamentos de {{name}}.",
+      "confirm": "Salvar",
+      "done": "CPF ou CNPJ corrigido.",
+      "invalid": "Este CPF ou CNPJ não é válido. Confira os números.",
+      "inUse": "Este CPF ou CNPJ já é de outro indicador."
+    },
+    "tabs": {
+      "weddings": "Casamentos",
+      "commissions": "Comissões",
+      "payouts": "Repasses"
+    },
+    "weddings": {
+      "loading": "Carregando os casamentos",
+      "pagination": "Páginas dos casamentos",
+      "empty": "Nenhum casamento ainda.",
+      "columns": {
+        "couple": "Casal",
+        "origin": "Origem",
+        "status": "Status"
+      },
+      "origin": {
+        "created_by_planner": "Criado no painel",
+        "referral_link": "Link de indicação",
+        "admin_reassigned": "Indicação alterada",
+        "invited_before_payment": "Convite do casal"
+      }
+    },
+    "commissions": {
+      "loading": "Carregando as comissões",
+      "pagination": "Páginas das comissões",
+      "empty": "Nenhuma comissão ainda. Elas aparecem aqui quando um casal indicado por esta pessoa pagar.",
+      "pending": "Aguardando liberação",
+      "available": "Disponível",
+      "received": "Já recebido",
+      "columns": {
+        "wedding": "Casamento",
+        "source": "Pagamento de origem",
+        "paid": "Valor pago pelo casal",
+        "commission": "Comissão",
+        "status": "Status",
+        "date": "Data"
+      },
+      "manual": "Ajuste manual",
+      "reversal": "Ajuste (estorno)",
+      "by": "por {{name}}",
+      "adds": "Soma no próximo repasse",
+      "deducts": "Desconta no próximo repasse",
+      "availableOn": "Libera em {{date}}",
+      "paidOn": "Paga em {{date}}",
+      "blockReason": {
+        "wedding_blocked": "Casamento bloqueado",
+        "self_referral": "Autoindicação",
+        "referrer_blocked": "Cadastro bloqueado",
+        "admin": "Bloqueio do Admin"
+      }
+    },
+    "block": {
+      "title": "Bloquear {{name}}?",
+      "description": "{{name}} perde o acesso ao Kore até o desbloqueio. O link de indicação para de funcionar, os pagamentos feitos durante o bloqueio geram comissão bloqueada, e o repasse pedido fica retido.",
+      "hint": "Fica no log da aplicação. Por exemplo: autoindicação em análise.",
+      "confirm": "Bloquear",
+      "done": "Acesso bloqueado."
+    },
+    "unblock": {
+      "title": "Desbloquear {{name}}?",
+      "description": "O acesso e o link de indicação voltam. As comissões bloqueadas continuam bloqueadas: libere uma a uma na aba Comissões.",
+      "hint": "Fica no log da aplicação. Por exemplo: cadastro conferido com a assessoria.",
+      "confirm": "Desbloquear",
+      "done": "Acesso desbloqueado."
+    },
+    "blockCommission": {
+      "button": "Bloquear comissão",
+      "title": "Bloquear a comissão de {{value}}?",
+      "description": "A comissão sai do saldo e não entra em repasse até o desbloqueio.",
+      "hint": "Fica no log da aplicação. Por exemplo: pagamento em análise pelo Kore.",
+      "confirm": "Bloquear",
+      "done": "Comissão bloqueada.",
+      "conflict": "Esta comissão não pode mais ser bloqueada. Atualize a tela."
+    },
+    "unblockCommission": {
+      "button": "Desbloquear comissão",
+      "title": "Desbloquear a comissão de {{value}}?",
+      "description": "A comissão volta a seguir o prazo de liberação.",
+      "weddingBlocked": "O casamento continua bloqueado.",
+      "hint": "Fica no log da aplicação. Por exemplo: autoindicação descartada: o CPF não é de ninguém do casal.",
+      "confirm": "Desbloquear",
+      "done": "Comissão desbloqueada.",
+      "conflict": "Esta comissão não está mais bloqueada. Atualize a tela."
+    },
+    "adjust": {
+      "button": "Ajustar comissão",
+      "title": "Ajustar a comissão de {{name}}",
+      "description": "O ajuste entra no extrato e no próximo repasse.",
+      "add": "Somar (+)",
+      "subtract": "Descontar (−)",
+      "amount": "Valor",
+      "invalid": "Informe um valor de R$ 0,01 a R$ 100.000,00.",
+      "confirm": "Ajustar",
+      "done": "Comissão ajustada."
+    },
+    "payouts": {
+      "empty": "Nenhum repasse pedido ainda.",
+      "pixKey": "Chave Pix",
+      "pixKeyHint": "Somente leitura. A chave Pix só pode ser trocada na conta de quem indica.",
+      "history": "Histórico de trocas"
+    }
+  },
+  "payoutQueue": {
+    "areaTabs": {
+      "label": "Cerimonialistas e repasses",
+      "referrers": "Cerimonialistas",
+      "payouts": "Repasses",
+      "payoutsCount": "Repasses {{count, number}}"
+    },
+    "tabs": {
+      "label": "Status",
+      "requested": "Solicitados",
+      "held": "Retidos",
+      "history": "Histórico"
+    },
+    "columns": {
+      "referrer": "Indicador",
+      "profile": "Perfil",
+      "amount": "Valor",
+      "pixKey": "Chave Pix",
+      "requestedAt": "Pedido em",
+      "reason": "Motivo",
+      "closedAt": "Pago ou recusado em",
+      "outcome": "Comprovante ou motivo",
+      "status": "Status"
+    },
+    "profile": {
+      "planner": "Cerimonialista",
+      "seller": "Vendas"
+    },
+    "status": {
+      "requested": "Solicitado",
+      "processing": "Em processamento",
+      "held": "Retido",
+      "paid": "Pago",
+      "rejected": "Recusado"
+    },
+    "empty": {
+      "requested": "Nenhum repasse solicitado.",
+      "held": "Nenhum repasse retido.",
+      "history": "Ainda não há repasses no histórico. Os repasses pagos e recusados aparecem aqui."
+    },
+    "loading": "Carregando os repasses",
+    "pagination": "Páginas dos repasses",
+    "count_one": "{{count, number}} repasse",
+    "count_other": "{{count, number}} repasses",
+    "receipt": "Ver comprovante",
+    "reason": {
+      "reversed": "Comissão estornada: {{couple}}, {{value}}",
+      "refund": "Comissão em estorno: {{couple}}, {{value}}",
+      "dispute": "Comissão contestada: {{couple}}, {{value}}",
+      "blocked": "Comissão bloqueada: {{couple}}, {{value}}",
+      "weddingBlocked": "Comissão bloqueada: casamento de {{couple}} bloqueado",
+      "pixKeyChange": "Troca de chave Pix em andamento",
+      "pixKeyChangeFrom": "Troca de chave Pix em andamento, vale em {{date}} às {{time}}",
+      "referrerBlocked": "Indicador bloqueado"
+    },
+    "cancel": "Cancelar",
+    "pay": {
+      "button": "Pagar",
+      "title": "Pagar {{value}} a {{name}}?",
+      "key": "Chave",
+      "requestedAt": "Pedido",
+      "description": "O Pix sai pelo Asaas para a chave gravada no pedido. O comprovante fica no histórico.",
+      "confirm": "Pagar pelo Asaas",
+      "done": "Pix enviado. O status muda para Pago quando o Asaas confirmar.",
+      "mismatch": "O valor deste repasse não bate com as comissões e os ajustes dele. Atualize a tela e confira o extrato antes de pagar.",
+      "held": "Este repasse está retido e não pode ser pago. Libere o repasse na aba Retidos ou recuse o pedido.",
+      "disabled": "Os repasses estão desligados. Ligue a configuração de repasses no Railway e tente de novo.",
+      "referrerBlocked": "Este cadastro está bloqueado. Desbloqueie antes de pagar.",
+      "keyChange": "A troca da chave Pix ainda não vale. Tente depois que a nova chave valer."
+    },
+    "notRequested": "Este repasse não está mais em Solicitados. Atualize a tela.",
+    "retry": {
+      "button": "Tentar o Pix de novo",
+      "title": "Tentar o Pix de {{value}} a {{name}} de novo?",
+      "description": "O Kore consulta o Asaas antes. Se o Pix já saiu, o status é atualizado. Se não saiu, ele é enviado de novo para a chave gravada no pedido. O mesmo Pix não sai duas vezes.",
+      "done": "Pix reenviado. O status muda para Pago quando o Asaas confirmar.",
+      "already": "O Asaas já tinha enviado este Pix. O status foi atualizado.",
+      "failed": "O Pix falhou. O repasse voltou para a fila.",
+      "unchanged": "O status deste repasse não mudou.",
+      "notProcessing": "Este repasse não está em processamento. Atualize a tela.",
+      "notFailed": "Este repasse não tem falha para tentar de novo. Atualize a tela."
+    },
+    "release": {
+      "button": "Liberar",
+      "title": "Liberar o repasse de {{name}}?",
+      "withoutReversed": "O valor foi recalculado sem a comissão estornada: {{value}}.",
+      "withoutBlocked": "O valor foi recalculado sem a comissão bloqueada: {{value}}.",
+      "withoutSeveral": "O valor foi recalculado sem as comissões que saíram: {{value}}.",
+      "same": "O repasse volta a Solicitados com o mesmo valor: {{value}}.",
+      "done": "Repasse liberado.",
+      "notHeld": "Este repasse não está mais retido. Atualize a tela.",
+      "belowRefund": "Abaixo de {{minimum}} depois do estorno. Recuse o pedido.",
+      "belowBlock": "Abaixo de {{minimum}} depois do bloqueio. Recuse o pedido.",
+      "held": "Ainda há uma comissão bloqueada ou retida neste repasse. Resolva a comissão antes de liberar.",
+      "referrerBlocked": "Desbloqueie o cadastro antes de liberar.",
+      "keyChange": "A troca da chave Pix ainda não vale."
+    },
+    "reject": {
+      "button": "Recusar",
+      "title": "Recusar o repasse de {{value}} de {{name}}?",
+      "description": "As comissões voltam a Disponível e este pedido não conta para o limite de 30 dias.",
+      "hint": "Quem pediu o repasse vê este motivo em Repasses. Por exemplo: o titular da chave não confere com o cadastro.",
+      "done": "Repasse recusado. As comissões voltaram a Disponível."
     }
   }
 }

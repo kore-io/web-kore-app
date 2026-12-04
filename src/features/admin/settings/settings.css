@@ -1,0 +1,97 @@
+/*
+ * As Configurações do Backoffice (E34; layout sem Penpot, 361): os três cartões em uma coluna
+ * e, de 1280 em diante, os Valores vigentes à esquerda e os outros dois à direita.
+ */
+.kore-admin-settings {
+  @apply grid grid-cols-1 items-start gap-4;
+}
+
+@media (width >= 80rem) {
+  .kore-admin-settings {
+    @apply grid-cols-2;
+  }
+}
+
+.kore-admin-settings__column {
+  @apply flex min-w-0 flex-col gap-4;
+}
+
+/*
+ * Os valores vigentes são frases: quando rótulo e valor não cabem juntos, o valor desce para a
+ * linha de baixo, à direita, em vez de espremer o rótulo.
+ */
+.kore-admin-settings .kore-value-list__label {
+  @apply flex-auto;
+}
+
+.kore-admin-settings .kore-value-list__value {
+  @apply ml-auto min-w-0 shrink;
+}
+
+.kore-admin-settings__loading {
+  @apply flex justify-center py-12;
+}
+
+.kore-admin-settings__support {
+  @apply type-body-md m-0 text-gray-700;
+}
+
+.kore-admin-settings__meta {
+  @apply type-caption m-0 text-gray-700;
+}
+
+.kore-admin-settings__meta:empty {
+  @apply sr-only;
+}
+
+.kore-admin-settings__form {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-settings__fields {
+  @apply grid grid-cols-1 items-start gap-4 md:grid-cols-2;
+}
+
+.kore-admin-settings__save {
+  @apply w-full md:w-auto md:self-start;
+}
+
+.kore-admin-settings__confirm {
+  @apply type-body-md flex flex-col gap-3 text-ink;
+}
+
+.kore-admin-settings__confirm p {
+  @apply m-0;
+}
+
+.kore-admin-settings__changes {
+  @apply type-label m-0 flex list-none flex-col gap-1 p-0;
+}
+
+.kore-admin-settings__integrations {
+  @apply m-0 flex list-none flex-col p-0;
+}
+
+.kore-admin-settings__integration {
+  @apply flex flex-col gap-3 border-t border-gray-300 py-4 first:border-t-0 first:pt-0 md:flex-row md:items-center md:justify-between;
+}
+
+.kore-admin-settings__integration-info {
+  @apply flex min-w-0 flex-col gap-1;
+}
+
+.kore-admin-settings__integration-head {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.kore-admin-settings__integration-name {
+  @apply type-label m-0 text-ink;
+}
+
+.kore-admin-settings__integration-action {
+  @apply flex flex-col gap-2 md:max-w-60 md:items-end md:text-right;
+}
+
+.kore-admin-settings__test {
+  @apply w-full md:w-44;
+}

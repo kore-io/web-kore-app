@@ -11,6 +11,8 @@ import { useTagsControllerListV1 } from '../../../shared/api/generated/tags/tags
 import { FormField } from '../../../shared/components/form-field';
 import { downloadExport } from '../export-download';
 import { useActiveWedding } from '../hooks/use-active-wedding';
+import { useWriteLock } from '../../billing/lifecycle/blocked';
+import { GUESTS_LOCK_ID } from '../guests-lock-id';
 
 /** As colunas na ordem do Penpot e do arquivo (RN04). */
 const COLUMNS = [
@@ -59,6 +61,10 @@ function ExportForm({ weddingId }: { weddingId: string }) {
   const tagId = chosenTag ?? firstTag?.id ?? null;
   const [columns, setColumns] = useState<readonly Column[]>(DEFAULT_COLUMNS);
 
+  // No Ver como o casal, o Exportar leva os dados para fora: fica fechado, com o motivo
+  // (Backoffice - acesso RN08). No bloqueio ele segue valendo.
+  const lock = useWriteLock();
+  const support = lock.kind === 'support';
   const download = useMutation({
     mutationFn: downloadExport,
     onError: () =>
@@ -79,7 +85,8 @@ function ExportForm({ weddingId }: { weddingId: string }) {
     columns.length > 0 &&
     count > 0 &&
     (who !== 'tag' || tagId !== null) &&
-    !download.isPending;
+    !download.isPending &&
+    !support;
 
   function toggle(column: Column, checked: boolean) {
     setColumns((current) =>
@@ -189,7 +196,12 @@ function ExportForm({ weddingId }: { weddingId: string }) {
       )}
 
       <div className="kore-export__actions">
-        <Button type="submit" disabled={!canExport}>
+        <Button
+          type="submit"
+          disabled={!canExport}
+          // O motivo já está no cabeçalho de Convidados.
+          {...(support && { 'aria-describedby': GUESTS_LOCK_ID })}
+        >
           {t('exportList.export', { count })}
         </Button>
       </div>

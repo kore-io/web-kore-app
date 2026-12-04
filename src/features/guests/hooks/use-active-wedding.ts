@@ -1,5 +1,6 @@
 import { useArea } from '../../../app/area';
 import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
+import { useMembership } from './use-membership';
 
 /** Versão das frases (decisão 189(1)): "vocês" para o casal, singular para a cerimonialista. */
 export type Audience = 'couple' | 'planner';
@@ -18,12 +19,13 @@ export type Audience = 'couple' | 'planner';
 export function useActiveWedding() {
   const area = useArea();
   const { data: me } = useMeControllerMeV1();
+  const routed = useMembership({ weddingId: area.weddingId });
   if (area.weddingId !== undefined) {
-    const membership = me?.memberships.find((item) => item.weddingId === area.weddingId);
     return {
       weddingId: area.weddingId,
       audience: 'planner' as Audience,
-      role: membership?.role,
+      // No Ver como o casal, o papel de colaboradora vale antes de o site chegar.
+      role: area.support ? ('collaborator' as const) : routed?.role,
     };
   }
   const membership = me?.memberships.find((item) => item.role === 'owner') ?? me?.memberships[0];

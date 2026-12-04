@@ -11,6 +11,7 @@ import { Pagination, paginationRange } from '../../../shared/components/paginati
 import { useAdminTitle } from '../layout/use-admin-title';
 import { useRefetchFailureToast } from '../layout/use-refetch-failure-toast';
 import type { ChosenReferrer } from './referrer-filter';
+import { ViewAsDialog } from '../wedding/view-as-dialog';
 import { WeddingBlockDialog } from './wedding-block-dialog';
 import { WeddingsFilters } from './weddings-filters';
 import { WeddingsList } from './weddings-list';
@@ -33,6 +34,7 @@ export function AdminWeddingsPage() {
   useRefetchFailureToast(list);
   const data = list.data;
   const [target, setTarget] = useState<{
+    action: 'block' | 'view';
     wedding: AdminWeddingRowResponse;
     trigger: { current: HTMLElement | null };
   } | null>(null);
@@ -101,8 +103,11 @@ export function AdminWeddingsPage() {
         <div className="kore-admin-weddings__results" aria-busy={list.isPlaceholderData}>
           <WeddingsList
             weddings={data.items}
+            onViewAs={({ wedding, trigger }) =>
+              setTarget({ action: 'view', wedding, trigger: { current: trigger } })
+            }
             onToggleBlock={({ wedding, trigger }) =>
-              setTarget({ wedding, trigger: { current: trigger } })
+              setTarget({ action: 'block', wedding, trigger: { current: trigger } })
             }
           />
           <Pagination
@@ -119,9 +124,17 @@ export function AdminWeddingsPage() {
           />
         </div>
       )}
-      {target && (
+      {target?.action === 'block' && (
         <WeddingBlockDialog
           wedding={target.wedding}
+          returnFocusRef={target.trigger}
+          onClose={() => setTarget(null)}
+        />
+      )}
+      {target?.action === 'view' && (
+        <ViewAsDialog
+          weddingId={target.wedding.id}
+          couple={target.wedding.coupleNames.replace(' & ', ' e ')}
           returnFocusRef={target.trigger}
           onClose={() => setTarget(null)}
         />

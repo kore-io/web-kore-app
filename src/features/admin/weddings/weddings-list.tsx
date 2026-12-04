@@ -1,32 +1,18 @@
-import { ActionMenu, Badge, type BadgeTone } from '@kore-io/design';
+import { ActionMenu } from '@kore-io/design';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { paths } from '../../../app/paths';
-import type {
-  AdminWeddingRowResponse,
-  AdminWeddingRowResponseDisplayStatus,
-} from '../../../shared/api/generated/model';
+import type { AdminWeddingRowResponse } from '../../../shared/api/generated/model';
 import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
 import { numericDate } from '../../../shared/date-texts';
 import { formatRsvpPercent } from '../../../shared/rsvp-percent';
-
-/** As cores dos selos de casamento (Voz; Navegação do Backoffice): o Bloqueado em vermelho. */
-const TONES: Record<AdminWeddingRowResponseDisplayStatus, BadgeTone> = {
-  awaiting_couple: 'warning',
-  draft: 'neutral',
-  awaiting_payment: 'warning',
-  published: 'success',
-  grace: 'warning',
-  post_event: 'info',
-  expired: 'neutral',
-  blocked: 'danger',
-};
+import { AdminWeddingBadge } from './wedding-badge';
 
 const NO_DATA = '—';
 
 /** Quem abriu um Dialog pelo ⋮ recebe o foco de volta. */
-export type OnToggleBlock = (input: {
+export type OnRowAction = (input: {
   wedding: AdminWeddingRowResponse;
   trigger: HTMLElement | null;
 }) => void;
@@ -38,10 +24,12 @@ export type OnToggleBlock = (input: {
  */
 export function WeddingsList({
   weddings,
+  onViewAs,
   onToggleBlock,
 }: {
   weddings: AdminWeddingRowResponse[];
-  onToggleBlock: OnToggleBlock;
+  onViewAs: OnRowAction;
+  onToggleBlock: OnRowAction;
 }) {
   const { t } = useTranslation('admin');
   const header = {
@@ -101,9 +89,7 @@ export function WeddingsList({
               {date}
             </DataTableCell>
             <DataTableCell>
-              <Badge tone={TONES[wedding.displayStatus]}>
-                {t(`weddings.status.${wedding.displayStatus}`)}
-              </Badge>
+              <AdminWeddingBadge status={wedding.displayStatus} />
             </DataTableCell>
             <DataTableCell
               label={header.origin}
@@ -123,7 +109,7 @@ export function WeddingsList({
               {endDate}
             </DataTableCell>
             <DataTableCell actions>
-              <RowMenu wedding={wedding} onToggleBlock={onToggleBlock} />
+              <RowMenu wedding={wedding} onViewAs={onViewAs} onToggleBlock={onToggleBlock} />
             </DataTableCell>
           </DataTableRow>
         );
@@ -133,19 +119,24 @@ export function WeddingsList({
 }
 
 /**
- * O ⋮ da linha: Ver detalhes e Bloquear ou Desbloquear, para o Admin e o suporte (RN02). O
- * Ver como o casal chega no E28 (decisão 388(6)).
+ * O ⋮ da linha: Ver detalhes, Ver como o casal e Bloquear ou Desbloquear, para o Admin e o
+ * suporte (RN02 e RN08). Sem dono, o Ver como o casal fica desabilitado com o motivo (decisões
+ * 77 e 403(1)).
  */
 function RowMenu({
   wedding,
+  onViewAs,
   onToggleBlock,
 }: {
   wedding: AdminWeddingRowResponse;
-  onToggleBlock: OnToggleBlock;
+  onViewAs: OnRowAction;
+  onToggleBlock: OnRowAction;
 }) {
   const { t } = useTranslation('admin');
   const navigate = useNavigate();
+  const { search } = useLocation();
   const wrapper = useRef<HTMLSpanElement>(null);
+  const from = () => ({ wedding, trigger: wrapper.current?.querySelector('button') ?? null });
   return (
     <span ref={wrapper}>
       <ActionMenu
@@ -155,7 +146,18 @@ function RowMenu({
             {
               id: 'details',
               label: t('weddings.menu.details'),
-              onSelect: () => void navigate(paths.adminWedding.replace(':id', wedding.id)),
+              // A busca vai junto, para o Voltar a Casamentos manter os filtros.
+              onSelect: () =>
+                void navigate(paths.adminWedding.replace(':id', wedding.id), {
+                  state: { list: search },
+                }),
+            },
+            {
+              id: 'view-as',
+              label: t('wedding.viewAs.button'),
+              disabled: !wedding.hasOwner,
+              ...(!wedding.hasOwner && { disabledReason: t('wedding.viewAs.noOwner') }),
+              onSelect: () => onViewAs(from()),
             },
           ],
           [
@@ -163,11 +165,7 @@ function RowMenu({
               id: 'block',
               label: t(wedding.blocked ? 'weddings.menu.unblock' : 'weddings.menu.block'),
               destructive: !wedding.blocked,
-              onSelect: () =>
-                onToggleBlock({
-                  wedding,
-                  trigger: wrapper.current?.querySelector('button') ?? null,
-                }),
+              onSelect: () => onToggleBlock(from()),
             },
           ],
         ]}

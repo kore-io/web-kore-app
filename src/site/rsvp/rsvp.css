@@ -116,6 +116,21 @@
   @apply m-0 rounded-lg border border-danger-base bg-white p-4 type-body-md text-site-foreground;
 }
 
+/*
+ * No site escuro o texto é claro: opções, campos e avisos saem do branco para a superfície do
+ * site, e o texto de erro, do vermelho (que não passa no contraste) para a cor do texto. A
+ * borda de erro segue vermelha. No claro e no creme, nada muda.
+ */
+[data-site-background='escuro'] .kore-site-rsvp__option:not([data-checked='true']),
+[data-site-background='escuro'] .kore-site-rsvp__input,
+[data-site-background='escuro'] .kore-site-rsvp__notice {
+  @apply bg-site-surface;
+}
+
+[data-site-background='escuro'] .kore-site-rsvp__error {
+  @apply text-site-foreground;
+}
+
 .kore-site-rsvp__submit,
 .kore-site-hero__action,
 .kore-site__party-action {

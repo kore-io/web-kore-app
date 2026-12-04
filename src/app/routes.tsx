@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 import { InvitePage } from '../features/access/pages/invite-page';
 import { ProfilesPage } from '../features/access/pages/profiles-page';
@@ -53,15 +54,25 @@ import { AppRoot } from './app-root';
 import { CoupleAreaLayout } from './layout/couple-area-layout';
 import { FIRST_SECTION_SLUG } from '../features/site/sections';
 import { PlannerWeddingArea } from './layout/planner-wedding-area';
+import { SupportDashboardRedirect } from './layout/support-dashboard-redirect';
+import { SupportWeddingArea } from './layout/support-wedding-area';
 import { paths } from './paths';
 import { WeddingSettingsPage } from '../features/billing/deletion/wedding-settings-page';
 import { CommissionsPage } from '../features/planner/commissions/commissions-page';
+import { PaymentDialog } from '../features/admin/billing/payment-dialog';
+import { AdminPaymentsPage } from '../features/admin/billing/payments-page';
+import { AdminPayoutsPage } from '../features/admin/payouts/payouts-page';
+import { AdminAlertsPage } from '../features/admin/alerts/alerts-page';
 import { AdminGuard } from '../features/admin/access/admin-guard';
-import { AdminBlank } from '../features/admin/layout/admin-blank';
 import { AdminNoAccessPage } from '../features/admin/access/admin-no-access-page';
+import { AdminSettingsPage } from '../features/admin/settings/settings-page';
 import { AdminSignInPage } from '../features/admin/access/admin-sign-in-page';
 import { AdminOnly } from '../features/admin/layout/admin-only';
+import { AdminLogPage } from '../features/admin/log/log-page';
 import { AdminOverviewPage } from '../features/admin/overview/overview-page';
+import { AdminReferrerPage } from '../features/admin/referrer/referrer-page';
+import { AdminReferrersPage } from '../features/admin/referrers/referrers-page';
+import { AdminWeddingPage } from '../features/admin/wedding/wedding-page';
 import { AdminWeddingsPage } from '../features/admin/weddings/weddings-page';
 import { PayoutDataPage } from '../features/planner/payout-data/payout-data-page';
 import {
@@ -72,10 +83,21 @@ import { PixKeyHistoryPage } from '../features/planner/payout-data/pix-key-histo
 
 /**
  * As telas do casamento, com caminhos relativos ao caminho-base da área (Colaboradora
- * RN09): montadas em `/app` (o casal) e em `/cerimonialista/casamentos/:weddingId` (a
- * colaboradora). O `prefix` deixa os ids das rotas únicos.
+ * RN09): montadas em `/app` (o casal), em `/cerimonialista/casamentos/:weddingId` (a
+ * colaboradora) e em `/admin/ver-como/:weddingId` (o Ver como o casal do staff; Backoffice -
+ * acesso RN08). O `prefix` deixa os ids das rotas únicos.
  */
-function areaRoutes({ prefix }: { prefix: 'couple' | 'planner' }): RouteObject[] {
+function areaRoutes({ prefix }: { prefix: 'couple' | 'planner' | 'support' }): RouteObject[] {
+  // As notificações são pessoais de quem tem a conta; no Ver como o casal não há nenhuma
+  // (RN08; decisão 403(5)): o endereço vai ao Dashboard.
+  const personal = ({ couple, planner }: { couple: ReactElement; planner: string }) =>
+    prefix === 'couple' ? (
+      couple
+    ) : prefix === 'planner' ? (
+      <Navigate to={planner} replace />
+    ) : (
+      <SupportDashboardRedirect />
+    );
   const routes: RouteObject[] = [
     { id: 'dashboard', index: true, element: <DashboardPage /> },
     {
@@ -139,22 +161,15 @@ function areaRoutes({ prefix }: { prefix: 'couple' | 'planner' }): RouteObject[]
     {
       id: 'notifications',
       path: 'notificacoes',
-      element:
-        prefix === 'couple' ? (
-          <NotificationsPage />
-        ) : (
-          <Navigate to={paths.plannerNotifications} replace />
-        ),
+      element: personal({ couple: <NotificationsPage />, planner: paths.plannerNotifications }),
     },
     {
       id: 'settings-notifications',
       path: 'configuracoes/notificacoes',
-      element:
-        prefix === 'couple' ? (
-          <NotificationSettingsPage />
-        ) : (
-          <Navigate to={paths.plannerSettingsNotifications} replace />
-        ),
+      element: personal({
+        couple: <NotificationSettingsPage />,
+        planner: paths.plannerSettingsNotifications,
+      }),
     },
     // Configurações › Casamento (Retenção RN05; A11; E14): o casal exclui; a colaboradora lê
     // que só o casal pode excluir.
@@ -235,49 +250,52 @@ export const routes: RouteObject[] = [
         children: [
           { id: 'admin-overview', index: true, element: <AdminOverviewPage /> },
           { id: 'admin-weddings', path: 'casamentos', element: <AdminWeddingsPage /> },
-          { id: 'admin-wedding', path: 'casamentos/:id', element: <AdminBlank /> },
+          { id: 'admin-wedding', path: 'casamentos/:id', element: <AdminWeddingPage /> },
           {
             id: 'admin-billing',
             path: 'cobranca',
             element: (
               <AdminOnly screen="billing">
-                <AdminBlank />
+                <AdminPaymentsPage />
               </AdminOnly>
             ),
+            // O detalhe é um Dialog por cima da lista, no endereço próprio.
+            children: [{ id: 'admin-payment', path: ':id', element: <PaymentDialog /> }],
           },
-          {
-            id: 'admin-payment',
-            path: 'cobranca/:id',
-            element: (
-              <AdminOnly screen="billing">
-                <AdminBlank />
-              </AdminOnly>
-            ),
-          },
-          { id: 'admin-planners', path: 'cerimonialistas', element: <AdminBlank /> },
+          { id: 'admin-planners', path: 'cerimonialistas', element: <AdminReferrersPage /> },
           {
             id: 'admin-payouts',
             path: 'cerimonialistas/repasses',
             element: (
               <AdminOnly screen="payouts">
-                <AdminBlank />
+                <AdminPayoutsPage />
               </AdminOnly>
             ),
           },
-          { id: 'admin-planner', path: 'cerimonialistas/:id', element: <AdminBlank /> },
-          { id: 'admin-log', path: 'log', element: <AdminBlank /> },
-          { id: 'admin-alerts', path: 'alertas', element: <AdminBlank /> },
+          { id: 'admin-planner', path: 'cerimonialistas/:id', element: <AdminReferrerPage /> },
+          { id: 'admin-log', path: 'log', element: <AdminLogPage /> },
+          { id: 'admin-alerts', path: 'alertas', element: <AdminAlertsPage /> },
           {
             id: 'admin-settings',
             path: 'configuracoes',
             element: (
               <AdminOnly screen="settings">
-                <AdminBlank />
+                <AdminSettingsPage />
               </AdminOnly>
             ),
           },
           // Um endereço que não existe dentro de /admin volta à Visão geral (369).
           { id: 'admin-unknown', path: '*', element: <Navigate to={paths.adminArea} replace /> },
+        ],
+      },
+      {
+        // O Ver como o casal (E28): as telas do casal em leitura, fora da moldura do Backoffice.
+        id: 'support-view',
+        path: paths.adminViewAs,
+        element: <SupportWeddingArea />,
+        children: [
+          ...areaRoutes({ prefix: 'support' }),
+          { id: 'support-unknown', path: '*', element: <SupportDashboardRedirect /> },
         ],
       },
       {

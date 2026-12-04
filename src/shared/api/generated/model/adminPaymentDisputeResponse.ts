@@ -9,7 +9,7 @@ export interface AdminPaymentDisputeResponse {
   /** @nullable */
   disputedAt: string | null;
   /**
-   * "Prazo da defesa: até 16/11/2026, no Asaas".
+   * O último dia para a defesa no Asaas, em data; o app monta a frase (decisão 419(12)).
    * @nullable
    */
   deadline: string | null;

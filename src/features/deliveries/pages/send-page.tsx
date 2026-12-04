@@ -8,10 +8,10 @@ import { useActiveWedding, type Audience } from '../../guests/hooks/use-active-w
 import { useWriteLock } from '../../billing/lifecycle/blocked';
 import { deliveriesClosed, expiredClosedText, type Closed } from '../delivery-closed';
 import type { DeliveryKind } from '../delivery-texts';
-import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import { ChannelStep } from './channel-step';
 import { GroupsStep } from './groups-step';
 import { QueueStep } from './queue-step';
+import { useMembership } from '../../guests/hooks/use-membership';
 
 export type Step = 'grupos' | 'canal' | 'fila';
 
@@ -39,7 +39,7 @@ function Send({
   const { t } = useTranslation('deliveries');
   const [search] = useSearchParams();
   const dashboard = useDashboardControllerGetV1(weddingId);
-  const { data: me } = useMeControllerMeV1();
+  const membership = useMembership({ weddingId });
   const lock = useWriteLock();
   if (dashboard.isError) return <LoadErrorNotice onRetry={() => void dashboard.refetch()} />;
   if (!dashboard.data) {
@@ -55,7 +55,7 @@ function Send({
     ? 'blocked'
     : deliveriesClosed({
         status: dashboard.data.site.status,
-        membership: me?.memberships.find((item) => item.weddingId === weddingId),
+        membership,
         now: new Date(),
       });
   const asked = (search.get('etapa') as Step | null) ?? 'grupos';

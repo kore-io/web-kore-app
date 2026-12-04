@@ -20,7 +20,7 @@ export interface ComboboxProps {
   onSelect: (option: ComboboxOption) => void;
   /** Ao sair do campo ou no Esc: quem usa devolve o texto do que está escolhido. */
   onDismiss: () => void;
-  /** Sem opções, o que a lista diz (a ajuda, a busca, o vazio ou a falha). */
+  /** O que o quadro diz abaixo das opções, ou sozinho (a ajuda, o vazio ou a falha). */
   message?: string | undefined;
   /** O que o leitor de tela ouve com a lista aberta (o total ou a mensagem). */
   announcement: string;
@@ -124,37 +124,39 @@ export function Combobox({
         }}
         onKeyDown={keyDown}
       />
-      {listed ? (
-        <ul id={listId} role="listbox" aria-label={listLabel} className="kore-combobox__list">
-          {options.map((option, position) => (
-            // O teclado fica no campo (aria-activedescendant); a opção só recebe o ponteiro.
-            <li
-              key={option.id}
-              id={optionId(position)}
-              role="option"
-              aria-selected={option.id === selectedId}
-              className={`kore-combobox__option${
-                position === current ? ' kore-combobox__option--active' : ''
-              }`}
-              // Sem isto, o clique tira o foco do campo e fecha a lista antes de escolher.
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => choose(option)}
-            >
-              <span className="kore-combobox__label">{option.label}</span>
-              {option.description !== undefined && (
-                <span className="kore-combobox__description">{option.description}</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        open &&
-        message !== undefined && (
-          // Para o leitor de tela, a mensagem vem pela região viva, abaixo.
-          <p className="kore-combobox__list kore-combobox__message" aria-hidden="true">
-            {message}
-          </p>
-        )
+      {open && (listed || message !== undefined) && (
+        <div className="kore-combobox__popup">
+          {listed && (
+            <ul id={listId} role="listbox" aria-label={listLabel} className="kore-combobox__list">
+              {options.map((option, position) => (
+                // O teclado fica no campo (aria-activedescendant); a opção só recebe o ponteiro.
+                <li
+                  key={option.id}
+                  id={optionId(position)}
+                  role="option"
+                  aria-selected={option.id === selectedId}
+                  className={`kore-combobox__option${
+                    position === current ? ' kore-combobox__option--active' : ''
+                  }`}
+                  // Sem isto, o clique tira o foco do campo e fecha a lista antes de escolher.
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => choose(option)}
+                >
+                  <span className="kore-combobox__label">{option.label}</span>
+                  {option.description !== undefined && (
+                    <span className="kore-combobox__description">{option.description}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {message !== undefined && (
+            // Para o leitor de tela, a mensagem vem pela região viva, abaixo.
+            <p className="kore-combobox__message" aria-hidden="true">
+              {message}
+            </p>
+          )}
+        </div>
       )}
       <p role="status" className="kore-combobox__announcement">
         {open ? announcement : ''}

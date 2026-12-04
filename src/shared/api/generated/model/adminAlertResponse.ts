@@ -30,7 +30,9 @@ export interface AdminAlertResponse {
    * (decisão 415(8)), nulos quando não há de onde ler: `payout_failed`
    * `amountCents` e `referrerName`; `manual_adjustment` `referrerName` e
    * `adminName`; `access_email_changed` e `access_email_unlocked` `byName`;
-   * `webhook_failure` `shortCode` (número).
+   * `webhook_failure` `shortCode` (número); `pix_key_shared` com `source`
+   * `wedding` `otherCoupleNames`, o outro casal (decisão 437(4); nulo no
+   * casamento expurgado ou que não existe; com `source` `referrer`, sem o campo).
    * @nullable
    */
   data: AdminAlertResponseData;

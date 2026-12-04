@@ -1,0 +1,464 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { expectNoA11yViolations } from '../../../tests/a11y';
+import { apiError, mockApi, renderRoute } from '../../../tests/render-route';
+import { siteWith } from '../../features/site/sections/section-test-fixtures';
+
+/*
+ * O Ver como o casal (Backoffice - acesso RN08; Voz, página 09; decisões 316(12) e 403).
+ */
+
+afterEach(() => vi.unstubAllGlobals());
+
+const WEDDING = '22222222-2222-4222-8222-222222222222';
+const BASE = `/admin/ver-como/${WEDDING}`;
+const DETAIL = `/admin/casamentos/${WEDDING}`;
+const READ_ONLY = 'Somente leitura no Ver como o casal.';
+const ENDED = 'Sessão de suporte encerrada.';
+
+const lifecycle = {
+  status: 'published',
+  blocked: false,
+  endDate: '2027-02-14',
+  graceUntil: null,
+  expiredAt: null,
+  paidThrough: '2027-02-14',
+  deletionScheduledFor: null,
+};
+
+const session = (overrides: object = {}) => ({
+  supportSessionId: 's1',
+  weddingId: WEDDING,
+  coupleNames: 'Ana & Marcos',
+  partnerNames: ['Ana', 'Marcos'],
+  lifecycle,
+  startedAt: '2026-11-14T17:00:00.000Z',
+  expiresAt: '2026-11-14T17:30:00.000Z',
+  ...overrides,
+});
+
+const me = ({
+  role = 'support',
+  supportSession = session(),
+}: { role?: string; supportSession?: object | null } = {}) => ({
+  user: { id: 'u1', name: 'Bruno Tavares', email: 'bruno@kore.com.br', platformRole: role },
+  activeProfile: null,
+  authenticatedAt: '2026-11-14T12:00:00Z',
+  memberships: [],
+  profiles: [],
+  lastProfileOnDevice: null,
+  planner: null,
+  referrer: null,
+  plannerSignupEnabled: true,
+  supportSession,
+});
+
+const dashboard = {
+  role: 'collaborator',
+  stats: {
+    guestsTotal: 0,
+    confirmed: 0,
+    declined: 0,
+    pending: 0,
+    adultsConfirmed: 0,
+    childrenConfirmed: 0,
+    babiesConfirmed: 0,
+    partiesPending: 0,
+    rsvpPercent: null,
+    partiesTotal: 0,
+  },
+  delivery: { notSent: 0, sent: 0, viewed: 0, responded: 0 },
+  reminderQueue: { parties: 0, guests: 0, notReminded: 0 },
+  site: { slug: 'ana-e-marcos', publishedAt: null, endDate: '2027-02-14', status: 'published' },
+  rsvpDeadline: null,
+  eventDate: '2027-05-15',
+  daysUntilEvent: 182,
+  checklist: [],
+  gifts: { keyState: 'active', listed: 0, declared: 0 },
+  recentActivity: [],
+};
+
+const json = (body: unknown) => Response.json(body);
+
+function api({
+  view = () => me(),
+  site = siteWith,
+  wedding = () => json({ summary: {}, total: 0, data: [], nextCursor: null }),
+  end = () => json({ status: 'ended' }),
+}: {
+  view?: () => object;
+  /** O GET …/site do casamento (data, fuso e a pergunta de música). */
+  site?: () => object;
+  /** As outras leituras do casamento. */
+  wedding?: (path: string) => Response;
+  end?: () => Response;
+} = {}) {
+  const calls: { method: string; path: string }[] = [];
+  mockApi(({ method, path }) => {
+    calls.push({ method, path });
+    const { pathname } = new URL(path, 'http://api.test');
+    if (pathname === '/v1/me') return json(view());
+    if (pathname === '/v1/auth/logout') return new Response(null, { status: 204 });
+    if (pathname.startsWith('/v1/admin/support-sessions/')) return end();
+    if (pathname.startsWith('/v1/admin')) {
+      return apiError({ status: 404, body: { error: 'WEDDING_NOT_FOUND' } });
+    }
+    if (pathname === `/v1/weddings/${WEDDING}/site`) return json(site());
+    if (pathname === `/v1/weddings/${WEDDING}/dashboard`) return json(dashboard);
+    if (pathname.startsWith(`/v1/weddings/${WEDDING}/`)) return wedding(pathname);
+    return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+  });
+  return calls;
+}
+
+const open = async (url = BASE) => {
+  const view = renderRoute({ url });
+  await screen.findByText('Você está vendo como Ana e Marcos · Somente leitura');
+  return view;
+};
+
+describe('a moldura do Ver como o casal (RN08)', () => {
+  it('a faixa, o casal na Topbar sem sino, o menu do casal e o Dashboard em leitura', async () => {
+    const calls = api();
+    const { container } = await open();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeEnabled();
+    expect(screen.getByText('Ana & Marcos')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
+    expect(screen.queryByText(/Olá, Bruno/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Notificações/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Você colabora neste casamento.')).not.toBeInTheDocument();
+    const menu = screen.getAllByRole('navigation', { name: 'Menu principal' })[0] as HTMLElement;
+    expect(
+      within(menu)
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['Dashboard', BASE],
+      ['Convidados', `${BASE}/convidados`],
+      ['Envios', `${BASE}/envios`],
+      ['Site', `${BASE}/site`],
+      ['Presentes', `${BASE}/presentes`],
+      ['Cobrança e publicação', `${BASE}/cobranca`],
+      ['Colaboradores', `${BASE}/colaboradores`],
+      ['Configurações', `${BASE}/configuracoes/casamento`],
+    ]);
+    const send = await screen.findByRole('button', { name: 'Enviar convites' });
+    expect(send).toBeDisabled();
+    expect(send).toHaveAccessibleDescription(READ_ONLY);
+    // Nada pessoal é lido: nem central, nem preferências.
+    expect(calls.filter((call) => call.path.includes('notification'))).toEqual([]);
+    await expectNoA11yViolations({ container });
+  });
+
+  it('o Menu do usuário é o do staff, só com Sair, que sai do Kore', async () => {
+    const calls = api();
+    const user = userEvent.setup();
+    const { router } = await open();
+    await user.click(screen.getByRole('button', { name: /Menu do usuário/ }));
+    const items = screen.getAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual(['Sair']);
+    await user.click(items[0] as HTMLElement);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/entrar'));
+    expect(calls).toContainEqual({ method: 'POST', path: '/v1/auth/logout' });
+    expect(screen.queryByText(ENDED)).not.toBeInTheDocument();
+  });
+
+  it('quem não é da equipe vai ao Sem acesso, mesmo com uma sessão no /me', async () => {
+    api({ view: () => me({ role: 'none' }) });
+    const { router } = renderRoute({ url: BASE });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/sem-acesso'));
+    expect(screen.queryByText(/Você está vendo como/)).not.toBeInTheDocument();
+  });
+
+  it.each([null, session({ weddingId: 'outro' })])(
+    'sem a sessão deste casamento (%j): o detalhe, sem aviso',
+    async (supportSession) => {
+      api({ view: () => me({ supportSession }) });
+      const { router } = renderRoute({ url: `${BASE}/convidados` });
+      await waitFor(() => expect(router.state.location.pathname).toBe(DETAIL));
+      expect(screen.queryByText(ENDED)).not.toBeInTheDocument();
+    },
+  );
+
+  it('quem não é da equipe vai ao Sem acesso', async () => {
+    api({ view: () => me({ role: 'none', supportSession: null }) });
+    const { router } = renderRoute({ url: BASE });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/sem-acesso'));
+  });
+
+  it('sem sessão de login, o Entrar do Backoffice com a volta', async () => {
+    mockApi(() => apiError({ status: 401, body: { error: 'SESSION_EXPIRED' } }));
+    const { router } = renderRoute({ url: BASE });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/entrar'));
+    expect(router.state.location.search).toBe(`?next=${encodeURIComponent(BASE)}`);
+  });
+
+  it.each(['notificacoes', 'configuracoes/notificacoes', 'nao-existe'])(
+    '/%s vai ao Dashboard do casal visto',
+    async (path) => {
+      api();
+      const { router } = await open(`${BASE}/${path}`);
+      await waitFor(() => expect(router.state.location.pathname).toBe(BASE));
+    },
+  );
+
+  it('o bloqueado mostra a faixa dele, e o motivo dos botões segue o do Ver como', async () => {
+    api({
+      view: () => me({ supportSession: session({ lifecycle: { ...lifecycle, blocked: true } }) }),
+    });
+    await open();
+    expect(screen.getByText(/O site foi bloqueado/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Enviar convites' }),
+    ).toHaveAccessibleDescription(READ_ONLY);
+  });
+});
+
+describe('o fim da sessão (RN08; decisão 403(8))', () => {
+  it.each([
+    ['a resposta', () => json({ status: 'ended' })],
+    ['já encerrada', () => apiError({ status: 404, body: { error: 'SUPPORT_SESSION_NOT_FOUND' } })],
+  ])('Sair (%s): o aviso e a volta ao detalhe', async (_, end) => {
+    const calls = api({ end });
+    const user = userEvent.setup();
+    const { router } = await open();
+    await user.click(screen.getByRole('button', { name: 'Sair' }));
+    expect(await screen.findByText(ENDED)).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).toBe(DETAIL));
+    expect(calls).toContainEqual({ method: 'POST', path: '/v1/admin/support-sessions/s1/end' });
+    expect(screen.getAllByText(ENDED)).toHaveLength(1);
+  });
+
+  it('o Sair que falha mantém a tela, com o aviso genérico', async () => {
+    api({ end: () => apiError({ status: 500, body: { error: 'INTERNAL_ERROR' } }) });
+    const user = userEvent.setup();
+    const { router } = await open();
+    await user.click(screen.getByRole('button', { name: 'Sair' }));
+    expect(await screen.findByText(/Não foi possível continuar/)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(BASE);
+  });
+
+  it.each([
+    ['idle', 'Sessão de suporte encerrada depois de 30 minutos sem uso.'],
+    ['max_duration', 'Sessão de suporte encerrada: o limite é de 2 horas.'],
+  ])('o fim automático (%s): o aviso e a volta ao detalhe', async (reason, text) => {
+    api({
+      wedding: () => apiError({ status: 403, body: { error: 'SUPPORT_SESSION_ENDED', reason } }),
+    });
+    const { router } = renderRoute({ url: `${BASE}/convidados` });
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).toBe(DETAIL));
+    expect(screen.queryByText(ENDED)).not.toBeInTheDocument();
+  });
+
+  it('encerrada em outra aba: a leitura recusada relê o /me, avisa e volta', async () => {
+    let ended = false;
+    api({
+      view: () => me(ended ? { supportSession: null } : {}),
+      wedding: () => {
+        ended = true;
+        return apiError({ status: 404, body: { error: 'WEDDING_NOT_FOUND' } });
+      },
+    });
+    const { router } = renderRoute({ url: `${BASE}/convidados` });
+    expect(await screen.findByText(ENDED)).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).toBe(DETAIL));
+  });
+});
+
+describe('as telas em leitura (RN08; decisão 403(6))', () => {
+  const reads = (path: string) => {
+    if (path.endsWith('/tags')) return json({ limit: 10, data: [] });
+    if (path.endsWith('/parties')) {
+      return json({
+        summary: { guests: 3, namedGuests: 3, parties: 1, confirmed: 0, declined: 0, pending: 3 },
+        total: 0,
+        data: [],
+        nextCursor: null,
+      });
+    }
+    if (path.endsWith('/memberships')) {
+      return json({
+        members: [
+          {
+            id: 'm1',
+            userId: 'u9',
+            name: 'Ana Moreira',
+            role: 'owner',
+            kind: null,
+            since: '2026-08-05T12:00:00Z',
+            isMe: false,
+          },
+        ],
+        pendingInvitations: [],
+      });
+    }
+    return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+  };
+
+  it.each([
+    ['', 'Editar site'],
+    ['site/dados-basicos', 'Pré-visualizar'],
+    ['convidados/exportar', /Exportar 3/],
+    ['colaboradores', 'Convidar cerimonialista'],
+    ['colaboradores', 'Remover'],
+    ['cobranca/publicar', 'Pagar e publicar'],
+    ['configuracoes/casamento', 'Excluir o casamento'],
+  ])('%s: "%s" desabilitado, com o motivo do Ver como', async (path, name) => {
+    api({ wedding: reads });
+    await open(`${BASE}/${path}`);
+    // No Dashboard, o Editar site está no cabeçalho e no cartão Status do site.
+    await screen.findAllByRole('button', { name });
+    await waitFor(() => {
+      for (const button of screen.getAllByRole('button', { name })) {
+        expect(button).toBeDisabled();
+        expect(button).toHaveAccessibleDescription(READ_ONLY);
+      }
+    });
+    expect(screen.queryByRole('button', { name: /Sair deste casamento/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('o Painel do grupo e a Cobrança em leitura (RN08)', () => {
+  const party = {
+    id: 'p1',
+    name: 'Família Moreira',
+    contactGuestId: null,
+    internalNote: null,
+    tags: [],
+    deliveryStatus: 'not_sent',
+    plusOneSlots: 0,
+    history: [],
+    version: 1,
+    link: { url: 'http://localhost:5174/ana-e-marcos/grupo/abc', regeneratedAt: null },
+    guests: [],
+  };
+
+  it('Ver como este grupo, que cria um link de prévia, fica desabilitado', async () => {
+    api({
+      wedding: (path) =>
+        path.endsWith('/parties/p1')
+          ? json(party)
+          : apiError({ status: 404, body: { error: 'NOT_FOUND' } }),
+    });
+    await open(`${BASE}/convidados/grupos/p1`);
+    const preview = await screen.findByRole('button', { name: 'Ver como este grupo' });
+    expect(preview).toBeDisabled();
+    expect(preview).toHaveAccessibleDescription(READ_ONLY);
+    // O link deixaria o staff responder pelo grupo: nem o botão nem o endereço (decisão 412).
+    const copy = screen.getByRole('button', { name: 'Copiar link' });
+    expect(copy).toBeDisabled();
+    expect(copy).toHaveAccessibleDescription(READ_ONLY);
+    expect(screen.getByRole('button', { name: 'Regenerar link' })).toBeDisabled();
+    expect(screen.queryByText(/ana-e-marcos\/grupo/)).not.toBeInTheDocument();
+  });
+
+  it('o ⋮ do grupo na lista: o Copiar link desabilitado, com o motivo', async () => {
+    const listed = {
+      id: 'p1',
+      name: 'Família Moreira',
+      contact: null,
+      firstGuestName: 'Célia Moreira',
+      people: 1,
+      counts: { confirmed: 0, declined: 0, pending: 1, pendingPlusOnes: 0 },
+      deliveryStatus: 'not_sent',
+      respondedAt: null,
+      respondedBy: null,
+      lastResponse: null,
+      tags: [],
+    };
+    const user = userEvent.setup();
+    api({
+      wedding: (path) => {
+        if (path.endsWith('/tags')) return json({ limit: 10, data: [] });
+        if (path.endsWith('/parties')) {
+          return json({
+            summary: {
+              guests: 1,
+              namedGuests: 1,
+              parties: 1,
+              confirmed: 0,
+              declined: 0,
+              pending: 1,
+            },
+            total: 1,
+            data: [listed],
+            nextCursor: null,
+          });
+        }
+        return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+      },
+    });
+    await open(`${BASE}/convidados`);
+    await user.click(await screen.findByRole('button', { name: 'Ações de Família Moreira' }));
+    const item = screen.getByRole('menuitem', { name: 'Copiar link' });
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+    expect(item).toHaveAccessibleDescription(READ_ONLY);
+  });
+
+  it('no rascunho, o Publicar o site da Cobrança fica desabilitado', async () => {
+    api({
+      view: () => me({ supportSession: session({ lifecycle: { ...lifecycle, status: 'draft' } }) }),
+      wedding: (path) =>
+        path.endsWith('/billing')
+          ? json({ status: 'draft', publishedAt: null, endDate: null, awaitingPayment: false })
+          : apiError({ status: 404, body: { error: 'NOT_FOUND' } }),
+    });
+    await open(`${BASE}/cobranca`);
+    const publish = await screen.findByRole('button', { name: 'Publicar o site' });
+    expect(publish).toBeDisabled();
+    expect(publish).toHaveAccessibleDescription(READ_ONLY);
+  });
+});
+
+describe('o papel e as leituras do Ver como (RN08)', () => {
+  it('a cobrança é a da colaboradora: o que é só do dono volta à Cobrança', async () => {
+    api();
+    const { router } = await open(`${BASE}/cobranca/data-de-saida`);
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${BASE}/cobranca`));
+    await router.navigate(`${BASE}/cobranca/pix`);
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${BASE}/cobranca/publicar`));
+  });
+
+  it('Colaboradores não pede o casamento de Meus casamentos, que a API recusa ao staff', async () => {
+    const calls = api({
+      wedding: (path) =>
+        path.endsWith('/memberships')
+          ? json({ members: [], pendingInvitations: [] })
+          : apiError({ status: 404, body: { error: 'NOT_FOUND' } }),
+    });
+    await open(`${BASE}/colaboradores`);
+    await screen.findByRole('button', { name: 'Convidar cerimonialista' });
+    expect(calls.filter((call) => call.path.startsWith('/v1/me/weddings'))).toEqual([]);
+  });
+
+  it('as Músicas: o Exportar leva dados para fora e fica fechado, com o motivo', async () => {
+    api({
+      site: () => ({
+        ...siteWith(),
+        songQuestion: { enabled: true, text: 'Que música não pode faltar na festa?' },
+      }),
+      wedding: (path) =>
+        path.includes('/song-suggestions')
+          ? json({
+              items: [
+                {
+                  guestId: 'g1',
+                  song: 'Evidências',
+                  guestName: 'Célia Moreira',
+                  partyName: 'Família Moreira',
+                  suggestedAt: '2026-09-12T23:14:00Z',
+                },
+              ],
+              nextCursor: null,
+              total: 1,
+            })
+          : apiError({ status: 404, body: { error: 'NOT_FOUND' } }),
+    });
+    await open(`${BASE}/musicas`);
+    const exportButton = await screen.findByRole('button', { name: 'Exportar para o DJ' });
+    await waitFor(() => expect(exportButton).toBeDisabled());
+    expect(exportButton).toHaveAccessibleDescription(READ_ONLY);
+  });
+});

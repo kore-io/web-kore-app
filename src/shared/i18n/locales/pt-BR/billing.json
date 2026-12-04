@@ -258,6 +258,9 @@
         "planner": "O site está fora do ar desde {{date}}. Ele chegou ao prazo máximo, 12 meses depois do casamento, e não pode mais ser renovado. Peça ao casal para exportar os convidados."
       }
     },
+    "support": {
+      "reason": "Somente leitura no Ver como o casal."
+    },
     "blocked": {
       "banner": "O site foi bloqueado. O suporte atende em <supportLink>{{supportEmail}}</supportLink>.",
       "reason": "Indisponível enquanto o site está bloqueado."

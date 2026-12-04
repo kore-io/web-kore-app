@@ -1,0 +1,69 @@
+/*
+ * A busca global (Voz, página 01; sem o Penpot, 361): no tablet e no computador, um quadro
+ * abaixo do campo da Topbar; no celular, a tela cheia. O texto digitado em ink.
+ */
+.kore-admin-search {
+  @apply relative;
+}
+
+.kore-admin-search .kore-input__field,
+.kore-admin-search__form .kore-input__field {
+  @apply text-ink;
+}
+
+/* O ✕ nativo do campo de busca sai: no celular ele ficava ao lado do "Fechar busca". */
+.kore-admin-search__form input::-webkit-search-cancel-button {
+  @apply appearance-none;
+}
+
+.kore-admin-search__panel {
+  @apply absolute top-full right-0 z-50 mt-1 max-h-120 w-96 overflow-y-auto rounded-md border border-gray-300 bg-white p-2 shadow-md;
+}
+
+.kore-admin-search__screen {
+  @apply fixed inset-0 z-50 overflow-y-auto bg-white p-4;
+}
+
+.kore-admin-search__form {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-search__bar {
+  @apply flex items-center gap-2;
+}
+
+.kore-admin-search__bar > :first-child {
+  @apply min-w-0 flex-1;
+}
+
+.kore-admin-search__group {
+  @apply type-overline px-2 pt-2 pb-1 text-gray-700;
+}
+
+.kore-admin-search__result {
+  @apply flex min-h-11 flex-col justify-center rounded-md px-2 py-1.5 focus-visible:shadow-focus-ring focus-visible:outline-2 focus-visible:outline-paper;
+}
+
+.kore-admin-search__result:hover {
+  @apply bg-gray-100;
+}
+
+.kore-admin-search__name {
+  @apply type-label flex flex-wrap items-center gap-2 wrap-anywhere text-ink;
+}
+
+.kore-admin-search__description {
+  @apply type-caption wrap-anywhere text-gray-700;
+}
+
+.kore-admin-search__message {
+  @apply type-body-md px-2 py-3 wrap-anywhere text-ink;
+}
+
+.kore-admin-search__loading {
+  @apply flex justify-center py-4;
+}
+
+.kore-admin-search__sr-only {
+  @apply sr-only;
+}

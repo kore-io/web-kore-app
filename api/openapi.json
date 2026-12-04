@@ -31132,7 +31132,9 @@
           "deadline": {
             "type": "string",
             "nullable": true,
-            "description": "\"Prazo da defesa: até 16/11/2026, no Asaas\"."
+            "description": "O último dia para a defesa no Asaas, em data; o app monta a frase (decisão 419(12)).",
+            "format": "date",
+            "example": "2026-11-16"
           }
         },
         "required": [
@@ -34526,7 +34528,7 @@
           },
           "data": {
             "type": "object",
-            "description": "O detalhe do tipo; o app monta o texto (RN12). Resolvidos na leitura\n(decisão 415(8)), nulos quando não há de onde ler: `payout_failed`\n`amountCents` e `referrerName`; `manual_adjustment` `referrerName` e\n`adminName`; `access_email_changed` e `access_email_unlocked` `byName`;\n`webhook_failure` `shortCode` (número).",
+            "description": "O detalhe do tipo; o app monta o texto (RN12). Resolvidos na leitura\n(decisão 415(8)), nulos quando não há de onde ler: `payout_failed`\n`amountCents` e `referrerName`; `manual_adjustment` `referrerName` e\n`adminName`; `access_email_changed` e `access_email_unlocked` `byName`;\n`webhook_failure` `shortCode` (número); `pix_key_shared` com `source`\n`wedding` `otherCoupleNames`, o outro casal (decisão 437(4); nulo no\ncasamento expurgado ou que não existe; com `source` `referrer`, sem o campo).",
             "nullable": true
           },
           "resolvedAt": {

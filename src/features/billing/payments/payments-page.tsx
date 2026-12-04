@@ -1,11 +1,10 @@
-import { Badge, Button, EmptyState, PageHeader, Spinner, type BadgeTone } from '@kore-io/design';
+import { Badge, Button, EmptyState, PageHeader, Spinner } from '@kore-io/design';
 import type { TFunction } from 'i18next';
 import { CreditCard } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useAreaPaths } from '../../../app/area';
 import { usePaymentsControllerBillingV1 } from '../../../shared/api/generated/billing/billing';
-import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import type { BillingPaymentDto, BillingResponse } from '../../../shared/api/generated/model';
 import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
@@ -13,23 +12,15 @@ import { oneDot, shortDayMonth } from '../../../shared/date-texts';
 import { formatCents } from '../../../shared/money';
 import { useActiveWedding } from '../../guests/hooks/use-active-wedding';
 import { siteStatus } from '../../site/site-texts';
+import { PAYMENT_STATUS_TONES } from '../../../shared/payment-tones';
 import { canOpenPublish, publishWaitsCouple } from '../publish/publish-entry';
-import { dayIn, numericDay, visibleStatus, type VisibleStatus } from './payments-texts';
+import { dayIn, numericDay, visibleStatus } from './payments-texts';
 import { RefundSection } from './refund';
 import { canChangeEndDate } from '../end-date/end-date';
 import { lifecycleView } from '../lifecycle/lifecycle';
 import { graceLabel } from '../lifecycle/lifecycle-banner';
 import { useWriteLock } from '../lifecycle/blocked';
-
-/** O Selo de pagamento do DS (Penpot 04 e 21, A9), por situação. */
-const STATUS_TONES: Record<VisibleStatus, BadgeTone> = {
-  paid: 'success',
-  pending: 'warning',
-  failed: 'danger',
-  refund_requested: 'warning',
-  refunded: 'neutral',
-  disputed: 'warning',
-};
+import { useMembership } from '../../guests/hooks/use-membership';
 
 /**
  * Cobrança e publicação › Pagamentos (`…/cobranca`; Pagamentos e arrependimento RN01; Penpot
@@ -47,8 +38,7 @@ function Payments({ weddingId, owner }: { weddingId: string; owner: boolean }) {
   const { t: tSite } = useTranslation('site');
   const navigate = useNavigate();
   const paths = useAreaPaths();
-  const { data: me } = useMeControllerMeV1();
-  const membership = me?.memberships.find((item) => item.weddingId === weddingId);
+  const membership = useMembership({ weddingId });
   const lock = useWriteLock();
   const timezone = membership?.timezone ?? null;
   const billing = usePaymentsControllerBillingV1(weddingId);
@@ -84,12 +74,19 @@ function Payments({ weddingId, owner }: { weddingId: string; owner: boolean }) {
             canOpenPublish(data.status) && (
               <div className="kore-payments__actions">
                 <Button
-                  disabled={waits}
-                  {...(waits && { 'aria-describedby': 'kore-payments-waits' })}
+                  disabled={waits || lock.kind === 'support'}
+                  {...(lock.kind === 'support'
+                    ? { 'aria-describedby': 'kore-payments-locked' }
+                    : waits && { 'aria-describedby': 'kore-payments-waits' })}
                   onClick={() => void navigate(paths.billingPublish)}
                 >
                   {t('payments.publish')}
                 </Button>
+                {lock.kind === 'support' && (
+                  <p id="kore-payments-locked" className="kore-payments__help">
+                    {lock.reason}
+                  </p>
+                )}
                 {waits && (
                   <p id="kore-payments-waits" className="kore-payments__help">
                     {tSite('publishWaitsCouple')}
@@ -223,7 +220,7 @@ function History({
                   : t('payments.method.card')}
             </DataTableCell>
             <DataTableCell label={header.status}>
-              <Badge tone={STATUS_TONES[status]}>{t(`payments.status.${status}`)}</Badge>
+              <Badge tone={PAYMENT_STATUS_TONES[status]}>{t(`payments.status.${status}`)}</Badge>
             </DataTableCell>
           </DataTableRow>
         ))}

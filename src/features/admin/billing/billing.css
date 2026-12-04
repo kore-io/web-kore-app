@@ -1,0 +1,106 @@
+/*
+ * A Cobrança do Backoffice (Cobrança RN03 e RN04; sem o Penpot, 361): os filtros um por linha
+ * no celular, dois no tablet e os quatro lado a lado no computador; a tabela larga, com
+ * cartões até 1279.
+ */
+.kore-admin-billing {
+  @apply flex flex-col gap-6;
+}
+
+.kore-admin-billing__export {
+  @apply gap-2;
+}
+
+.kore-admin-billing__export > svg {
+  @apply size-4;
+}
+
+.kore-admin-billing__filters {
+  @apply grid grid-cols-1 gap-3 md:grid-cols-2 lg:max-w-240 lg:grid-cols-4;
+}
+
+.kore-admin-billing__loading {
+  @apply flex justify-center py-6;
+}
+
+.kore-admin-billing__results {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-billing__code,
+.kore-admin-billing__link {
+  @apply underline;
+}
+
+.kore-admin-billing__status {
+  @apply inline-flex flex-col items-start gap-1;
+}
+
+.kore-admin-billing__caption {
+  @apply type-caption text-gray-700;
+}
+
+.kore-admin-billing__card-only {
+  @apply type-body-md text-ink;
+}
+
+/*
+ * No cartão (Voz): o casal e o selo; depois "P-0431 · Publicação · 25/09" e "R$ 308,10 ·
+ * Pix", no lugar das colunas Tipo, Forma e Data. O selo fica numa linha própria.
+ */
+@media (width < 80rem) {
+  .kore-admin-billing__table .kore-admin-billing__meta {
+    @apply order-4 justify-start;
+  }
+
+  .kore-admin-billing__table .kore-admin-billing__meta .kore-data-table__cell-value {
+    @apply text-left;
+  }
+
+  .kore-admin-billing__table .kore-admin-billing__table-only {
+    @apply hidden;
+  }
+}
+
+@media (width >= 80rem) {
+  .kore-admin-billing__card-only {
+    @apply hidden;
+  }
+}
+
+/*
+ * No detalhe, o valor que não cabe ao lado do rótulo (o último erro, o ID no gateway) desce
+ * para a linha de baixo e quebra em qualquer ponto, sem espremer o rótulo.
+ */
+.kore-admin-billing__detail .kore-value-list__label {
+  @apply flex-auto;
+}
+
+.kore-admin-billing__detail .kore-value-list__value {
+  @apply ml-auto min-w-0 shrink wrap-anywhere;
+}
+
+.kore-admin-billing__status-line {
+  @apply inline-flex flex-wrap items-center justify-end gap-2;
+}
+
+/* As ações do detalhe: empilhadas no celular, lado a lado do tablet em diante; o motivo embaixo. */
+.kore-admin-billing__actions {
+  @apply mt-4 flex flex-col items-stretch gap-3 md:flex-row md:flex-wrap md:items-center;
+}
+
+.kore-admin-billing__actions > .kore-admin-billing__caption {
+  @apply m-0 basis-full;
+}
+
+.kore-admin-billing__form {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-billing__file {
+  @apply type-body-md min-h-11 w-full text-ink;
+}
+
+.kore-admin-billing__file::file-selector-button {
+  @apply type-label mr-3 min-h-11 cursor-pointer rounded-md border border-gray-300 bg-white px-4 text-primary-dark;
+}

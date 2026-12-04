@@ -18,3 +18,41 @@
 .kore-app-shell__content {
   @apply flex-1 p-4 md:p-6 lg:p-8;
 }
+
+/*
+ * Com a faixa no alto (o Ver como o casal), ela toma a largura toda, presa acima da Topbar e
+ * da Sidebar, e o app vem abaixo dela.
+ */
+.kore-app-frame {
+  @apply flex min-h-dvh flex-col;
+}
+
+.kore-app-frame__banner {
+  @apply sticky top-0 z-40;
+}
+
+/* O que a Sidebar passa do fim (a altura da faixa) é cortado, sem rolar a página à toa. */
+.kore-app-frame > .kore-app-shell {
+  @apply min-h-0 flex-1 overflow-y-clip;
+}
+
+/* No computador, a faixa tem uma linha só (60 px), e a Sidebar fica presa abaixo dela. */
+.kore-app-frame > .kore-app-shell > .kore-sidebar {
+  @apply top-15 -mb-15;
+}
+
+/*
+ * A faixa do Ver como o casal (Voz, página 09): vinho escuro com o texto branco, para não se
+ * confundir com os Alerts; no celular a frase quebra em 2 linhas.
+ */
+.kore-support-banner {
+  @apply flex min-h-15 items-center justify-between gap-3 bg-primary-dark px-4 py-2 md:px-6;
+}
+
+.kore-support-banner__text {
+  @apply type-label m-0 min-w-0 text-white wrap-anywhere;
+}
+
+.kore-support-banner > .kore-button {
+  @apply shrink-0 bg-white;
+}

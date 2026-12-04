@@ -38,6 +38,6 @@
  * No computador, o Indicador é o último e o mais estreito dos quatro filtros: a lista dele
  * abre mais larga que o campo, para a esquerda, sem partir os e-mails.
  */
-.kore-admin-weddings__filters .kore-combobox__list {
+.kore-admin-weddings__filters .kore-combobox__popup {
   @apply lg:left-auto lg:w-80;
 }

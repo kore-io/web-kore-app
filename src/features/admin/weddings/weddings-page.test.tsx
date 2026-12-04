@@ -304,6 +304,20 @@ describe('a lista de Casamentos (RN05)', () => {
     expect(screen.getByText('Mostrando 26 a 30 de 30')).toBeInTheDocument();
   });
 
+  it('o menu: Ver como o casal abre o Dialog com o casal; sem dono, desabilitado (RN08)', async () => {
+    const user = userEvent.setup();
+    api();
+    await open();
+    await openMenu(user, 'Helena & Murilo');
+    const closed = screen.getByRole('menuitem', { name: 'Ver como o casal' });
+    expect(closed).toHaveAttribute('aria-disabled', 'true');
+    expect(closed).toHaveAccessibleDescription('O casal ainda não aceitou o convite.');
+    await user.keyboard('{Escape}');
+    await openMenu(user, 'Ana & Marcos');
+    await user.click(screen.getByRole('menuitem', { name: 'Ver como o casal' }));
+    expect(screen.getByRole('dialog', { name: 'Ver como Ana e Marcos' })).toBeInTheDocument();
+  });
+
   it('o menu: Ver detalhes leva ao casamento', async () => {
     const user = userEvent.setup();
     api();
@@ -311,6 +325,7 @@ describe('a lista de Casamentos (RN05)', () => {
     await openMenu(user, 'Ana & Marcos');
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
       'Ver detalhes',
+      'Ver como o casal',
       'Bloquear',
     ]);
     await user.click(screen.getByRole('menuitem', { name: 'Ver detalhes' }));
@@ -400,6 +415,20 @@ describe('o filtro Indicador (388(1) e 393)', () => {
         'Não foi possível continuar. Confira sua conexão e tente de novo.',
       ),
     );
+  });
+
+  it('enquanto a busca é a de antes, não há opção para o Enter escolher', async () => {
+    const user = userEvent.setup();
+    const { reads } = api();
+    const { router } = await open();
+    await user.type(field(), 'juli');
+    expect(await screen.findByRole('option', { name: /Juliana Prado/ })).toBeInTheDocument();
+    // Mais uma letra: antes de a nova busca sair, a opção antiga já não vale.
+    await user.type(field(), 'x');
+    expect(screen.queryByRole('option', { name: /Juliana Prado/ })).not.toBeInTheDocument();
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(router.state.location.search).toBe('');
+    expect(reads).toHaveLength(1);
   });
 
   it('o total passa dos 25 mostrados', async () => {

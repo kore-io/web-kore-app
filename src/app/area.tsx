@@ -13,6 +13,11 @@ export interface Area {
   weddingId?: string;
   /** Quem a área serve: a versão dos textos segue a área, não o perfil ativo. */
   kind: 'couple' | 'planner';
+  /**
+   * O Ver como o casal do Backoffice (Backoffice - acesso RN08; decisão 403): as telas da
+   * colaboradora (`kind: 'planner'`), sem escrever e com o casamento do `supportSession`.
+   */
+  support?: boolean;
 }
 
 export const COUPLE_AREA: Area = { base: '/app', kind: 'couple' };
@@ -30,6 +35,11 @@ export function useArea(): Area {
 /** O caminho da área da colaboradora de um casamento. */
 export function plannerWeddingBase({ weddingId }: { weddingId: string }): string {
   return `/cerimonialista/casamentos/${encodeURIComponent(weddingId)}`;
+}
+
+/** O caminho do Ver como o casal de um casamento (decisão 316(2)). */
+export function supportViewBase({ weddingId }: { weddingId: string }): string {
+  return `/admin/ver-como/${encodeURIComponent(weddingId)}`;
 }
 
 /**

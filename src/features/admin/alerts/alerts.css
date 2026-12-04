@@ -1,0 +1,59 @@
+/*
+ * Os Alertas do Backoffice (sem o Penpot, 361): as abas (no celular, um Select) e a tabela
+ * larga, com cartões até 1279; as ações em linha, quebrando onde não couberem.
+ */
+.kore-admin-alerts {
+  @apply flex flex-col gap-6;
+}
+
+.kore-admin-alerts__tabs {
+  @apply hidden md:flex;
+}
+
+.kore-admin-alerts__tab-select {
+  @apply md:hidden;
+}
+
+.kore-admin-alerts__results {
+  @apply flex flex-col gap-4 outline-none;
+}
+
+.kore-admin-alerts__loading {
+  @apply flex justify-center py-6;
+}
+
+.kore-admin-alerts__table .kore-data-table__cell-value {
+  @apply wrap-anywhere;
+}
+
+.kore-admin-alerts__actions {
+  @apply flex flex-wrap justify-end gap-1;
+}
+
+@media (width >= 80rem) {
+  .kore-admin-alerts__actions {
+    @apply -ml-2 justify-start;
+  }
+
+  /* Na tabela, os três botões numa linha só. */
+  .kore-admin-alerts__actions > .kore-button {
+    @apply px-2;
+  }
+}
+
+.kore-admin-alerts__block {
+  @apply text-danger-text;
+}
+
+/* No cartão, as ações ocupam a linha inteira, sem o rótulo da coluna. */
+@media (width < 80rem) {
+  .kore-admin-alerts__table .kore-admin-alerts__last:has(.kore-admin-alerts__actions) {
+    @apply justify-end;
+  }
+
+  .kore-admin-alerts__table
+    .kore-admin-alerts__last:has(.kore-admin-alerts__actions)
+    .kore-data-table__cell-label {
+    @apply hidden;
+  }
+}

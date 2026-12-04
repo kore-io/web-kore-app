@@ -6,10 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { useAreaPaths } from '../../../app/area';
 import { usePaymentsControllerBillingV1 } from '../../../shared/api/generated/billing/billing';
-import {
-  getMeControllerMeV1QueryKey,
-  useMeControllerMeV1,
-} from '../../../shared/api/generated/me/me';
+import { getMeControllerMeV1QueryKey } from '../../../shared/api/generated/me/me';
 import type { PendingPaymentDto } from '../../../shared/api/generated/model';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { Panel } from '../../../shared/components/panel';
@@ -18,6 +15,7 @@ import { formatCents } from '../../../shared/money';
 import { useActiveWedding } from '../../guests/hooks/use-active-wedding';
 import type { PublishLocationState } from '../publish/publish-page';
 import { CONFIRM_POLL_MS } from '../publish/use-publish-payment';
+import { useMembership } from '../../guests/hooks/use-membership';
 
 /**
  * Pagar com Pix (`…/cobranca/pix`; Publicar e pagar RN03, RN07, RN11 e RN13; Penpot 21, A3
@@ -47,8 +45,7 @@ function Pix({ weddingId }: { weddingId: string }) {
   const paths = useAreaPaths();
   const location = useLocation();
   const { endDate, kind: fromKind } = (location.state ?? {}) as PublishLocationState;
-  const { data: me } = useMeControllerMeV1();
-  const timezone = me?.memberships.find((item) => item.weddingId === weddingId)?.timezone ?? null;
+  const timezone = useMembership({ weddingId })?.timezone ?? null;
   const billing = usePaymentsControllerBillingV1(weddingId, {
     query: { refetchInterval: CONFIRM_POLL_MS },
   });
