@@ -62,7 +62,7 @@ function api({
   act,
   receipt,
 }: {
-  detail?: AdminPaymentDetailResponse;
+  detail?: AdminPaymentDetailResponse | (() => AdminPaymentDetailResponse);
   act?: (path: string) => Response | undefined;
   receipt?: () => Response;
 } = {}) {
@@ -94,7 +94,7 @@ function api({
     if (receipt && pathname.endsWith('/refund/receipt')) return receipt();
     if (pathname === `/v1/admin/payments/${PAYMENT_ID}`) {
       reads.push(path);
-      return Response.json(detail);
+      return Response.json(typeof detail === 'function' ? detail() : detail);
     }
     return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
   });
@@ -108,6 +108,12 @@ const open = async () => {
 const button = (name: string) => screen.getByRole('button', { name });
 const field = (name: string) => screen.getByLabelText(name, { exact: false, selector: 'textarea' });
 const base = `/v1/admin/payments/${PAYMENT_ID}`;
+const inDialog = (name: string) => within(screen.getByRole('dialog')).getByRole('button', { name });
+const confirmRefund = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(button('Reembolsar'));
+  await screen.findByRole('dialog', { name: /^Reembolsar R/ });
+  await user.click(inDialog('Reembolsar'));
+};
 
 describe('o Reembolsar (RN05)', () => {
   it('o Dialog da prévia, com o motivo opcional, pede e relê', async () => {
@@ -177,11 +183,6 @@ describe('o Reembolsar (RN05)', () => {
       'REFUND_ALREADY_REQUESTED',
       'Reembolso já pedido. O status muda quando o gateway confirmar.',
     ],
-    [
-      409,
-      'REFUND_NOT_LAST_EXTENSION',
-      'Há uma extensão mais recente. Reembolse a mais recente primeiro.',
-    ],
     [409, 'PAYMENT_NOT_PAID', 'Não foi possível continuar. Confira sua conexão e tente de novo.'],
   ])('%i %s: o aviso, o Dialog fecha e a tela relê', async (status, error, message) => {
     const { reads } = api({ act: () => apiError({ status, body: { error } }) });
@@ -198,6 +199,33 @@ describe('o Reembolsar (RN05)', () => {
       expect(screen.getByRole('dialog', { name: 'Pagamento P-0402' })).toBeInTheDocument(),
     );
     expect(reads.length).toBeGreaterThan(before);
+  });
+
+  it.each([
+    [
+      { reason: 'not_last_extension', date: null } as const,
+      'Há uma extensão mais recente. Reembolse a mais recente primeiro.',
+    ],
+    [
+      { reason: 'later_courtesy', date: null } as const,
+      'Há uma cortesia depois desta extensão. Por isso ela não pode ser reembolsada sozinha.',
+    ],
+    [null, 'Não foi possível continuar. Confira sua conexão e tente de novo.'],
+  ])('REFUND_NOT_LAST_EXTENSION: o aviso é o do motivo relido (%o)', async (block, message) => {
+    let refused = false;
+    api({
+      detail: () => paymentDetail(refused ? { refundBlock: block } : { refundPreview: preview }),
+      act: () => {
+        refused = true;
+        return apiError({ status: 409, body: { error: 'REFUND_NOT_LAST_EXTENSION' } });
+      },
+    });
+    const user = userEvent.setup();
+    await open();
+    await confirmRefund(user);
+    const toast = await screen.findByText(message, { selector: '.kore-toast__message' });
+    expect(toast).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Pagamento P-0402' })).toBeInTheDocument();
   });
 
   it('com o Asaas fora, o Dialog fica para tentar de novo', async () => {
