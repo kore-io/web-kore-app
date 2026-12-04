@@ -457,6 +457,25 @@ describe('Site do casal › Dar presente, passo 3 (Presentes informados RN03 a R
     expect(view.dialog.getByRole('heading', { name: 'Avisamos o casal.' })).toBeInTheDocument();
   });
 
+  it('a seção que some com o modal aberto fica até fechar, e então sai', async () => {
+    let gone = false;
+    mockSite({
+      list: () =>
+        gone ? apiError({ status: 404, body: { error: 'SECTION_UNAVAILABLE' } }) : undefined,
+    });
+    const view = await open();
+    gone = true;
+    await view.sign();
+    await view.send();
+    await view.done();
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await view.user.click(view.dialog.getByRole('button', { name: 'Fechar' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /Dar presente/ })).not.toBeInTheDocument(),
+    );
+  });
+
   it('quem respondeu o convite neste aparelho já vem marcado', async () => {
     window.localStorage.setItem('kore.rsvpSigner.p1', 'c1');
     mockSite();
