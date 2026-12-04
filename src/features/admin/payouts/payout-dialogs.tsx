@@ -241,6 +241,13 @@ function RetryDialog({ payout, returnFocusRef, ...close }: Props) {
   );
 }
 
+/** O `minimumCents` do corpo do `409 PAYOUT_BELOW_MINIMUM`. */
+function minimumOf(error: unknown) {
+  if (!(error instanceof ApiError)) return undefined;
+  const value = (error.body as { minimumCents?: unknown } | null)?.minimumCents;
+  return typeof value === 'number' ? value : undefined;
+}
+
 /** Liberar o retido (RN09; 424): recalcula sem a comissão estornada ou bloqueada. */
 function ReleaseDialog({ payout, returnFocusRef, ...close }: Props) {
   const { t } = useTranslation('admin');
@@ -249,8 +256,8 @@ function ReleaseDialog({ payout, returnFocusRef, ...close }: Props) {
     mutation: {
       onSuccess: () => outcome.done({ message: t('payoutQueue.release.done') }),
       onError: (error: unknown) => {
-        // O mínimo pode ter mudado desde a leitura; o corpo do erro não é lido aqui.
-        const minimum = payout.releaseBlock?.minimumCents;
+        // O mínimo é o da recusa: a linha pode não ter trava, ou ele ter mudado.
+        const minimum = minimumOf(error) ?? payout.releaseBlock?.minimumCents;
         outcome.failed({
           error,
           known: {

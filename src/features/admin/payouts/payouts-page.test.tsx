@@ -482,6 +482,29 @@ describe('Liberar (RN09; 424)', () => {
   });
 });
 
+describe('Liberar abaixo do mínimo na hora (RN09)', () => {
+  it('sem trava na linha, o mínimo é o do corpo da recusa', async () => {
+    api({
+      items: [held()],
+      act: () =>
+        apiError({
+          status: 409,
+          body: { error: 'PAYOUT_BELOW_MINIMUM', amountCents: 4000, minimumCents: 6000 },
+        }),
+    });
+    const user = userEvent.setup();
+    await open(`${url}?tab=held`);
+    await user.click(button('Liberar'));
+    await user.click(inDialog('Liberar'));
+    expect(
+      await screen.findByText(/^Abaixo de R\$\s60 depois do estorno\. Recuse o pedido\.$/, {
+        selector: '.kore-toast__message',
+      }),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+});
+
 describe('Recusar (RN09)', () => {
   it('com o motivo de 10 ou mais; o aviso e a releitura', async () => {
     const { writes } = api({ act: () => Response.json({ status: 'rejected' }) });
