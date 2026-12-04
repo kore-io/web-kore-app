@@ -1,4 +1,4 @@
-import { Badge, type BadgeTone } from '@kore-io/design';
+import { Badge } from '@kore-io/design';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { paths } from '../../../app/paths';
@@ -6,15 +6,7 @@ import type { PayoutResponse } from '../../../shared/api/generated/model';
 import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
 import { DEFAULT_TIMEZONE, dayAndTimeIn } from '../../../shared/date-texts';
 import { formatCents } from '../../../shared/money';
-
-/** Solicitado e Em processamento em azul, Pago em verde, Recusado em vermelho, Retido em amarelo. */
-const STATUS_TONES: Record<PayoutResponse['status'], BadgeTone> = {
-  requested: 'info',
-  processing: 'info',
-  paid: 'success',
-  rejected: 'danger',
-  held: 'warning',
-};
+import { PAYOUT_TONES } from '../../../shared/payout-tones';
 
 /** "26/09/2026": as datas dos repasses levam o ano (Voz, Comissões). */
 function fullDate({ at }: { at: string }): string {
@@ -147,7 +139,7 @@ export function PayoutsList({
                 </DataTableCell>
                 <DataTableCell label={header.status}>
                   <span className="kore-commissions__status">
-                    <Badge tone={STATUS_TONES[item.status]}>
+                    <Badge tone={PAYOUT_TONES[item.status]}>
                       {t(`commissions.payouts.status.${item.status}`)}
                     </Badge>
                     <StatusCaption

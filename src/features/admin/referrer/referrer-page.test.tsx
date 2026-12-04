@@ -428,3 +428,102 @@ describe('as ações do cabeçalho e do Perfil', () => {
     });
   });
 });
+
+describe('as travas das ações (Crivo no E32)', () => {
+  const generic = 'Não foi possível continuar. Confira sua conexão e tente de novo.';
+  const failure = () => apiError({ status: 500, body: { error: 'INTERNAL' } });
+  const blocked = referrerHeader({
+    status: 'blocked',
+    block: {
+      blockedAt: '2026-09-20T15:00:00.000Z',
+      blockedBy: { userId: 'u1', name: 'Renata Lima' },
+      reason: 'Autoindicação em análise.',
+    },
+  });
+
+  it('Desbloquear o cadastro chama o unblock; o motivo conta 10 sem os espaços das pontas', async () => {
+    const { writes } = api({ referrer: blocked });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Desbloquear'));
+    await user.type(reason(), '  123456789  ');
+    expect(inDialog('Desbloquear')).toBeDisabled();
+    await user.type(reason(), '{ArrowLeft}{ArrowLeft}0');
+    await user.click(inDialog('Desbloquear'));
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]).toEqual({
+      method: 'POST',
+      path: `${base}/unblock`,
+      body: { reason: '1234567890' },
+    });
+  });
+
+  it.each([
+    ['o cadastro', url, 'Bloquear', 'Bloquear'],
+    ['a comissão', commissions, 'Bloquear comissão', 'Bloquear'],
+  ])('%s: depois da falha, a trava solta e o pedido sai de novo', async (_, address, from, to) => {
+    const { writes } = api({ act: failure });
+    const user = userEvent.setup();
+    await open(address);
+    if (address === commissions) await rows();
+    await user.click(button(from));
+    await user.type(reason(), 'Pagamento em análise.');
+    await user.click(inDialog(to));
+    expect(await screen.findByText(generic)).toBeInTheDocument();
+    await waitFor(() => expect(inDialog(to)).toBeEnabled());
+    await user.click(inDialog(to));
+    await waitFor(() => expect(writes).toHaveLength(2));
+  });
+
+  const adjust = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(button('Ajustar comissão'));
+    await user.type(screen.getByLabelText('Valor'), '50');
+    await user.type(reason(), 'Acerto combinado.');
+    await user.click(inDialog('Ajustar'));
+  };
+  const correct = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(button('Corrigir CPF ou CNPJ'));
+    await user.type(within(dialog()).getByRole('textbox', { name: 'CPF ou CNPJ' }), '52998224725');
+    await user.type(reason(), 'Erro de digitação.');
+    await user.click(inDialog('Salvar'));
+  };
+
+  it.each([
+    ['Ajustar', adjust, 'Ajustar'],
+    ['Corrigir o documento', correct, 'Salvar'],
+  ])('%s: depois da falha, o pedido sai de novo', async (_, act, confirm) => {
+    const { writes } = api({ act: failure });
+    const user = userEvent.setup();
+    await open();
+    await act(user);
+    expect(await screen.findByText(generic)).toBeInTheDocument();
+    await waitFor(() => expect(inDialog(confirm)).toBeEnabled());
+    await user.click(inDialog(confirm));
+    await waitFor(() => expect(writes).toHaveLength(2));
+  });
+
+  it.each([
+    ['Ajustar', adjust],
+    ['Corrigir o documento', correct],
+  ])('%s sem a sessão recente: o Entrar do Backoffice', async (_, act) => {
+    api({ act: reauth });
+    const user = userEvent.setup();
+    const { router } = await open();
+    await act(user);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/entrar'));
+  });
+
+  it.each([
+    ['pending', 1],
+    ['available', 1],
+    ['paid', 0],
+    ['reversed', 0],
+    ['held', 0],
+  ] as const)('a comissão %s tem %i Bloquear', async (status, count) => {
+    api({ entries: [entry({ status })] });
+    await open(commissions);
+    await rows();
+    expect(screen.queryAllByRole('button', { name: 'Bloquear comissão' })).toHaveLength(count);
+    expect(screen.queryByRole('button', { name: 'Desbloquear comissão' })).not.toBeInTheDocument();
+  });
+});

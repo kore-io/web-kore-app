@@ -10,6 +10,7 @@ import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { Pagination, paginationRange } from '../../../shared/components/pagination';
 import { useAdminTitle } from '../layout/use-admin-title';
 import { useRefetchFailureToast } from '../layout/use-refetch-failure-toast';
+import { AreaTabs } from './area-tabs';
 import { ReferrersFilters } from './referrers-filters';
 import { ReferrersList } from './referrers-list';
 import {
@@ -23,7 +24,7 @@ import {
 /**
  * Cerimonialistas no Backoffice (`/admin/cerimonialistas`; Backoffice - cobrança RN08; Voz,
  * página 11; decisões 69, 266(1) e 423): os filtros e a lista com 25 por página, por nome.
- * Admin e suporte; a aba Repasses entra com a fila (423(4)).
+ * Admin e suporte; só o Admin tem as abas Cerimonialistas | Repasses.
  */
 export function AdminReferrersPage() {
   const { t } = useTranslation('admin');
@@ -65,6 +66,7 @@ export function AdminReferrersPage() {
         {...(data &&
           data.total > 0 && { description: t('referrers.count', { count: data.total }) })}
       />
+      {admin && <AreaTabs current="referrers" />}
       <ReferrersFilters
         view={view}
         admin={admin}

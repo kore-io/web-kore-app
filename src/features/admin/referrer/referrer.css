@@ -88,6 +88,22 @@
   @apply type-caption text-gray-700;
 }
 
+.kore-admin-referrer__pix {
+  @apply flex flex-col gap-1;
+}
+
+.kore-admin-referrer__pix > p {
+  @apply m-0;
+}
+
+.kore-admin-referrer__heading {
+  @apply type-heading m-0 text-ink;
+}
+
+.kore-admin-referrer__wrap .kore-data-table__cell-value {
+  @apply wrap-anywhere;
+}
+
 .kore-admin-referrer__form {
   @apply flex flex-col gap-4;
 }

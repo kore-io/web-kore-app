@@ -52,9 +52,9 @@ import { WeddingSettingsPage } from '../features/billing/deletion/wedding-settin
 import { CommissionsPage } from '../features/planner/commissions/commissions-page';
 import { PaymentDialog } from '../features/admin/billing/payment-dialog';
 import { AdminPaymentsPage } from '../features/admin/billing/payments-page';
+import { AdminPayoutsPage } from '../features/admin/payouts/payouts-page';
 import { AdminAlertsPage } from '../features/admin/alerts/alerts-page';
 import { AdminGuard } from '../features/admin/access/admin-guard';
-import { AdminBlank } from '../features/admin/layout/admin-blank';
 import { AdminNoAccessPage } from '../features/admin/access/admin-no-access-page';
 import { AdminSettingsPage } from '../features/admin/settings/settings-page';
 import { AdminSignInPage } from '../features/admin/access/admin-sign-in-page';
@@ -230,7 +230,7 @@ export const routes: RouteObject[] = [
             path: 'cerimonialistas/repasses',
             element: (
               <AdminOnly screen="payouts">
-                <AdminBlank />
+                <AdminPayoutsPage />
               </AdminOnly>
             ),
           },

@@ -683,7 +683,8 @@
     },
     "openPayment": "Ver pagamento",
     "alreadyResolved": "Este alerta já foi resolvido.",
-    "unknownType": "Alerta do sistema"
+    "unknownType": "Alerta do sistema",
+    "openPayout": "Ver repasse"
   },
   "billing": {
     "count_zero": "Nenhum pagamento em {{month}}",
@@ -1040,7 +1041,8 @@
     },
     "tabs": {
       "weddings": "Casamentos",
-      "commissions": "Comissões"
+      "commissions": "Comissões",
+      "payouts": "Repasses"
     },
     "weddings": {
       "loading": "Carregando os casamentos",
@@ -1130,6 +1132,117 @@
       "invalid": "Informe um valor de R$ 0,01 a R$ 100.000,00.",
       "confirm": "Ajustar",
       "done": "Comissão ajustada."
+    },
+    "payouts": {
+      "empty": "Nenhum repasse pedido ainda.",
+      "pixKey": "Chave Pix",
+      "pixKeyHint": "Somente leitura. A chave Pix só pode ser trocada na conta de quem indica.",
+      "history": "Histórico de trocas"
+    }
+  },
+  "payoutQueue": {
+    "areaTabs": {
+      "label": "Cerimonialistas e repasses",
+      "referrers": "Cerimonialistas",
+      "payouts": "Repasses",
+      "payoutsCount": "Repasses {{count, number}}"
+    },
+    "tabs": {
+      "label": "Status",
+      "requested": "Solicitados",
+      "held": "Retidos",
+      "history": "Histórico"
+    },
+    "columns": {
+      "referrer": "Indicador",
+      "profile": "Perfil",
+      "amount": "Valor",
+      "pixKey": "Chave Pix",
+      "requestedAt": "Pedido em",
+      "reason": "Motivo",
+      "closedAt": "Pago ou recusado em",
+      "outcome": "Comprovante ou motivo",
+      "status": "Status"
+    },
+    "profile": {
+      "planner": "Cerimonialista",
+      "seller": "Vendas"
+    },
+    "status": {
+      "requested": "Solicitado",
+      "processing": "Em processamento",
+      "held": "Retido",
+      "paid": "Pago",
+      "rejected": "Recusado"
+    },
+    "empty": {
+      "requested": "Nenhum repasse solicitado.",
+      "held": "Nenhum repasse retido.",
+      "history": "Ainda não há repasses no histórico. Os repasses pagos e recusados aparecem aqui."
+    },
+    "loading": "Carregando os repasses",
+    "pagination": "Páginas dos repasses",
+    "count_one": "{{count, number}} repasse",
+    "count_other": "{{count, number}} repasses",
+    "receipt": "Ver comprovante",
+    "reason": {
+      "reversed": "Comissão estornada: {{couple}}, {{value}}",
+      "refund": "Comissão em estorno: {{couple}}, {{value}}",
+      "dispute": "Comissão contestada: {{couple}}, {{value}}",
+      "blocked": "Comissão bloqueada: {{couple}}, {{value}}",
+      "weddingBlocked": "Comissão bloqueada: casamento de {{couple}} bloqueado",
+      "pixKeyChange": "Troca de chave Pix em andamento",
+      "pixKeyChangeFrom": "Troca de chave Pix em andamento, vale em {{date}} às {{time}}",
+      "referrerBlocked": "Indicador bloqueado"
+    },
+    "cancel": "Cancelar",
+    "pay": {
+      "button": "Pagar",
+      "title": "Pagar {{value}} a {{name}}?",
+      "key": "Chave",
+      "requestedAt": "Pedido",
+      "description": "O Pix sai pelo Asaas para a chave gravada no pedido. O comprovante fica no histórico.",
+      "confirm": "Pagar pelo Asaas",
+      "done": "Pix enviado. O status muda para Pago quando o Asaas confirmar.",
+      "mismatch": "O valor deste repasse não bate com as comissões e os ajustes dele. Atualize a tela e confira o extrato antes de pagar.",
+      "held": "Este repasse está retido e não pode ser pago. Libere o repasse na aba Retidos ou recuse o pedido.",
+      "disabled": "Os repasses estão desligados. Ligue a configuração de repasses no Railway e tente de novo.",
+      "referrerBlocked": "Este cadastro está bloqueado. Desbloqueie antes de pagar.",
+      "keyChange": "A troca da chave Pix ainda não vale. Tente depois que a nova chave valer."
+    },
+    "notRequested": "Este repasse não está mais em Solicitados. Atualize a tela.",
+    "retry": {
+      "button": "Tentar o Pix de novo",
+      "title": "Tentar o Pix de {{value}} a {{name}} de novo?",
+      "description": "O Kore consulta o Asaas antes. Se o Pix já saiu, o status é atualizado. Se não saiu, ele é enviado de novo para a chave gravada no pedido. O mesmo Pix não sai duas vezes.",
+      "done": "Pix reenviado. O status muda para Pago quando o Asaas confirmar.",
+      "already": "O Asaas já tinha enviado este Pix. O status foi atualizado.",
+      "failed": "O Pix falhou. O repasse voltou para a fila.",
+      "unchanged": "O status deste repasse não mudou.",
+      "notProcessing": "Este repasse não está em processamento. Atualize a tela.",
+      "notFailed": "Este repasse não tem falha para tentar de novo. Atualize a tela."
+    },
+    "release": {
+      "button": "Liberar",
+      "title": "Liberar o repasse de {{name}}?",
+      "withoutReversed": "O valor foi recalculado sem a comissão estornada: {{value}}.",
+      "withoutBlocked": "O valor foi recalculado sem a comissão bloqueada: {{value}}.",
+      "withoutSeveral": "O valor foi recalculado sem as comissões que saíram: {{value}}.",
+      "same": "O repasse volta a Solicitados com o mesmo valor: {{value}}.",
+      "done": "Repasse liberado.",
+      "notHeld": "Este repasse não está mais retido. Atualize a tela.",
+      "belowRefund": "Abaixo de {{minimum}} depois do estorno. Recuse o pedido.",
+      "belowBlock": "Abaixo de {{minimum}} depois do bloqueio. Recuse o pedido.",
+      "held": "Ainda há uma comissão bloqueada ou retida neste repasse. Resolva a comissão antes de liberar.",
+      "referrerBlocked": "Desbloqueie o cadastro antes de liberar.",
+      "keyChange": "A troca da chave Pix ainda não vale."
+    },
+    "reject": {
+      "button": "Recusar",
+      "title": "Recusar o repasse de {{value}} de {{name}}?",
+      "description": "As comissões voltam a Disponível e este pedido não conta para o limite de 30 dias.",
+      "hint": "Quem pediu o repasse vê este motivo em Repasses. Por exemplo: o titular da chave não confere com o cadastro.",
+      "done": "Repasse recusado. As comissões voltaram a Disponível."
     }
   }
 }
