@@ -1,0 +1,44 @@
+/*
+ * Cerimonialistas no Backoffice (Backoffice - cobrança RN08; sem o Penpot, 361): os filtros um
+ * por linha no celular, dois no tablet e os quatro lado a lado no computador; a tabela de dados
+ * larga, com cartões até 1279.
+ */
+.kore-admin-referrers {
+  @apply flex flex-col gap-6;
+}
+
+.kore-admin-referrers__filters {
+  @apply grid grid-cols-1 items-end gap-3 md:grid-cols-2 lg:max-w-240 lg:grid-cols-4;
+}
+
+.kore-admin-referrers__check {
+  @apply min-h-11 items-center;
+}
+
+.kore-admin-referrers__loading {
+  @apply flex justify-center py-6;
+}
+
+.kore-admin-referrers__results {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-referrers__name {
+  @apply inline-flex flex-wrap items-center gap-2 wrap-anywhere;
+}
+
+.kore-admin-referrers__link {
+  @apply inline-flex min-h-11 items-center text-primary-dark underline;
+}
+
+.kore-admin-referrers__text {
+  @apply wrap-anywhere;
+}
+
+.kore-admin-referrers__money {
+  @apply flex flex-col;
+}
+
+.kore-admin-referrers__caption {
+  @apply type-caption text-gray-700;
+}

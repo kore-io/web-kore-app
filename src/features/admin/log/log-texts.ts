@@ -1,0 +1,69 @@
+import type { TFunction } from 'i18next';
+import type {
+  AdminLogActorResponse,
+  AdminLogRowResponseActorKind,
+} from '../../../shared/api/generated/model';
+import { STATUS_OPTIONS } from '../weddings/weddings-params';
+import { fullDay, hourOf, NO_DATA } from '../wedding/wedding-texts';
+import { logActor } from './log-actor';
+
+/** O que o Log mostra de um registro, na lista geral e na aba do detalhe. */
+export interface LogEntry {
+  id: string;
+  createdAt: string;
+  action: string;
+  actorKind: AdminLogRowResponseActorKind;
+  actor: AdminLogActorResponse | null;
+  data: unknown;
+  ipHashShort: string | null;
+  /** Só na lista geral. */
+  weddingId?: string | null;
+  coupleNames?: string | null;
+}
+
+const text = (data: unknown, key: string): string | null => {
+  const value = (data as Record<string, unknown> | null)?.[key];
+  return typeof value === 'string' && value !== '' ? value : null;
+};
+
+export const reasonOf = (entry: Pick<LogEntry, 'data'>) => text(entry.data, 'reason');
+
+export const whenOf = ({ at, t }: { at: string; t: TFunction<'admin'> }) =>
+  t('log.when', { date: fullDay(at), time: hourOf(at) });
+
+/** Onde só cabe um texto (o cartão): o sistema é "Kore (automático)" e o convidado, "Convidado". */
+export function whoInOneText({ entry, t }: { entry: LogEntry; t: TFunction<'admin'> }) {
+  if (!entry.actor && entry.actorKind === 'system') return t('log.system.full');
+  return logActor({ actor: entry.actor, actorKind: entry.actorKind, t }).name ?? NO_DATA;
+}
+
+/** O casal da linha; apagado pelo expurgo, a lápide (320(3)); sem casamento, nada. */
+export function coupleOf({ entry, t }: { entry: LogEntry; t: TFunction<'admin'> }) {
+  if (entry.coupleNames) return entry.coupleNames;
+  return entry.weddingId ? t('log.purged') : null;
+}
+
+/**
+ * A linha expandida (Voz, páginas 17 e 18; decisão 415(6)): só os rótulos da Voz, e a linha
+ * sem dado não aparece.
+ */
+export function logDetails({ entry, t }: { entry: LogEntry; t: TFunction<'admin'> }) {
+  const who = logActor({ actor: entry.actor, actorKind: entry.actorKind, t });
+  // O convidado é um texto só ali ("Convidado"), sem a linha do papel (338(8)).
+  const role = !entry.actor && entry.actorKind === 'party' ? null : who.role;
+  // O status antes só vale no bloqueio do casamento: outras ações usam o nome para o pagamento.
+  const before =
+    entry.action === 'wedding.blocked'
+      ? STATUS_OPTIONS.find((status) => status === text(entry.data, 'previousStatus'))
+      : undefined;
+  const rows: [string, string | null][] = [
+    [t('log.details.who'), who.name ?? NO_DATA],
+    [t('log.details.role'), role],
+    [t('log.details.when'), whenOf({ at: entry.createdAt, t })],
+    [t('log.details.wedding'), coupleOf({ entry, t })],
+    [t('log.details.reason'), reasonOf(entry)],
+    [t('log.details.statusBefore'), before ? t(`weddings.status.${before}`) : null],
+    [t('log.details.ip'), entry.ipHashShort && `#${entry.ipHashShort}`],
+  ];
+  return rows.flatMap(([label, value]) => (value ? [{ label, value }] : []));
+}

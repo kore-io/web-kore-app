@@ -2,11 +2,12 @@ import { useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getMeControllerMeV1QueryKey, useMeControllerMeV1 } from '../../shared/api/generated/me/me';
+import { getMeControllerMeV1QueryKey } from '../../shared/api/generated/me/me';
 import { getDashboardControllerGetV1QueryKey } from '../../shared/api/generated/rsvp/rsvp';
 import { ApiError, apiErrorCode } from '../../shared/api/http-client';
 import { useActiveWedding } from '../guests/hooks/use-active-wedding';
 import { deliveriesClosed, expiredClosedText } from './delivery-closed';
+import { useMembership } from '../guests/hooks/use-membership';
 
 /**
  * O `409 SITE_EXPIRED` em corrida nos envios (Data de saída do ar RN07; 314(3)): o Toast com
@@ -18,12 +19,12 @@ export function useSiteExpired({ weddingId }: { weddingId: string }) {
   const { t } = useTranslation('deliveries');
   const { showToast } = useToast();
   const queryClient = useQueryClient();
-  const { data: me } = useMeControllerMeV1();
+  const membership = useMembership({ weddingId });
   return (error: unknown): boolean => {
     if (apiErrorCode({ error }) !== 'SITE_EXPIRED') return false;
     const closed = deliveriesClosed({
       status: 'expired',
-      membership: me?.memberships.find((item) => item.weddingId === weddingId),
+      membership,
       now: new Date(),
     });
     showToast({

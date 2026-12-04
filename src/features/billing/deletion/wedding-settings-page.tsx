@@ -35,6 +35,7 @@ import { deleteCase } from '../../planner/my-weddings/wedding-detail-texts';
 import { todayIn } from '../../site/site-texts';
 import { useErrorMessage, useWriteLock } from '../lifecycle/blocked';
 import { useCancelDeletion } from '../lifecycle/deletion';
+import { useMembership } from '../../guests/hooks/use-membership';
 
 /** O dia do expurgo se o casal excluir hoje: hoje + 7, no fuso do casamento (Retenção RN05). */
 function purgeDay({ timezone, now }: { timezone: string | null; now: Date }): string {
@@ -76,10 +77,8 @@ function deleteGuard({ billing }: { billing: BillingResponse }): DeleteGuard {
  */
 export function WeddingSettingsPage() {
   const { weddingId, role } = useActiveWedding();
-  const { data: me } = useMeControllerMeV1();
-  if (!weddingId || !me) return null;
-  const membership = me.memberships.find((item) => item.weddingId === weddingId);
-  if (!membership) return null;
+  const membership = useMembership({ weddingId });
+  if (!weddingId || !membership) return null;
   return <WeddingSettings weddingId={weddingId} membership={membership} owner={role === 'owner'} />;
 }
 
@@ -140,13 +139,13 @@ function CollaboratorSection({
   membership: MeMembershipResponse;
 }) {
   const { t } = useTranslation('billing');
-  const { kind } = useArea();
+  const { kind, support } = useArea();
   const lock = useWriteLock();
   // Só o rascunho e o aguardando o casal podem estar sem dono (357(2)): nos outros, não lê.
   const mayBeOwnerless =
     membership.lifecycle.status === 'draft' || membership.lifecycle.status === 'awaiting_couple';
   const detail = useMyWeddingsControllerDetailV1(weddingId, {
-    query: { enabled: kind === 'planner' && mayBeOwnerless, retry: false },
+    query: { enabled: kind === 'planner' && !support && mayBeOwnerless, retry: false },
   });
   const now = new Date();
   const scheduled = membership.lifecycle.deletionScheduledFor;
@@ -170,7 +169,9 @@ function CollaboratorSection({
           {t('lifecycle.deletion.cancel')}
         </Button>
         <p id={reasonId} className="kore-write-lock">
-          {lock.kind === 'blocked' ? lock.reason : t('weddingSettings.plannerCancel')}
+          {lock.kind === 'blocked' || lock.kind === 'support'
+            ? lock.reason
+            : t('weddingSettings.plannerCancel')}
         </p>
       </section>
     );
@@ -192,7 +193,11 @@ function CollaboratorSection({
         {t('weddingSettings.delete')}
       </Button>
       <p id={reasonId} className="kore-write-lock">
-        {ownerless ? t('weddingSettings.useMyWeddings') : t('weddingSettings.planner')}
+        {lock.kind === 'support'
+          ? lock.reason
+          : ownerless
+            ? t('weddingSettings.useMyWeddings')
+            : t('weddingSettings.planner')}
       </p>
     </section>
   );

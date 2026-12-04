@@ -1,0 +1,391 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { expectNoA11yViolations } from '../../../../tests/a11y';
+import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
+import type { AdminLogRowResponse } from '../../../shared/api/generated/model';
+import { weddingRow } from '../weddings/weddings-fixtures';
+
+/*
+ * O Log da aplicação (Backoffice - acesso RN11; Voz, páginas 17 e 18; decisões 340, 399(3) e
+ * 415(3) a (7)).
+ */
+
+const WEDDING = '0b8f6c1e-2a4d-4f6a-9c1b-3d5e7f9a1b2c';
+const USER = '7c2d9e40-5b1a-4c3d-8e6f-0a1b2c3d4e5f';
+
+beforeEach(() => vi.useFakeTimers({ now: new Date('2026-09-26T15:00:00Z'), toFake: ['Date'] }));
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+const me = (platformRole: 'admin' | 'support') => ({
+  user: { id: 'u1', name: 'Renata Lima', email: 'renata.lima@kore.com.br', platformRole },
+  activeProfile: null,
+  authenticatedAt: '2026-09-26T12:00:00Z',
+  memberships: [],
+  profiles: [],
+  lastProfileOnDevice: null,
+  planner: null,
+  referrer: null,
+  plannerSignupEnabled: true,
+});
+
+const entry = (overrides: Partial<AdminLogRowResponse> = {}): AdminLogRowResponse => ({
+  id: 'l1',
+  createdAt: '2026-09-22T17:03:00.000Z',
+  action: 'wedding.blocked',
+  actorKind: 'admin',
+  actorUserId: USER,
+  actor: { name: 'Renata Lima', role: 'admin' },
+  supportSessionId: null,
+  entityType: 'wedding',
+  entityId: WEDDING,
+  weddingId: WEDDING,
+  coupleNames: 'Ana & Marcos',
+  data: { reason: 'Denúncia de conteúdo', previousStatus: 'published' },
+  ipHashShort: 'a3f9c1',
+  ...overrides,
+});
+
+function api({
+  role = 'admin',
+  items = [entry()],
+  total,
+  list,
+}: {
+  role?: 'admin' | 'support';
+  items?: AdminLogRowResponse[];
+  total?: number;
+  list?: () => Response;
+} = {}) {
+  const reads: string[] = [];
+  const searches: string[] = [];
+  mockApi(({ path }) => {
+    const url = new URL(path, 'http://api.test');
+    if (path === '/v1/me') return Response.json(me(role));
+    if (url.pathname === '/v1/admin/alerts') {
+      return Response.json({ items: [], page: 1, pageSize: 50, total: 0, openCount: 0 });
+    }
+    if (url.pathname === '/v1/admin/logs') {
+      reads.push(url.search);
+      if (list) return list();
+      const page = Number(url.searchParams.get('page'));
+      return Response.json({ items, page, pageSize: 50, total: total ?? items.length });
+    }
+    if (url.pathname === '/v1/admin/logs/actors') {
+      searches.push(path);
+      return Response.json({
+        items: [{ userId: USER, name: 'Bruno Tavares', email: 'bruno@kore.com.br' }],
+        total: 1,
+      });
+    }
+    if (url.pathname === '/v1/admin/search') {
+      searches.push(path);
+      return Response.json({ weddings: [weddingRow({ id: WEDDING })], referrers: [] });
+    }
+    return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+  });
+  /** Os parâmetros da última leitura do Log. */
+  const last = () => Object.fromEntries(new URLSearchParams(reads.at(-1)));
+  return { reads, searches, last };
+}
+
+const open = async (url = '/admin/log') => {
+  const view = renderRoute({ url });
+  await screen.findByRole('table', { name: 'Log da aplicação' });
+  return view;
+};
+
+const plain = (text: string | null | undefined) => (text ?? '').replaceAll('\u00a0', ' ');
+const rows = () =>
+  within(screen.getByRole('table', { name: 'Log da aplicação' }))
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) =>
+      [...row.querySelectorAll('.kore-data-table__cell-value')].slice(0, 5).map((cell) => {
+        const parts = cell.querySelectorAll('.kore-admin-log__who > span');
+        return parts.length > 0
+          ? [...parts].map((part) => part.textContent).join(' / ')
+          : plain(cell.textContent);
+      }),
+    );
+const cards = () =>
+  [...document.querySelectorAll('.kore-data-table__card-text')].map((card) =>
+    plain(card.textContent),
+  );
+const filter = (name: string) => screen.getByRole('combobox', { name });
+
+describe('o Log da aplicação (RN11)', () => {
+  it('o título, o apoio, as colunas, cada linha e o texto do cartão', async () => {
+    api({
+      items: [
+        entry(),
+        entry({
+          id: 'l2',
+          action: 'wedding.expired',
+          actorKind: 'system',
+          actor: null,
+          actorUserId: null,
+          coupleNames: null,
+          data: null,
+        }),
+        entry({
+          id: 'l3',
+          action: 'guest.response_changed',
+          actorKind: 'party',
+          actor: null,
+          actorUserId: null,
+          weddingId: null,
+          coupleNames: null,
+          data: null,
+        }),
+      ],
+    });
+    const { container } = await open();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Log da aplicação');
+    expect(screen.getByText('Os registros ficam 5 anos.')).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe('Log da aplicação · Backoffice do Kore'));
+    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual([
+      'Data e hora',
+      'Quem',
+      'Ação',
+      'Casamento',
+      'Detalhe',
+      'Ações',
+    ]);
+    const at = '22/09/2026 às 14h03';
+    expect(rows()).toEqual([
+      [at, `Renata Lima / Admin`, 'Bloquear casamento', expect.any(String), 'Denúncia de conteúdo'],
+      [at, 'Kore / Automático', 'Casamento expirado', expect.any(String), '—'],
+      [at, 'Convidado / Site do casal', 'Alterar resposta do convidado', '—', '—'],
+    ]);
+    expect(cards()).toEqual([
+      `Renata Lima · ${at}`,
+      'Ana & Marcos · Denúncia de conteúdo',
+      `Kore (automático) · ${at}`,
+      'Casamento apagado',
+      `Convidado · ${at}`,
+      '—',
+    ]);
+    await expectNoA11yViolations({ container });
+  });
+
+  it('o "Ver mais" abre o registro com o casamento e o motivo inteiro', async () => {
+    api();
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole('button', { name: 'Ver mais' }));
+    expect(
+      [...document.querySelectorAll('.kore-admin-log__expanded-item')].map((item) => [
+        item.querySelector('dt')?.textContent,
+        item.querySelector('dd')?.textContent,
+      ]),
+    ).toEqual([
+      ['Quem', 'Renata Lima'],
+      ['Papel', 'Admin'],
+      ['Quando', '22/09/2026 às 14h03'],
+      ['Casamento', 'Ana & Marcos'],
+      ['Motivo', 'Denúncia de conteúdo'],
+      ['Status antes do bloqueio', 'Publicado'],
+      ['IP', '#a3f9c1'],
+    ]);
+  });
+
+  it('sem filtro, só a página vai à API; o filtro Ação filtra, volta à página 1 e fica no endereço', async () => {
+    const { last } = api({ total: 120 });
+    const user = userEvent.setup();
+    const { router } = await open('/admin/log?page=2');
+    expect(last()).toEqual({ page: '2' });
+    await user.selectOptions(filter('Ação'), 'wedding.blocked');
+    await waitFor(() => expect(last()).toEqual({ page: '1', action: 'wedding.blocked' }));
+    expect(router.state.location.search).toBe('?action=wedding.blocked');
+  });
+
+  it('as ações agrupadas; o suporte não vê as de dinheiro, de chave Pix e de configurações', async () => {
+    const groups = () =>
+      [...(filter('Ação') as HTMLSelectElement).querySelectorAll('optgroup')].map(
+        (group) => group.label,
+      );
+    api();
+    const first = await open();
+    await waitFor(() =>
+      expect(groups()).toEqual([
+        'Casamento',
+        'Pagamento',
+        'Repasse',
+        'Comissão',
+        'Convidados',
+        'Indicador',
+        'Acesso e conta',
+        'Sistema',
+        'Presentes',
+      ]),
+    );
+    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(95);
+    first.unmount();
+    api({ role: 'support' });
+    await open();
+    expect(groups()).toEqual([
+      'Casamento',
+      'Comissão',
+      'Convidados',
+      'Indicador',
+      'Acesso e conta',
+      'Sistema',
+    ]);
+    const codes = [...(filter('Ação') as HTMLSelectElement).options].map((option) => option.value);
+    expect(
+      codes.filter((code) =>
+        /^(payment|payments|payout|pix_key|settings|integration)\./.test(code),
+      ),
+    ).toEqual([]);
+  });
+
+  it('o Usuário: "Kore (automático)" vai como actorKind; uma pessoa, pelo userId', async () => {
+    const { last, searches } = api();
+    const user = userEvent.setup();
+    const { router } = await open();
+    await user.click(filter('Usuário'));
+    expect(screen.getAllByText(/^Digite 2 letras ou mais do nome/).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('option', { name: 'Kore (automático)' }));
+    await waitFor(() => expect(last()).toEqual({ page: '1', actorKind: 'system' }));
+    expect(filter('Usuário')).toHaveValue('Kore (automático)');
+    await user.clear(filter('Usuário'));
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    await user.type(filter('Usuário'), 'bru');
+    await user.click(await screen.findByRole('option', { name: /Bruno Tavares/ }));
+    await waitFor(() => expect(last()).toEqual({ page: '1', userId: USER }));
+    expect(filter('Usuário')).toHaveValue('Bruno Tavares');
+    expect(searches).toEqual(['/v1/admin/logs/actors?q=bru']);
+  });
+
+  it('o Casamento, pela busca do Backoffice', async () => {
+    const { last, searches } = api();
+    const user = userEvent.setup();
+    await open();
+    await user.type(filter('Casamento'), 'ana');
+    await user.click(await screen.findByRole('option', { name: /Ana & Marcos/ }));
+    await waitFor(() => expect(last()).toEqual({ page: '1', weddingId: WEDDING }));
+    expect(filter('Casamento')).toHaveValue('Ana & Marcos');
+    expect(searches).toEqual(['/v1/admin/search?q=ana']);
+  });
+
+  it('o período em dias de Brasília inteiros; só com o "Até", os 30 dias que terminam nele', async () => {
+    const { last } = api();
+    await open();
+    expect(screen.getByLabelText('De')).toHaveAccessibleDescription(
+      'Sem datas, os últimos 30 dias.',
+    );
+    fireEvent.change(screen.getByLabelText('Até'), { target: { value: '2026-08-31' } });
+    await waitFor(() =>
+      expect(last()).toEqual({
+        page: '1',
+        from: '2026-08-02T03:00:00.000Z',
+        to: '2026-09-01T02:59:59.999Z',
+      }),
+    );
+    fireEvent.change(screen.getByLabelText('De'), { target: { value: '2026-08-01' } });
+    await waitFor(() => expect(last().from).toBe('2026-08-01T03:00:00.000Z'));
+    fireEvent.change(screen.getByLabelText('Até'), { target: { value: '' } });
+    await waitFor(() => expect(last()).toEqual({ page: '1', from: '2026-08-01T03:00:00.000Z' }));
+  });
+
+  it('o "De" depois do "Até" não faz o pedido e diz no campo; datas iguais valem', async () => {
+    const { reads, last } = api();
+    await open();
+    fireEvent.change(screen.getByLabelText('Até'), { target: { value: '2026-08-10' } });
+    await waitFor(() => expect(last().to).toBe('2026-08-11T02:59:59.999Z'));
+    const before = reads.length;
+    fireEvent.change(screen.getByLabelText('De'), { target: { value: '2026-08-11' } });
+    expect(
+      await screen.findByText('A data De não pode ser depois da data Até. Troque uma das duas.'),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('De')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('De')).toHaveAccessibleDescription(
+      'A data De não pode ser depois da data Até. Troque uma das duas. Sem datas, os últimos 30 dias.',
+    );
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(reads).toHaveLength(before);
+    fireEvent.change(screen.getByLabelText('De'), { target: { value: '2026-08-10' } });
+    await waitFor(() => expect(last().from).toBe('2026-08-10T03:00:00.000Z'));
+    expect(
+      screen.queryByText('A data De não pode ser depois da data Até. Troque uma das duas.'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('um ano ainda pela metade não troca o período aplicado', async () => {
+    api();
+    const { router } = await open();
+    fireEvent.change(screen.getByLabelText('De'), { target: { value: '2026-08-01' } });
+    await waitFor(() => expect(router.state.location.search).toBe('?from=2026-08-01'));
+    fireEvent.change(screen.getByLabelText('De'), { target: { value: '0202-08-01' } });
+    expect(router.state.location.search).toBe('?from=2026-08-01');
+  });
+
+  it.each([
+    ['userId', 'Usuário', 'Usuário não encontrado'],
+    ['weddingId', 'Casamento', 'Casamento não encontrado'],
+  ])('aberto com um %s sem linha, o campo mostra o filtro e o limpa', async (key, field, text) => {
+    const { last } = api({ items: [] });
+    const user = userEvent.setup();
+    const { router } = renderRoute({ url: `/admin/log?${key}=${USER}` });
+    await waitFor(() => expect(filter(field)).toHaveValue(text));
+    await user.clear(filter(field));
+    await waitFor(() => expect(last()).toEqual({ page: '1' }));
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('o casamento apagado, filtrado pelo endereço, aparece como apagado', async () => {
+    api({ items: [entry({ coupleNames: null })] });
+    renderRoute({ url: `/admin/log?weddingId=${WEDDING}` });
+    await waitFor(() => expect(filter('Casamento')).toHaveValue('Casamento apagado'));
+  });
+
+  it('aberto de fora, os nomes dos filtros vêm das linhas; o que não é válido não vai à API', async () => {
+    const { last } = api();
+    await open(`/admin/log?weddingId=${WEDDING}&userId=${USER}&action=x.y&from=2026-13-01&page=0`);
+    expect(last()).toEqual({ page: '1', weddingId: WEDDING, userId: USER });
+    expect(filter('Casamento')).toHaveValue('Ana & Marcos');
+    expect(filter('Usuário')).toHaveValue('Renata Lima');
+  });
+
+  it('50 por página', async () => {
+    const { last } = api({ total: 120 });
+    const user = userEvent.setup();
+    await open();
+    const pages = screen.getByRole('navigation', { name: 'Páginas do log' });
+    expect(within(pages).getByText('Mostrando 1 a 50 de 120')).toBeInTheDocument();
+    await user.click(within(pages).getByRole('button', { name: 'Próxima página' }));
+    await waitFor(() => expect(last()).toEqual({ page: '2' }));
+  });
+
+  it('sem registro, sem filtro: só o título do vazio', async () => {
+    api({ items: [] });
+    const { container } = renderRoute({ url: '/admin/log' });
+    expect(await screen.findByText('Nenhum registro neste período.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Limpar filtros' })).not.toBeInTheDocument();
+    await expectNoA11yViolations({ container });
+  });
+
+  it('o filtro sem resultado: o apoio e o "Limpar filtros", que limpa tudo', async () => {
+    const { last } = api({ items: [] });
+    const user = userEvent.setup();
+    const { router } = renderRoute({ url: '/admin/log?actorKind=system&from=2026-09-01' });
+    expect(
+      await screen.findByText('Mude ou limpe os filtros para ver os registros.'),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+    await waitFor(() => expect(last()).toEqual({ page: '1' }));
+    expect(router.state.location.search).toBe('');
+    expect(screen.getByLabelText('De')).toHaveValue('');
+    expect(filter('Usuário')).toHaveValue('');
+  });
+
+  it('na falha, o aviso com o Tentar de novo', async () => {
+    api({ list: () => apiError({ status: 500, body: { error: 'INTERNAL_ERROR' } }) });
+    renderRoute({ url: '/admin/log' });
+    expect(await screen.findByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
+  });
+});

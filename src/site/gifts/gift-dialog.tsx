@@ -11,6 +11,7 @@ import type {
 } from '../../shared/api/generated/model';
 import type { IdempotencyKeys } from '../../shared/idempotency';
 import { formatRulePrice } from '../../shared/money';
+import { useRequestLock } from '../../shared/hooks/use-request-lock';
 import { InformedState, PreviousDeclaration, Withdrawn } from './declaration-states';
 import { DeclareStep } from './declare-step';
 import { useDeclarations } from './use-declarations';
@@ -61,16 +62,14 @@ export function GiftDialog({
   );
   const { code, generating, error } = usePixCode({ slug, giftId: gift.id, request });
   // Um clique, um pedido (430): cada código conta no limite por IP (Presentes no site RN08),
-  // e o segundo clique chega antes de o botão redesenhar desabilitado. Quem trava é a ref.
-  const asking = useRef(false);
+  // e o segundo clique chega antes de o botão redesenhar desabilitado.
+  const asking = useRequestLock();
   useEffect(() => {
-    if (!generating) asking.current = false;
-  }, [generating]);
+    if (!generating) asking.release();
+  }, [generating, asking]);
 
   function ask(next: (current: PixCodeRequest | null) => PixCodeRequest | null) {
-    if (asking.current) return;
-    asking.current = true;
-    setRequest(next);
+    asking.run(() => setRequest(next));
   }
   const [chosenCents, setChosenCents] = useState<number | null>(null);
   const declarations = useDeclarations({ slug, giftId: gift.id, keys });
@@ -139,7 +138,7 @@ export function GiftDialog({
               generating={generating}
               onChange={(amountCents) => {
                 // Outro valor é outro pedido, mesmo com o anterior ainda a caminho.
-                asking.current = false;
+                asking.release();
                 setRequest(null);
                 setChosenCents(amountCents);
               }}

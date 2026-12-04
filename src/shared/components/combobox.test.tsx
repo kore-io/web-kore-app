@@ -84,6 +84,30 @@ describe('Combobox', () => {
     expect(field()).toHaveFocus();
   });
 
+  it('a mensagem aparece junto das opções', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <label htmlFor="fixed">Pessoa</label>
+        <Combobox
+          id="fixed"
+          listLabel="Pessoas"
+          value=""
+          onValueChange={() => {}}
+          options={PEOPLE}
+          onSelect={() => {}}
+          onDismiss={() => {}}
+          message="Digite o nome"
+          announcement="Digite o nome"
+        />
+      </>,
+    );
+    await user.click(field());
+    expect(names()).toHaveLength(2);
+    // À vista e para o leitor de tela.
+    expect(screen.getAllByText('Digite o nome')).toHaveLength(2);
+  });
+
   it('o clique escolhe e o foco fica no campo', async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();

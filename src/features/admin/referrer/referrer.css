@@ -1,0 +1,113 @@
+/*
+ * O detalhe de quem indica no Backoffice (Backoffice - cobrança RN08; sem o Penpot, 361): o
+ * Voltar acima do título, o Perfil num painel e as abas; no celular, um Select.
+ */
+.kore-admin-referrer {
+  @apply flex flex-col gap-6;
+}
+
+.kore-admin-referrer__back {
+  @apply type-label inline-flex min-h-11 items-center gap-2 self-start text-primary-dark;
+}
+
+.kore-admin-referrer__back > svg {
+  @apply size-4;
+}
+
+.kore-admin-referrer__loading {
+  @apply flex justify-center py-6;
+}
+
+/*
+ * Nas listas de valor (o Perfil e os saldos), o valor que não cabe ao lado do rótulo (as
+ * cidades, o e-mail) desce para a linha de baixo e quebra em qualquer ponto.
+ */
+.kore-admin-referrer .kore-value-list__label {
+  @apply flex-auto;
+}
+
+.kore-admin-referrer .kore-value-list__value {
+  @apply ml-auto min-w-0 shrink wrap-anywhere;
+}
+
+.kore-admin-referrer__summary {
+  @apply flex flex-wrap items-center gap-2 wrap-anywhere;
+}
+
+/* Ajustar comissão e Bloquear: lado a lado, empilhados no celular. */
+.kore-admin-referrer__actions {
+  @apply flex flex-col items-stretch gap-3 md:flex-row md:items-start;
+}
+
+.kore-admin-referrer__block {
+  @apply flex flex-col gap-1 wrap-anywhere;
+}
+
+.kore-admin-referrer__correct {
+  @apply self-stretch md:self-start;
+}
+
+.kore-admin-referrer__tabs {
+  @apply hidden md:flex;
+}
+
+.kore-admin-referrer__tab-select {
+  @apply md:hidden;
+}
+
+.kore-admin-referrer__commissions,
+.kore-admin-referrer__results {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-referrer__balances {
+  @apply max-w-md;
+}
+
+.kore-admin-referrer__link {
+  @apply inline-flex min-h-11 items-center text-primary-dark underline wrap-anywhere;
+}
+
+/* No cartão, o valor fica à direita; na tabela (≥ 1280 px), à esquerda. */
+.kore-admin-referrer__stack {
+  @apply inline-flex flex-col items-end gap-1 wrap-anywhere;
+}
+
+@media (width >= 80rem) {
+  .kore-admin-referrer__stack {
+    @apply items-start;
+  }
+}
+
+/* No título do cartão (o casal ou o ajuste), o texto fica à esquerda. */
+.kore-data-table__cell--primary .kore-admin-referrer__stack {
+  @apply items-start;
+}
+
+.kore-admin-referrer__meta {
+  @apply type-caption text-gray-700;
+}
+
+.kore-admin-referrer__pix {
+  @apply flex flex-col gap-1;
+}
+
+.kore-admin-referrer__pix > p {
+  @apply m-0;
+}
+
+.kore-admin-referrer__heading {
+  @apply type-heading m-0 text-ink;
+}
+
+.kore-admin-referrer__wrap .kore-data-table__cell-value {
+  @apply wrap-anywhere;
+}
+
+.kore-admin-referrer__form {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-referrer__signs {
+  @apply flex flex-wrap gap-4;
+}

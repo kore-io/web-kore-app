@@ -71,7 +71,7 @@ export function GiftsCard({
   }
 
   // Cadastrar a chave é só do casal; ela e o primeiro presente são escritas (a trava).
-  const onlyCouple = state === 'noKey' && collaborator;
+  const onlyCouple = state === 'noKey' && collaborator && lock.kind !== 'support';
   const describedBy =
     state === 'awaiting' ? null : onlyCouple ? reasonId : lock.locked ? lockReasonId : null;
   const action =

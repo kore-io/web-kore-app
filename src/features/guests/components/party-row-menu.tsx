@@ -9,7 +9,8 @@ export type RowAction = 'open' | 'edit' | 'copy' | 'trash';
 /**
  * O ⋮ de cada grupo da lista (decisões 199(2) e 200(1)): Abrir, Editar grupo, Copiar
  * link e Mover para a lixeira, com o nome "Ações de {grupo}". Quem abre um Dialog recebe
- * o botão ⋮, para o foco voltar a ele (o item do menu some ao fechar).
+ * o botão ⋮, para o foco voltar a ele (o item do menu some ao fechar). No Ver como o casal,
+ * o Copiar link fica desabilitado (decisão 412).
  */
 export function PartyRowMenu({
   party,
@@ -45,7 +46,14 @@ export function PartyRowMenu({
               ...(lock.reason && { disabled: true, disabledReason: lock.reason }),
               onSelect: () => select('edit'),
             },
-            { id: 'copy', label: t('panel.link.copy'), onSelect: () => select('copy') },
+            {
+              id: 'copy',
+              label: t('panel.link.copy'),
+              // No Ver como o casal, o link de RSVP deixaria o staff responder pelo grupo
+              // (decisão 412).
+              ...(lock.kind === 'support' && { disabled: true, disabledReason: lock.reason ?? '' }),
+              onSelect: () => select('copy'),
+            },
           ],
           [
             {

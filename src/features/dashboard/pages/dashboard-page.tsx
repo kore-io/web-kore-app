@@ -41,6 +41,7 @@ import {
   lifecycleActionLabel,
   lifecycleText,
 } from '../../billing/lifecycle/lifecycle-banner';
+import { useMembership } from '../../guests/hooks/use-membership';
 
 /** O motivo do que está fechado, no topo: os botões travados apontam para ele (434(4)). */
 const CLOSED_REASON_ID = 'kore-dashboard-closed';
@@ -83,11 +84,12 @@ export function DashboardPage() {
 
 function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audience }) {
   const area = useAreaPaths();
-  const { kind } = useArea();
+  const { kind, support } = useArea();
   const { t } = useTranslation('dashboard');
   const { t: tDeliveries } = useTranslation('deliveries');
   const navigate = useNavigate();
   const { data: me } = useMeControllerMeV1();
+  const membership = useMembership({ weddingId });
   const dashboard = useDashboardControllerGetV1(weddingId, {
     query: { refetchOnWindowFocus: true },
   });
@@ -98,7 +100,7 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
   const closedKind = data
     ? deliveriesClosed({
         status: data.site.status,
-        membership: me?.memberships.find((item) => item.weddingId === weddingId),
+        membership,
         now,
       })
     : null;
@@ -117,14 +119,17 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
       : t(`actions.closed.${audience}`));
 
   // Cadastrar a chave é só do casal. Com a escrita travada, o motivo é o da trava, que já
-  // aparece uma vez, no do Enviar convites.
+  // aparece uma vez, no do Enviar convites; no Ver como o casal, ele vem à frente também
+  // para quem a área trata como colaboradora (403(6)).
   const pixKey = data?.gifts.keyState === 'none' ? data : null;
-  const pixKeyReason = pixKey?.role === 'collaborator' ? t('gifts.onlyCouple') : null;
+  const pixKeyReason =
+    pixKey?.role === 'collaborator' && lock.kind !== 'support' ? t('gifts.onlyCouple') : null;
   const pixKeyDisabled = pixKeyReason !== null || lock.locked;
 
   const header = (
     <PageHeader
-      title={firstName ? t('header.greeting', { name: firstName }) : t('title')}
+      // No Ver como o casal, o nome seria o do staff (decisão 403(3)).
+      title={firstName && !support ? t('header.greeting', { name: firstName }) : t('title')}
       description={
         data
           ? (countdownLine({
@@ -137,7 +142,13 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
       }
       actions={
         <div className="kore-dashboard__actions">
-          <Button variant="secondary" onClick={() => void navigate(area.site)}>
+          {/* No Ver como o casal, o Editar site é ação de edição (Voz, página 09). */}
+          <Button
+            variant="secondary"
+            disabled={lock.kind === 'support'}
+            {...(lock.kind === 'support' && data && { 'aria-describedby': CLOSED_REASON_ID })}
+            onClick={() => void navigate(area.site)}
+          >
             {t('actions.editSite')}
           </Button>
           {/* Dashboard RN05 e decisão 396(7): some com a chave ativa ou um pedido pendente. */}
@@ -266,12 +277,7 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
             />
           </>
         )}
-        <SiteCard
-          data={data}
-          now={now}
-          audience={audience}
-          membership={me?.memberships.find((item) => item.weddingId === weddingId)}
-        />
+        <SiteCard data={data} now={now} audience={audience} membership={membership} />
         <GiftsCard
           gifts={data.gifts}
           audience={audience}
@@ -420,7 +426,7 @@ function SiteCard({
       {beforePublish && (
         <p className="kore-dashboard__card-caption">{t(`site.freeToBuild.${audience}`)}</p>
       )}
-      {beforePublish && lock.reason && (
+      {(beforePublish || lock.kind === 'support') && lock.reason && (
         <p id="kore-dashboard-site-locked" className="kore-dashboard__card-text">
           {lock.reason}
         </p>
@@ -454,7 +460,13 @@ function SiteCard({
             {lifecycleActionLabel({ label: action.label, t: tBilling })}
           </Button>
         ) : (
-          <Button size="sm" variant="secondary" onClick={() => void navigate(area.site)}>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={lock.kind === 'support'}
+            {...(lock.kind === 'support' && { 'aria-describedby': 'kore-dashboard-site-locked' })}
+            onClick={() => void navigate(area.site)}
+          >
             {t('site.edit')}
           </Button>
         )}

@@ -25,5 +25,12 @@
   "switchProfilePlanner": "Cerimonialista · {{organization}}",
   "createProfile": "Criar outro perfil",
   "createProfilePlanner": "Cerimonialista",
-  "switchProfileSeller": "Vendas · Kore"
+  "switchProfileSeller": "Vendas · Kore",
+  "supportView": {
+    "banner": "Você está vendo como {{first}} e {{second}} · Somente leitura",
+    "exit": "Sair",
+    "ended": "Sessão de suporte encerrada.",
+    "idle": "Sessão de suporte encerrada depois de 30 minutos sem uso.",
+    "max_duration": "Sessão de suporte encerrada: o limite é de 2 horas."
+  }
 }

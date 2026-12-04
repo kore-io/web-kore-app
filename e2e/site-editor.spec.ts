@@ -79,7 +79,83 @@ async function signInForApi({ page, email }: { page: Page; email: string }) {
 
 const sectionList = (page: Page) => page.getByRole('navigation', { name: 'Seções' });
 
+/** O que a tela do Editor mede agora: a rolagem da página, o formulário e o que passa dele. */
+const measure = (page: Page) =>
+  page.evaluate(() => {
+    const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
+    const panel = box('.kore-site-editor__panel');
+    const outside = [...document.querySelectorAll('.kore-site-editor__panel *')].filter((item) => {
+      const rect = item.getBoundingClientRect();
+      // O que só o leitor de tela lê não ocupa a tela.
+      return rect.width > 1 && panel && rect.right > panel.right + 1;
+    });
+    return {
+      scrolls: document.documentElement.scrollWidth > window.innerWidth,
+      fieldset: box('.kore-site-editor__fieldset')?.width ?? 0,
+      list: box('.kore-site-editor__list-column'),
+      form: box('.kore-site-editor__form-column'),
+      preview: box('.kore-site-editor__preview-column'),
+      outside: outside.map((item) => item.className.toString()),
+    };
+  });
+
 test.describe('Site › o Editor inteiro (A9; decisão 214)', () => {
+  test('as 3 colunas só de 1280 em diante: abaixo, as abas; o campo largo e nada sobreposto (416)', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const { email } = await newCouple();
+    await signIn({ page, email });
+    const tabs = page.getByRole('navigation', { name: 'Editor do site' });
+    const select = page.getByRole('combobox', { name: 'Seção', exact: true });
+
+    /** A seção aberta sem recarregar o app, que custa caro com a máquina carregada. */
+    const opened = async (name: string) =>
+      await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible({ timeout: 20_000 });
+
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto('/app/site/dados-basicos');
+    await opened('Dados básicos');
+    for (const width of [1024, 1279]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const [name, slug] of SECTIONS) {
+        await tabs.getByRole('button', { name: 'Editar' }).click();
+        await select.selectOption({ label: `Seção: ${name}` });
+        await expect(page).toHaveURL(new RegExp(`/app/site/${slug}$`));
+        await opened(name);
+        await expect(sectionList(page)).toBeHidden();
+        const sizes = await measure(page);
+        expect(sizes.scrolls, `${slug} em ${width}`).toBe(false);
+        expect(sizes.outside, `${slug} em ${width}`).toEqual([]);
+        expect(sizes.fieldset, `${slug} em ${width}`).toBeGreaterThan(600);
+        expect(sizes.preview?.width).toBe(0);
+      }
+      await tabs.getByRole('button', { name: 'Prévia' }).click();
+      await expect(page.locator('.kore-editor-preview')).toBeVisible();
+      await tabs.getByRole('button', { name: 'Seções' }).click();
+      await expect(sectionList(page)).toBeVisible();
+    }
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(tabs).toBeHidden();
+    await expect(select).toBeHidden();
+    await expect(page.locator('.kore-editor-preview')).toBeVisible();
+    for (const [name, slug] of SECTIONS) {
+      await sectionList(page)
+        .getByRole('link', { name: new RegExp(`^${name}`) })
+        .click();
+      await expect(page).toHaveURL(new RegExp(`/app/site/${slug}$`));
+      await opened(name);
+      const { scrolls, outside, fieldset, list, form, preview } = await measure(page);
+      expect(scrolls, slug).toBe(false);
+      expect(outside, slug).toEqual([]);
+      expect(fieldset, slug).toBeGreaterThanOrEqual(300);
+      // As colunas lado a lado, uma depois da outra.
+      expect(list?.right, slug).toBeLessThanOrEqual(form?.left ?? 0);
+      expect(form?.right, slug).toBeLessThanOrEqual(preview?.left ?? 0);
+    }
+  });
+
   test('as 8 seções abrem pela lista e pelo caminho; descartar com o Dialog, também no voltar do navegador (S1 RN10, RN11)', async ({
     page,
   }) => {

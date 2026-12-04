@@ -255,12 +255,15 @@ function PlannerCollaborators({ weddingId }: { weddingId: string }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { members, timezone } = useMembers({ weddingId });
-  const detail = useMyWeddingsControllerDetailV1(weddingId);
+  // O nome do casal para o Sair, que o staff não tem (a API recusa a leitura dele).
+  const { support } = useArea();
+  const detail = useMyWeddingsControllerDetailV1(weddingId, { query: { enabled: !support } });
   const leave = useWeddingMembersControllerRemoveV1();
   const [leaving, setLeaving] = useState(false);
   const ownersId = useId();
   const plannersId = useId();
   const reasonId = useId();
+  const lock = useWriteLock();
 
   const all = members.data?.members ?? [];
   const { owners, planners } = memberGroups({ members: all });
@@ -342,7 +345,7 @@ function PlannerCollaborators({ weddingId }: { weddingId: string }) {
                 </Button>
               </div>
               <p id={reasonId} className="kore-collaborators__help">
-                {t('planner.onlyCouple')}
+                {lock.kind === 'support' ? lock.reason : t('planner.onlyCouple')}
               </p>
             </section>
           </div>

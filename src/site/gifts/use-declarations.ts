@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { DeclareGiftBody, GiftDeclarationResponse } from '../../shared/api/generated/model';
 import {
   publicGiftDeclarationsControllerWithdrawV1,
   publicGiftsControllerDeclareV1,
 } from '../../shared/api/generated/sites/sites';
+import { useRequestLock } from '../../shared/hooks/use-request-lock';
 import type { IdempotencyKeys } from '../../shared/idempotency';
 import {
   rememberGiftSigner,
@@ -33,7 +34,8 @@ export function useDeclarations({
   keys: IdempotencyKeys;
 }) {
   const queryClient = useQueryClient();
-  const busy = useRef(false);
+  // Uma trava para o envio e o Desfazer: um só vai por vez.
+  const lock = useRequestLock();
   const [sending, setSending] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
   const [sent, setSent] = useState<GiftDeclarationResponse | null>(null);
@@ -45,8 +47,6 @@ export function useDeclarations({
   const reread = () => void queryClient.invalidateQueries({ queryKey: ['public-gifts', slug] });
 
   async function send(body: DeclareGiftBody) {
-    if (busy.current) return;
-    busy.current = true;
     setSending(true);
     setFailure(null);
     setWithdrawError(null);
@@ -64,14 +64,12 @@ export function useDeclarations({
       setFailure(result);
       if ('fields' in result && result.fields.signer) reread();
     } finally {
-      busy.current = false;
+      lock.release();
       setSending(false);
     }
   }
 
   async function withdraw(declarationId: string) {
-    if (busy.current) return;
-    busy.current = true;
     setWithdrawing(true);
     setWithdrawError(null);
     setJustWithdrawn(false);
@@ -88,7 +86,7 @@ export function useDeclarations({
       setWithdrawError(result);
       if (result === 'declarationGone') reread();
     } finally {
-      busy.current = false;
+      lock.release();
       setWithdrawing(false);
     }
   }
@@ -101,7 +99,7 @@ export function useDeclarations({
     justWithdrawn,
     failure,
     withdrawError,
-    send: (body: DeclareGiftBody) => void send(body),
-    withdraw: (declarationId: string) => void withdraw(declarationId),
+    send: (body: DeclareGiftBody) => lock.run(() => void send(body)),
+    withdraw: (declarationId: string) => lock.run(() => void withdraw(declarationId)),
   };
 }
