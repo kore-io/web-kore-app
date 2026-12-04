@@ -1241,7 +1241,7 @@
       "button": "Recusar",
       "title": "Recusar o repasse de {{value}} de {{name}}?",
       "description": "As comissões voltam a Disponível e este pedido não conta para o limite de 30 dias.",
-      "hint": "Fica no log da aplicação. Por exemplo: o titular da chave não confere com o cadastro.",
+      "hint": "Quem pediu o repasse vê este motivo em Repasses. Por exemplo: o titular da chave não confere com o cadastro.",
       "done": "Repasse recusado. As comissões voltaram a Disponível."
     }
   }

@@ -496,6 +496,10 @@ describe('Recusar (RN09)', () => {
       'As comissões voltam a Disponível e este pedido não conta para o limite de 30 dias.',
     );
     const field = within(dialog()).getByRole('textbox', { name: 'Motivo' });
+    // O motivo chega a quem pediu: a ajuda diz isso, e não só o log (435(1)).
+    expect(field).toHaveAccessibleDescription(
+      'Quem pediu o repasse vê este motivo em Repasses. Por exemplo: o titular da chave não confere com o cadastro.',
+    );
     await user.type(field, '123456789');
     expect(inDialog('Recusar')).toBeDisabled();
     await user.type(field, '0');
