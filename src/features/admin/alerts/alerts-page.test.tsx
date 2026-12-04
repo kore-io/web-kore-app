@@ -224,6 +224,72 @@ describe('os Alertas (RN12)', () => {
     ]);
   });
 
+  it('os alertas da chave Pix: o tipo e o detalhe (Chave Pix do casal RN13; 398(2) e 437(4) e (5))', async () => {
+    const shared = (data: Record<string, unknown>) => alert({ type: 'pix_key_shared', data });
+    const canceled = (data: Record<string, unknown>) =>
+      alert({ type: 'pix_key_change_canceled', data });
+    const stuck = (data: Record<string, unknown>) => alert({ type: 'pix_key_notice_stuck', data });
+    api({
+      items: [
+        canceled({ via: 'link', kind: 'change' }),
+        canceled({ via: 'app', kind: 'change' }),
+        canceled({ via: 'link', kind: 'first' }),
+        canceled({ via: 'outro', kind: 'outro' }),
+        shared({ source: 'wedding', otherWeddingId: 'w2', otherCoupleNames: 'Bia & Caio' }),
+        shared({ source: 'wedding', otherWeddingId: 'w2', otherCoupleNames: null }),
+        shared({ source: 'wedding', otherWeddingId: 'w2' }),
+        shared({ source: 'referrer', referrerId: 'r1' }),
+        shared({}),
+        alert({ type: 'pix_code_flood', data: { codes: 412, day: '2026-11-12' } }),
+        stuck({ pending: 1, since: '2026-09-22T17:03:00.000Z' }),
+        stuck({ pending: 3, since: '2025-09-22T17:03:00.000Z' }),
+        stuck({ pending: 3 }),
+        alert({ type: 'pix_key_churn', data: { changes: 3 } }),
+        alert({ type: 'pix_key_churn', data: {} }),
+      ].map((item, index) => ({ ...item, id: `a${index}` })),
+    });
+    await open();
+    const canceledType = 'Troca de chave Pix cancelada';
+    const same = 'Mesma chave Pix em outra conta';
+    const late = 'E-mail da chave Pix atrasado';
+    const churn = 'Várias trocas de chave Pix';
+    expect(rows().map(([type, , detail]) => [type, detail])).toEqual([
+      [canceledType, 'pelo link do e-mail'],
+      [canceledType, 'pelo app, por quem não pediu a troca'],
+      ['Cadastro de chave Pix cancelado', 'pelo link do e-mail'],
+      [canceledType, '—'],
+      [same, 'também ativa em Bia & Caio'],
+      [same, 'também ativa num casamento apagado'],
+      [same, '—'],
+      [same, 'também ativa numa chave de indicador'],
+      [same, '—'],
+      ['Muitos códigos Pix gerados', 'Mais de 300 códigos em um dia'],
+      [late, '1 e-mail sem sair após 15 minutos, gerado em 22/09 às 14h03'],
+      [late, '3 e-mails sem sair após 15 minutos, o primeiro gerado em 22/09/2025 às 14h03'],
+      [late, '—'],
+      [churn, '3 trocas em 24 h'],
+      [churn, '—'],
+    ]);
+  });
+
+  it('Bloquear nos de suspeita sobre a chave do casal; o e-mail atrasado não leva (437(6))', async () => {
+    api({
+      items: [
+        alert({ id: 'a1', type: 'pix_key_change_canceled', data: { via: 'link' } }),
+        alert({ id: 'a2', type: 'pix_key_shared', data: { source: 'referrer' } }),
+        alert({ id: 'a3', type: 'pix_code_flood', data: {} }),
+        alert({ id: 'a4', type: 'pix_key_churn', data: { changes: 3 } }),
+        alert({ id: 'a5', type: 'pix_key_churn', weddingBlocked: true, data: { changes: 3 } }),
+        loose({ id: 'a6', type: 'pix_key_churn', data: { changes: 3 } }),
+        alert({ id: 'a7', type: 'pix_key_notice_stuck', data: {} }),
+      ],
+    });
+    await open();
+    const block = ['Abrir no log', 'Bloquear', 'Resolver'];
+    const without = ['Abrir no log', 'Resolver'];
+    expect(lines().map(actions)).toEqual([block, block, block, block, without, without, without]);
+  });
+
   it('Bloquear só no alerta de um casamento não bloqueado, fora os de dinheiro', async () => {
     api({
       items: [

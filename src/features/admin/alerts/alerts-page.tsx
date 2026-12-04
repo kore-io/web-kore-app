@@ -219,7 +219,7 @@ function AlertsTable({
       >
         {alerts.map((alert) => (
           <DataTableRow key={alert.id}>
-            <DataTableCell primary>{alertType({ type: alert.type, t })}</DataTableCell>
+            <DataTableCell primary>{alertType({ alert, t })}</DataTableCell>
             <DataTableCell label={header.subject}>{alertSubject({ alert, t })}</DataTableCell>
             <DataTableCell label={header.detail}>{alertDetail({ alert, t, now })}</DataTableCell>
             <DataTableCell label={header.date}>
@@ -297,7 +297,7 @@ function Actions({
       },
     },
   });
-  const type = alertType({ type: alert.type, t });
+  const type = alertType({ alert, t });
   const subject = alertSubject({ alert, t });
   // Os botões se repetem em cada linha: o leitor de tela ouve de qual alerta são.
   const about = subject ? t('alerts.about', { type, subject }) : type;
