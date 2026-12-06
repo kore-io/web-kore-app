@@ -34,6 +34,7 @@ import { WeddingBlockDialog } from '../weddings/wedding-block-dialog';
 import {
   alertDetail,
   alertLogSearch,
+  alertReferrerId,
   alertSubject,
   alertType,
   alertWhen,
@@ -220,7 +221,9 @@ function AlertsTable({
         {alerts.map((alert) => (
           <DataTableRow key={alert.id}>
             <DataTableCell primary>{alertType({ type: alert.type, t })}</DataTableCell>
-            <DataTableCell label={header.subject}>{alertSubject({ alert, t })}</DataTableCell>
+            <DataTableCell label={header.subject}>
+              <AlertSubject alert={alert} />
+            </DataTableCell>
             <DataTableCell label={header.detail}>{alertDetail({ alert, t, now })}</DataTableCell>
             <DataTableCell label={header.date}>
               {alertWhen({ at: alert.createdAt, t, now })}
@@ -258,6 +261,22 @@ const paymentOf = ({ type, entityType }: AdminAlertResponse) =>
   (type === 'gateway_amount_mismatch' || type === 'refund_failed') && entityType === 'payment';
 
 /** Abrir no log, Bloquear (só nos de casamento; o suporte também) e Resolver, sem motivo. */
+/** O assunto; com o indicador, o nome é o link ao detalhe dele (441(1); 443(2)). */
+function AlertSubject({ alert }: { alert: AdminAlertResponse }) {
+  const { t } = useTranslation('admin');
+  const subject = alertSubject({ alert, t });
+  const referrerId = alertReferrerId({ alert });
+  if (!subject || !referrerId) return <>{subject}</>;
+  return (
+    <Link
+      className="kore-admin-alerts__subject-link"
+      to={paths.adminPlanner.replace(':id', referrerId)}
+    >
+      {subject}
+    </Link>
+  );
+}
+
 function Actions({
   alert,
   onResolved,

@@ -669,6 +669,8 @@
       "payment_disputed": "{{code}} · defesa até {{day}} no Asaas",
       "dispute_lost": "{{code}}: o valor voltou a quem pagou",
       "repeated_refund": "2º reembolso de publicação deste casamento",
+      "pix_key_churn_one": "{{count, number}} troca em 24 h",
+      "pix_key_churn_other": "{{count, number}} trocas em 24 h",
       "payout_failed": "{{value}} a {{name}}",
       "manual_adjustment": "+{{value}} a {{name}}",
       "manual_adjustmentBy": "+{{value}} a {{name}}, por {{admin}}",
