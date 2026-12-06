@@ -274,7 +274,8 @@
         },
         "commission": {
           "title": "Receber a comissão",
-          "description": "A cada casal que publicar o site, você ganha comissão no pagamento da publicação e em cada extensão, sem os juros do cartão."
+          "description": "A cada casal que publicar o site, você ganha comissão no pagamento da publicação e em cada extensão, sem os juros do cartão.",
+          "descriptionRate": "A cada casal que publicar o site, você ganha {{rate}}% do pagamento da publicação e de cada extensão, sem os juros do cartão."
         }
       },
       "goToWeddings": "Ir para Meus casamentos"

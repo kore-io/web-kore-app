@@ -317,6 +317,12 @@ describe('Cadastro do cerimonialista: os Dados profissionais (RN04, RN05)', () =
     ).toBeInTheDocument();
     expect(screen.getByText('Trazer o casal')).toBeInTheDocument();
     expect(screen.getByText('Receber a comissão')).toBeInTheDocument();
+    // A comissão do indicador no passo 3 (371(1)).
+    expect(
+      screen.getByText(
+        'A cada casal que publicar o site, você ganha 20% do pagamento da publicação e de cada extensão, sem os juros do cartão.',
+      ),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Ir para Meus casamentos' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista'));
   });
@@ -357,6 +363,22 @@ describe('Cadastro do cerimonialista: os Dados profissionais (RN04, RN05)', () =
     await fillValid(user);
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
     expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+
+  it('com a comissão em 0%, o Como funciona fica sem o número (373(3))', async () => {
+    const user = userEvent.setup();
+    api({ ratePercent: 0 });
+    renderRoute({ url: URL });
+    await openDetails(user);
+    await fillValid(user);
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await screen.findByText('Seu link de indicação está pronto');
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(
+      await screen.findByText(
+        'A cada casal que publicar o site, você ganha comissão no pagamento da publicação e em cada extensão, sem os juros do cartão.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('o nome da assessoria com contato: o erro do servidor no campo (CREDIT_NAME_INVALID)', async () => {
