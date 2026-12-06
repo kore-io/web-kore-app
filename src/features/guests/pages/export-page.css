@@ -17,11 +17,11 @@
 }
 
 .kore-export__options {
-  @apply flex flex-col gap-3 md:flex-row md:flex-wrap md:gap-x-6;
+  @apply flex flex-col gap-3 max-lg:gap-y-6 md:flex-row md:flex-wrap md:gap-x-6;
 }
 
 .kore-export__columns {
-  @apply flex flex-wrap gap-x-6 gap-y-3;
+  @apply flex flex-wrap gap-x-6 gap-y-3 max-lg:gap-y-6;
 }
 
 .kore-export__tag {

@@ -277,7 +277,7 @@
 }
 
 .kore-site-appearance__picker {
-  @apply size-10 shrink-0 cursor-pointer rounded-full border border-gray-300 bg-transparent p-0;
+  @apply size-10 shrink-0 cursor-pointer rounded-full border border-gray-300 bg-transparent p-0 max-lg:size-11;
   @apply focus-visible:shadow-focus-ring focus-visible:outline-2 focus-visible:outline-paper;
 }
 

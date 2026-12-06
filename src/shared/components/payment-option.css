@@ -5,11 +5,17 @@
  * alinhada ao início do rótulo (o controle de 20 px e os 10 px do Radio).
  */
 .kore-payment-option-group {
-  @apply flex flex-wrap items-start gap-x-6 gap-y-4;
+  /* Abaixo de 1024, 24 px entre as linhas: as áreas de 44 px não se sobrepõem (439). */
+  @apply flex flex-wrap items-start gap-x-6 gap-y-4 max-lg:gap-y-6;
 }
 
 .kore-payment-option {
   @apply flex flex-col gap-1;
+}
+
+.kore-payment-option > .kore-radio {
+  /* 44 px de toque no celular e no tablet, sem mudar a caixa (439, 445). */
+  @apply max-lg:relative max-lg:after:absolute max-lg:after:inset-x-0 max-lg:after:top-1/2 max-lg:after:h-11 max-lg:after:-translate-y-1/2;
 }
 
 .kore-payment-option__caption {
