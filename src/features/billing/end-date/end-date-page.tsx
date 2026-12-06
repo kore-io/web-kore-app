@@ -45,7 +45,7 @@ import {
 } from '../publish/pay-fields';
 import { digitsOnly, localCardToken } from '../publish/payment-form';
 import type { PublishLocationState } from '../publish/publish-page';
-import { installmentOptions } from '../publish/quote-view';
+import { installmentOptions, maxInstallmentsFromError } from '../publish/quote-view';
 import { usePublishPayment } from '../publish/use-publish-payment';
 import {
   canChangeEndDate,
@@ -249,7 +249,9 @@ function EndDate({
     },
     { query: { enabled: extending, placeholderData: keepPreviousData } },
   );
-  const maxInstallments = quote.data?.maxInstallments ?? null;
+  // A cotação recusada pelas parcelas (12x e a data encurtada) traz o máximo novo no erro.
+  const refusedMax = maxInstallmentsFromError({ error: quote.error });
+  const maxInstallments = quote.data?.maxInstallments ?? refusedMax;
   const interestQuote = useBillingQuoteControllerGetQuoteV1(
     weddingId,
     { kind: 'extension', endDate: debouncedDate, method: 'card', installments: free + 1 },
@@ -273,7 +275,7 @@ function EndDate({
   const blocked = lock.locked;
   const busy = payment.state.kind === 'sending' || payment.state.kind === 'confirming';
   const shown = extending ? quote.data : undefined;
-  const quoteFailed = extending && quote.isError;
+  const quoteFailed = extending && quote.isError && refusedMax === null;
   const options =
     shown?.totalsByMethod && shown.maxInstallments
       ? installmentOptions({

@@ -1,3 +1,4 @@
+import { ApiError } from '../../../shared/api/http-client';
 import type { BillingQuoteResponse, PricingResponse } from '../../../shared/api/generated/model';
 
 /**
@@ -116,4 +117,21 @@ export function isEndDateInRange({
   max: string;
 }): boolean {
   return (min === null || endDate >= min) && endDate <= max;
+}
+
+/**
+ * O máximo de parcelas que a API manda ao recusar as parcelas pedidas (`400
+ * INSTALLMENTS_OUT_OF_RANGE`, com o `maxInstallments`): o casal escolheu 12x e encurtou a data
+ * (Preço e cotação, casos de borda). Sem esse erro, `null`.
+ */
+export function maxInstallmentsFromError({ error }: { error: unknown }): number | null {
+  if (!(error instanceof ApiError) || error.status !== 400) return null;
+  const body: unknown = error.body;
+  if (typeof body !== 'object' || body === null) return null;
+  if (!('error' in body) || body.error !== 'INSTALLMENTS_OUT_OF_RANGE') return null;
+  return 'maxInstallments' in body &&
+    typeof body.maxInstallments === 'number' &&
+    body.maxInstallments >= 1
+    ? body.maxInstallments
+    : null;
 }

@@ -178,6 +178,11 @@ export function usePublishPayment({
         case 'INSTALLMENTS_OUT_OF_RANGE':
           return 'quoteStale';
         case 'PAYMENT_PENDING':
+          // O segundo dono vê a tela do pendente (RN07): o GET …/billing novo traz o
+          // `pendingPayment`, e a tela leva ao Pix ou ao Confirmando do cartão.
+          void queryClient.invalidateQueries({
+            queryKey: getPaymentsControllerBillingV1QueryKey(weddingId),
+          });
           toastError(t('publish.toast.paymentPending'));
           return 'handled';
         case 'REFUND_IN_PROGRESS':
