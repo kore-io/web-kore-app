@@ -26,7 +26,32 @@ const text = (data: unknown, key: string): string | null => {
   return typeof value === 'string' && value !== '' ? value : null;
 };
 
-export const reasonOf = (entry: Pick<LogEntry, 'data'>) => text(entry.data, 'reason');
+/** Os motivos do pedido de chave Pix cancelado, que o registro grava em código (RN18). */
+const CANCEL_REASONS = [
+  'user',
+  'link',
+  'blocked',
+  'deletion_scheduled',
+  'requester_removed',
+  'access_email_changed',
+] as const;
+
+/**
+ * O motivo do registro: o texto que alguém escreveu ou, no pedido de chave Pix cancelado, o
+ * rótulo do código (437(7)); um código sem rótulo não aparece.
+ */
+export function reasonOf({
+  entry,
+  t,
+}: {
+  entry: Pick<LogEntry, 'action' | 'data'>;
+  t: TFunction<'admin'>;
+}) {
+  const reason = text(entry.data, 'reason');
+  if (entry.action !== 'pix_key.canceled') return reason;
+  const code = CANCEL_REASONS.find((item) => item === reason);
+  return code ? t(`log.pixKeyCanceled.${code}`) : null;
+}
 
 export const whenOf = ({ at, t }: { at: string; t: TFunction<'admin'> }) =>
   t('log.when', { date: fullDay(at), time: hourOf(at) });
@@ -61,7 +86,7 @@ export function logDetails({ entry, t }: { entry: LogEntry; t: TFunction<'admin'
     [t('log.details.role'), role],
     [t('log.details.when'), whenOf({ at: entry.createdAt, t })],
     [t('log.details.wedding'), coupleOf({ entry, t })],
-    [t('log.details.reason'), reasonOf(entry)],
+    [t('log.details.reason'), reasonOf({ entry, t })],
     [t('log.details.statusBefore'), before ? t(`weddings.status.${before}`) : null],
     [t('log.details.ip'), entry.ipHashShort && `#${entry.ipHashShort}`],
   ];

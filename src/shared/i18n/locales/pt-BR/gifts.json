@@ -10,6 +10,8 @@
     "title": "Chave Pix",
     "loading": "Carregando a chave Pix",
     "back": "Voltar",
+    "onlyCoupleChange": "Só o casal pode trocar a chave Pix.",
+    "onlyCoupleRegister": "Só o casal pode cadastrar a chave Pix.",
     "readOnly": "Somente leitura",
     "restricted": "Só o admin vê a chave Pix.",
     "noKeyIntro": "A lista de presentes só funciona com a chave Pix. O dinheiro vai direto para a conta de vocês.",

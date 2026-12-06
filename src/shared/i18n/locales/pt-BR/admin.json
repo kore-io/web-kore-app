@@ -230,6 +230,11 @@
       "card": "Cartão de {{amount}} em {{date}}, em análise."
     },
     "couple": "Casal",
+    "pixKey": {
+      "title": "Chave Pix",
+      "none": "O casal ainda não cadastrou a chave Pix.",
+      "changing": "Troca da chave Pix em andamento até {{date}}"
+    },
     "dates": {
       "title": "Datas",
       "published": "Publicação",
@@ -322,7 +327,7 @@
     "erase": {
       "menu": "Remover dados a pedido do titular",
       "title": "Remover os dados de {{name}}?",
-      "description": "Apagamos nome, telefone, respostas e recados desta pessoa. O casal deixa de vê-la na lista. Não dá para desfazer.",
+      "description": "Apagamos nome, telefone, respostas, recados e os presentes informados que esta pessoa assinou. O casal deixa de vê-la na lista. Não dá para desfazer.",
       "channel": "Como o pedido chegou",
       "channelMissing": "Escolha como o pedido chegou.",
       "channels": {
@@ -398,6 +403,14 @@
       "reversed": "Comissão estornada",
       "unblocked": "Desbloquear comissão"
     },
+    "gift": {
+      "deleted": "Excluir presente",
+      "restored": "Restaurar presente"
+    },
+    "gift_declaration": {
+      "hidden": "Ocultar presente informado",
+      "unhidden": "Reexibir presente informado"
+    },
     "guest": {
       "deleted": "Excluir convidado",
       "erased_on_request": "Remover dados a pedido do titular",
@@ -457,7 +470,11 @@
       "retried": "Tentar o Pix de novo"
     },
     "pix_key": {
-      "changed": "Troca de chave Pix"
+      "canceled": "Pedido de chave Pix cancelado",
+      "changed": "Troca de chave Pix",
+      "holder_change_requested": "Pedir mudança de nome ou cidade da chave Pix",
+      "holder_changed": "Mudar nome ou cidade da chave Pix",
+      "requested": "Pedir cadastro ou troca de chave Pix"
     },
     "planner": {
       "created": "Criar conta de cerimonialista",
@@ -560,6 +577,14 @@
     "card": {
       "who": "{{who}} · {{when}}"
     },
+    "pixKeyCanceled": {
+      "user": "Pelo app",
+      "link": "Pelo link do e-⁠mail",
+      "blocked": "Casamento bloqueado",
+      "deletion_scheduled": "Exclusão agendada",
+      "requester_removed": "Quem pediu saiu do casamento",
+      "access_email_changed": "E-⁠mail de acesso trocado"
+    },
     "details": {
       "who": "Quem",
       "role": "Papel",
@@ -657,12 +682,27 @@
       "access_email_locked": "Troca de e-⁠mail de acesso travada",
       "access_email_unlocked": "Trava da troca de e-⁠mail liberada",
       "pix_key_change_canceled": "Troca de chave Pix cancelada",
+      "pix_key_change_canceled_first": "Cadastro de chave Pix cancelado",
       "pix_key_shared": "Mesma chave Pix em outra conta",
       "pix_code_flood": "Muitos códigos Pix gerados",
-      "pix_key_notice_stuck": "E-mail da chave Pix atrasado"
+      "pix_key_notice_stuck": "E-⁠mail da chave Pix atrasado"
     },
     "detail": {
       "orphan_payment": "{{code}} estornado automaticamente",
+      "pix_key_churn_one": "{{count, number}} troca em 24 h",
+      "pix_key_churn_other": "{{count, number}} trocas em 24 h",
+      "pix_key_change_canceled": {
+        "link": "pelo link do e-⁠mail",
+        "app": "pelo app, por quem não pediu a troca"
+      },
+      "pix_key_shared": {
+        "couple": "também ativa em {{couple}}",
+        "purged": "também ativa num casamento apagado",
+        "referrer": "também ativa numa chave de indicador"
+      },
+      "pix_code_flood": "Mais de 300 códigos em um dia",
+      "pix_key_notice_stuck_one": "{{count, number}} e-⁠mail sem sair após 15 minutos, gerado em {{when}}",
+      "pix_key_notice_stuck_other": "{{count, number}} e-⁠mails sem sair após 15 minutos, o primeiro gerado em {{when}}",
       "gateway_amount_mismatch": "{{code}}: {{charged}} no Asaas, {{amount}} no Kore",
       "refund_failed_one": "{{code}}: {{count, number}} tentativa recusada pelo Asaas",
       "refund_failed_other": "{{code}}: {{count, number}} tentativas recusadas pelo Asaas",

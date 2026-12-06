@@ -86,7 +86,7 @@ function Row({
   const { t } = useTranslation('admin');
   const detailsId = useId();
   const who = logActor({ actor: entry.actor, actorKind: entry.actorKind, t });
-  const reason = reasonOf(entry);
+  const reason = reasonOf({ entry, t });
   const when = whenOf({ at: entry.createdAt, t });
   const couple = coupleOf({ entry, t });
   // Na lista geral o cartão é "quem · data" e "casamento · detalhe" (Voz).

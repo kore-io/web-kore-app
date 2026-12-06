@@ -35,12 +35,17 @@ const WEBHOOK_REASONS = [
 
 /** O nome do tipo; um que o app ainda não conhece é "Alerta do sistema", nunca a chave (426(4)). */
 export function alertType({
-  type,
+  alert,
   t,
 }: {
-  type: AdminAlertResponse['type'];
+  alert: Pick<AdminAlertResponse, 'type' | 'data'>;
   t: TFunction<'admin'>;
 }): string {
+  const { type } = alert;
+  // O cancelamento da primeira chave tem o nome próprio (Chave Pix do casal RN13; 383).
+  if (type === 'pix_key_change_canceled' && alert.data?.kind === 'first') {
+    return t('alerts.types.pix_key_change_canceled_first');
+  }
   return t([`alerts.types.${type}`, 'alerts.unknownType']);
 }
 
@@ -132,8 +137,36 @@ export function alertDetail({
       const label = t('shell.roles.admin');
       return name ? t('alerts.detail.by', { name, role: label }) : label;
     }
-    // Os dois que a F3 não abre (a chave do casal é da F7 e as fotos, do Mural).
-    case 'pix_key_churn':
+    case 'pix_key_churn': {
+      const changes = count(data, 'changes');
+      return changes === null ? null : t('alerts.detail.pix_key_churn', { count: changes });
+    }
+    case 'pix_key_change_canceled': {
+      const via = (['link', 'app'] as const).find((item) => item === text(data, 'via'));
+      return via ? t(`alerts.detail.pix_key_change_canceled.${via}`) : null;
+    }
+    case 'pix_key_shared': {
+      const source = text(data, 'source');
+      if (source === 'referrer') return t('alerts.detail.pix_key_shared.referrer');
+      if (source !== 'wedding') return null;
+      // O outro casal vem na leitura; nulo, o casamento dele foi apagado (437(4)).
+      const couple = text(data, 'otherCoupleNames');
+      if (couple) return t('alerts.detail.pix_key_shared.couple', { couple });
+      return data.otherCoupleNames === null ? t('alerts.detail.pix_key_shared.purged') : null;
+    }
+    // O limite é fixo (414(1)).
+    case 'pix_code_flood':
+      return t('alerts.detail.pix_code_flood');
+    case 'pix_key_notice_stuck': {
+      const pending = count(data, 'pending');
+      const since = text(data, 'since');
+      if (pending === null || !since) return null;
+      return t('alerts.detail.pix_key_notice_stuck', {
+        count: pending,
+        when: alertWhen({ at: since, t, now }),
+      });
+    }
+    // Este a F3 não abre: as fotos são do Mural.
     case 'photo_flood':
       return null;
     // Um tipo que o app ainda não conhece (426(4)).
@@ -167,8 +200,12 @@ export function alertSubject({
 export const alertWhen = ({ at, t, now }: { at: string; t: TFunction<'admin'>; now: Date }) =>
   t('log.when', { date: shortDay({ at, now }), time: hourOf(at) });
 
-/** Os de dinheiro, que o suporte não vê e que não levam Bloquear (decisões 255 e 338(9)). */
-const MONEY_TYPES: ReadonlySet<AdminAlertResponse['type']> = new Set([
+/**
+ * Os que não levam Bloquear: os de dinheiro (decisões 255 e 338(9)) e o e-mail da chave Pix
+ * atrasado, que é falha de envio do Kore. Os de suspeita sobre a chave do casal levam, o das
+ * várias trocas também (437(6)).
+ */
+const NO_BLOCK: ReadonlySet<AdminAlertResponse['type']> = new Set([
   'orphan_payment',
   'gateway_amount_mismatch',
   'refund_failed',
@@ -177,15 +214,15 @@ const MONEY_TYPES: ReadonlySet<AdminAlertResponse['type']> = new Set([
   'repeated_refund',
   'payout_failed',
   'manual_adjustment',
-  'pix_key_churn',
   'webhook_failure',
+  'pix_key_notice_stuck',
 ]);
 
-/** Bloquear: só no alerta de um casamento que existe e não está bloqueado, fora os de dinheiro. */
+/** Bloquear: só no alerta de um casamento que existe e não está bloqueado. */
 export const canBlock = (alert: AdminAlertResponse) =>
   Boolean(alert.weddingId && alert.coupleNames) &&
   !alert.weddingBlocked &&
-  !MONEY_TYPES.has(alert.type);
+  !NO_BLOCK.has(alert.type);
 
 /** Sem casamento, o Abrir no log filtra pela ação que gerou o alerta (415(11)). */
 const ACTION_OF: Partial<Record<AdminAlertResponse['type'], string>> = {

@@ -193,6 +193,60 @@ describe('o Log da aplicação (RN11)', () => {
     ]);
   });
 
+  it('as ações da F7 com o rótulo; o motivo do pedido de chave cancelado sai do código (437(7) e (8))', async () => {
+    const pix = (id: string, action: string, data: Record<string, unknown> | null = null) =>
+      entry({ id, action, data });
+    api({
+      items: [
+        pix('l1', 'pix_key.requested'),
+        pix('l2', 'pix_key.changed'),
+        pix('l3', 'pix_key.holder_change_requested'),
+        pix('l4', 'pix_key.holder_changed'),
+        pix('l5', 'pix_key.canceled', { reason: 'link', keyMasked: 'a***@exemplo.com' }),
+        pix('l6', 'pix_key.canceled', { reason: 'expired', keyMasked: 'a***@exemplo.com' }),
+        pix('l7', 'gift.deleted'),
+        pix('l8', 'gift.restored'),
+        pix('l9', 'gift_declaration.hidden'),
+        pix('l10', 'gift_declaration.unhidden'),
+      ],
+    });
+    const user = userEvent.setup();
+    await open();
+    expect(rows().map(([, , action, , detail]) => [action, detail])).toEqual([
+      ['Pedir cadastro ou troca de chave Pix', '—'],
+      ['Troca de chave Pix', '—'],
+      ['Pedir mudança de nome ou cidade da chave Pix', '—'],
+      ['Mudar nome ou cidade da chave Pix', '—'],
+      ['Pedido de chave Pix cancelado', 'Pelo link do e-\u2060mail'],
+      ['Pedido de chave Pix cancelado', '—'],
+      ['Excluir presente', '—'],
+      ['Restaurar presente', '—'],
+      ['Ocultar presente informado', '—'],
+      ['Reexibir presente informado', '—'],
+    ]);
+    const more = screen.getAllByRole('button', { name: 'Ver mais' });
+    await user.click(more[4] as HTMLElement);
+    await user.click(more[5] as HTMLElement);
+    const [known, unknown] = [...document.querySelectorAll('.kore-admin-log__expanded')];
+    expect(known).toHaveTextContent('Motivo');
+    expect(known).toHaveTextContent('Pelo link do e-');
+    expect(unknown).not.toHaveTextContent('Motivo');
+    expect(unknown).not.toHaveTextContent('expired');
+    expect(document.body).not.toHaveTextContent('a***@exemplo.com');
+  });
+
+  it.each([
+    ['user', 'Pelo app'],
+    ['blocked', 'Casamento bloqueado'],
+    ['deletion_scheduled', 'Exclusão agendada'],
+    ['requester_removed', 'Quem pediu saiu do casamento'],
+    ['access_email_changed', 'E-\u2060mail de acesso trocado'],
+  ])('o cancelamento por %s: %s', async (reason, label) => {
+    api({ items: [entry({ action: 'pix_key.canceled', data: { reason } })] });
+    await open();
+    expect(rows()[0]?.[4]).toBe(label);
+  });
+
   it('sem filtro, só a página vai à API; o filtro Ação filtra, volta à página 1 e fica no endereço', async () => {
     const { last } = api({ total: 120 });
     const user = userEvent.setup();
@@ -223,7 +277,7 @@ describe('o Log da aplicação (RN11)', () => {
         'Presentes',
       ]),
     );
-    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(95);
+    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(103);
     first.unmount();
     api({ role: 'support' });
     await open();
@@ -234,6 +288,7 @@ describe('o Log da aplicação (RN11)', () => {
       'Indicador',
       'Acesso e conta',
       'Sistema',
+      'Presentes',
     ]);
     const codes = [...(filter('Ação') as HTMLSelectElement).options].map((option) => option.value);
     expect(

@@ -4,7 +4,7 @@ import { Lock } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useAreaPaths } from '../../../app/area';
+import { useArea, useAreaPaths } from '../../../app/area';
 import {
   getPixKeyControllerReadV1QueryKey,
   usePixKeyControllerPreviewV1,
@@ -16,7 +16,6 @@ import type {
   PixQrPreviewResponse,
   WeddingPixKeyPending,
   WeddingPixKeyResponse,
-  WeddingPixKeyShown,
 } from '../../../shared/api/generated/model';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { dayAndTimeIn, dayMonthTimeIn } from '../../../shared/date-texts';
@@ -37,6 +36,7 @@ import {
   SignOutAllDevicesDialog,
 } from './couple-pix-key-dialogs';
 import { CouplePixKeyFields } from './pix-key-form-fields';
+import { ActiveKeyDetails } from './pix-key-shown';
 import {
   EMPTY_COUPLE_PIX_KEY,
   isAccessLockActive,
@@ -76,6 +76,7 @@ function CouplePixKeyView({ weddingId, isOwner }: { weddingId: string; isOwner: 
   const { t } = useTranslation('gifts');
   const timezone = useWeddingTimezone({ weddingId });
   const pixKey = usePixKeyControllerReadV1(weddingId);
+  const { support } = useArea();
 
   if (pixKey.isError) {
     return <LoadErrorNotice onRetry={() => void pixKey.refetch()} />;
@@ -93,7 +94,9 @@ function CouplePixKeyView({ weddingId, isOwner }: { weddingId: string; isOwner: 
     return <EmptyState icon={<Lock />} title={t('pixKey.restricted')} />;
   }
 
-  if (!isOwner) {
+  // No Ver como o casal, quem recebe a chave é o Admin, que vê a tela das pessoas donas, em
+  // leitura (RN12), embora a área o trate como colaboradora.
+  if (!isOwner && !support) {
     return <CollaboratorPixKeyView data={pixKey.data} timezone={timezone} />;
   }
 
@@ -165,6 +168,18 @@ function OwnerPixKeyView({
   const requestReauth = useRequestReauth();
   const queryClient = useQueryClient();
   const lock = useWriteLock();
+  // No Ver como o casal, o motivo é o de ser só do casal (decisões 437(9) e 438(4)).
+  const onlyCouple =
+    lock.kind === 'support'
+      ? t(data.current ? 'pixKey.onlyCoupleChange' : 'pixKey.onlyCoupleRegister')
+      : null;
+  const lockReason = onlyCouple ? (
+    <p id={LOCK_ID} className="kore-write-lock">
+      {onlyCouple}
+    </p>
+  ) : (
+    <WriteLockReason id={LOCK_ID} />
+  );
   const me = useMeControllerMeV1();
   const previewMutation = usePixKeyControllerPreviewV1();
   const requestMutation = usePixKeyControllerRequestV1();
@@ -464,7 +479,7 @@ function OwnerPixKeyView({
                 >
                   {t('pixKey.qrTest.action')}
                 </Button>
-                <WriteLockReason id={LOCK_ID} />
+                {lockReason}
               </div>
             )}
           </form>
@@ -554,7 +569,7 @@ function OwnerPixKeyView({
             )}
           </div>
 
-          <WriteLockReason id={LOCK_ID} />
+          {lockReason}
         </section>
       )}
 
@@ -597,21 +612,6 @@ function OwnerPixKeyView({
       )}
 
       <SignOutAllDevicesDialog open={signOutAllOpen} onOpenChange={setSignOutAllOpen} />
-    </div>
-  );
-}
-
-function ActiveKeyDetails({ item }: { item: WeddingPixKeyShown }) {
-  const { t } = useTranslation('gifts');
-  return (
-    <div className="kore-pix-key__row">
-      <div className="kore-pix-key__row-text">
-        <p className="kore-pix-key__value">{item.keyMasked}</p>
-        <p className="kore-pix-key__hint">
-          {t(`pixKey.fields.types.${item.keyType}`)} · {item.holderName} · {item.city}
-        </p>
-      </div>
-      <Badge tone="success">{t('pixKey.status.active')}</Badge>
     </div>
   );
 }

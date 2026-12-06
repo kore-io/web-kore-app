@@ -65,6 +65,14 @@
   @apply grid grid-cols-1 items-start gap-4 lg:grid-cols-2;
 }
 
+.kore-admin-wedding__pix-history {
+  @apply flex flex-col gap-3;
+}
+
+.kore-admin-wedding__pix-history > h3 {
+  @apply m-0;
+}
+
 .kore-admin-wedding__text {
   @apply type-body-md m-0 text-ink wrap-anywhere;
 }

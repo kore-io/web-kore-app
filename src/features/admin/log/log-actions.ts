@@ -29,6 +29,8 @@ const GROUP_OF: Record<Prefix, ActionGroup> = {
   payments: 'payment',
   payout: 'payout',
   commission: 'commission',
+  gift: 'gifts',
+  gift_declaration: 'gifts',
   guest: 'guests',
   guests: 'guests',
   party: 'guests',

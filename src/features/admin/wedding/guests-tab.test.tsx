@@ -188,7 +188,7 @@ describe('Remover dados a pedido do titular (RN10)', () => {
       await open();
       const dialog = await openErase(user);
       expect(dialog).toHaveAccessibleDescription(
-        'Apagamos nome, telefone, respostas e recados desta pessoa. O casal deixa de vê-la na lista. Não dá para desfazer.',
+        'Apagamos nome, telefone, respostas, recados e os presentes informados que esta pessoa assinou. O casal deixa de vê-la na lista. Não dá para desfazer.',
       );
       const channel = within(dialog).getByRole('combobox', { name: 'Como o pedido chegou' });
       expect(
