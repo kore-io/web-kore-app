@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -516,8 +516,11 @@ describe('Publicar o site, o pagar com o cartão (E3; Publicar RN02 a RN07; deci
     const { router } = renderAreaScreen({ url: URL_PUBLISH });
     await ready(user);
     await fillCardAndPayer(user);
-    fireEvent.click(payButton());
-    fireEvent.click(payButton());
+    const pay = payButton();
+    act(() => {
+      pay.click();
+      pay.click();
+    });
     await waitFor(() => expect(router.state.location.pathname).toBe('/app'));
     expect(api.payments).toHaveLength(1);
   });

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -254,8 +254,11 @@ describe('Trocar o e-mail de acesso (RN09)', () => {
     await user.click(check('Data e cidade do casamento'));
     await user.click(check('Nome da outra pessoa do casal'));
     await user.type(digits(), '4725');
-    fireEvent.click(confirm());
-    fireEvent.click(confirm());
+    const target = confirm();
+    act(() => {
+      target.click();
+      target.click();
+    });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(writes).toHaveLength(1);
   });

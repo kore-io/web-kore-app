@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -232,8 +232,10 @@ describe('Mudar a data de saída do ar, sem pagar (Data de saída RN05; 289; 293
     await ready();
     setDate('2027-02-14');
     const back = screen.getByRole('button', { name: 'Voltar a data' });
-    fireEvent.click(back);
-    fireEvent.click(back);
+    act(() => {
+      back.click();
+      back.click();
+    });
     expect(
       await screen.findByText('O site fica no ar até 14 de fev. de 2027.'),
     ).toBeInTheDocument();
@@ -246,8 +248,10 @@ describe('Mudar a data de saída do ar, sem pagar (Data de saída RN05; 289; 293
     await ready();
     setDate('2027-01-10');
     const button = screen.getByRole('button', { name: 'Antecipar a data' });
-    fireEvent.click(button);
-    fireEvent.click(button);
+    act(() => {
+      button.click();
+      button.click();
+    });
     expect(
       await screen.findByText('O site fica no ar até 10 de jan. de 2027.'),
     ).toBeInTheDocument();
@@ -291,8 +295,10 @@ describe('Mudar a data de saída do ar, sem pagar (Data de saída RN05; 289; 293
     renderRoute({ url: URL_END_DATE });
     await screen.findByText('Fora do ar desde 28 de nov.');
     const button = screen.getByRole('button', { name: 'Voltar ao ar' });
-    fireEvent.click(button);
-    fireEvent.click(button);
+    act(() => {
+      button.click();
+      button.click();
+    });
     expect(
       await screen.findByText('O site voltou ao ar e fica até 14 de fev. de 2027.'),
     ).toBeInTheDocument();

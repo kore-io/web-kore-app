@@ -712,8 +712,15 @@ test.describe('Convidados › Grupos e convidados (RN13)', () => {
     await page.getByRole('button', { name: 'Colar a lista' }).click();
     await page.getByRole('textbox', { name: 'Colar a lista' }).fill('Márcia Rocha');
     await page.getByRole('button', { name: 'Continuar' }).click();
+    // Espera a resposta do POST: o Toast "1 grupo importado" do passo 8 já está na tela, e o
+    // onSuccess leva de volta à lista, o que desfazia o clique no Exportar com o Colar em voo.
+    const pasted = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' && response.url().endsWith('/guest-imports/paste'),
+    );
     await page.getByRole('button', { name: 'Importar 1 convidado' }).click();
-    await expect(toast({ page, text: '1 grupo importado' })).toBeVisible();
+    expect((await pasted).ok()).toBe(true);
+    await expect(page).toHaveURL(/\/app\/convidados$/);
 
     // 10. Exportar Todos em Excel: uma linha por convidado com nome.
     await tabs.getByRole('link', { name: 'Exportar' }).click();
