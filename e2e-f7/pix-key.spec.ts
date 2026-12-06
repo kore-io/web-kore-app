@@ -81,7 +81,10 @@ test('chave Pix do casal: 1ª chave, confirmação por link, troca, carência, c
   const anaPage = await anaContext.newPage();
   await signInByCode({ page: anaPage, email: anaEmail });
 
-  await anaPage.getByRole('link', { name: 'Presentes' }).click();
+  await anaPage
+    .getByRole('navigation', { name: 'Menu principal' })
+    .getByRole('link', { name: 'Presentes' })
+    .click();
   await expect(anaPage).toHaveURL(/\/app\/presentes$/);
   await anaPage
     .getByRole('navigation', { name: 'Presentes' })
