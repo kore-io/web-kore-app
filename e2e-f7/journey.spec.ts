@@ -12,6 +12,7 @@ import {
 import { F7_API_ORIGIN, F7_APP_ORIGIN, F7_SITE_ORIGIN } from '../playwright.f7.config';
 import { emailLink } from './email-link';
 import { activateFirstPixKey } from './pix-key-setup';
+import { sheetItem } from '../e2e/support/sheet';
 import { signInByCode } from './sign-in';
 
 /*
@@ -213,7 +214,8 @@ test('F7, do cadastro da chave ao cancelamento da troca: casal, visitante, grupo
   await expect(planner.getByRole('button', { name: 'Trocar chave' })).toHaveCount(0);
   await planner.goto(`${area}/presentes`);
   await planner.getByRole('button', { name: `Ações de ${FUND}` }).click();
-  const locked = planner.getByRole('menuitem', { name: /^Remover/ });
+  // No celular o menu ⋮ é uma folha inferior (decisão 391).
+  const locked = sheetItem({ page: planner, name: /^Remover/ });
   await expect(locked).toHaveAttribute('aria-disabled', 'true');
   await expect(locked).toContainText('Só o casal pode remover um presente já informado.');
   await planner.keyboard.press('Escape');

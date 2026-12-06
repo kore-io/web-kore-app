@@ -10,6 +10,7 @@ import {
   type Db,
 } from '../e2e/support/backoffice';
 import { F7_API_ORIGIN, F7_APP_ORIGIN } from '../playwright.f7.config';
+import { sheetItem } from '../e2e/support/sheet';
 import { signInByCode } from './sign-in';
 
 /*
@@ -204,7 +205,8 @@ test('lista de presentes: criar, ordenar, encerrar, remover e restaurar, Editor 
   await signInByCode({ page: planner, email: julianaEmail });
   await planner.goto(`/cerimonialista/casamentos/${weddingId}/presentes`);
   await planner.getByRole('button', { name: 'Ações de Jogo de panelas' }).click();
-  const locked = planner.getByRole('menuitem', { name: /^Remover/ });
+  // No celular o menu ⋮ é uma folha inferior (decisão 391).
+  const locked = sheetItem({ page: planner, name: /^Remover/ });
   await expect(locked).toHaveAttribute('aria-disabled', 'true');
   await expect(locked).toContainText('Só o casal pode remover um presente já informado.');
   await planner.keyboard.press('Escape');
