@@ -630,6 +630,53 @@ describe('Publicar o site, o pagar com o cartão (E3; Publicar RN02 a RN07; deci
       await waitFor(() => expect(api.length).toBeGreaterThan(quotesBefore));
   });
 
+  it.each([
+    ['o Pix', 'pix', '/app/cobranca/pix'],
+    ['o cartão', 'card', null],
+  ])(
+    'o 409 PAYMENT_PENDING leva à tela do pendente de outro dono: %s (RN07)',
+    async (_name, method, path) => {
+      const user = userEvent.setup();
+      const api = mockPublish({
+        paidAfterPay: false,
+        pay: () => apiError({ status: 409, body: { error: 'PAYMENT_PENDING' } }),
+        pendingPayment: (posts) =>
+          posts > 0
+            ? {
+                paymentId: 'p0',
+                kind: 'publication',
+                method,
+                amountCents: 33710,
+                dueAt: method === 'pix' ? '2026-11-25T15:00:00Z' : null,
+                pixCopyPaste: method === 'pix' ? '00020126LOCALPIX' : null,
+                endDate: '2027-02-14',
+              }
+            : null,
+      });
+      const { router } = renderAreaScreen({ url: URL_PUBLISH });
+      await ready(user);
+      await fillCardAndPayer(user);
+      await user.click(payButton());
+      expect(
+        await screen.findByText('Já há um pagamento aguardando confirmação. Vejam em Pagamentos.'),
+      ).toBeInTheDocument();
+      if (path) {
+        await waitFor(() => expect(router.state.location.pathname).toBe(path));
+        expect(router.state.location.state).toEqual({ endDate: '2027-02-14' });
+      } else {
+        expect(
+          (
+            await screen.findAllByText(
+              'Confirmando o pagamento com o banco do cartão. Isso leva alguns segundos.',
+            )
+          ).length,
+        ).toBeGreaterThan(0);
+      }
+      // Um toque, um pedido: o 409 não gerou um segundo POST.
+      expect(api.payments).toHaveLength(1);
+    },
+  );
+
   it('o 403 WEDDING_BLOCKED em corrida refaz o /me: o motivo e a tela desabilitada (Bloqueado RN07)', async () => {
     const user = userEvent.setup();
     mockPublish({
