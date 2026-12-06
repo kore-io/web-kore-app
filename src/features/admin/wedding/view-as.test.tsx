@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -149,6 +149,20 @@ describe('Ver como o casal, pelo detalhe (RN08)', () => {
     expect(
       await screen.findByText('Você está vendo como Ana e Marcos · Somente leitura'),
     ).toBeInTheDocument();
+  });
+
+  it('dois toques seguidos no Abrir mandam um pedido só (430)', async () => {
+    const { writes } = api();
+    const user = userEvent.setup();
+    const { router } = await open();
+    await user.click(button());
+    await user.type(reason(), '1234567890');
+    fireEvent.click(confirm());
+    fireEvent.click(confirm());
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/admin/ver-como/${WEDDING_ID}`),
+    );
+    expect(writes).toHaveLength(1);
   });
 
   it('só vai às telas do casal depois de reler o /me, que traz a sessão', async () => {
