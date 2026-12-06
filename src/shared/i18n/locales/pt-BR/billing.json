@@ -168,6 +168,10 @@
       "refunded": "Reembolsado",
       "disputed": "Em contestação"
     },
+    "failedCaption": {
+      "publication": "O banco do cartão não aprovou este pagamento. O site continua em rascunho.",
+      "extension": "O banco do cartão não aprovou este pagamento. A data de saída do ar não mudou."
+    },
     "empty": {
       "title": "Nenhum pagamento ainda.",
       "description": "Ele aparece aqui quando vocês publicarem o site."

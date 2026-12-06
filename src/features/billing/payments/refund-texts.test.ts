@@ -19,6 +19,7 @@ function payment(overrides: Partial<BillingPaymentDto>): BillingPaymentDto {
     method: 'card',
     installments: 2,
     status: 'paid',
+    createdAt: '2026-08-10T14:40:00Z',
     paidAt: '2026-08-10T14:48:00Z',
     refundableUntil: '2026-08-18T02:59:59Z',
     disputeDeadline: null,
