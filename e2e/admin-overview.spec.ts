@@ -92,7 +92,7 @@ test('o Admin vê os números do mês, o dinheiro e os 3 gráficos (RN04)', asyn
       .getByRole('table', { name: /ativação por mês/ })
       .getByRole('row')
       .last(),
-  ).toContainText(`${percent} · em andamento`);
+  ).toContainText(`${percent} (em andamento)`);
 });
 
 test('o suporte não recebe o dinheiro, e as telas só do admin dizem isso (RN02)', async ({

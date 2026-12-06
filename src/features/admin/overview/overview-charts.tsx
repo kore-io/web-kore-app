@@ -221,6 +221,10 @@ export function ActivationChart({
       inProgress,
       // A marca vai junto do valor, na dica e na tabela do leitor de tela.
       text: inProgress ? t('overview.charts.activation.inProgressValue', { value: text }) : text,
+      // Na tabela do leitor de tela, "61% (em andamento)"; na dica, "61% · em andamento".
+      tableText: inProgress
+        ? t('overview.charts.activation.inProgressCell', { value: text })
+        : text,
     };
   });
   const label = t('overview.charts.activation.label', period(created));
@@ -271,7 +275,7 @@ export function ActivationChart({
         rows={months.map((item) => ({
           month: item.month,
           name: monthName({ month: item.month, current }),
-          values: [item.text],
+          values: [item.tableText],
         }))}
       />
     </ChartCard>

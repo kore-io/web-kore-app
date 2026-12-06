@@ -158,7 +158,9 @@ describe('a Visão geral do Backoffice (RN04)', () => {
   it('a ativação de cada mês é a dos criados nele, de 0 a 100%, e a receita em reais', async () => {
     api();
     await open();
-    expect(screen.getByText('Em setembro, a ativação foi de 61%.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Em setembro, a ativação está em 61%, ainda em andamento.'),
+    ).toBeInTheDocument();
     // A mesma frase no cartão e no gráfico.
     expect(
       screen.getAllByText('Dos casamentos criados no mês, quantos já publicaram'),
@@ -193,8 +195,8 @@ describe('a Visão geral do Backoffice (RN04)', () => {
     expect(tips(ACTIVATION)).toContain('julho: 62%');
     expect(rows(ACTIVATION).slice(-3)).toEqual([
       ['julho', '62%'],
-      ['agosto', '52% · em andamento'],
-      ['setembro', '61% · em andamento'],
+      ['agosto', '52% (em andamento)'],
+      ['setembro', '61% (em andamento)'],
     ]);
     const bars = [...chart(ACTIVATION).querySelectorAll('.kore-admin-chart__bar')];
     const marked = bars.map((bar) => bar.classList.contains('kore-admin-chart__bar--progress'));
@@ -328,7 +330,7 @@ describe('a Visão geral do Backoffice (RN04)', () => {
     });
     await open();
     expect(screen.getByText('Em setembro, 1 casamento criado e 1 publicado.')).toBeInTheDocument();
-    expect(screen.queryByText(/a ativação foi de/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/a ativação está em/)).not.toBeInTheDocument();
     expect(chart(ACTIVATION)).toBeInTheDocument();
   });
 
