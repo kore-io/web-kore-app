@@ -24,9 +24,12 @@ function shortDayTimeIn({ at, timezone }: { at: string; timezone: string | null 
 export function PixKeyHistoryTable({
   items,
   timezone,
+  wide = false,
 }: {
   items: readonly WeddingPixKeyHistoryItem[];
   timezone: string | null;
+  /** No Geral do Backoffice, de 1024 a 1279 px a tabela aperta: cartões até 1280 px. */
+  wide?: boolean;
 }) {
   const { t } = useTranslation('gifts');
   const header = {
@@ -40,6 +43,7 @@ export function PixKeyHistoryTable({
   return (
     <DataTable
       className="kore-pix-key__history-table"
+      wide={wide}
       label={t('pixKey.history.title')}
       columns={[
         { id: 'date', header: header.date, size: 'xs' },

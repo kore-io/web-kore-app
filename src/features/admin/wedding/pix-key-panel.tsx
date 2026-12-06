@@ -36,7 +36,7 @@ export function PixKeyPanel({ wedding }: { wedding: AdminWeddingGeneralResponse 
           {pixKey.history.length === 0 ? (
             <p className="kore-admin-wedding__text">{tGifts('pixKey.history.empty')}</p>
           ) : (
-            <PixKeyHistoryTable items={pixKey.history} timezone={BRASILIA} />
+            <PixKeyHistoryTable items={pixKey.history} timezone={BRASILIA} wide />
           )}
         </div>
       )}
