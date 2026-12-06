@@ -21,6 +21,7 @@ import { useActiveWedding, type Audience } from '../../guests/hooks/use-active-w
 import { deadlineState } from '../deadline';
 import { useAreaPaths } from '../../../app/area';
 import { useBlockedToast, useWriteLock } from '../../billing/lifecycle/blocked';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 
 /** Envios › Prazo de resposta (Prazo e respostas RN01 a RN03; Penpot A7). */
 export function DeadlinePage() {
@@ -87,6 +88,8 @@ function DeadlineForm({
   const [value, setValue] = useState(saved ?? '');
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  // Um toque, um envio (430).
+  const sendLock = useRequestLock();
   const state = deadlineState({ deadline: saved, timezone, now });
   const date = (day: string) => shortDayMonth({ day, now });
 
@@ -139,7 +142,7 @@ function DeadlineForm({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        if (value && value !== saved) void put(value);
+        if (value && value !== saved) void sendLock.hold(() => put(value));
       }}
     >
       {state.kind === 'ended' && saved && (
@@ -198,7 +201,7 @@ function DeadlineForm({
             variant="secondary"
             disabled={sending || lock.locked}
             {...(lock.locked && { 'aria-describedby': 'kore-deadline-locked' })}
-            onClick={() => void put(null)}
+            onClick={() => void sendLock.hold(() => put(null))}
           >
             {t('deadline.remove')}
           </Button>

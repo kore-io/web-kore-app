@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -183,6 +183,16 @@ describe('Envios › Prazo de resposta (Prazo e respostas RN01 a RN03; Penpot A7
     expect(calls).toEqual([
       { method: 'PUT', path: '/v1/weddings/w1/rsvp-deadline', body: { rsvpDeadline: day } },
     ]);
+  });
+
+  it('dois toques seguidos no Tirar o prazo mandam um PUT só (430)', async () => {
+    const calls = mockDeadline();
+    renderRoute({ url: '/app/envios/prazo' });
+    const remove = await screen.findByRole('button', { name: 'Tirar o prazo' });
+    fireEvent.click(remove);
+    fireEvent.click(remove);
+    expect(await screen.findByText('Prazo retirado.')).toBeInTheDocument();
+    expect(calls).toHaveLength(1);
   });
 
   it('Tirar o prazo grava nulo e mostra "Prazo retirado."', async () => {

@@ -10,6 +10,7 @@ import { EraseGuestBodyRequestChannel } from '../../../shared/api/generated/mode
 import { ApiError } from '../../../shared/api/http-client';
 import { FormField } from '../../../shared/components/form-field';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /** Como o pedido chegou: a lista fechada (decisões 256(2) e 264(A)). */
 const CHANNELS = Object.values(EraseGuestBodyRequestChannel);
@@ -44,19 +45,21 @@ export function EraseGuestDialog({
     });
     onClose();
   }
-  const erase = useAdminWeddingsControllerEraseV1({
-    mutation: {
-      onSuccess: () => {
-        showToast({ tone: 'success', message: t('wedding.erase.done') });
-        finish();
+  const erase = useOneRequest(
+    useAdminWeddingsControllerEraseV1({
+      mutation: {
+        onSuccess: () => {
+          showToast({ tone: 'success', message: t('wedding.erase.done') });
+          finish();
+        },
+        onError: (error: unknown) => {
+          showError();
+          // A pessoa já não está lá: a lista é relida. Nas outras falhas, o Dialog fica.
+          if (error instanceof ApiError && error.status === 404) finish();
+        },
       },
-      onError: (error: unknown) => {
-        showError();
-        // A pessoa já não está lá: a lista é relida. Nas outras falhas, o Dialog fica.
-        if (error instanceof ApiError && error.status === 404) finish();
-      },
-    },
-  });
+    }),
+  );
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

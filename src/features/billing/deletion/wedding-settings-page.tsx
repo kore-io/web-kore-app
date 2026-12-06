@@ -36,6 +36,7 @@ import { todayIn } from '../../site/site-texts';
 import { useErrorMessage, useWriteLock } from '../lifecycle/blocked';
 import { useCancelDeletion } from '../lifecycle/deletion';
 import { useMembership } from '../../guests/hooks/use-membership';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /** O dia do expurgo se o casal excluir hoje: hoje + 7, no fuso do casamento (Retenção RN05). */
 function purgeDay({ timezone, now }: { timezone: string | null; now: Date }): string {
@@ -338,7 +339,7 @@ function DeleteDialog({
   const queryClient = useQueryClient();
   const errorMessage = useErrorMessage();
   const requestReauth = useRequestReauth();
-  const request = useWeddingDeletionControllerRequestV1();
+  const request = useOneRequest(useWeddingDeletionControllerRequestV1());
   const formId = useId();
   const [name, setName] = useState('');
   const [mismatch, setMismatch] = useState(false);

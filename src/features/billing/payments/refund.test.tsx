@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -210,6 +210,20 @@ describe('Desistir e pedir reembolso (Pagamentos RN02 a RN07; Penpot 21, A9; dec
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: ACTION })).toBeNull();
+  });
+
+  it('dois toques seguidos mandam um pedido de reembolso só (430)', async () => {
+    const user = userEvent.setup();
+    const calls = mockRefund();
+    renderRoute({ url: URL_BILLING });
+    const dialog = await openDialog(user);
+    const confirm = within(dialog).getByRole('button', { name: ACTION });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    expect(
+      await screen.findByText('Reembolso pedido. O site voltou a ser rascunho.'),
+    ).toBeInTheDocument();
+    expect(calls).toHaveLength(1);
   });
 
   it('o motivo vazio não vai no corpo; Manter o site no ar fecha sem pedir', async () => {

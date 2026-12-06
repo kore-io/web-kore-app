@@ -57,6 +57,7 @@ import {
 } from './end-date';
 import { useBlockedToast, useWriteLock } from '../lifecycle/blocked';
 import { useMembership } from '../../guests/hooks/use-membership';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 
 /** O tempo de espera da data digitada antes de pedir a cotação (o mesmo do Publicar). */
 const QUOTE_DEBOUNCE_MS = 300;
@@ -212,6 +213,8 @@ function EndDate({
   const [errors, setErrors] = useState<PayErrors>({});
   const [beyondPaid, setBeyondPaid] = useState(false);
   const [sending, setSending] = useState(false);
+  // Um toque, um envio (430).
+  const sendLock = useRequestLock();
   const rootRef = useRef<HTMLDivElement>(null);
   const [focusRequest, setFocusRequest] = useState(0);
   useEffect(() => {
@@ -529,7 +532,7 @@ function EndDate({
               {...((blocked || payment.state.kind === 'confirming') && {
                 'aria-describedby': reasonId,
               })}
-              onClick={() => void (free_ ? changeFree() : pay())}
+              onClick={() => void (free_ ? sendLock.hold(changeFree) : pay())}
             >
               {sending ? <Spinner label={primary} /> : primary}
             </Button>

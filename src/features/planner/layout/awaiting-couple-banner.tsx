@@ -18,6 +18,7 @@ import {
   useWriteLock,
   WriteLockReason,
 } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * A faixa Aguardando o casal dentro do casamento (Colaboradora RN04; Penpot 17; Voz), lida
@@ -32,7 +33,7 @@ export function AwaitingCoupleBanner({ weddingId }: { weddingId: string }) {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const detail = useMyWeddingsControllerDetailV1(weddingId, { query: { retry: false } });
-  const send = useAccessInvitationsControllerSendV1();
+  const send = useOneRequest(useAccessInvitationsControllerSendV1());
   const [inviting, setInviting] = useState(false);
   // Bloqueado RN04: reenviar e convidar outro e-mail são escrita.
   const lock = useWriteLock();

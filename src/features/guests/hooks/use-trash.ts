@@ -10,6 +10,7 @@ import { getTagsControllerListV1QueryKey } from '../../../shared/api/generated/t
 import { apiErrorCode } from '../../../shared/api/http-client';
 import type { Audience } from './use-active-wedding';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Mover para a lixeira (Lixeira de convidados, RN01 a RN07): o grupo, o convidado e os
@@ -22,9 +23,9 @@ export function useTrash({ weddingId, audience }: { weddingId: string; audience:
   const { showToast } = useToast();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
-  const trashParty = usePartiesControllerTrashV1();
-  const trashGuest = useGuestsControllerTrashV1();
-  const trashMany = usePartiesControllerTrashManyV1();
+  const trashParty = useOneRequest(usePartiesControllerTrashV1());
+  const trashGuest = useOneRequest(useGuestsControllerTrashV1());
+  const trashMany = useOneRequest(usePartiesControllerTrashManyV1());
 
   function refresh() {
     const partiesPath = `/v1/weddings/${weddingId}/parties`;

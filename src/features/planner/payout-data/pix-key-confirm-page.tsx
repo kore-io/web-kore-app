@@ -8,6 +8,7 @@ import { usePayoutDataControllerConfirmPixKeyV1 } from '../../../shared/api/gene
 import { apiErrorCode } from '../../../shared/api/http-client';
 import { DEFAULT_TIMEZONE, dayMonthTimeIn } from '../../../shared/date-texts';
 import { usePayoutDataRefresh } from './use-payout-data-refresh';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * A rota neutra do link do e-mail (decisão 244(4)): `/dados-para-receber/confirmar?token=`
@@ -35,7 +36,7 @@ export function PixKeyConfirmPage() {
   const refresh = usePayoutDataRefresh();
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
-  const confirm = usePayoutDataControllerConfirmPixKeyV1();
+  const confirm = useOneRequest(usePayoutDataControllerConfirmPixKeyV1());
   const [failure, setFailure] = useState<'expired' | 'notFound' | 'generic' | null>(
     token ? null : 'notFound',
   );

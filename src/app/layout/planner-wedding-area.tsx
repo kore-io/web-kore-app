@@ -20,6 +20,7 @@ import { BlockedBanner, useWeddingBlockedRefetch } from '../../features/billing/
 import { DeletionBanner } from '../../features/billing/lifecycle/deletion';
 import { LifecycleBadge, LifecycleBanner } from '../../features/billing/lifecycle/lifecycle-banner';
 import { WeddingNavigation } from './wedding-navigation';
+import { useOneRequest } from '../../shared/hooks/use-one-request';
 
 /** A resposta de quem perdeu o vínculo (removida, saiu, casamento excluído): RN01 de Papéis. */
 function isWeddingGone(error: unknown): boolean {
@@ -55,7 +56,7 @@ export function PlannerWeddingArea() {
     query: { enabled: membership?.role === 'collaborator' },
   });
   const leaving = useRef(false);
-  const setActiveProfile = useSetActiveProfile();
+  const setActiveProfile = useOneRequest(useSetActiveProfile());
   const switching = useRef(false);
   useWeddingBlockedRefetch();
 

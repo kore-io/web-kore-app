@@ -9,6 +9,7 @@ import { isValidEmail } from '../../access/email';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
 import { useRefreshAccessEmail } from './use-refresh-access-email';
 import { useReturnFocus } from './use-return-focus';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const REASON_MIN = 10;
 const REASON_MAX = 500;
@@ -61,36 +62,38 @@ export function AccessEmailDialog({
   const [reason, setReason] = useState('');
   const [refusal, setRefusal] = useState<Refusal | null>(null);
 
-  const change = useAdminWeddingsControllerChangeAccessEmailV1({
-    mutation: {
-      // Fecha com a ficha já relida: o foco vai para o que ficou habilitado.
-      onSuccess: async () => {
-        showToast({ tone: 'success', message: t('wedding.accessEmail.done') });
-        // Para o suporte, a próxima troca desta pessoa passa a ser só do Admin.
-        if (me.data?.user.platformRole !== 'admin') focus.abandon();
-        await refresh();
-        onClose();
-      },
-      onError: (error: unknown) => {
-        const code = apiErrorCode({ error });
-        if (code === 'EMAIL_IN_USE') return setEmailError('inUse');
-        const refused = refusalOf({ error });
-        if (refused) {
-          setRefusal(refused);
-          if (refused === 'locked' || refused === 'adminOnly') focus.abandon();
-          void refresh();
-          return;
-        }
-        showError();
-        // Há um pagamento que a ficha não mostrava: ela relê e pede os 4 dígitos.
-        if (code === 'CHECKS_REQUIRED') void refresh();
-        if (error instanceof ApiError && (error.status === 404 || error.status === 403)) {
-          void refresh();
+  const change = useOneRequest(
+    useAdminWeddingsControllerChangeAccessEmailV1({
+      mutation: {
+        // Fecha com a ficha já relida: o foco vai para o que ficou habilitado.
+        onSuccess: async () => {
+          showToast({ tone: 'success', message: t('wedding.accessEmail.done') });
+          // Para o suporte, a próxima troca desta pessoa passa a ser só do Admin.
+          if (me.data?.user.platformRole !== 'admin') focus.abandon();
+          await refresh();
           onClose();
-        }
+        },
+        onError: (error: unknown) => {
+          const code = apiErrorCode({ error });
+          if (code === 'EMAIL_IN_USE') return setEmailError('inUse');
+          const refused = refusalOf({ error });
+          if (refused) {
+            setRefusal(refused);
+            if (refused === 'locked' || refused === 'adminOnly') focus.abandon();
+            void refresh();
+            return;
+          }
+          showError();
+          // Há um pagamento que a ficha não mostrava: ela relê e pede os 4 dígitos.
+          if (code === 'CHECKS_REQUIRED') void refresh();
+          if (error instanceof ApiError && (error.status === 404 || error.status === 403)) {
+            void refresh();
+            onClose();
+          }
+        },
       },
-    },
-  });
+    }),
+  );
 
   const shown: Refusal | null = locked ? 'locked' : refusal;
   const blocked = shown !== null && shown !== 'checksFailed';

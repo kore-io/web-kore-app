@@ -21,6 +21,7 @@ import { clearSimulatorDraft, storedSimulatorDraft } from '../simulator-draft';
 import type { SimulatorDraft } from '../../../shared/simulator/draft';
 import { TERMS_VERSION } from '../terms';
 import { isValidSlug, suggestSlug } from '../wedding-slug';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /** Espera depois da última tecla antes de checar o endereço (decisão 169). */
 const SLUG_CHECK_DELAY_MS = 400;
@@ -103,7 +104,7 @@ export function useWeddingDetails({
     ownerAtEntry ? 'already-owner' : 'form',
   );
   const [weddingId, setWeddingId] = useState<string>();
-  const create = useWeddingsControllerCreateV1();
+  const create = useOneRequest(useWeddingsControllerCreateV1());
 
   const slug = typedSlug ?? suggestSlug(values);
   const checkedSlug = useDebouncedValue({ value: slug, delayMs: SLUG_CHECK_DELAY_MS });

@@ -9,6 +9,7 @@ import {
 } from '../../../shared/api/generated/parties/parties';
 import { ApiError } from '../../../shared/api/http-client';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Painel do grupo (RN14): o GET do grupo, o Copiar link (RN11) e o Regenerar link (RN12).
@@ -20,7 +21,7 @@ export function usePartyPanel({ weddingId, partyId }: { weddingId: string; party
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const party = usePartiesControllerGetV1(weddingId, partyId);
-  const regenerate = usePartiesControllerRegenerateV1();
+  const regenerate = useOneRequest(usePartiesControllerRegenerateV1());
 
   function failed(error?: unknown) {
     showToast({

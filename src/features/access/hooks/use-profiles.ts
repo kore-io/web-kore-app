@@ -11,6 +11,7 @@ import {
 import { ApiError } from '../../../shared/api/http-client';
 import { safeReturnPath } from '../login-navigation';
 import { useSetActiveProfile, type ProfileKind } from '../api/me-active-profile';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Seleção de perfil (/perfis; RN14 a RN16 do Login; decisões 152, 173(e), 174(7) e 176): lê os
@@ -22,7 +23,7 @@ export function useProfiles() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const me = useMeControllerMeV1();
-  const setActiveProfile = useSetActiveProfile();
+  const setActiveProfile = useOneRequest(useSetActiveProfile());
   const enteredDirectly = useRef(false);
 
   const signedOut = me.error instanceof ApiError && me.error.status === 401;

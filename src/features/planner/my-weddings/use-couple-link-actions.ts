@@ -7,6 +7,7 @@ import {
 } from '../../../shared/api/generated/access-invitations/access-invitations';
 import { getMyWeddingsControllerDetailV1QueryKey } from '../../../shared/api/generated/planner/planner';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Gerar novo link e Cancelar link do bloco Link para o casal (Meus casamentos RN09; Novo
@@ -17,8 +18,8 @@ export function useCoupleLinkActions({ weddingId }: { weddingId: string }) {
   const { t } = useTranslation('planner');
   const { showToast } = useToast();
   const queryClient = useQueryClient();
-  const send = useAccessInvitationsControllerSendV1();
-  const cancel = useAccessInvitationsControllerCancelV1();
+  const send = useOneRequest(useAccessInvitationsControllerSendV1());
+  const cancel = useOneRequest(useAccessInvitationsControllerCancelV1());
 
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: getMyWeddingsControllerDetailV1QueryKey(weddingId) });

@@ -69,8 +69,9 @@
   @apply grid grid-cols-2 gap-2 md:auto-cols-fr md:grid-flow-col md:grid-cols-none;
 }
 
+/* A opção e o campo levam a borda de controle, com 3:1 nas três Aparências (decisão 429). */
 .kore-site-rsvp__option {
-  @apply flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-site-border bg-white px-4 text-center type-label text-site-foreground;
+  @apply flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-site-control-border bg-white px-4 text-center type-label text-site-foreground;
   @apply focus-within:shadow-focus-ring;
 }
 
@@ -96,7 +97,7 @@
 }
 
 .kore-site-rsvp__input {
-  @apply min-h-11 w-full rounded-md border border-site-border bg-white px-3 type-body-md text-site-foreground placeholder:text-site-muted-foreground;
+  @apply min-h-11 w-full rounded-md border border-site-control-border bg-white px-3 type-body-md text-site-foreground placeholder:text-site-muted-foreground;
   @apply focus-visible:shadow-focus-ring focus-visible:outline-2 focus-visible:outline-paper;
 }
 

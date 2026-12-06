@@ -9,6 +9,7 @@ import { useGenericErrorToast } from '../layout/use-generic-error-toast';
 import { useRefreshAccessEmail } from './use-refresh-access-email';
 import { useReturnFocus } from './use-return-focus';
 import { BRASILIA } from './wedding-texts';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const REASON_MIN = 10;
 const REASON_MAX = 500;
@@ -38,35 +39,37 @@ export function UnlockAccessEmailDialog({
   const [reason, setReason] = useState('');
   /** Desde quando dá para liberar de novo, depois da recusa por ter liberado há pouco. */
   const [availableAt, setAvailableAt] = useState<string | null>(null);
-  const unlock = useAdminWeddingsControllerUnlockAccessEmailV1({
-    mutation: {
-      // A trava sai da ficha, com o botão: o foco vai para o bloco.
-      onSuccess: async () => {
-        showToast({ tone: 'success', message: t('wedding.accessEmail.unlock.done') });
-        focus.abandon();
-        await refresh();
-        onClose();
+  const unlock = useOneRequest(
+    useAdminWeddingsControllerUnlockAccessEmailV1({
+      mutation: {
+        // A trava sai da ficha, com o botão: o foco vai para o bloco.
+        onSuccess: async () => {
+          showToast({ tone: 'success', message: t('wedding.accessEmail.unlock.done') });
+          focus.abandon();
+          await refresh();
+          onClose();
+        },
+        onError: (error: unknown) => {
+          const code = apiErrorCode({ error });
+          if (code === 'UNLOCK_TOO_SOON') {
+            const next = (error as ApiError<{ availableAt?: string }>).body.availableAt;
+            if (next) return setAvailableAt(next);
+          }
+          if (code === 'NOT_LOCKED') {
+            showToast({ tone: 'danger', message: t('wedding.accessEmail.unlock.notLocked') });
+          } else {
+            showError();
+            // Nas outras falhas, o Dialog fica, com o motivo, para tentar de novo.
+            if (!(error instanceof ApiError && (error.status === 404 || error.status === 403)))
+              return;
+          }
+          focus.abandon();
+          void refresh();
+          onClose();
+        },
       },
-      onError: (error: unknown) => {
-        const code = apiErrorCode({ error });
-        if (code === 'UNLOCK_TOO_SOON') {
-          const next = (error as ApiError<{ availableAt?: string }>).body.availableAt;
-          if (next) return setAvailableAt(next);
-        }
-        if (code === 'NOT_LOCKED') {
-          showToast({ tone: 'danger', message: t('wedding.accessEmail.unlock.notLocked') });
-        } else {
-          showError();
-          // Nas outras falhas, o Dialog fica, com o motivo, para tentar de novo.
-          if (!(error instanceof ApiError && (error.status === 404 || error.status === 403)))
-            return;
-        }
-        focus.abandon();
-        void refresh();
-        onClose();
-      },
-    },
-  });
+    }),
+  );
   const disabled = reason.trim().length < REASON_MIN || availableAt !== null || unlock.isPending;
 
   function submit(event: FormEvent<HTMLFormElement>) {

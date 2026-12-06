@@ -6,6 +6,7 @@ import {
   useTagsControllerApplyV1,
 } from '../../../shared/api/generated/tags/tags';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Adicionar tag à seleção (Tags RN08; decisão 204): aplica a tag aos grupos marcados numa
@@ -17,7 +18,7 @@ export function useApplyTag({ weddingId }: { weddingId: string }) {
   const { showToast } = useToast();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
-  const apply = useTagsControllerApplyV1();
+  const apply = useOneRequest(useTagsControllerApplyV1());
 
   return {
     isApplying: apply.isPending,

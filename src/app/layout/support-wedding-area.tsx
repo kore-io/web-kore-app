@@ -27,6 +27,7 @@ import { areaPaths, AreaProvider, supportViewBase, type Area } from '../area';
 import { paths } from '../paths';
 import { AppShell } from './app-shell';
 import { WeddingNavigation } from './wedding-navigation';
+import { useOneRequest } from '../../shared/hooks/use-one-request';
 
 /** A leitura do casamento recusada: a sessão pode ter acabado em outra aba. */
 function mayHaveEnded(error: unknown): boolean {
@@ -156,26 +157,28 @@ function SupportShell({
     eventDate: site.data?.eventDate ?? null,
     timezone: site.data?.timezone ?? null,
   };
-  const end = useSupportSessionsControllerEndV1({
-    mutation: {
-      onSuccess: () => {
-        onLeave();
-        onEnded();
-      },
-      onError: (error: unknown) => {
-        // Já tinha acabado: vale como saído.
-        if (error instanceof ApiError && error.status === 404) {
+  const end = useOneRequest(
+    useSupportSessionsControllerEndV1({
+      mutation: {
+        onSuccess: () => {
           onLeave();
           onEnded();
-          return;
-        }
-        showToast({
-          tone: 'danger',
-          message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
-        });
+        },
+        onError: (error: unknown) => {
+          // Já tinha acabado: vale como saído.
+          if (error instanceof ApiError && error.status === 404) {
+            onLeave();
+            onEnded();
+            return;
+          }
+          showToast({
+            tone: 'danger',
+            message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
+          });
+        },
       },
-    },
-  });
+    }),
+  );
   const [first = '', second = ''] = session.partnerNames;
   return (
     <AppShell

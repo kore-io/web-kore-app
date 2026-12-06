@@ -292,6 +292,17 @@ describe('a aba Comissões (423(9) e (10))', () => {
     await waitFor(() => expect(reads.length).toBeGreaterThan(before));
   });
 
+  it('Bloquear a comissão que está num repasse: o Dialog avisa que ele fica retido (438(3))', async () => {
+    api({ entries: [entry({ payoutId: 'po1' })] });
+    const user = userEvent.setup();
+    await open(commissions);
+    await rows();
+    await user.click(button('Bloquear comissão'));
+    expect(dialog()).toHaveAccessibleDescription(
+      'A comissão sai do saldo e não entra em repasse até o desbloqueio. Esta comissão está num repasse pedido, e ele fica retido até ser liberado ou recusado.',
+    );
+  });
+
   it('Desbloquear com o casamento bloqueado avisa antes; sem sessão recente, reentra', async () => {
     api({
       entries: [entry({ status: 'blocked', blockReason: 'admin', weddingBlocked: true })],
@@ -414,7 +425,7 @@ describe('as ações do cabeçalho e do Perfil', () => {
     expect(field).toHaveValue('529.982.247-25');
     await user.click(inDialog('Salvar'));
     expect(
-      await screen.findByText('Este CPF ou CNPJ já é de outro indicador.'),
+      await screen.findByText('Este CPF ou CNPJ já é de outro indicador. Confira os números.'),
     ).toBeInTheDocument();
     // O documento que a API recusa fica no campo, e não no aviso genérico.
     answer = () =>
