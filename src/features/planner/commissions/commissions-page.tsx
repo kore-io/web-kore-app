@@ -383,7 +383,17 @@ function statusCaption({
     case 'blocked':
       return { label: t('commissions.status.blocked'), caption: t('commissions.caption.blocked') };
     case 'held':
-      return { label: t('commissions.status.held'), caption: t('commissions.caption.held') };
+      // A legenda pelo motivo (444(4)): a contestação e o reembolso pedido não dizem o mesmo;
+      // sem motivo (o pagamento já reembolsado), só o selo.
+      return {
+        label: t('commissions.status.held'),
+        caption:
+          item.holdReason === 'dispute'
+            ? t('commissions.caption.held')
+            : item.holdReason === 'refund'
+              ? t('commissions.caption.heldRefund')
+              : null,
+      };
     default:
       return { label: t(`commissions.status.${item.status}`), caption: null };
   }

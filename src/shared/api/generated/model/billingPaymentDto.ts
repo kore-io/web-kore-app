@@ -17,7 +17,14 @@ export interface BillingPaymentDto {
   amountCents: number;
   method: BillingPaymentDtoMethod;
   installments: number;
+  /**
+   * `paid`, `refund_requested`, `refunded` e `disputed` (os aplicados), mais
+   * `pending` (o Pendente) e `failed` (o Não aprovado, só do cartão): a RN01 de
+   * Pagamentos e arrependimento (decisão 444(1)).
+   */
   status: BillingPaymentDtoStatus;
+  /** A criação da tentativa: a data da linha Pendente ou Não aprovado, que não tem `paidAt`. */
+  createdAt: string;
   /** @nullable */
   paidAt: string | null;
   /**

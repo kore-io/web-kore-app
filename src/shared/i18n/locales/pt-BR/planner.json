@@ -538,7 +538,8 @@
     "caption": {
       "pending": "Libera em {{date}}",
       "blocked": "Comissão em análise pelo Kore. Para saber mais, escreva para suporte@kore.com.br.",
-      "held": "O pagamento foi contestado no banco do cartão. A comissão fica retida até a decisão."
+      "held": "O pagamento foi contestado no banco do cartão. A comissão fica retida até a decisão.",
+      "heldRefund": "O reembolso deste pagamento foi pedido. A comissão fica retida até a confirmação."
     },
     "wedding": {
       "payments_one": "{{count}} pagamento",

@@ -47,6 +47,7 @@ function commission(overrides: Record<string, unknown> = {}) {
     ratePercent: 20,
     status: 'available',
     blockReason: null,
+    holdReason: null,
     availableAt: '2026-10-10T03:00:00Z',
     paidAt: null,
     createdAt: '2026-11-12T15:00:00Z',
@@ -55,7 +56,7 @@ function commission(overrides: Record<string, unknown> = {}) {
 }
 
 const byPayment = [
-  commission({ status: 'held' }),
+  commission({ status: 'held', holdReason: 'dispute' }),
   commission({
     commissionId: 'c2',
     coupleNames: 'Marina e Caio',
@@ -264,6 +265,35 @@ describe('Comissões (Comissões do indicador RN07)', () => {
     ]);
     expect(paths[0]).toBe('/v1/me/referrer/commissions?view=payment&page=1');
     await expectNoA11yViolations({ container });
+  });
+
+  it('a Retida por reembolso pedido tem a legenda própria, e sem motivo só o selo (444(4))', async () => {
+    mockCommissions({
+      payment: [
+        commission({
+          commissionId: 'h1',
+          coupleNames: 'Lara e Davi',
+          status: 'held',
+          holdReason: 'refund',
+        }),
+        commission({
+          commissionId: 'h2',
+          coupleNames: 'Rita e Caio',
+          status: 'held',
+          holdReason: null,
+        }),
+      ],
+    });
+    renderRoute({ url: URL });
+    await screen.findByText('Lara e Davi');
+    expect(
+      within(row('Lara e Davi')).getByText(
+        'O reembolso deste pagamento foi pedido. A comissão fica retida até a confirmação.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(row('Lara e Davi')).queryByText(/contestado/)).toBeNull();
+    expect(within(row('Rita e Caio')).getByText('Retida')).toBeInTheDocument();
+    expect(within(row('Rita e Caio')).queryByText(/retida até/)).toBeNull();
   });
 
   it('os selos e as legendas: Retida, Bloqueada (wedding_blocked), Aguardando com a data e Paga em', async () => {
