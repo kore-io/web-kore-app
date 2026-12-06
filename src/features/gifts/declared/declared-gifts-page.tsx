@@ -35,6 +35,7 @@ import { useErrorMessage, useWriteLock } from '../../billing/lifecycle/blocked';
 import { useActiveWedding, type Audience } from '../../guests/hooks/use-active-wedding';
 import { useLoadMoreOnScroll } from '../../guests/hooks/use-load-more-on-scroll';
 import { useDeclaredGifts } from './use-declared-gifts';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const EXPORT_HELP_ID = 'kore-declared-export-help';
 const LOCK_REASON_ID = 'kore-declared-locked';
@@ -97,17 +98,15 @@ function DeclaredGifts({
   const listKey = getDeclaredGiftsControllerListV1QueryKey(weddingId);
   const refresh = () => queryClient.invalidateQueries({ queryKey: listKey });
 
-  // Um clique, um pedido (decisão 430): quem trava é a ref.
-  const busy = useRef(new Set<string>());
-  const visibility = useMutation({
-    mutationFn: ({ id, hide }: { id: string; hide: boolean }) =>
-      (hide ? declaredGiftsControllerHideV1 : declaredGiftsControllerUnhideV1)(weddingId, id),
-    onSettled: (_data, _error, { id }) => busy.current.delete(id),
-  });
+  // Um clique, um pedido (decisão 430).
+  const visibility = useOneRequest(
+    useMutation({
+      mutationFn: ({ id, hide }: { id: string; hide: boolean }) =>
+        (hide ? declaredGiftsControllerHideV1 : declaredGiftsControllerUnhideV1)(weddingId, id),
+    }),
+  );
 
   function toggle({ id, hide }: { id: string; hide: boolean }) {
-    if (busy.current.has(id)) return;
-    busy.current.add(id);
     visibility.mutate(
       { id, hide },
       {

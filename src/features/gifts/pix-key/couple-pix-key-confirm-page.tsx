@@ -29,6 +29,7 @@ import {
   scrubCurrentUrlFragment,
   type PixKeyConfirmLinkParams,
 } from './pix-key-link-fragment';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const COUPLE_PATHS = areaPaths(COUPLE_AREA.base);
 
@@ -55,7 +56,7 @@ export function CouplePixKeyConfirmPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const confirmMutation = usePixKeyControllerConfirmV1();
+  const confirmMutation = useOneRequest(usePixKeyControllerConfirmV1());
   const { mutateAsync: setActiveProfile } = useSetActiveProfile();
 
   const [linkParams] = useState<PixKeyConfirmLinkParams | null>(() => {

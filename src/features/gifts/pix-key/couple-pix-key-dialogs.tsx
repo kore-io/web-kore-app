@@ -31,6 +31,7 @@ import {
   type NormalizedCouplePixKey,
 } from './pix-key-validation';
 import { QrReaderPanel } from './qr-reader-panel';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Dialog "Trocar chave Pix" (G1 RN04, RN05, RN07 e Telas):
@@ -66,7 +67,7 @@ export function ChangeCouplePixKeyDialog({
   const errorMessage = useErrorMessage();
   const requestReauth = useRequestReauth();
   const queryClient = useQueryClient();
-  const previewMutation = usePixKeyControllerPreviewV1();
+  const previewMutation = useOneRequest(usePixKeyControllerPreviewV1());
   const formId = useId();
   const [errors, setErrors] = useState<CouplePixKeyFieldErrors>({});
   const [blockedUntil, setBlockedUntil] = useState<string | null>(null);
@@ -217,7 +218,7 @@ export function ChangeHolderDialog({
   const errorMessage = useErrorMessage();
   const requestReauth = useRequestReauth();
   const queryClient = useQueryClient();
-  const mutation = usePixKeyControllerRequestHolderV1();
+  const mutation = useOneRequest(usePixKeyControllerRequestHolderV1());
   const formId = useId();
   const [holderName, setHolderName] = useState(initialHolderName);
   const [city, setCity] = useState(initialCity);
@@ -398,7 +399,7 @@ export function CancelCouplePixKeyDialog({
   const errorMessage = useErrorMessage();
   const requestReauth = useRequestReauth();
   const queryClient = useQueryClient();
-  const cancelMutation = usePixKeyControllerCancelV1();
+  const cancelMutation = useOneRequest(usePixKeyControllerCancelV1());
 
   const reauthKey =
     kind === 'first'

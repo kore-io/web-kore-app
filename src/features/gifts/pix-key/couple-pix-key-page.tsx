@@ -48,6 +48,7 @@ import {
 } from './pix-key-validation';
 import { QrReaderPanel } from './qr-reader-panel';
 import { QrTestPanel } from './qr-test-panel';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const LOCK_ID = 'kore-couple-pix-key-locked';
 
@@ -181,8 +182,8 @@ function OwnerPixKeyView({
     <WriteLockReason id={LOCK_ID} />
   );
   const me = useMeControllerMeV1();
-  const previewMutation = usePixKeyControllerPreviewV1();
-  const requestMutation = usePixKeyControllerRequestV1();
+  const previewMutation = useOneRequest(usePixKeyControllerPreviewV1());
+  const requestMutation = useOneRequest(usePixKeyControllerRequestV1());
   const firstReauthSent = useRef(false);
 
   // Formulário da 1ª chave (preservado ao clicar "O nome está errado" no Teste o QR).

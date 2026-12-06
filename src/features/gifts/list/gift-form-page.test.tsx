@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -13,7 +13,7 @@ afterEach(() => {
 interface Setup {
   me?: Record<string, unknown>;
   list?: GiftResponse[];
-  save?: (req: { method: string; path: string; body: unknown }) => Response;
+  save?: (req: { method: string; path: string; body: unknown }) => Response | Promise<Response>;
 }
 
 function setup({ me = coupleMe(), list = [], save }: Setup = {}) {
@@ -101,6 +101,21 @@ describe('Presentes › Adicionar e editar presente (G2 RN01 a RN05; decisões 3
       },
     ]);
     expect(await screen.findByText('Presente adicionado.')).toBeInTheDocument();
+  });
+
+  it('o Salvar manda um pedido só, mesmo com dois cliques antes de o botão desabilitar', async () => {
+    const user = userEvent.setup();
+    const { writes } = setup({ save: () => new Promise<Response>(() => undefined) });
+    renderRoute({ url: NEW });
+    await user.type(await screen.findByLabelText('Título'), 'Jogo de panelas');
+    await user.type(screen.getByLabelText('Valor'), '450');
+    const save = screen.getByRole('button', { name: 'Salvar' });
+    act(() => {
+      save.click();
+      save.click();
+    });
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes).toHaveLength(1);
   });
 
   it('os erros por campo, sem chamar a API: título, valor e descrição, na voz do casal', async () => {
