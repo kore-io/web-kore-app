@@ -47,6 +47,7 @@ import {
   type GiftFieldError,
   type GiftKind,
 } from './gift-draft';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const LOCK_ID = 'kore-gift-form-locked';
 
@@ -158,8 +159,8 @@ function GiftForm({
   const queryClient = useQueryClient();
   const errorMessage = useErrorMessage();
   const lock = useWriteLock();
-  const create = useGiftsControllerCreateV1();
-  const update = useGiftsControllerUpdateV1();
+  const create = useOneRequest(useGiftsControllerCreateV1());
+  const update = useOneRequest(useGiftsControllerUpdateV1());
   const [draft, setDraft] = useState<GiftDraft>(() =>
     gift ? draftFromGift({ gift }) : EMPTY_GIFT_DRAFT,
   );

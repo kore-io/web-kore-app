@@ -15,6 +15,7 @@ import {
   scrubCurrentUrlFragment,
   type PixKeyCancelLinkParams,
 } from './pix-key-link-fragment';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const COUPLE_SETTINGS_ACCESS = areaPaths(COUPLE_AREA.base).settingsAccess;
 
@@ -33,7 +34,7 @@ export function CancelPixKeyLinkPage() {
   const { t } = useTranslation('gifts');
   const location = useLocation();
   const navigate = useNavigate();
-  const cancelMutation = usePixKeyCancellationsControllerCancelV1();
+  const cancelMutation = useOneRequest(usePixKeyCancellationsControllerCancelV1());
 
   const [params] = useState<PixKeyCancelLinkParams>(() => {
     const hash = location.hash || (typeof window !== 'undefined' ? window.location.hash : '');

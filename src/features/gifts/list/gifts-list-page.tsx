@@ -28,6 +28,7 @@ import { useActiveWedding, type Audience } from '../../guests/hooks/use-active-w
 import { GIFTS_LOCK_ID, GiftCard, type GiftAction } from './gift-card';
 import { GiftKeyNotice } from './gift-key-notice';
 import { giftKeyState } from './gift-key-state';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const LIMIT_ID = 'kore-gifts-limit';
 
@@ -52,14 +53,10 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
   const lock = useWriteLock();
   const gifts = useGiftsControllerListV1(weddingId);
   const pixKey = usePixKeyControllerReadV1(weddingId);
-  const move = useGiftsControllerMoveV1();
-  const close = useGiftsControllerCloseV1();
-  const reopen = useGiftsControllerReopenV1();
-  // O segundo clique chega antes de o botão redesenhar desabilitado: quem trava é a ref.
-  const removingIds = useRef(new Set<string>());
-  const remove = useGiftsControllerRemoveV1({
-    mutation: { onSettled: (_data, _error, { giftId }) => removingIds.current.delete(giftId) },
-  });
+  const move = useOneRequest(useGiftsControllerMoveV1());
+  const close = useOneRequest(useGiftsControllerCloseV1());
+  const reopen = useOneRequest(useGiftsControllerReopenV1());
+  const remove = useOneRequest(useGiftsControllerRemoveV1());
   const [closing, setClosing] = useState<GiftResponse | null>(null);
   const [removing, setRemoving] = useState<GiftResponse | null>(null);
   const [announcement, setAnnouncement] = useState('');
@@ -179,8 +176,7 @@ function GiftsList({ weddingId, audience }: { weddingId: string; audience: Audie
 
   function confirmRemove() {
     const gift = removing;
-    if (!gift || removingIds.current.has(gift.id)) return;
-    removingIds.current.add(gift.id);
+    if (!gift) return;
     const neighbor = neighborOf(gift);
     remove.mutate(
       { weddingId, giftId: gift.id },

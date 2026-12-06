@@ -61,7 +61,7 @@ interface Setup {
   pixKey?: Record<string, unknown>;
   listFails?: boolean;
   move?: (giftId: string, direction: unknown) => Response;
-  close?: (giftId: string) => Response;
+  close?: (giftId: string) => Response | Promise<Response>;
   reopen?: (giftId: string) => Response;
   remove?: (giftId: string) => Response | Promise<Response>;
   /** Segura as releituras da lista até a promessa resolver. */
@@ -537,6 +537,23 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
     });
     await waitFor(() => expect(confirm).toBeDisabled());
     expect(confirm).toHaveAttribute('aria-busy', 'true');
+    expect(calls).toHaveLength(1);
+  });
+
+  it('encerrar manda um POST só, mesmo com dois cliques antes de o botão desabilitar', async () => {
+    const user = userEvent.setup();
+    const { calls } = setup({ close: () => new Promise<Response>(() => undefined) });
+    renderRoute({ url: '/app/presentes' });
+    await user.click(await screen.findByRole('button', { name: 'Ações de Jogo de panelas' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Encerrar' }));
+    const confirm = within(await screen.findByRole('alertdialog')).getByRole('button', {
+      name: 'Encerrar',
+    });
+    act(() => {
+      confirm.click();
+      confirm.click();
+    });
+    await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls).toHaveLength(1);
   });
 
