@@ -307,6 +307,8 @@
   "referral": {
     "title": "Link de indicação",
     "descriptionDiscount": "Quem se cadastrar por este link ganha {{percent}}% de desconto na ativação.",
+    "descriptionDiscountCommission": "Quem se cadastrar por este link ganha {{percent}}% de desconto na ativação. Você ganha {{rate}}% do que o casal pagar pelo site, sem os juros do cartão.",
+    "descriptionCommission": "Você ganha {{rate}}% do que cada casal indicado pagar pelo site, sem os juros do cartão.",
     "loading": "Carregando o link de indicação",
     "copy": "Copiar link",
     "copied": "Link copiado.",
@@ -482,6 +484,7 @@
     }
   },
   "commissions": {
+    "withRate": "{{value}} ({{rate}}%)",
     "title": "Comissões",
     "loading": "Carregando as comissões",
     "balances": {
