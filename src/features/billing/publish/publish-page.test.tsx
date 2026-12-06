@@ -141,7 +141,10 @@ function mockPublish({
   blockedAfterPay = false,
   pendingPayment = () => null,
   billingFailsAfterPay = false,
+  quote = null,
 }: {
+  /** Troca a resposta da cotação (nulo: a padrão). */
+  quote?: ((params: URLSearchParams) => Response | null) | null;
   lifecycleOverrides?: Partial<typeof lifecycle>;
   site?: { slug: string | null; eventDate: string | null; state: string | null };
   /** O pagador anterior do GET …/billing (316(3)). */
@@ -171,7 +174,7 @@ function mockPublish({
     }
     if (url.pathname === '/v1/weddings/w1/billing/quote') {
       quotes.push(url.searchParams);
-      return Response.json(quoteFor(url.searchParams));
+      return quote?.(url.searchParams) ?? Response.json(quoteFor(url.searchParams));
     }
     if (url.pathname === '/v1/weddings/w1/billing') {
       if (billingFailsAfterPay && payments.length > 0) {
@@ -327,6 +330,42 @@ describe('Publicar o site, a versão do casal (Publicar RN01; Preço RN03, RN04 
     expect(options[7]).toBe(`8x de ${brl(4388)} com juros (total ${brl(35104)})`);
     // A 2ª cotação, só para o total com juros, pede 7x no cartão.
     expect(quotes.some((params) => params.get('installments') === '7')).toBe(true);
+  });
+
+  it('com 12x, encurtar a data reduz as parcelas pelo maxInstallments do erro (Preço e cotação, borda)', async () => {
+    const user = userEvent.setup();
+    const asked: (string | null)[] = [];
+    mockPublish({
+      quote: (params) => {
+        asked.push(params.get('installments'));
+        const max = params.get('endDate') === '2027-02-14' ? 12 : 3;
+        if (Number(params.get('installments') ?? '1') <= max) {
+          return Response.json({ ...quoteFor(params), maxInstallments: max });
+        }
+        return apiError({
+          status: 400,
+          body: {
+            statusCode: 400,
+            error: 'INSTALLMENTS_OUT_OF_RANGE',
+            message: 'The number of installments is not available for this amount.',
+            maxInstallments: max,
+          },
+        });
+      },
+    });
+    renderAreaScreen({ url: URL_PUBLISH });
+    await chooseDate(user, '2027-02-14');
+    const select = screen.getByLabelText('Parcelas');
+    await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(12));
+    await user.selectOptions(select, '12');
+    await waitFor(() => expect(asked).toContain('12'));
+    await chooseDate(user, '2026-12-20');
+    await waitFor(() => expect(screen.getByLabelText('Parcelas')).toHaveValue('3'));
+    await waitFor(() =>
+      expect(within(screen.getByLabelText('Parcelas')).getAllByRole('option')).toHaveLength(3),
+    );
+    expect(screen.queryByRole('button', { name: /Tentar de novo/ })).toBeNull();
+    expect(asked.at(-1)).toBe('3');
   });
 
   it('em 8x: a linha dos juros, o Alert de juros e a 3ª linha do Comparar', async () => {
