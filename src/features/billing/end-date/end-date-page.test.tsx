@@ -126,7 +126,9 @@ function mockEndDate({
   periodStart = '2027-02-14',
   canExtend = true,
   purgeAt = null,
+  quote = null,
 }: {
+  quote?: ((params: URLSearchParams) => Response | null) | null;
   lifecycle?: Record<string, unknown>;
   patch?: (body: { endDate: string }) => Response;
   pay?: (body: unknown) => Response;
@@ -140,6 +142,8 @@ function mockEndDate({
     if (url.pathname === '/v1/me') return Response.json(meFor(me(lifecycle)));
     if (url.pathname === '/v1/pricing') return Response.json(pricing);
     if (url.pathname === '/v1/weddings/w1/billing/quote') {
+      const custom = quote?.(url.searchParams);
+      if (custom) return custom;
       return Response.json(quoteFor({ params: url.searchParams, periodStart, canExtend }));
     }
     if (url.pathname === '/v1/weddings/w1/billing') {
@@ -345,6 +349,46 @@ describe('Pagar a extensão (Data de saída RN04; Preço RN03; 293(1)(2); Penpot
       }),
     ]);
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/cobranca'));
+  });
+
+  it('com 12x, encurtar a data reduz as parcelas ao máximo novo, sem o aviso de falha (Preço e cotação, borda)', async () => {
+    const user = userEvent.setup();
+    const asked: (string | null)[] = [];
+    mockEndDate({
+      quote: (params) => {
+        asked.push(params.get('installments'));
+        const max = params.get('endDate') === '2027-05-14' ? 12 : 3;
+        if (Number(params.get('installments') ?? '1') <= max) {
+          return Response.json({
+            ...quoteFor({ params, periodStart: '2027-02-14', canExtend: true }),
+            maxInstallments: max,
+          });
+        }
+        return apiError({
+          status: 400,
+          body: {
+            statusCode: 400,
+            error: 'INSTALLMENTS_OUT_OF_RANGE',
+            message: 'The number of installments is not available for this amount.',
+            maxInstallments: max,
+          },
+        });
+      },
+    });
+    renderRoute({ url: URL_END_DATE });
+    await ready();
+    setDate('2027-05-14');
+    const select = await screen.findByLabelText('Parcelas');
+    await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(12));
+    await user.selectOptions(select, '12');
+    await waitFor(() => expect(asked).toContain('12'));
+    setDate('2027-02-20');
+    await waitFor(() => expect(screen.getByLabelText('Parcelas')).toHaveValue('3'));
+    await waitFor(() =>
+      expect(within(screen.getByLabelText('Parcelas')).getAllByRole('option')).toHaveLength(3),
+    );
+    expect(screen.queryByRole('button', { name: /Tentar de novo/ })).toBeNull();
+    expect(asked.at(-1)).toBe('3');
   });
 
   it('renovar o expirado sem mês pago: "de hoje" no Resumo e a ajuda, com o Pagar e renovar (293(1)(2))', async () => {
