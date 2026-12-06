@@ -94,8 +94,9 @@ export function refundDescription({
     // 339(1): "com os juros" colado ao valor que os tem, só com uma extensão; com várias, a
     // frase cita só os juros da publicação (a linha "Juros do cartão" mostra o resto).
     const publicationInterest = methodKey(payment) === 'cardInterest';
+    const [onlyExtension] = extensions;
     const extensionInterest =
-      extensions.length === 1 && methodKey(extensions[0]) === 'cardInterest';
+      extensions.length === 1 && !!onlyExtension && methodKey(onlyExtension) === 'cardInterest';
     const key = publicationInterest
       ? extensionInterest
         ? 'cardInterestBoth'
