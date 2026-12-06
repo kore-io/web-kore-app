@@ -74,6 +74,7 @@ export function PlannerAccountContinue({
 export function PlannerReferralReadyStep({
   link,
   discountPercent,
+  ratePercent,
   onCopy,
   onContinue,
 }: {
@@ -81,6 +82,8 @@ export function PlannerReferralReadyStep({
   link: string;
   /** Nulo com o desconto desligado: sem a 2ª frase (decisão 250(b)). */
   discountPercent: number | null;
+  /** A comissão do indicador; com 0%, sem a frase dela (373(3)). */
+  ratePercent: number;
   onCopy: () => void;
   onContinue: () => void;
 }) {
@@ -89,15 +92,29 @@ export function PlannerReferralReadyStep({
     discountPercent === null
       ? t('plannerSignUp.ready.whatsappMessage', { link })
       : t('plannerSignUp.ready.whatsappMessageDiscount', { link, percent: discountPercent });
+  // A frase da comissão (371 e 373): sobre o preço sem os juros do cartão; com 0%, sem ela.
+  const commission = ratePercent > 0;
+  const description =
+    discountPercent === null
+      ? t(
+          commission
+            ? 'plannerSignUp.ready.descriptionCommission'
+            : 'plannerSignUp.ready.description',
+          {
+            rate: ratePercent,
+          },
+        )
+      : t(
+          commission
+            ? 'plannerSignUp.ready.descriptionDiscountCommission'
+            : 'plannerSignUp.ready.descriptionDiscount',
+          { percent: discountPercent, rate: ratePercent },
+        );
   return (
     <div className="kore-sign-in">
       <div className="kore-sign-in__heading">
         <h1 className="kore-sign-in__title">{t('plannerSignUp.ready.title')}</h1>
-        <p className="kore-sign-in__description">
-          {discountPercent === null
-            ? t('plannerSignUp.ready.description')
-            : t('plannerSignUp.ready.descriptionDiscount', { percent: discountPercent })}
-        </p>
+        <p className="kore-sign-in__description">{description}</p>
       </div>
       <p className="kore-planner-ready__link">
         <LinkIcon aria-hidden="true" className="kore-planner-ready__link-icon" />

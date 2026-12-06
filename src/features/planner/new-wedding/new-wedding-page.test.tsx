@@ -80,6 +80,7 @@ function api({
     ),
   detail = draft as Record<string, unknown>,
   discountPercent = 10 as number | null,
+  ratePercent = 20,
   invite,
   templates,
 }: {
@@ -87,6 +88,7 @@ function api({
   create?: () => Response;
   detail?: Record<string, unknown>;
   discountPercent?: number | null;
+  ratePercent?: number;
   invite?: (body: unknown) => Response;
   /** Os modelos de Aparência dela (RN09); sem a opção, a leitura falha e o Select some. */
   templates?: object[];
@@ -116,6 +118,7 @@ function api({
         referralCode: 'juliana',
         link: 'https://kore.com.br/i/juliana',
         discountPercent,
+        ratePercent,
         taxIdMasked: null,
         pixKeyMasked: null,
         payoutDataComplete: false,
@@ -508,7 +511,9 @@ describe('Novo casamento › passos 3 e 4 (Novo casamento RN05 a RN07; D6b; deci
     expect(screen.getByRole('textbox', { name: OTHER_EMAIL })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Mensagem (opcional)' })).toBeInTheDocument();
     expect(
-      await screen.findByText('O casal ganha 10% de desconto na ativação.'),
+      await screen.findByText(
+        'O casal ganha 10% de desconto na ativação. Você ganha 20% do que o casal pagar pelo site, sem os juros do cartão.',
+      ),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Gerar link' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Convidar depois' })).toBeInTheDocument();
@@ -516,11 +521,28 @@ describe('Novo casamento › passos 3 e 4 (Novo casamento RN05 a RN07; D6b; deci
     await expectNoA11yViolations({ container });
   });
 
-  it('sem desconto, o aviso não aparece', async () => {
-    api({ discountPercent: null });
+  it.each([
+    [
+      'sem desconto, o aviso só com a comissão (373(2))',
+      { discountPercent: null, ratePercent: 20 },
+      'Você ganha 20% do que o casal pagar pelo site, sem os juros do cartão.',
+    ],
+    [
+      'com a comissão em 0%, só o desconto (373(3))',
+      { discountPercent: 10, ratePercent: 0 },
+      'O casal ganha 10% de desconto na ativação.',
+    ],
+  ])('%s', async (_name, options, text) => {
+    api(options);
+    renderRoute({ url: INVITE });
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+
+  it('sem desconto e sem comissão, o aviso não aparece', async () => {
+    api({ discountPercent: null, ratePercent: 0 });
     renderRoute({ url: INVITE });
     await screen.findByRole('button', { name: 'Gerar link' });
-    await waitFor(() => expect(screen.queryByText(/de desconto na ativação/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/ganha/)).toBeNull());
   });
 
   it('Enviar convite com os dois e-mails e a mensagem: o POST e o Pronto com convite', async () => {

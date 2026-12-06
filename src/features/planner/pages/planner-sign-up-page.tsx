@@ -187,11 +187,12 @@ function ReferralReady({ onContinue }: { onContinue: () => void }) {
     if (referrer.isError) onContinue();
   }, [referrer.isError, onContinue]);
   if (!referrer.data) return null;
-  const { link, discountPercent } = referrer.data;
+  const { link, discountPercent, ratePercent } = referrer.data;
   return (
     <PlannerReferralReadyStep
       link={link}
       discountPercent={discountPercent}
+      ratePercent={ratePercent}
       onCopy={() =>
         void navigator.clipboard
           .writeText(link)

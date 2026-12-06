@@ -69,6 +69,18 @@ export function InviteStep({
   const filled = (['email', 'otherEmail'] as const).filter((field) => values[field].trim());
   const withEmail = filled.length > 0;
   const discount = referrer.data?.discountPercent ?? null;
+  const rate = referrer.data?.ratePercent ?? 0;
+  // O aviso do passo (371 e 373): o desconto e a comissão; sem o desconto, só a comissão; com
+  // a comissão em 0%, só o desconto; sem nenhum, sem aviso.
+  const notice =
+    discount === null
+      ? rate > 0
+        ? t('newWedding.invite.commission', { rate })
+        : null
+      : t(rate > 0 ? 'newWedding.invite.discountCommission' : 'newWedding.invite.discount', {
+          percent: discount,
+          rate,
+        });
 
   function change(field: InviteField, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -206,9 +218,7 @@ export function InviteStep({
           />
         )}
       </FormField>
-      {discount !== null && (
-        <Alert tone="info">{t('newWedding.invite.discount', { percent: discount })}</Alert>
-      )}
+      {notice !== null && <Alert tone="info">{notice}</Alert>}
       <div className="kore-new-wedding__footer kore-new-wedding__footer--end">
         <Button
           type="button"

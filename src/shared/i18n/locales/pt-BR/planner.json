@@ -280,6 +280,8 @@
       "otherEmail": "Outro e-mail do casal",
       "message": "Mensagem",
       "discount": "O casal ganha {{percent}}% de desconto na ativação.",
+      "discountCommission": "O casal ganha {{percent}}% de desconto na ativação. Você ganha {{rate}}% do que o casal pagar pelo site, sem os juros do cartão.",
+      "commission": "Você ganha {{rate}}% do que o casal pagar pelo site, sem os juros do cartão.",
       "later": "Convidar depois",
       "send": "Enviar convite",
       "generateLink": "Gerar link",
