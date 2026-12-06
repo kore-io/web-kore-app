@@ -60,12 +60,24 @@ export function ReferralLinkPage() {
     );
   }
 
-  const { link, discountPercent } = referrer.data;
+  const { link, discountPercent, ratePercent } = referrer.data;
   // Com o desconto desligado, sem o subtítulo (decisão 250(b)); a mensagem é a sem desconto.
   const message =
     discountPercent === null
       ? tAccess('plannerSignUp.ready.whatsappMessage', { link })
       : tAccess('plannerSignUp.ready.whatsappMessageDiscount', { link, percent: discountPercent });
+  // O subtítulo (371 e 373): o desconto e a comissão; sem o desconto, só a comissão; com a
+  // comissão em 0%, sem a frase dela (e sem o número); sem nenhuma das duas, sem subtítulo.
+  const hasCommission = ratePercent > 0;
+  const description =
+    discountPercent !== null
+      ? t(
+          hasCommission ? 'referral.descriptionDiscountCommission' : 'referral.descriptionDiscount',
+          { percent: discountPercent, rate: ratePercent },
+        )
+      : hasCommission
+        ? t('referral.descriptionCommission', { rate: ratePercent })
+        : null;
   const share = () =>
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
   const copy = () =>
@@ -82,12 +94,7 @@ export function ReferralLinkPage() {
 
   return (
     <div className="kore-referral-link">
-      <PageHeader
-        title={t('referral.title')}
-        {...(discountPercent !== null && {
-          description: t('referral.descriptionDiscount', { percent: discountPercent }),
-        })}
-      />
+      <PageHeader title={t('referral.title')} {...(description !== null && { description })} />
       <section className="kore-referral-link__card">
         <p className="kore-referral-link__link">
           <LinkIcon aria-hidden="true" className="kore-referral-link__link-icon" />
@@ -125,8 +132,11 @@ export function ReferralLinkPage() {
   );
 }
 
-/** Os estados na ordem da legenda: o disponível primeiro (Comissões RN08; Pena, P10). */
-const COMMISSION_STATES = ['available', 'pending', 'paid'] as const;
+/**
+ * Os estados na ordem da legenda: o aguardando por último (Comissões RN08; Pena, P10; 363(1):
+ * "R$ 50,02 recebido · R$ 17,40 aguardando").
+ */
+const COMMISSION_STATES = ['available', 'paid', 'pending'] as const;
 
 /**
  * A Comissão do casal (Comissões RN08; 288(1); 363(1)): a soma e, em legenda cinza, o estado

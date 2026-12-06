@@ -243,7 +243,7 @@ describe('Comissões (Comissões do indicador RN07)', () => {
     expect(await screen.findByText('Libera em 05/01/2027')).toBeInTheDocument();
   });
 
-  it('os saldos e o Extrato Por pagamento, sem subtítulo e sem percentual', async () => {
+  it('os saldos e o Extrato Por pagamento, com o percentual só na célula da comissão (371, 373)', async () => {
     const paths = mockCommissions();
     const { container } = renderRoute({ url: URL });
     expect(await screen.findByRole('heading', { level: 1, name: 'Comissões' })).toBeInTheDocument();
@@ -252,7 +252,9 @@ describe('Comissões (Comissões do indicador RN07)', () => {
     expect(screen.getByText('nada a liberar agora')).toBeInTheDocument();
     expect(screen.getByText('R$ 179,06')).toBeInTheDocument();
     expect(screen.getByText('em 3 repasses')).toBeInTheDocument();
-    expect(screen.queryByText(/%/)).toBeNull();
+    // O percentual gravado na linha, só na célula Comissão; nem no cabeçalho nem nos saldos.
+    expect(within(row('Isabela e Rodrigo')).getByText('R$ 67,42 (20%)')).toBeInTheDocument();
+    expect(screen.getAllByText(/%/)).toHaveLength(screen.getAllByText(/\(\d+%\)/).length);
     expect(screen.queryByText(/prazo de liberação/)).toBeNull();
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
       'Casamento',

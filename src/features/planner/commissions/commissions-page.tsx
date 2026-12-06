@@ -480,7 +480,12 @@ function CommissionRow({
         {formatCents({ cents: item.baseAmountCents })}
       </DataTableCell>
       <DataTableCell label={header.commission} align="end">
-        {formatCents({ cents: item.amountCents })}
+        {item.ratePercent > 0
+          ? t('commissions.withRate', {
+              value: formatCents({ cents: item.amountCents }),
+              rate: item.ratePercent,
+            })
+          : formatCents({ cents: item.amountCents })}
       </DataTableCell>
       <DataTableCell label={header.status}>
         <span className="kore-commissions__status">
