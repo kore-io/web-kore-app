@@ -81,15 +81,29 @@ export function refundDescription({
     items.some((item) => methodKey(item) === 'cardInterest');
   const all = [payment, ...extensions];
   if (all.every((item) => item.method === payment.method)) {
-    const key = payment.method === 'pix' ? 'pix' : interest(all) ? 'cardInterest' : 'card';
-    return t(`refund.publication.withExtensions.${key}`, {
+    const parts = {
       total,
       publication: formatCents({ cents: payment.amountCents }),
+      extensionAmount: formatCents({ cents: sum(extensions) }),
       extensions: t('refund.publication.withExtensions.extensions', {
         count: extensions.length,
         amount: formatCents({ cents: sum(extensions) }),
       }),
-    });
+    };
+    if (payment.method === 'pix') return t('refund.publication.withExtensions.pix', parts);
+    // 339(1): "com os juros" colado ao valor que os tem, só com uma extensão; com várias, a
+    // frase cita só os juros da publicação (a linha "Juros do cartão" mostra o resto).
+    const publicationInterest = methodKey(payment) === 'cardInterest';
+    const extensionInterest =
+      extensions.length === 1 && methodKey(extensions[0]) === 'cardInterest';
+    const key = publicationInterest
+      ? extensionInterest
+        ? 'cardInterestBoth'
+        : 'cardInterest'
+      : extensionInterest
+        ? 'cardInterestExtension'
+        : 'card';
+    return t(`refund.publication.withExtensions.${key}`, parts);
   }
 
   // Formas diferentes: o total e uma frase por forma, a da publicação primeiro.
@@ -98,6 +112,7 @@ export function refundDescription({
     const items = all.filter((item) => item.method === method);
     const own = items.filter((item) => item.kind === 'extension');
     const withPublication = items.includes(payment);
+    const othersOnly = !withPublication && own.length !== extensions.length;
     const subject = withPublication
       ? own.length === 0
         ? t('refund.publication.withExtensions.subject.publication')
@@ -108,13 +123,16 @@ export function refundDescription({
         ? t('refund.publication.withExtensions.subject.extensions', { count: own.length })
         : t('refund.publication.withExtensions.subject.otherExtensions', { count: own.length });
     const value = formatCents({ cents: sum(items) });
+    // 337(4): com a publicação e extensões na mesma frase, "cada valor no cartão que pagou"; e
+    // com várias "outras extensões" na outra forma, também. "As extensões" sozinhas, não.
+    const each = items.length > 1 && (withPublication || othersOnly);
     return t('refund.publication.withExtensions.group', {
       count: items.length,
       subject,
       amount: interest(items)
         ? t('refund.publication.withExtensions.withInterest', { amount: value })
         : value,
-      where: t(`refund.publication.withExtensions.where.${method}`),
+      where: t(`refund.publication.withExtensions.where.${method}${each ? 'Each' : ''}`),
     });
   });
   return [t('refund.publication.withExtensions.mixedTotal', { total }), ...sentences].join(' ');
