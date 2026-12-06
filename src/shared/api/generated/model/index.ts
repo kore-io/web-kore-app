@@ -246,6 +246,7 @@ export * from './commissionBlockResponseStatus';
 export * from './commissionEntryResponse';
 export * from './commissionLineResponse';
 export * from './commissionLineResponseBlockReason';
+export * from './commissionLineResponseHoldReason';
 export * from './commissionLineResponseKind';
 export * from './commissionLineResponsePaymentKind';
 export * from './commissionLineResponseStatus';
