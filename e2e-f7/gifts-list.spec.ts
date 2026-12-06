@@ -40,7 +40,11 @@ const titles = (page: Page) => page.locator('.kore-gift-card__title');
 
 async function menuAction({ page, gift, action }: { page: Page; gift: string; action: string }) {
   await page.getByRole('button', { name: `Ações de ${gift}` }).click();
-  await page.getByRole('menuitem', { name: action }).click();
+  // No celular o menu ⋮ é uma folha inferior (decisão 391).
+  const narrow = (page.viewportSize()?.width ?? 1440) < 768;
+  await (
+    narrow ? sheetItem({ page, name: action }) : page.getByRole('menuitem', { name: action })
+  ).click();
 }
 
 async function remove({ page, gift }: { page: Page; gift: string }) {
