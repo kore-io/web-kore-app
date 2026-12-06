@@ -10,6 +10,7 @@ import {
   type Db,
 } from '../e2e/support/backoffice';
 import { F7_API_ORIGIN, F7_APP_ORIGIN } from '../playwright.f7.config';
+import { sheetItem } from '../e2e/support/sheet';
 import { signInByCode } from './sign-in';
 
 /*
@@ -39,7 +40,11 @@ const titles = (page: Page) => page.locator('.kore-gift-card__title');
 
 async function menuAction({ page, gift, action }: { page: Page; gift: string; action: string }) {
   await page.getByRole('button', { name: `Ações de ${gift}` }).click();
-  await page.getByRole('menuitem', { name: action }).click();
+  // No celular o menu ⋮ é uma folha inferior (decisão 391).
+  const narrow = (page.viewportSize()?.width ?? 1440) < 768;
+  await (
+    narrow ? sheetItem({ page, name: action }) : page.getByRole('menuitem', { name: action })
+  ).click();
 }
 
 async function remove({ page, gift }: { page: Page; gift: string }) {
@@ -204,7 +209,8 @@ test('lista de presentes: criar, ordenar, encerrar, remover e restaurar, Editor 
   await signInByCode({ page: planner, email: julianaEmail });
   await planner.goto(`/cerimonialista/casamentos/${weddingId}/presentes`);
   await planner.getByRole('button', { name: 'Ações de Jogo de panelas' }).click();
-  const locked = planner.getByRole('menuitem', { name: /^Remover/ });
+  // No celular o menu ⋮ é uma folha inferior (decisão 391).
+  const locked = sheetItem({ page: planner, name: /^Remover/ });
   await expect(locked).toHaveAttribute('aria-disabled', 'true');
   await expect(locked).toContainText('Só o casal pode remover um presente já informado.');
   await planner.keyboard.press('Escape');

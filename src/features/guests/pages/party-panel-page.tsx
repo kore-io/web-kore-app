@@ -407,6 +407,7 @@ function GuestItem({
         <span ref={actions} className="kore-party-panel__guest-actions">
           <ActionMenu
             label={t('panel.guests.actions', { name: name ?? t('panel.guests.plusOne') })}
+            sheetTitle={name ?? t('panel.guests.plusOne')}
             // Alterar resposta (Prazo RN04), Mover de grupo e Mover para a lixeira; a vaga
             // de acompanhante só tem o Alterar resposta. O ⋮ lido só no clique.
             groups={

@@ -27,6 +27,7 @@ import {
 } from '../invite-storage';
 import type { SignInLocationState } from '../sign-in-location-state';
 import { useOpenCoupleArea } from './use-open-couple-area';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /** Em que ponto do convite a pessoa está. */
 export type InviteStage =
@@ -70,8 +71,8 @@ export function useInvite({ token }: { token: string }) {
     viewerId: viewer?.id ?? null,
     enabled: meSettled,
   });
-  const accept = useAcceptInvitation();
-  const decline = useDeclineInvitation();
+  const accept = useOneRequest(useAcceptInvitation());
+  const decline = useOneRequest(useDeclineInvitation());
   const coupleArea = useOpenCoupleArea();
 
   /** A pessoa tocou em Aceitar (agora, ou antes do login, decisão 142). */

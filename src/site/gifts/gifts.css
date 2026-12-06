@@ -49,7 +49,7 @@
 }
 
 .kore-site-gift-dialog__close {
-  @apply flex size-11 shrink-0 cursor-pointer items-center justify-center self-end rounded-full border border-site-border bg-transparent text-site-foreground;
+  @apply flex size-11 shrink-0 cursor-pointer items-center justify-center self-end rounded-full border border-site-control-border bg-transparent text-site-foreground;
   @apply focus-visible:shadow-focus-ring focus-visible:outline-2 focus-visible:outline-paper;
 }
 
@@ -78,7 +78,7 @@
 }
 
 .kore-site-gift-dialog__option {
-  @apply inline-flex min-h-11 cursor-pointer items-center rounded-full border border-site-border px-5 type-label text-site-foreground;
+  @apply inline-flex min-h-11 cursor-pointer items-center rounded-full border border-site-control-border px-5 type-label text-site-foreground;
   @apply has-checked:border-site-primary has-checked:bg-site-primary has-checked:text-site-primary-foreground;
   @apply has-focus-visible:shadow-focus-ring has-focus-visible:outline-2 has-focus-visible:outline-paper;
 }

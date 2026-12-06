@@ -450,6 +450,13 @@ describe('Liberar (RN09; 424)', () => {
       [commission({ status: 'blocked' })],
       'Abaixo de R$ 50 depois do bloqueio. Recuse o pedido.',
     ],
+    // Nada saiu do repasse: foi o mínimo que subiu (438(2)).
+    ['below_minimum', [], 'Abaixo do repasse mínimo de R$ 50. Recuse o pedido.'],
+    [
+      'below_minimum',
+      [commission({ status: 'held' })],
+      'Abaixo do repasse mínimo de R$ 50. Recuse o pedido.',
+    ],
     [
       'held',
       [commission({ status: 'held' })],
@@ -471,6 +478,11 @@ describe('Liberar (RN09; 424)', () => {
   it.each([
     ['PAYOUT_STATUS_CONFLICT', 'Este repasse não está mais retido. Atualize a tela.'],
     ['REFERRER_BLOCKED', 'Desbloqueie o cadastro antes de liberar.'],
+    [
+      'PAYOUT_HELD',
+      'Ainda há uma comissão bloqueada ou retida neste repasse. Resolva a comissão antes de liberar.',
+    ],
+    ['PIX_KEY_CHANGE_PENDING', 'A troca da chave Pix ainda não vale.'],
   ])('409 %s', async (error, message) => {
     api({ items: [held()], act: refused(409, error) });
     const user = userEvent.setup();
@@ -531,6 +543,21 @@ describe('Recusar (RN09)', () => {
       await toast('Repasse recusado. As comissões voltaram a Disponível.'),
     ).toBeInTheDocument();
     expect(writes).toEqual([{ path: `${base}/reject`, body: { reason: '1234567890' }, key: null }]);
+  });
+});
+
+describe('Recusar o que já saiu de Solicitados (RN09)', () => {
+  it('409 PAYOUT_NOT_REQUESTED: o texto próprio e o Dialog fecha', async () => {
+    api({ act: refused(409, 'PAYOUT_NOT_REQUESTED') });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Recusar'));
+    await user.type(within(dialog()).getByRole('textbox'), 'O titular não confere.');
+    await user.click(inDialog('Recusar'));
+    expect(
+      await toast('Este repasse não está mais em Solicitados. Atualize a tela.'),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 });
 
@@ -619,14 +646,28 @@ describe('a aba Repasses do detalhe (424)', () => {
     expect(
       screen.getByText('Somente leitura. A chave Pix só pode ser trocada na conta de quem indica.'),
     ).toBeInTheDocument();
-    const history = plain(screen.getByRole('table', { name: 'Histórico de trocas' })).replaceAll(
-      '⁠',
-      '',
+    // Cada troca: a data, a chave de antes, a nova e a situação.
+    const [latest, first] = [
+      ...screen
+        .getByRole('table', { name: 'Histórico de trocas' })
+        .querySelectorAll('[role="row"]'),
+    ]
+      .slice(1)
+      .map((line) =>
+        [...line.querySelectorAll('[role="cell"], [role="rowheader"]')].map((cell) =>
+          plain(cell).replaceAll('\u2060', ''),
+        ),
+      );
+    expect(latest?.join('|')).toMatch(
+      /01\/08\/2026\|.*\(19\) 9\*{4}-2216 \(celular\)\|.*fab\*{3}@soarescerimonial\.com\.br \(e-mail\)\|.*Ativa$/,
     );
-    expect(history).toContain('(19) 9****-2216 (celular)');
-    expect(history).toContain('fab***@soarescerimonial.com.br (e-mail)');
-    expect(history).toContain('Ativa');
-    expect(history).toContain('Substituída');
+    expect(first?.join('|')).toMatch(
+      /02\/03\/2026\|.*—\|.*\(19\) 9\*{4}-2216 \(celular\)\|.*Substituída$/,
+    );
+    // A chave que vale, na linha de cima.
+    expect(
+      screen.getByText(/^fab\*{3}@soarescerimonial\.com\.br \(e-.?mail\)$/, { selector: 'dd' }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Pagar|Recusar|Liberar/ })).not.toBeInTheDocument();
     await expectNoA11yViolations({ container });
   });

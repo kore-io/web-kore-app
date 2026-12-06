@@ -21,6 +21,9 @@ export interface LogNames {
   wedding?: ChosenOption | undefined;
 }
 
+/** A busca do Backoffice devolve até 10 casamentos, sem o total (422(2)). */
+const WEDDING_RESULTS_CAP = 10;
+
 /** Os casamentos pela busca do Backoffice (415(4)). */
 function useWeddingResults({ q, enabled }: { q: string; enabled: boolean }) {
   const search = useAdminInsightsControllerSearchV1({ q }, { query: { enabled } });
@@ -113,6 +116,8 @@ export function LogFilters({
           loading: t('log.filters.users.loading'),
           noResults: (query) => t('weddings.referrer.noResults', { query }),
           count: (count) => t('log.filters.users.count', { count }),
+          cut: ({ total, shown }) =>
+            total > shown ? t('log.filters.users.cut', { shown, total }) : undefined,
         }}
       />
       <SearchFilter
@@ -125,6 +130,8 @@ export function LogFilters({
           loading: t('weddings.loading'),
           noResults: (query) => t('weddings.referrer.noResults', { query }),
           count: (count) => t('weddings.count', { count }),
+          cut: ({ shown }) =>
+            shown >= WEDDING_RESULTS_CAP ? t('log.filters.weddings.cut') : undefined,
         }}
       />
       <fieldset className="kore-admin-log__period">

@@ -303,35 +303,32 @@ function Actions({
   const about = subject ? t('alerts.about', { type, subject }) : type;
   return (
     <span className="kore-admin-alerts__actions">
-      <Link
-        className="kore-button kore-button--ghost kore-button--md"
-        to={{ pathname: paths.adminLog, search: alertLogSearch(alert) }}
-        state={
-          alert.weddingId && alert.coupleNames
-            ? { wedding: { id: alert.weddingId, name: alert.coupleNames } }
-            : null
-        }
-        aria-description={about}
-      >
-        {t('alerts.openLog')}
-      </Link>
-      {paymentOf(alert) && (
+      <Button asChild variant="ghost">
         <Link
-          className="kore-button kore-button--ghost kore-button--md"
-          to={paths.adminPayment.replace(':id', alert.entityId)}
+          to={{ pathname: paths.adminLog, search: alertLogSearch(alert) }}
+          state={
+            alert.weddingId && alert.coupleNames
+              ? { wedding: { id: alert.weddingId, name: alert.coupleNames } }
+              : null
+          }
           aria-description={about}
         >
-          {t('alerts.openPayment')}
+          {t('alerts.openLog')}
         </Link>
+      </Button>
+      {paymentOf(alert) && (
+        <Button asChild variant="ghost">
+          <Link to={paths.adminPayment.replace(':id', alert.entityId)} aria-description={about}>
+            {t('alerts.openPayment')}
+          </Link>
+        </Button>
       )}
       {alert.type === 'payout_failed' && (
-        <Link
-          className="kore-button kore-button--ghost kore-button--md"
-          to={paths.adminPayouts}
-          aria-description={about}
-        >
-          {t('alerts.openPayout')}
-        </Link>
+        <Button asChild variant="ghost">
+          <Link to={paths.adminPayouts} aria-description={about}>
+            {t('alerts.openPayout')}
+          </Link>
+        </Button>
       )}
       {canBlock(alert) && (
         <Button

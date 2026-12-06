@@ -14,6 +14,7 @@ import type { SignInNotice } from '../components/sign-in-alert';
 import { isValidEmail } from '../email';
 import { requestCodeOutcome, verifyOutcome } from '../login-errors';
 import { useFinishLogin } from './use-finish-login';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /** RN04 do Login: 60 s entre pedidos (o reinício depois do código novo da RN05). */
 const RESEND_INTERVAL_MS = 60_000;
@@ -41,8 +42,8 @@ export function useSignIn({
   const { t } = useTranslation('access');
   const { showToast } = useToast();
   const finishLogin = useFinishLogin();
-  const requestCode = useLoginControllerRequestV1();
-  const verify = useLoginControllerVerifyV1();
+  const requestCode = useOneRequest(useLoginControllerRequestV1());
+  const verify = useOneRequest(useLoginControllerVerifyV1());
 
   /** Com e-mail, a tela está no passo do código. */
   const [email, setEmail] = useState<string>();

@@ -15,6 +15,7 @@ import { apiErrorCode } from '../../../shared/api/http-client';
 import { oneDot, shortDayMonth } from '../../../shared/date-texts';
 import { useIdempotencyKeys } from '../../../shared/idempotency';
 import { useErrorMessage } from '../lifecycle/blocked';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 
 /** O polling da confirmação do cartão: o mesmo do Pix, a cada 5 s, sem limite (316(4)). */
 export const CONFIRM_POLL_MS = 5000;
@@ -122,12 +123,22 @@ export function usePublishPayment({
   }
 
   const errorMessage = useErrorMessage();
+  // Um toque, um envio (430).
+  const lock = useRequestLock();
   function toastError(message: string) {
     showToast({ tone: 'danger', message });
   }
 
-  /** Manda o pagamento; devolve o que a tela precisa fazer quando falha. */
+  /**
+   * Manda o pagamento; devolve o que a tela precisa fazer quando falha. O segundo toque, com o
+   * primeiro a caminho, não manda nada: quem trata é o primeiro (430).
+   */
   async function pay({ body }: { body: CreatePaymentBody }): Promise<PayFailure | null> {
+    const result = await lock.hold(() => send({ body }));
+    return result === undefined ? 'handled' : result;
+  }
+
+  async function send({ body }: { body: CreatePaymentBody }): Promise<PayFailure | null> {
     setState({ kind: 'sending' });
     try {
       const created = await paymentsControllerPayV1(weddingId, body, {

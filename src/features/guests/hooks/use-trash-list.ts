@@ -1,6 +1,5 @@
 import { useToast } from '@kore-io/design';
 import { useQueryClient, type Query } from '@tanstack/react-query';
-import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getGiftsControllerListV1QueryKey } from '../../../shared/api/generated/gifts/gifts';
 import { getTagsControllerListV1QueryKey } from '../../../shared/api/generated/tags/tags';
@@ -13,6 +12,7 @@ import type { RestoreTrashItemBodyType } from '../../../shared/api/generated/mod
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import type { Audience } from './use-active-wedding';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Lixeira (Lixeira de convidados, RN08 e RN09): os itens ainda não expurgados e o
@@ -27,11 +27,7 @@ export function useTrashList({ weddingId, audience }: { weddingId: string; audie
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const list = useTrashControllerListV1(weddingId);
-  // O segundo clique chega antes de o botão redesenhar desabilitado: quem trava é a ref.
-  const restoringIds = useRef(new Set<string>());
-  const restore = useTrashControllerRestoreV1({
-    mutation: { onSettled: (_data, _error, { data }) => restoringIds.current.delete(data.id) },
-  });
+  const restore = useOneRequest(useTrashControllerRestoreV1());
 
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: getTrashControllerListV1QueryKey(weddingId) });
@@ -65,8 +61,6 @@ export function useTrashList({ weddingId, audience }: { weddingId: string; audie
     retry: () => void list.refetch(),
     restoringId: restore.isPending ? restore.variables.data.id : null,
     restore: ({ type, id }: { type: RestoreTrashItemBodyType; id: string }) => {
-      if (restoringIds.current.has(id)) return;
-      restoringIds.current.add(id);
       restore.mutate(
         { weddingId, data: { type, id } },
         {

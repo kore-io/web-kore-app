@@ -7,6 +7,7 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
+import { sheetItem } from './support/sheet';
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
 const APP = { origin: 'http://localhost:5173' };
@@ -73,7 +74,7 @@ test.describe('Prazo de resposta e respostas pelo casal (RN01 a RN07)', () => {
     // Alterar resposta pelo Painel (RN04), com o Histórico e o Respondido em (RN05, RN07).
     await page.goto(`/app/convidados/grupos/${party.id}`);
     await page.getByRole('button', { name: 'Ações de Pedro Moreira' }).click();
-    await page.getByRole('menuitem', { name: 'Alterar resposta' }).click();
+    await sheetItem({ page, name: 'Alterar resposta' }).click();
     const dialog = page.getByRole('dialog', { name: 'Alterar a resposta de Pedro Moreira' });
     await dialog.getByRole('radio', { name: 'Não vai' }).locator('..').click();
     await expect(
@@ -95,7 +96,7 @@ test.describe('Prazo de resposta e respostas pelo casal (RN01 a RN07)', () => {
 
     // Célia também: o grupo fica respondido, e a lista mostra quem alterou.
     await page.getByRole('button', { name: 'Ações de Célia Moreira' }).click();
-    await page.getByRole('menuitem', { name: 'Alterar resposta' }).click();
+    await sheetItem({ page, name: 'Alterar resposta' }).click();
     const celia = page.getByRole('dialog', { name: 'Alterar a resposta de Célia Moreira' });
     await celia.getByRole('radio', { name: 'Vai', exact: true }).locator('..').click();
     await celia.getByRole('textbox', { name: 'Restrição alimentar (opcional)' }).fill('sem glúten');

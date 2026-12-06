@@ -10,6 +10,7 @@ import {
 import { ApiError } from '../../../shared/api/http-client';
 import { forgetPushOnSignOut } from '../../notifications/push';
 import type { SignInLocationState } from '../sign-in-location-state';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Sair (RN09, decisão 163(5)): encerra a sessão do aparelho, limpa o cache e vai ao Entrar.
@@ -25,7 +26,7 @@ export function useSignOut({
   /** Para onde vai depois de sair, no lugar do Entrar (ex.: o Entrar do Backoffice). */
   to?: string;
 } = {}) {
-  const logout = useAuthControllerLogoutV1();
+  const logout = useOneRequest(useAuthControllerLogoutV1());
   const finish = useFinishSignOut({ signInState, to });
   return () => logout.mutate(undefined, finish);
 }
@@ -36,7 +37,7 @@ export function useSignOut({
  * aparelho sai como no Sair. Devolve a ação e se ela está em andamento.
  */
 export function useSignOutEverywhere() {
-  const logoutAll = useAuthControllerLogoutAllV1();
+  const logoutAll = useOneRequest(useAuthControllerLogoutAllV1());
   const finish = useFinishSignOut({});
   return {
     signOutEverywhere: () => logoutAll.mutate(undefined, finish),

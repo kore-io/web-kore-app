@@ -9,6 +9,7 @@ import {
 import { apiErrorCode } from '../../../shared/api/http-client';
 import type { Audience } from './use-active-wedding';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Mover de grupo (RN10; decisão 201): o POST /guests/:guestId/move, o Toast "{nome} foi
@@ -20,7 +21,7 @@ export function useMoveGuest({ weddingId, audience }: { weddingId: string; audie
   const { showToast } = useToast();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
-  const move = useGuestsControllerMoveV1();
+  const move = useOneRequest(useGuestsControllerMoveV1());
 
   function lastGuest() {
     showToast({ tone: 'danger', message: t(`panel.move.lastGuest.${audience}`) });

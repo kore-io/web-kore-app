@@ -23,6 +23,7 @@ import {
   type PlannerFilterType,
   type PlannerType,
 } from './planner-notification-texts';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 type Filter = '' | PlannerFilterType;
 
@@ -60,23 +61,25 @@ export function PlannerNotificationsPage() {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
-  const markAll = useMutation({
-    mutationFn: () => notificationsControllerReadAllV1({ scope: 'planner' }),
-    onSuccess: async () => {
-      showToast({ tone: 'success', message: tNotifications('markedAll') });
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: getNotificationsControllerListV1QueryKey() }),
-        queryClient.invalidateQueries({
-          queryKey: getNotificationsControllerUnreadV1QueryKey(),
+  const markAll = useOneRequest(
+    useMutation({
+      mutationFn: () => notificationsControllerReadAllV1({ scope: 'planner' }),
+      onSuccess: async () => {
+        showToast({ tone: 'success', message: tNotifications('markedAll') });
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: getNotificationsControllerListV1QueryKey() }),
+          queryClient.invalidateQueries({
+            queryKey: getNotificationsControllerUnreadV1QueryKey(),
+          }),
+        ]);
+      },
+      onError: () =>
+        showToast({
+          tone: 'danger',
+          message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
         }),
-      ]);
-    },
-    onError: () =>
-      showToast({
-        tone: 'danger',
-        message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
-      }),
-  });
+    }),
+  );
   const items = (list.data?.pages.flatMap((page) => page.items) ?? []).filter(isPlannerItem);
   const hasUnread = items.some((item) => item.readAt === null);
   // O filtro e o Marcar todas só com itens ou com um filtro escolhido: a vazia de verdade não

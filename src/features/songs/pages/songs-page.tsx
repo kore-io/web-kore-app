@@ -18,6 +18,7 @@ import { useSongSuggestions } from '../hooks/use-song-suggestions';
 import { suggestedAtText } from '../song-texts';
 import { useAreaPaths } from '../../../app/area';
 import { useWriteLock, WriteLockReason } from '../../billing/lifecycle/blocked';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /**
  * Músicas (/app/musicas; Música RN03, RN05, RN06): as sugestões com quem sugeriu, o grupo
@@ -58,23 +59,25 @@ function Songs({ weddingId, timezone }: { weddingId: string; timezone: string | 
   // No Ver como o casal, o Exportar fica fechado, com o motivo (Backoffice - acesso RN08).
   const lock = useWriteLock();
   const support = lock.kind === 'support';
-  const exporting = useMutation({
-    mutationFn: () => downloadFile({ path: getSongSuggestionsControllerExportV1Url(weddingId) }),
-    onSuccess: () => showToast({ tone: 'success', message: t('exported') }),
-    onError: (error) => {
-      // Sem sugestões numa corrida (alguém mudou para Não vou): a lista relê e o botão
-      // fica desabilitado com o motivo.
-      if (apiErrorCode({ error }) === 'NOTHING_TO_EXPORT') {
-        void queryClient.invalidateQueries({
-          queryKey: getSongSuggestionsControllerPageV1QueryKey(weddingId),
+  const exporting = useOneRequest(
+    useMutation({
+      mutationFn: () => downloadFile({ path: getSongSuggestionsControllerExportV1Url(weddingId) }),
+      onSuccess: () => showToast({ tone: 'success', message: t('exported') }),
+      onError: (error) => {
+        // Sem sugestões numa corrida (alguém mudou para Não vou): a lista relê e o botão
+        // fica desabilitado com o motivo.
+        if (apiErrorCode({ error }) === 'NOTHING_TO_EXPORT') {
+          void queryClient.invalidateQueries({
+            queryKey: getSongSuggestionsControllerPageV1QueryKey(weddingId),
+          });
+        }
+        showToast({
+          tone: 'danger',
+          message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
         });
-      }
-      showToast({
-        tone: 'danger',
-        message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
-      });
-    },
-  });
+      },
+    }),
+  );
 
   // Desligada entre a leitura do site e a da lista: o Editor (RN03).
   if (list.disabled)

@@ -9,6 +9,7 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
+import { sheetItem } from './support/sheet';
 
 /*
  * A cerimonialista de ponta a ponta (D11 da F6; Colaboradora dentro do casamento RN08 e o
@@ -248,7 +249,7 @@ test('a jornada da cerimonialista: do cadastro ao Sair, com a resposta na centra
   // 10. O grupo que respondeu não vai para a lixeira por ela (RN03).
   await page.goto(`${base}/convidados`);
   await page.getByRole('button', { name: 'Ações de Família Nunes' }).click();
-  const trash = page.getByRole('menuitem', { name: 'Mover para a lixeira' });
+  const trash = sheetItem({ page, name: 'Mover para a lixeira' });
   await expect(trash).toBeDisabled();
   // O motivo, para quem lê e para o leitor de tela (sugestão do Crivo no D11).
   await expect(trash).toHaveAccessibleDescription(

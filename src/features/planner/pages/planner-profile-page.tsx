@@ -21,6 +21,7 @@ import {
   type PlannerFieldErrors,
   type PlannerProfileValues,
 } from '../planner-profile-form';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 /** Os valores do formulário a partir do perfil salvo (o telefone com a máscara). */
 function valuesFrom({ profile }: { profile: PlannerProfileResponse }): PlannerProfileValues {
@@ -69,7 +70,7 @@ function ProfileForm({ profile }: { profile: PlannerProfileResponse }) {
   const { t: tAccess } = useTranslation('access');
   const { showToast } = useToast();
   const queryClient = useQueryClient();
-  const update = usePlannerControllerUpdateV1();
+  const update = useOneRequest(usePlannerControllerUpdateV1());
   const [values, setValues] = useState(() => valuesFrom({ profile }));
   const [errors, setErrors] = useState<PlannerFieldErrors>({});
   const needsName = profile.name === null;
