@@ -52,3 +52,7 @@
 .kore-payments__reason {
   @apply flex flex-col gap-1.5;
 }
+
+.kore-payments__status {
+  @apply flex flex-col items-start gap-1;
+}

@@ -197,7 +197,8 @@ function History({
         {rows.map(({ payment, status }) => (
           <DataTableRow key={payment.id}>
             <DataTableCell label={header.date}>
-              {payment.paidAt ? day(dayIn({ at: payment.paidAt, timezone })) : null}
+              {/* Pendente e Não aprovado não têm `paidAt`: a data é a da tentativa (444(1)). */}
+              {day(dayIn({ at: payment.paidAt ?? payment.createdAt, timezone }))}
             </DataTableCell>
             <DataTableCell primary>{t(`payments.kind.${payment.kind}`)}</DataTableCell>
             <DataTableCell label={header.months}>
@@ -220,7 +221,14 @@ function History({
                   : t('payments.method.card')}
             </DataTableCell>
             <DataTableCell label={header.status}>
-              <Badge tone={PAYMENT_STATUS_TONES[status]}>{t(`payments.status.${status}`)}</Badge>
+              <span className="kore-payments__status">
+                <Badge tone={PAYMENT_STATUS_TONES[status]}>{t(`payments.status.${status}`)}</Badge>
+                {status === 'failed' && (
+                  <span className="kore-payments__help">
+                    {t(`payments.failedCaption.${payment.kind}`)}
+                  </span>
+                )}
+              </span>
             </DataTableCell>
           </DataTableRow>
         ))}
