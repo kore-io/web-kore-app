@@ -226,6 +226,34 @@ describe('Mudar a data de saída do ar, sem pagar (Data de saída RN05; 289; 293
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/cobranca'));
   });
 
+  it('dois toques seguidos em Voltar a data mandam um PATCH só (430)', async () => {
+    const calls = mockEndDate({ lifecycle: { endDate: '2027-01-10' } });
+    renderRoute({ url: URL_END_DATE });
+    await ready();
+    setDate('2027-02-14');
+    const back = screen.getByRole('button', { name: 'Voltar a data' });
+    fireEvent.click(back);
+    fireEvent.click(back);
+    expect(
+      await screen.findByText('O site fica no ar até 14 de fev. de 2027.'),
+    ).toBeInTheDocument();
+    expect(calls.patches).toEqual([{ endDate: '2027-02-14' }]);
+  });
+
+  it('dois toques seguidos em Antecipar a data mandam um PATCH só (430)', async () => {
+    const calls = mockEndDate();
+    renderRoute({ url: URL_END_DATE });
+    await ready();
+    setDate('2027-01-10');
+    const button = screen.getByRole('button', { name: 'Antecipar a data' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(
+      await screen.findByText('O site fica no ar até 10 de jan. de 2027.'),
+    ).toBeInTheDocument();
+    expect(calls.patches).toEqual([{ endDate: '2027-01-10' }]);
+  });
+
   it('quem antecipou: a ajuda em duas faixas e o Voltar a data de graça (293(3)(4))', async () => {
     mockEndDate({ lifecycle: { endDate: '2027-01-10' } });
     renderRoute({ url: URL_END_DATE });
@@ -250,6 +278,21 @@ describe('Mudar a data de saída do ar, sem pagar (Data de saída RN05; 289; 293
     expect(await screen.findByText('Fora do ar desde 28 de nov.')).toBeInTheDocument();
     expect(field()).toHaveValue('2027-02-14');
     await user.click(screen.getByRole('button', { name: 'Voltar ao ar' }));
+    expect(
+      await screen.findByText('O site voltou ao ar e fica até 14 de fev. de 2027.'),
+    ).toBeInTheDocument();
+    expect(calls.patches).toEqual([{ endDate: '2027-02-14' }]);
+  });
+
+  it('dois toques seguidos em Voltar ao ar mandam um PATCH só (430)', async () => {
+    const calls = mockEndDate({
+      lifecycle: { status: 'expired', endDate: '2026-11-20', expiredAt: '2026-11-28' },
+    });
+    renderRoute({ url: URL_END_DATE });
+    await screen.findByText('Fora do ar desde 28 de nov.');
+    const button = screen.getByRole('button', { name: 'Voltar ao ar' });
+    fireEvent.click(button);
+    fireEvent.click(button);
     expect(
       await screen.findByText('O site voltou ao ar e fica até 14 de fev. de 2027.'),
     ).toBeInTheDocument();

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -508,6 +508,18 @@ describe('Publicar o site, o pagar com o cartão (E3; Publicar RN02 a RN07; deci
     // O foco no 1º campo inválido (sugestão do Crivo no E3).
     await waitFor(() => expect(screen.getByLabelText('Número do cartão')).toHaveFocus());
     expect(api.payments).toEqual([]);
+  });
+
+  it('dois toques seguidos em Pagar e publicar mandam um pagamento só (430)', async () => {
+    const user = userEvent.setup();
+    const api = mockPublish();
+    const { router } = renderAreaScreen({ url: URL_PUBLISH });
+    await ready(user);
+    await fillCardAndPayer(user);
+    fireEvent.click(payButton());
+    fireEvent.click(payButton());
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app'));
+    expect(api.payments).toHaveLength(1);
   });
 
   it('paga: o corpo com o token local, o total esperado e a Idempotency-Key; confirma e volta ao Dashboard', async () => {
