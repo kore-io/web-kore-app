@@ -56,6 +56,8 @@ test('a chave Pix no Backoffice: o Geral, o alerta, o Log e o Ver como, do Admin
   const anaContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const anaPage = await anaContext.newPage();
   await signInByCode({ page: anaPage, email: anaEmail });
+  // O Entrar ainda está levando ao Dashboard: sem esperar, o redirecionamento desfaz o goto.
+  await expect(anaPage.getByRole('heading', { level: 1, name: 'Olá, Ana' })).toBeVisible();
   await activateFirstPixKey({ page: anaPage, email: anaEmail });
 
   await anaPage.getByRole('button', { name: 'Trocar chave' }).click();
