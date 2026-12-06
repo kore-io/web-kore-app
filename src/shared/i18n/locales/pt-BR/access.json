@@ -249,6 +249,8 @@
     "ready": {
       "title": "Seu link de indicação está pronto",
       "description": "Mande para os seus clientes.",
+      "descriptionCommission": "Mande para os seus clientes. Você ganha {{rate}}% do que cada casal indicado pagar pelo site, sem os juros do cartão.",
+      "descriptionDiscountCommission": "Mande para os seus clientes. Quem se cadastrar por ele ganha {{percent}}% de desconto na ativação. Você ganha {{rate}}% do que o casal pagar pelo site, sem os juros do cartão.",
       "descriptionDiscount": "Mande para os seus clientes. Quem se cadastrar por ele ganha {{percent}}% de desconto na ativação.",
       "whatsapp": "Compartilhar no WhatsApp",
       "copy": "Copiar link",
@@ -272,7 +274,8 @@
         },
         "commission": {
           "title": "Receber a comissão",
-          "description": "A cada casal que publicar o site, você ganha comissão no pagamento da publicação e em cada extensão, sem os juros do cartão."
+          "description": "A cada casal que publicar o site, você ganha comissão no pagamento da publicação e em cada extensão, sem os juros do cartão.",
+          "descriptionRate": "A cada casal que publicar o site, você ganha {{rate}}% do pagamento da publicação e de cada extensão, sem os juros do cartão."
         }
       },
       "goToWeddings": "Ir para Meus casamentos"

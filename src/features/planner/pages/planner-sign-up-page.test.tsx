@@ -38,10 +38,12 @@ function api({
   meBody = me(),
   create = () => Response.json({ referralCode: 'juliana-prado', home: '/cerimonialista' }),
   discountPercent = 10 as number | null,
+  ratePercent = 20,
 }: {
   meBody?: Record<string, unknown> | (() => Response);
   create?: (request: ApiRequest) => Response | Promise<Response>;
   discountPercent?: number | null;
+  ratePercent?: number;
 } = {}) {
   const posted: unknown[] = [];
   let created = false;
@@ -63,6 +65,7 @@ function api({
         referralCode: 'juliana-prado',
         link: 'https://kore.com.br/i/juliana-prado',
         discountPercent,
+        ratePercent,
         taxIdMasked: null,
         pixKeyMasked: null,
       });
@@ -291,7 +294,7 @@ describe('Cadastro do cerimonialista: os Dados profissionais (RN04, RN05)', () =
     ]);
     expect(
       screen.getByText(
-        'Mande para os seus clientes. Quem se cadastrar por ele ganha 10% de desconto na ativação.',
+        'Mande para os seus clientes. Quem se cadastrar por ele ganha 10% de desconto na ativação. Você ganha 20% do que o casal pagar pelo site, sem os juros do cartão.',
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('kore.com.br/i/juliana-prado')).toBeInTheDocument();
@@ -314,6 +317,12 @@ describe('Cadastro do cerimonialista: os Dados profissionais (RN04, RN05)', () =
     ).toBeInTheDocument();
     expect(screen.getByText('Trazer o casal')).toBeInTheDocument();
     expect(screen.getByText('Receber a comissão')).toBeInTheDocument();
+    // A comissão do indicador no passo 3 (371(1)).
+    expect(
+      screen.getByText(
+        'A cada casal que publicar o site, você ganha 20% do pagamento da publicação e de cada extensão, sem os juros do cartão.',
+      ),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Ir para Meus casamentos' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista'));
   });
@@ -321,7 +330,7 @@ describe('Cadastro do cerimonialista: os Dados profissionais (RN04, RN05)', () =
   it('com o desconto desligado: o Link pronto e o WhatsApp sem o desconto (decisão 250(b))', async () => {
     const user = userEvent.setup();
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
-    api({ discountPercent: null });
+    api({ discountPercent: null, ratePercent: 0 });
     renderRoute({ url: URL });
     await openDetails(user);
     await fillValid(user);
@@ -333,6 +342,43 @@ describe('Cadastro do cerimonialista: os Dados profissionais (RN04, RN05)', () =
         'Oi! Uso o Kore para organizar os casamentos dos meus clientes. Vocês podem se cadastrar por este link: https://kore.com.br/i/juliana-prado',
       )}`,
     );
+  });
+
+  it.each([
+    [
+      'sem desconto, só a comissão (373(2))',
+      { discountPercent: null, ratePercent: 20 },
+      'Mande para os seus clientes. Você ganha 20% do que cada casal indicado pagar pelo site, sem os juros do cartão.',
+    ],
+    [
+      'com a comissão em 0%, só o desconto (373(3))',
+      { discountPercent: 10, ratePercent: 0 },
+      'Mande para os seus clientes. Quem se cadastrar por ele ganha 10% de desconto na ativação.',
+    ],
+  ])('o Link pronto %s', async (_name, options, text) => {
+    const user = userEvent.setup();
+    api(options);
+    renderRoute({ url: URL });
+    await openDetails(user);
+    await fillValid(user);
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+
+  it('com a comissão em 0%, o Como funciona fica sem o número (373(3))', async () => {
+    const user = userEvent.setup();
+    api({ ratePercent: 0 });
+    renderRoute({ url: URL });
+    await openDetails(user);
+    await fillValid(user);
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await screen.findByText('Seu link de indicação está pronto');
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(
+      await screen.findByText(
+        'A cada casal que publicar o site, você ganha comissão no pagamento da publicação e em cada extensão, sem os juros do cartão.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('o nome da assessoria com contato: o erro do servidor no campo (CREDIT_NAME_INVALID)', async () => {

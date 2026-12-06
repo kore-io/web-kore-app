@@ -128,7 +128,7 @@ export function PlannerSignUpPage() {
       {signUp.stage === 'ready' ? (
         <ReferralReady onContinue={signUp.showHowItWorks} />
       ) : (
-        <PlannerHowItWorksStep onDone={() => void navigate(paths.plannerArea)} />
+        <HowItWorks onDone={() => void navigate(paths.plannerArea)} />
       )}
     </AccessLayout>
   );
@@ -187,11 +187,12 @@ function ReferralReady({ onContinue }: { onContinue: () => void }) {
     if (referrer.isError) onContinue();
   }, [referrer.isError, onContinue]);
   if (!referrer.data) return null;
-  const { link, discountPercent } = referrer.data;
+  const { link, discountPercent, ratePercent } = referrer.data;
   return (
     <PlannerReferralReadyStep
       link={link}
       discountPercent={discountPercent}
+      ratePercent={ratePercent}
       onCopy={() =>
         void navigator.clipboard
           .writeText(link)
@@ -207,4 +208,10 @@ function ReferralReady({ onContinue }: { onContinue: () => void }) {
       onContinue={onContinue}
     />
   );
+}
+
+/** O Como funciona, com a comissão do indicador (371(1)); sem ela carregada, o texto sem número. */
+function HowItWorks({ onDone }: { onDone: () => void }) {
+  const referrer = useMyReferrerControllerReferrerV1();
+  return <PlannerHowItWorksStep onDone={onDone} ratePercent={referrer.data?.ratePercent ?? null} />;
 }
