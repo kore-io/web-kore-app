@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -229,6 +229,32 @@ describe('o detalhe: o cabeçalho e o Geral (RN06)', () => {
       expect(reads).toHaveLength(2);
     },
   );
+
+  it('dois toques seguidos no Bloquear mandam um pedido só (430)', async () => {
+    const user = userEvent.setup();
+    let blocked = false;
+    const { posts } = api({
+      role: 'admin',
+      detail: () =>
+        Response.json(generalDetail(blocked ? { blocked, displayStatus: 'blocked' } : {})),
+      act: () => {
+        blocked = true;
+        return Response.json({ blocked });
+      },
+    });
+    await open();
+    await user.click(screen.getByRole('button', { name: 'Bloquear' }));
+    const dialog = screen.getByRole('dialog', { name: 'Bloquear o casamento de Ana & Marcos?' });
+    await user.type(
+      within(dialog).getByRole('textbox', { name: 'Motivo' }),
+      'Denúncia de conteúdo',
+    );
+    const confirm = within(dialog).getByRole('button', { name: 'Bloquear' });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    expect(await screen.findByText('Casamento bloqueado.')).toBeInTheDocument();
+    expect(posts).toHaveLength(1);
+  });
 
   it('a lápide: o título e a frase, sem abas nem ações', async () => {
     const tombstone: AdminWeddingDetailResponse = {

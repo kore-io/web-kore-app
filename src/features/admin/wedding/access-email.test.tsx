@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -244,6 +244,25 @@ describe('Trocar o e-mail de acesso (RN09)', () => {
     expect(reads.length).toBeGreaterThan(before);
   });
 
+  it('dois toques seguidos no Trocar o e-mail mandam um pedido só (430)', async () => {
+    const { writes } = api();
+    const user = userEvent.setup();
+    await open();
+    await user.click(anaButton());
+    await user.type(emailField(), 'ana.nova@exemplo.com');
+    await user.type(reasonField(), 'A noiva perdeu o acesso ao e-mail antigo.');
+    await user.click(check('Data e cidade do casamento'));
+    await user.click(check('Nome da outra pessoa do casal'));
+    await user.type(digits(), '4725');
+    const target = confirm();
+    act(() => {
+      target.click();
+      target.click();
+    });
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(writes).toHaveLength(1);
+  });
+
   it.each(['Data e cidade do casamento', 'Nome da outra pessoa do casal'])(
     'só com "%s" marcada, não confirma',
     async (only) => {
@@ -478,6 +497,26 @@ describe('Liberar a trava (RN09; decisão 400)', () => {
     expect(within(panel()).queryByText(lockedShort)).not.toBeInTheDocument();
     expect(anaButton()).toBeEnabled();
     await waitFor(() => expect(panel()).toContainElement(document.activeElement as HTMLElement));
+  });
+
+  it('dois toques seguidos no Liberar a trava mandam um pedido só (430)', async () => {
+    let isLocked = true;
+    const { writes } = api({
+      role: 'admin',
+      wedding: () => (isLocked ? locked : {}),
+      act: () => {
+        isLocked = false;
+        return Response.json({ status: 'unlocked' });
+      },
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(await unlockButton());
+    await user.type(reasonField(), '1234567890');
+    fireEvent.click(submit());
+    fireEvent.click(submit());
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(writes).toHaveLength(1);
   });
 
   it('há menos de 24 h: diz desde quando, e não tenta de novo', async () => {

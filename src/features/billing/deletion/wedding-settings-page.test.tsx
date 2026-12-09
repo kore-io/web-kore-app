@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -166,6 +166,27 @@ describe('Configurações › Casamento (Retenção RN05 e RN06)', () => {
     ]);
     // A seção passa a mostrar a data e o Cancelar a exclusão.
     expect(await screen.findByText('O casamento será apagado em 25 de fev.')).toBeInTheDocument();
+  });
+
+  it('dois toques seguidos no Excluir o casamento mandam um pedido só (430)', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const calls = mockSettings();
+    renderRoute({ url: URL });
+    await user.click(await deleteButton());
+    const dialog = screen.getByRole('alertdialog', {
+      name: 'Excluir o casamento de Ana & Marcos?',
+    });
+    await user.type(
+      within(dialog).getByRole('textbox', { name: 'Digitem Ana & Marcos para confirmar' }),
+      'Ana & Marcos',
+    );
+    const confirm = within(dialog).getByRole('button', { name: 'Excluir o casamento' });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    expect(
+      await screen.findByText('O casamento será apagado em 25 de fev. O site está fora do ar.'),
+    ).toBeInTheDocument();
+    expect(calls.filter((call) => call.method === 'POST')).toHaveLength(1);
   });
 
   it('o nome que não confere: a ajuda do campo em perigo (318(10))', async () => {

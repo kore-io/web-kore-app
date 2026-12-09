@@ -617,7 +617,7 @@ test.describe('Convidados › Grupos e convidados (RN13)', () => {
     context,
   }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await weddingWithParties({ db, page });
+    const { weddingId } = await weddingWithParties({ db, page });
     const tabs = page.getByRole('navigation', { name: 'Convidados' });
 
     // 1. Tag nova.
@@ -712,14 +712,27 @@ test.describe('Convidados › Grupos e convidados (RN13)', () => {
     await page.getByRole('button', { name: 'Colar a lista' }).click();
     await page.getByRole('textbox', { name: 'Colar a lista' }).fill('Márcia Rocha');
     await page.getByRole('button', { name: 'Continuar' }).click();
+    // Espera a resposta do POST: o Toast "1 grupo importado" do passo 8 já está na tela, e o
+    // onSuccess leva de volta à lista, o que desfazia o clique no Exportar com o Colar em voo.
+    const pasted = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' && response.url().endsWith('/guest-imports/paste'),
+    );
     await page.getByRole('button', { name: 'Importar 1 convidado' }).click();
-    await expect(toast({ page, text: '1 grupo importado' })).toBeVisible();
+    expect((await pasted).ok()).toBe(true);
+    await expect(page).toHaveURL(/\/app\/convidados$/);
 
     // 10. Exportar Todos em Excel: uma linha por convidado com nome.
     await tabs.getByRole('link', { name: 'Exportar' }).click();
-    const all = page.getByRole('radio', { name: /^Todos \([1-9]\d*\)$/ });
+    // O número esperado vem da API (o resumo da lista), e a tela espera chegar nele: o resumo
+    // em cache, de antes do Colar a lista, mostrava 34 enquanto a planilha já levava 35.
+    const summaryResponse = await page.request.get(
+      `${API_URL}/v1/weddings/${weddingId}/parties?limit=1`,
+    );
+    const named = ((await summaryResponse.json()) as { summary: { namedGuests: number } }).summary
+      .namedGuests;
+    const all = page.getByRole('radio', { name: `Todos (${named})` });
     await expect(all).toBeChecked();
-    const named = Number(/\((\d+)\)/.exec((await all.locator('..').textContent()) ?? '')?.[1]);
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: `Exportar ${named} convidados` }).click();
     const sheetFile = new ExcelJS.Workbook();
