@@ -173,35 +173,48 @@ describe('Cobrança e publicação › Pagamentos (Pagamentos RN01; Penpot 21, A
     expect(within(table).getAllByText('11/08')).toHaveLength(5);
     expect(
       within(table).getByText(
-        'O banco do cartão não aprovou este pagamento. A data de saída do ar não mudou.',
+        'O banco do cartão não aprovou este pagamento. A data de saída do ar não mudou com ele.',
       ),
     ).toBeInTheDocument();
   });
 
-  it('o Não aprovado da publicação: "O site continua em rascunho" (RN01; 318(3))', async () => {
-    mockBilling(
-      billing({
-        payments: [
-          {
-            ...PUBLICATION,
-            id: 'f1',
-            status: 'failed',
-            method: 'card',
-            installments: 1,
-            paidAt: null,
-            createdAt: '2026-08-11T12:00:00Z',
-          },
-        ],
-      }),
-    );
-    renderRoute({ url: URL_BILLING });
-    const table = await screen.findByRole('table', { name: 'Pagamentos' });
-    expect(
-      within(table).getByText(
-        'O banco do cartão não aprovou este pagamento. O site continua em rascunho.',
-      ),
-    ).toBeInTheDocument();
-  });
+  it.each([
+    {
+      status: 'draft',
+      caption: 'O banco do cartão não aprovou este pagamento. O site continua em rascunho.',
+    },
+    {
+      status: 'awaiting_couple',
+      caption: 'O banco do cartão não aprovou este pagamento. O site continua em rascunho.',
+    },
+    // Com o site já publicado (o casal pagou depois), a linha não fala de rascunho (449(1)).
+    { status: 'published', caption: 'O banco do cartão não aprovou este pagamento.' },
+    { status: 'expired', caption: 'O banco do cartão não aprovou este pagamento.' },
+  ])(
+    'o Não aprovado da publicação com o casamento $status (RN01; 318(3); 449(1))',
+    async ({ status, caption }) => {
+      mockBilling(
+        billing({
+          status,
+          payments: [
+            {
+              ...PUBLICATION,
+              id: 'f1',
+              status: 'failed',
+              method: 'card',
+              installments: 1,
+              paidAt: null,
+              createdAt: '2026-08-11T12:00:00Z',
+            },
+          ],
+        }),
+      );
+      renderRoute({ url: URL_BILLING });
+      const table = await screen.findByRole('table', { name: 'Pagamentos' });
+      // Texto inteiro: a legenda do publicado é o começo da do rascunho.
+      expect(within(table).getByText(caption)).toBeInTheDocument();
+    },
+  );
 
   it('rascunho: sem subtítulo, o vazio do Penpot e o Publicar o site primário (326(1))', async () => {
     const user = userEvent.setup();
