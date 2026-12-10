@@ -26,6 +26,8 @@ import { CouplePixKeyPage } from '../features/gifts/pix-key/couple-pix-key-page'
 import { EditGiftPage, NewGiftPage } from '../features/gifts/list/gift-form-page';
 import { GiftsListPage } from '../features/gifts/list/gifts-list-page';
 import { PresentesLayout } from '../features/gifts/presentes-layout';
+import { EventDayLayout } from '../features/event-day/event-day-layout';
+import { SeatingPage } from '../features/event-day/seating/seating-page';
 import { EndDatePage } from '../features/billing/end-date/end-date-page';
 import { PaymentsPage } from '../features/billing/payments/payments-page';
 import { PixPage } from '../features/billing/pix/pix-page';
@@ -147,6 +149,16 @@ function areaRoutes({ prefix }: { prefix: 'couple' | 'planner' | 'support' }): R
       id: 'gifts-pix-key-history',
       path: 'presentes/chave-pix/historico',
       element: <CouplePixKeyHistoryPage />,
+    },
+    // Dia do evento (F9; decisões 405 e 459(3)): Mapa de mesas (W1) e Check-in (W4).
+    {
+      path: 'dia-do-evento',
+      element: <EventDayLayout />,
+      children: [
+        { index: true, element: <Navigate to="mapa" replace /> },
+        { id: 'event-day-seating', path: 'mapa', element: <SeatingPage /> },
+        { id: 'event-day-check-in', path: 'check-in', element: null },
+      ],
     },
     // Cobrança e publicação (E6): Pagamentos, com o item da Sidebar (decisão 322); o Publicar
     // o site entra também pelo Editor, pelo Dashboard e por Envios (E5).

@@ -88,6 +88,9 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       giftsDeclared: '/app/presentes/informados',
       giftsPixKey: '/app/presentes/chave-pix',
       giftsPixKeyHistory: '/app/presentes/chave-pix/historico',
+      eventDay: '/app/dia-do-evento',
+      eventDaySeating: '/app/dia-do-evento/mapa',
+      eventDayCheckIn: '/app/dia-do-evento/check-in',
     });
     expect(guestParty({ partyId: 'p1' })).toBe('/app/convidados/grupos/p1');
     expect(guestPartyEdit({ partyId: 'p1' })).toBe('/app/convidados/grupos/p1/editar');
@@ -113,6 +116,8 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       '/cerimonialista/casamentos/w9/presentes/chave-pix/historico',
       'planner-gifts-pix-key-history',
     ],
+    ['/cerimonialista/casamentos/w9/dia-do-evento/mapa', 'planner-event-day-seating'],
+    ['/cerimonialista/casamentos/w9/dia-do-evento/check-in', 'planner-event-day-check-in'],
     ['/cerimonialista/casamentos/w9/musicas', 'planner-songs'],
     ['/cerimonialista/casamentos/w9/colaboradores', 'planner-collaborators'],
     ['/cerimonialista/casamentos/w9/cobranca', 'planner-billing'],

@@ -1,5 +1,6 @@
 import { NavItem } from '@kore-io/design';
 import {
+  CalendarCheck,
   CreditCard,
   Gift,
   Globe,
@@ -31,6 +32,7 @@ export function WeddingNavigation({
   const onGuests = useMatch({ path: area.guests, end: false }) !== null;
   const onSite = useMatch({ path: area.site, end: false }) !== null;
   const onGifts = useMatch({ path: area.gifts, end: false }) !== null;
+  const onEventDay = useMatch({ path: area.eventDay, end: false }) !== null;
   const onDeliveries = useMatch({ path: area.deliveries, end: false }) !== null;
   const onSongs = useMatch({ path: area.songs, end: false }) !== null;
   // Cobrança e publicação marca também o Publicar e o Pix (Pagamentos RN01; E6).
@@ -52,6 +54,9 @@ export function WeddingNavigation({
       </NavItem>
       <NavItem asChild icon={<Gift />} current={onGifts}>
         <Link to={area.gifts}>{t('nav.gifts')}</Link>
+      </NavItem>
+      <NavItem asChild icon={<CalendarCheck />} current={onEventDay}>
+        <Link to={area.eventDay}>{t('nav.eventDay')}</Link>
       </NavItem>
       {songsEnabled && (
         <NavItem asChild icon={<Music />} current={onSongs}>

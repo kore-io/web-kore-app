@@ -95,6 +95,10 @@ export function areaPaths(base: string) {
     giftsDeclared: `${base}/presentes/informados`,
     giftsPixKey: `${base}/presentes/chave-pix`,
     giftsPixKeyHistory: `${base}/presentes/chave-pix/historico`,
+    /** Dia do evento (F9; decisões 405 e 459(3)): Mapa de mesas e Check-in. */
+    eventDay: `${base}/dia-do-evento`,
+    eventDaySeating: `${base}/dia-do-evento/mapa`,
+    eventDayCheckIn: `${base}/dia-do-evento/check-in`,
     /** O Painel de um grupo: link próprio, para compartilhar e para o voltar (198). */
     guestParty: ({ partyId }: { partyId: string }) =>
       `${base}/convidados/grupos/${encodeURIComponent(partyId)}`,

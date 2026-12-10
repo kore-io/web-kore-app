@@ -142,6 +142,7 @@ describe('a moldura do Ver como o casal (RN08)', () => {
       ['Envios', `${BASE}/envios`],
       ['Site', `${BASE}/site`],
       ['Presentes', `${BASE}/presentes`],
+      ['Dia do evento', `${BASE}/dia-do-evento`],
       ['Cobrança e publicação', `${BASE}/cobranca`],
       ['Colaboradores', `${BASE}/colaboradores`],
       ['Configurações', `${BASE}/configuracoes/casamento`],
