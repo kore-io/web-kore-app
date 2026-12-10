@@ -6,6 +6,7 @@
  */
 import type { AdminAccessEmailChangeResponse } from './adminAccessEmailChangeResponse';
 import type { AdminBlockResponse } from './adminBlockResponse';
+import type { AdminEventStaffResponse } from './adminEventStaffResponse';
 import type { AdminPendingPaymentResponse } from './adminPendingPaymentResponse';
 import type { AdminPersonResponse } from './adminPersonResponse';
 import type { AdminReassignmentResponse } from './adminReassignmentResponse';
@@ -39,6 +40,8 @@ export interface AdminWeddingGeneralResponse {
   rsvpPercent?: number | null;
   createdAt: string;
   people?: AdminPersonResponse[];
+  /** Os aceitos e os convites pendentes da equipe do evento. */
+  eventStaff?: AdminEventStaffResponse[];
   accessEmailChange?: AdminAccessEmailChangeResponse;
   /**
    * Publicação · Saída do ar · Carência até · Expurgo previsto.

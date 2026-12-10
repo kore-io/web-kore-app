@@ -517,3 +517,66 @@ describe('o Geral: a Chave Pix (Chave Pix do casal RN12; decisões 379(a) e 437(
     expect(screen.queryByRole('region', { name: 'Chave Pix' })).not.toBeInTheDocument();
   });
 });
+
+describe('Equipe do evento no Geral (F9 W8; EE RN15; Pena 55 e 10/12 item 13)', () => {
+  it('mostra aceitos e pendentes no fuso do casamento (inclusive fora de SP) para Admin e suporte', async () => {
+    const eventStaff = [
+      {
+        id: 'es1',
+        name: 'Carla Dias',
+        emailMasked: 'car***@gmail.com',
+        situation: 'accepted' as const,
+        // 13/11 0h a 15/11 12h em America/Manaus (UTC-4).
+        windowStart: '2026-11-13T04:00:00.000Z',
+        windowEnd: '2026-11-15T16:00:00.000Z',
+        timezone: 'America/Manaus',
+        invitedBy: 'Juliana Prado',
+      },
+      {
+        id: 'es2',
+        name: null,
+        emailMasked: 'bru***@gmail.com',
+        situation: 'pending' as const,
+        windowStart: '2026-11-13T03:00:00.000Z',
+        windowEnd: '2026-11-15T15:00:00.000Z',
+        timezone: 'America/Sao_Paulo',
+        invitedBy: 'Ana Moreira',
+      },
+      {
+        id: 'es3',
+        name: null,
+        emailMasked: 'sem***@gmail.com',
+        situation: 'pending' as const,
+        windowStart: null,
+        windowEnd: null,
+        timezone: 'America/Sao_Paulo',
+        invitedBy: 'Ana Moreira',
+      },
+    ];
+
+    api({ detail: serving({ eventStaff }) });
+    const { container, unmount } = await open();
+    expect(lines('Equipe do evento')).toEqual([
+      ['Carla Dias · car***@gmail.com · 13/11 0h a 15/11 12h · Convite de Juliana Prado'],
+      ['bru***@gmail.com · Convite pendente · 13/11 0h a 15/11 12h · Convite de Ana Moreira'],
+      ['sem***@gmail.com · Convite pendente · Convite de Ana Moreira'],
+    ]);
+    await expectNoA11yViolations({ container });
+    unmount();
+
+    // Suporte também vê o painel (EE RN15).
+    api({ role: 'support', detail: serving({ eventStaff }) });
+    await open();
+    expect(lines('Equipe do evento')).toEqual([
+      ['Carla Dias · car***@gmail.com · 13/11 0h a 15/11 12h · Convite de Juliana Prado'],
+      ['bru***@gmail.com · Convite pendente · 13/11 0h a 15/11 12h · Convite de Ana Moreira'],
+      ['sem***@gmail.com · Convite pendente · Convite de Ana Moreira'],
+    ]);
+  });
+
+  it('vazio mostra "—"', async () => {
+    api({ detail: serving({ eventStaff: [] }) });
+    await open();
+    expect(lines('Equipe do evento')).toEqual([['—']]);
+  });
+});

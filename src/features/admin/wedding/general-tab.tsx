@@ -3,17 +3,18 @@ import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import type {
+  AdminEventStaffResponse,
   AdminPendingPaymentResponse,
   AdminWeddingGeneralResponse,
 } from '../../../shared/api/generated/model';
 import { Panel } from '../../../shared/components/panel';
 import { ValueList, ValueRow } from '../../../shared/components/value-list';
-import { numericDate } from '../../../shared/date-texts';
+import { dayAndTimeIn, numericDate } from '../../../shared/date-texts';
 import { formatCents } from '../../../shared/money';
 import { CouplePanel } from './couple-panel';
 import { PixKeyPanel } from './pix-key-panel';
 import { ReassignDialog } from './reassign-dialog';
-import { fullDay, hourOf, NO_DATA, shortDay } from './wedding-texts';
+import { BRASILIA, fullDay, hourOf, NO_DATA, shortDay } from './wedding-texts';
 
 /**
  * A aba Geral do detalhe (Backoffice - acesso RN06; Voz, página 07; decisões 316(11)(f), 320
@@ -31,6 +32,7 @@ export function GeneralTab({ wedding }: { wedding: AdminWeddingGeneralResponse }
         <Referrer wedding={wedding} />
         <People wedding={wedding} />
       </div>
+      <EventStaffPanel wedding={wedding} />
       <PixKeyPanel wedding={wedding} />
     </div>
   );
@@ -201,4 +203,63 @@ function People({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
       )}
     </Panel>
   );
+}
+
+/**
+ * Equipe do evento no Geral (EE RN15; Pena 55 e 10/12 item 13; Admin e suporte).
+ * Janela sempre no fuso do casamento (`member.timezone`); removidos/vencidos não vêm da API.
+ */
+function EventStaffPanel({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
+  const { t } = useTranslation('admin');
+  const members = wedding.eventStaff ?? [];
+  return (
+    <Panel title={t('wedding.eventStaff.title')}>
+      {members.length === 0 ? (
+        <p className="kore-admin-wedding__text">{NO_DATA}</p>
+      ) : (
+        <ul className="kore-admin-wedding__list">
+          {members.map((member) => (
+            <li key={member.id} className="kore-admin-wedding__text">
+              {formatEventStaffLine({ member, t })}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
+function formatEventStaffLine({
+  member,
+  t,
+}: {
+  member: AdminEventStaffResponse;
+  t: ReturnType<typeof useTranslation<'admin'>>['t'];
+}): string {
+  const parts: string[] = [];
+  if (member.situation === 'accepted') {
+    if (member.name) parts.push(member.name);
+    parts.push(member.emailMasked);
+  } else {
+    parts.push(member.emailMasked);
+    parts.push(t('wedding.eventStaff.pending'));
+  }
+
+  if (member.windowStart && member.windowEnd) {
+    const timezone = member.timezone || BRASILIA;
+    const start = dayAndTimeIn({ at: member.windowStart, timezone });
+    const end = dayAndTimeIn({ at: member.windowEnd, timezone });
+    parts.push(
+      t('wedding.eventStaff.window', {
+        start: `${start.date} ${start.time}`,
+        end: `${end.date} ${end.time}`,
+      }),
+    );
+  }
+
+  if (member.invitedBy) {
+    parts.push(t('wedding.eventStaff.invitedBy', { name: member.invitedBy }));
+  }
+
+  return parts.join(' · ');
 }

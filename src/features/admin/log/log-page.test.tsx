@@ -278,13 +278,14 @@ describe('o Log da aplicação (RN11)', () => {
         'Repasse',
         'Comissão',
         'Convidados',
+        'Dia do evento',
         'Indicador',
         'Acesso e conta',
         'Sistema',
         'Presentes',
       ]),
     );
-    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(103);
+    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(116);
     first.unmount();
     api({ role: 'support' });
     await open();
@@ -292,6 +293,7 @@ describe('o Log da aplicação (RN11)', () => {
       'Casamento',
       'Comissão',
       'Convidados',
+      'Dia do evento',
       'Indicador',
       'Acesso e conta',
       'Sistema',
@@ -463,5 +465,138 @@ describe('o Log da aplicação (RN11)', () => {
     api({ list: () => apiError({ status: 500, body: { error: 'INTERNAL_ERROR' } }) });
     renderRoute({ url: '/admin/log' });
     expect(await screen.findByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
+  });
+
+  it('as 13 ações da F9 no grupo Dia do evento, o papel Equipe do evento e os detalhes fechados (W8; Pena 56 e 86; 410(4))', async () => {
+    const f9 = (
+      id: string,
+      action: string,
+      data: Record<string, unknown> | null = null,
+      overrides: Partial<AdminLogRowResponse> = {},
+    ) => entry({ id, action, data, ...overrides });
+
+    api({
+      items: [
+        f9('f1', 'seating_table.created'),
+        f9('f2', 'seating_table.updated'),
+        f9('f3', 'seating_table.removed'),
+        f9('f4', 'guest.seated', null, {
+          actor: { name: 'Carla Dias', role: 'event_staff' },
+        }),
+        f9('f5', 'guest.unseated'),
+        f9('f6', 'event_day.settings_updated'),
+        f9(
+          'f7',
+          'guest.checked_in',
+          { via: 'qr' },
+          {
+            actor: { name: 'Carla Dias', role: 'event_staff' },
+          },
+        ),
+        f9('f8', 'guest.checked_in', { via: 'search' }),
+        f9('f9', 'guest.check_in_undone', { via: 'search' }),
+        f9('f10', 'event_staff.invited'),
+        f9('f11', 'event_staff.invite_resent'),
+        f9('f12', 'event_staff.accepted', null, {
+          actor: { name: 'Carla Dias', role: 'event_staff' },
+        }),
+        f9('f13', 'event_staff.removed', { pending: true }),
+        f9('f14', 'event_staff.removed', { pending: false }),
+        f9(
+          'f15',
+          'event_staff.revoked',
+          { reason: 'collaborator_left' },
+          {
+            actorKind: 'system',
+            actor: null,
+          },
+        ),
+        f9(
+          'f16',
+          'event_staff.revoked',
+          { reason: 'became_member' },
+          {
+            actorKind: 'system',
+            actor: null,
+          },
+        ),
+        f9(
+          'f17',
+          'event_staff.revoked',
+          { reason: 'replaced_by_new_invite' },
+          {
+            actorKind: 'system',
+            actor: null,
+          },
+        ),
+      ],
+    });
+
+    const user = userEvent.setup();
+    const { unmount } = await open();
+
+    expect(rows().map(([, who, action, , detail]) => [who, action, detail])).toEqual([
+      ['Renata Lima / Admin', 'Criar mesa', '—'],
+      ['Renata Lima / Admin', 'Editar mesa', '—'],
+      ['Renata Lima / Admin', 'Remover mesa', '—'],
+      ['Carla Dias / Equipe do evento', 'Sentar convidado', '—'],
+      ['Renata Lima / Admin', 'Tirar convidado da mesa', '—'],
+      ['Renata Lima / Admin', 'Alterar mesa e QR no site', '—'],
+      ['Carla Dias / Equipe do evento', 'Marcar chegada', 'Pelo QR'],
+      ['Renata Lima / Admin', 'Marcar chegada', 'Pela busca'],
+      ['Renata Lima / Admin', 'Desfazer chegada', 'Pela busca'],
+      ['Renata Lima / Admin', 'Convidar para a equipe do evento', '—'],
+      ['Renata Lima / Admin', 'Reenviar convite da equipe do evento', '—'],
+      ['Carla Dias / Equipe do evento', 'Aceitar convite da equipe do evento', '—'],
+      ['Renata Lima / Admin', 'Remover da equipe do evento', 'Convite cancelado'],
+      ['Renata Lima / Admin', 'Remover da equipe do evento', '—'],
+      ['Kore / Automático', 'Acesso da equipe encerrado', 'Quem convidou saiu do casamento'],
+      ['Kore / Automático', 'Acesso da equipe encerrado', 'Passou a colaborar no casamento'],
+      ['Kore / Automático', 'Acesso da equipe encerrado', '—'],
+    ]);
+
+    // Linha expandida de quem é Equipe do evento mostra Papel = Equipe do evento e Motivo = Pelo QR.
+    const moreButtons = screen.getAllByRole('button', { name: 'Ver mais' });
+    await user.click(moreButtons[6] as HTMLElement);
+    const expanded = document.querySelector('.kore-admin-log__expanded');
+    expect(expanded).toHaveTextContent('Equipe do evento');
+    expect(expanded).toHaveTextContent('Pelo QR');
+
+    // Grupo "Dia do evento" no filtro Ação tem as 13 ações; "Convidados" mantém as demais guest.*.
+    const actionSelect = filter('Ação');
+    const eventDayGroup = actionSelect.querySelector('optgroup[label="Dia do evento"]');
+    expect(eventDayGroup).not.toBeNull();
+    const eventDayCodes = [...(eventDayGroup?.querySelectorAll('option') ?? [])]
+      .map((opt) => opt.getAttribute('value'))
+      .sort();
+    expect(eventDayCodes).toEqual([
+      'event_day.settings_updated',
+      'event_staff.accepted',
+      'event_staff.invite_resent',
+      'event_staff.invited',
+      'event_staff.removed',
+      'event_staff.revoked',
+      'guest.check_in_undone',
+      'guest.checked_in',
+      'guest.seated',
+      'guest.unseated',
+      'seating_table.created',
+      'seating_table.removed',
+      'seating_table.updated',
+    ]);
+    const guestsGroup = actionSelect.querySelector('optgroup[label="Convidados"]');
+    const guestsCodes = [...(guestsGroup?.querySelectorAll('option') ?? [])].map((opt) =>
+      opt.getAttribute('value'),
+    );
+    expect(guestsCodes).toContain('guest.deleted');
+    expect(guestsCodes).not.toContain('guest.seated');
+    expect(guestsCodes).not.toContain('guest.checked_in');
+    unmount();
+
+    // Suporte também vê o grupo Dia do evento com todas as 13 ações (Backoffice RN11).
+    api({ role: 'support' });
+    await open();
+    const supportGroup = filter('Ação').querySelector('optgroup[label="Dia do evento"]');
+    expect(supportGroup?.querySelectorAll('option')).toHaveLength(13);
   });
 });

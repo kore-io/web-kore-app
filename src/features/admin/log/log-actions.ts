@@ -13,6 +13,7 @@ export const ACTION_GROUPS = [
   'payout',
   'commission',
   'guests',
+  'event_day',
   'referrer',
   'access',
   'system',
@@ -31,6 +32,9 @@ const GROUP_OF: Record<Prefix, ActionGroup> = {
   commission: 'commission',
   gift: 'gifts',
   gift_declaration: 'gifts',
+  event_day: 'event_day',
+  event_staff: 'event_day',
+  seating_table: 'event_day',
   guest: 'guests',
   guests: 'guests',
   party: 'guests',
@@ -66,6 +70,14 @@ const ADMIN_ONLY: readonly Prefix[] = [
   'integration',
 ];
 
+/** Ações com prefixo `guest.*` que pertencem ao grupo Dia do evento (F9; Backoffice RN11). */
+const ACTION_GROUP_OVERRIDE: Readonly<Record<string, ActionGroup>> = {
+  'guest.seated': 'event_day',
+  'guest.unseated': 'event_day',
+  'guest.checked_in': 'event_day',
+  'guest.check_in_undone': 'event_day',
+};
+
 export interface LogActionOption {
   /** O código que vai à API. */
   code: string;
@@ -76,10 +88,13 @@ export function logActionOptions(role: StaffRole): LogActionOption[] {
   return (Object.keys(admin.logActions) as Prefix[])
     .filter((prefix) => role === 'admin' || !ADMIN_ONLY.includes(prefix))
     .flatMap((prefix) =>
-      Object.keys(admin.logActions[prefix]).map((name) => ({
-        code: `${prefix}.${name}`,
-        group: GROUP_OF[prefix],
-      })),
+      Object.keys(admin.logActions[prefix]).map((name) => {
+        const code = `${prefix}.${name}`;
+        return {
+          code,
+          group: ACTION_GROUP_OVERRIDE[code] ?? GROUP_OF[prefix],
+        };
+      }),
     );
 }
 

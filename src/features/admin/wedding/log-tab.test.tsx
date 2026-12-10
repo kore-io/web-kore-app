@@ -152,6 +152,7 @@ describe('a aba Log (RN06, RN11)', () => {
     ['owner', 'Casal'],
     ['planner', 'Cerimonialista'],
     ['seller', 'Vendedor'],
+    ['event_staff', 'Equipe do evento'],
   ] as const)('o papel %s é "%s"', async (role, label) => {
     api([entry({ actor: { name: 'Alguém', role } })]);
     renderRoute({ url });
@@ -159,12 +160,12 @@ describe('a aba Log (RN06, RN11)', () => {
     expect(rows()[0]?.[1]).toBe(`Alguém / ${label}`);
   });
 
-  it('a tabela fechada tem as 102 ações da spec', () => {
+  it('a tabela fechada tem as 115 ações da spec', () => {
     const count = Object.values(admin.logActions).reduce(
       (sum, group) => sum + Object.keys(group).length,
       0,
     );
-    expect(count).toBe(102);
+    expect(count).toBe(115);
     expect(admin.logActions.payment.refund_requested).toBe('Reembolso pedido');
   });
 
