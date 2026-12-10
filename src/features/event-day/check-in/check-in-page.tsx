@@ -139,7 +139,8 @@ function CheckInWorkspace({
   const qrLockId = useId();
   const qrSettingsLock = useRequestLock();
 
-  const board = useCheckInBoard({ weddingId });
+  // Decisão 478: no Ver como o casal, o placar carrega uma vez e não faz polling.
+  const board = useCheckInBoard({ weddingId, poll: writeLockKind !== 'support' });
   const lookup = useCheckInControllerLookupV1();
   const seating = useSeatingControllerGetV1(weddingId, { query: { enabled: !staffMode } });
   const updateSettings = useSeatingControllerSettingsV1();

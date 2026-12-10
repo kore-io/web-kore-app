@@ -1,15 +1,17 @@
 import { ToastProvider } from '@kore-io/design';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AreaProvider, type Area } from '../../../app/area';
 import type { CheckInBoardResponse } from '../../../shared/api/generated/model';
+import { onSupportSessionEnded, onWeddingBlocked } from '../../../shared/api/http-client';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
 import { apiError, mockApi } from '../../../../tests/render-route';
 import { CheckInPage } from './check-in-page';
-import { CHECK_IN_BOARD_POLL_MS } from './use-check-in-board';
+import { CHECK_IN_BOARD_POLL_MS, useCheckInBoard } from './use-check-in-board';
 
 const baseBoard = (overrides: Partial<CheckInBoardResponse> = {}): CheckInBoardResponse => ({
   slug: 'ana-e-marcos',
@@ -421,5 +423,142 @@ describe('Placar ao vivo, listas com cursor e controles de QR/portaria (W5; CI R
       '/admin/ver-como/w1/convidados/exportar',
     );
     void user;
+  });
+
+  it('dispara onSupportSessionEnded (max_duration) e onWeddingBlocked ao receber erro no placar (httpClientWithEtag)', async () => {
+    const supportEnded = vi.fn();
+    const blocked = vi.fn();
+    const offSupport = onSupportSessionEnded(supportEnded);
+    const offBlocked = onWeddingBlocked(blocked);
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    try {
+      let mode: 'support_ended' | 'blocked' = 'support_ended';
+      mockApi(({ path }) => {
+        if (path === '/v1/weddings/w1/check-in') {
+          if (mode === 'support_ended') {
+            return apiError({
+              status: 403,
+              body: { error: 'SUPPORT_SESSION_ENDED', reason: 'max_duration' },
+            });
+          }
+          return apiError({ status: 403, body: { error: 'WEDDING_BLOCKED' } });
+        }
+        return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+      });
+
+      const first = renderHook(() => useCheckInBoard({ weddingId: 'w1', poll: false }), {
+        wrapper,
+      });
+      await waitFor(() => expect(first.result.current.isError).toBe(true));
+      expect(supportEnded).toHaveBeenCalledTimes(1);
+      expect(supportEnded).toHaveBeenCalledWith('max_duration');
+      first.unmount();
+
+      mode = 'blocked';
+      queryClient.clear();
+      const second = renderHook(() => useCheckInBoard({ weddingId: 'w1', poll: false }), {
+        wrapper,
+      });
+      await waitFor(() => expect(second.result.current.isError).toBe(true));
+      expect(blocked).toHaveBeenCalledTimes(1);
+      second.unmount();
+    } finally {
+      offSupport();
+      offBlocked();
+    }
+  });
+
+  it('no Ver como o casal, carrega o placar uma vez sem polling (decisão 478)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let boardCalls = 0;
+
+    mockApi(({ path }) => {
+      if (path === '/v1/me') return Response.json(baseMe());
+      if (path === '/v1/weddings/w1/site') return Response.json({ timezone: 'America/Sao_Paulo' });
+      if (path === '/v1/weddings/w1/seating') return Response.json(baseSeating());
+      if (path === '/v1/weddings/w1/check-in') {
+        boardCalls += 1;
+        return Response.json(baseBoard({ mode: 'read_only', reason: 'support' }));
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+
+    renderCheckIn({
+      area: { base: '/admin/ver-como/w1', weddingId: 'w1', kind: 'planner', support: true },
+    });
+    expect(await screen.findByText('Somente leitura no Ver como o casal.')).toBeInTheDocument();
+    expect(boardCalls).toBe(1);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(CHECK_IN_BOARD_POLL_MS * 3);
+    });
+    expect(boardCalls).toBe(1);
+  });
+
+  it('não reutiliza ETag ao trocar de casamento e pausa o polling com a aba oculta (CI RN10)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const requests: { path: string; ifNoneMatch: string | null }[] = [];
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const rawUrl =
+        typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const url = new URL(rawUrl, 'http://localhost');
+      const headers = new Headers(init?.headers);
+      if (url.pathname.endsWith('/check-in')) {
+        requests.push({ path: url.pathname, ifNoneMatch: headers.get('if-none-match') });
+        const etag = url.pathname.includes('/w1/') ? '"etag-w1"' : '"etag-w2"';
+        return new Response(JSON.stringify(baseBoard()), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json', ETag: etag },
+        });
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    const { result, rerender, unmount } = renderHook(
+      ({ weddingId }: { weddingId: string }) => useCheckInBoard({ weddingId }),
+      { initialProps: { weddingId: 'w1' }, wrapper },
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(requests).toEqual([{ path: '/v1/weddings/w1/check-in', ifNoneMatch: null }]);
+
+    // Troca para w2: não pode mandar o If-None-Match de w1.
+    rerender({ weddingId: 'w2' });
+    await waitFor(() =>
+      expect(requests.some((r) => r.path === '/v1/weddings/w2/check-in')).toBe(true),
+    );
+    expect(requests.find((r) => r.path === '/v1/weddings/w2/check-in')?.ifNoneMatch).toBeNull();
+
+    // Oculta a aba: polling para (refetchIntervalInBackground: false).
+    const beforeHidden = requests.length;
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    try {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(CHECK_IN_BOARD_POLL_MS * 3);
+      });
+      expect(requests.length).toBe(beforeHidden);
+    } finally {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+      document.dispatchEvent(new Event('visibilitychange'));
+      unmount();
+    }
   });
 });

@@ -5,7 +5,7 @@ import {
   getCheckInControllerBoardV1Url,
 } from '../../../shared/api/generated/event-day/event-day';
 import type { CheckInBoardResponse } from '../../../shared/api/generated/model';
-import { ApiError, apiUrl } from '../../../shared/api/http-client';
+import { httpClientWithEtag } from '../../../shared/api/http-client';
 
 /** Intervalo de consulta do placar ao vivo enquanto a aba está visível (CI RN10: 5 a 10 s). */
 export const CHECK_IN_BOARD_POLL_MS = 8_000;
@@ -16,61 +16,55 @@ interface BoardEtagCache {
   data: CheckInBoardResponse | null;
 }
 
-async function readErrorBody(response: Response): Promise<unknown> {
-  if (response.status === 204) return undefined;
-  const text = await response.text();
-  if (!text) return undefined;
-  try {
-    return JSON.parse(text);
-  } catch {
-    return text;
-  }
-}
-
 /**
  * Consulta o placar ao vivo do Check-in (`GET …/check-in`) com `If-None-Match` (`ETag`) e
- * suporte a `304 Not Modified` sem lançar erro (CI RN10; decisões 406(11) e 407(3)):
- * - polling a cada 8 s **somente** com a aba visível (`refetchIntervalInBackground: false`);
+ * suporte a `304 Not Modified` via `httpClientWithEtag` (CI RN10; decisões 406(11), 407(3) e 478):
+ * - polling a cada 8 s **somente** com a aba visível (`refetchIntervalInBackground: false`),
+ *   e desligado no Ver como o casal (`poll: false`, decisão 478);
  * - cache de ETag e última resposta **exclusivamente em memória** (zero storage, 405 P1);
- * - erros HTTP viram `ApiError` para que `EventStaffArea` capture `404 WEDDING_NOT_FOUND` e `401`.
+ * - erros HTTP passam pelos ouvintes globais do `httpClient` (`onSupportSessionEnded` e
+ *   `onWeddingBlocked`) e viram `ApiError` para `EventStaffArea`.
  */
-export function useCheckInBoard({ weddingId }: { weddingId: string }) {
+export function useCheckInBoard({ weddingId, poll = true }: { weddingId: string; poll?: boolean }) {
   const cacheRef = useRef<BoardEtagCache>({ weddingId, etag: null, data: null });
 
   return useQuery<CheckInBoardResponse>({
     queryKey: getCheckInControllerBoardV1QueryKey(weddingId),
     enabled: Boolean(weddingId),
-    refetchInterval: CHECK_IN_BOARD_POLL_MS,
+    refetchInterval: poll ? CHECK_IN_BOARD_POLL_MS : false,
     refetchIntervalInBackground: false,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: poll,
     queryFn: async ({ signal }) => {
       if (cacheRef.current.weddingId !== weddingId) {
         cacheRef.current = { weddingId, etag: null, data: null };
       }
       const cached = cacheRef.current;
-      const response = await fetch(apiUrl({ path: getCheckInControllerBoardV1Url(weddingId) }), {
-        method: 'GET',
-        credentials: 'include',
+      const result = await httpClientWithEtag<CheckInBoardResponse>({
+        path: getCheckInControllerBoardV1Url(weddingId),
+        etag: cached.etag,
         signal,
-        headers: {
-          Accept: 'application/json',
-          ...(cached.etag ? { 'If-None-Match': cached.etag } : {}),
-        },
       });
 
-      if (response.status === 304 && cached.data !== null) {
+      if (result.status === 304 && cached.data !== null) {
         return cached.data;
       }
 
-      if (!response.ok) {
-        const body = await readErrorBody(response);
-        throw new ApiError({ status: response.status, body });
+      if (result.status === 304) {
+        // Sem resposta anterior em memória, força uma leitura inteira sem ETag.
+        const fresh = await httpClientWithEtag<CheckInBoardResponse>({
+          path: getCheckInControllerBoardV1Url(weddingId),
+          etag: null,
+          signal,
+        });
+        if (fresh.status === 200) {
+          cacheRef.current = { weddingId, etag: fresh.etag, data: fresh.data };
+          return fresh.data;
+        }
+        throw new Error('Unexpected 304 without cached board');
       }
 
-      const data = (await response.json()) as CheckInBoardResponse;
-      const etag = response.headers.get('etag');
-      cacheRef.current = { weddingId, etag, data };
-      return data;
+      cacheRef.current = { weddingId, etag: result.etag, data: result.data };
+      return result.data;
     },
   });
 }
