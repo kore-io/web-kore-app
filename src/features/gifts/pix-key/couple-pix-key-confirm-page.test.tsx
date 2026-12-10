@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -548,5 +548,38 @@ describe('CouplePixKeyConfirmPage (/chave-pix/confirmar)', () => {
       (call) => call.method === 'POST' && call.path === '/v1/weddings/w1/pix-key/confirm',
     );
     expect(confirmCall?.body).toEqual({ token: 'tok-from-storage' });
+  });
+
+  it('dois cliques no confirmar pelo link mandam um POST só', async () => {
+    const confirms: Array<{ method: string; path: string; body: unknown }> = [];
+    mockApi((req) => {
+      if (req.method === 'GET' && req.path === '/v1/me') return Response.json(coupleMe());
+      if (req.method === 'GET' && req.path === '/v1/weddings/w1/pix-key') {
+        return Response.json({
+          restricted: false,
+          current: null,
+          pending: pendingFirst,
+          changeInProgressUntil: null,
+          history: [],
+          recentAccessChangeUntil: null,
+          recentAccessChangeCause: null,
+        });
+      }
+      if (req.method === 'POST' && req.path === '/v1/weddings/w1/pix-key/confirm') {
+        confirms.push(req);
+        return new Promise<Response>(() => undefined);
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+
+    renderRoute({ url: '/chave-pix/confirmar#w=w1&t=tok-double' });
+
+    const confirm = await screen.findByRole('button', { name: 'Confirmar chave Pix' });
+    act(() => {
+      confirm.click();
+      confirm.click();
+    });
+    await waitFor(() => expect(confirms).toHaveLength(1));
+    expect(confirms).toHaveLength(1);
   });
 });

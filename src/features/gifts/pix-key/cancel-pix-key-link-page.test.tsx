@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -178,5 +178,26 @@ describe('CancelPixKeyLinkPage (/cancelar-troca-pix)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
     expect(calls.some((call) => call.path === '/v1/auth/logout-all')).toBe(true);
     expect(await screen.findByRole('textbox', { name: em('E-mail') })).toBeInTheDocument();
+  });
+
+  it('dois cliques no cancelar pelo link mandam um POST só', async () => {
+    const calls: Array<{ method: string; path: string; body: unknown }> = [];
+    mockApi((req) => {
+      if (req.method === 'POST' && req.path === '/v1/pix-key-cancellations') {
+        calls.push(req);
+        return new Promise<Response>(() => undefined);
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+
+    renderRoute({ url: '/cancelar-troca-pix#t=tok-double' });
+
+    const cancel = screen.getByRole('button', { name: 'Cancelar a troca' });
+    act(() => {
+      cancel.click();
+      cancel.click();
+    });
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls).toHaveLength(1);
   });
 });

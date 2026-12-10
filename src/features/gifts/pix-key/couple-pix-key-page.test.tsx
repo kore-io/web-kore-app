@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -138,11 +138,11 @@ function setupApi({
 }: {
   me?: Record<string, unknown>;
   pixKeyState?: Record<string, unknown>;
-  readQr?: (body: unknown) => Response;
-  preview?: (body: unknown) => Response;
-  requestKey?: (body: unknown) => Response;
-  requestHolder?: (body: unknown) => Response;
-  cancelKey?: (id: string) => Response;
+  readQr?: (body: unknown) => Response | Promise<Response>;
+  preview?: (body: unknown) => Response | Promise<Response>;
+  requestKey?: (body: unknown) => Response | Promise<Response>;
+  requestHolder?: (body: unknown) => Response | Promise<Response>;
+  cancelKey?: (id: string) => Response | Promise<Response>;
 }) {
   let state = pixKeyState;
   const requests: Array<{ method: string; path: string; body: unknown }> = [];
@@ -1117,5 +1117,129 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
       await screen.findByText('Só o casal pode trocar a chave Pix. Peça ao casal.'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('dois cliques no Testar o QR (tela principal) mandam um preview só', async () => {
+    const user = userEvent.setup();
+    const { requests } = setupApi({
+      preview: () => new Promise<Response>(() => undefined),
+    });
+    renderRoute({ url: PIX_KEY_URL });
+
+    await user.type(await screen.findByLabelText('Chave'), '123e4567-e12b-12d1-a456-426655440000');
+    await user.type(screen.getByLabelText('Nome do titular'), 'Ana Moreira');
+    await user.type(screen.getByLabelText('Cidade'), 'São Paulo');
+    const button = screen.getByRole('button', { name: 'Testar o QR' });
+    act(() => {
+      button.click();
+      button.click();
+    });
+    const previews = () =>
+      requests.filter((r) => r.method === 'POST' && r.path === '/v1/weddings/w1/pix-key/preview');
+    await waitFor(() => expect(previews()).toHaveLength(1));
+    expect(previews()).toHaveLength(1);
+  });
+
+  it('dois cliques no Deu certo mandam um pedido de chave só', async () => {
+    const user = userEvent.setup();
+    const { requests } = setupApi({
+      requestKey: () => new Promise<Response>(() => undefined),
+    });
+    renderRoute({ url: PIX_KEY_URL });
+
+    await user.type(await screen.findByLabelText('Chave'), '123e4567-e12b-12d1-a456-426655440000');
+    await user.type(screen.getByLabelText('Nome do titular'), 'Ana Moreira');
+    await user.type(screen.getByLabelText('Cidade'), 'São Paulo');
+    await user.click(screen.getByRole('button', { name: 'Testar o QR' }));
+    const confirm = await screen.findByRole('button', { name: 'Deu certo' });
+    act(() => {
+      confirm.click();
+      confirm.click();
+    });
+    const posts = () =>
+      requests.filter((r) => r.method === 'POST' && r.path === '/v1/weddings/w1/pix-key');
+    await waitFor(() => expect(posts()).toHaveLength(1));
+    expect(posts()).toHaveLength(1);
+  });
+
+  it('dois cliques no Testar o QR do diálogo Trocar chave mandam um preview só', async () => {
+    const user = userEvent.setup();
+    const { requests } = setupApi({
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+      preview: () => new Promise<Response>(() => undefined),
+    });
+    renderRoute({ url: PIX_KEY_URL });
+
+    await user.click(await screen.findByRole('button', { name: 'Trocar chave' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Trocar chave Pix' });
+    await user.type(within(dialog).getByLabelText('Chave'), '123e4567-e12b-12d1-a456-426655440000');
+    await user.type(within(dialog).getByLabelText('Nome do titular'), 'Marcos Silva');
+    await user.type(within(dialog).getByLabelText('Cidade'), 'Campinas');
+    const button = within(dialog).getByRole('button', { name: 'Testar o QR' });
+    act(() => {
+      button.click();
+      button.click();
+    });
+    const previews = () =>
+      requests.filter((r) => r.method === 'POST' && r.path === '/v1/weddings/w1/pix-key/preview');
+    await waitFor(() => expect(previews()).toHaveLength(1));
+    expect(previews()).toHaveLength(1);
+  });
+
+  it('dois cliques no Continuar do diálogo Mudar nome ou cidade mandam um pedido só', async () => {
+    const user = userEvent.setup();
+    const { requests } = setupApi({
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+      requestHolder: () => new Promise<Response>(() => undefined),
+    });
+    renderRoute({ url: PIX_KEY_URL });
+
+    await user.click(await screen.findByRole('button', { name: 'Mudar nome ou cidade' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Mudar o nome ou a cidade' });
+    const submit = within(dialog).getByRole('button', { name: 'Continuar' });
+    act(() => {
+      submit.click();
+      submit.click();
+    });
+    const posts = () =>
+      requests.filter((r) => r.method === 'POST' && r.path === '/v1/weddings/w1/pix-key/holder');
+    await waitFor(() => expect(posts()).toHaveLength(1));
+    expect(posts()).toHaveLength(1);
+  });
+
+  it('dois cliques no cancelar pedido no app mandam um DELETE só', async () => {
+    const user = userEvent.setup();
+    const { requests } = setupApi({
+      pixKeyState: {
+        ...emptyPixState(),
+        current: activeKey,
+        pending: {
+          id: 'pk-c1',
+          kind: 'change',
+          status: 'pending_confirmation',
+          keyType: 'random',
+          keyMasked: 'a1b2…c3d4',
+          holderName: 'Ana Moreira',
+          city: 'Campinas',
+          activeFrom: null,
+          requestedAt: '2026-09-27T14:00:00Z',
+          confirmExpiresAt: '2099-09-27T14:30:00Z',
+          requestedBy: { firstName: 'Ana', emailMasked: 'ana***@exemplo.com', isMe: true },
+        },
+      },
+      cancelKey: () => new Promise<Response>(() => undefined),
+    });
+    renderRoute({ url: PIX_KEY_URL });
+
+    await user.click(await screen.findByRole('button', { name: 'Cancelar troca' }));
+    const dialog = await screen.findByRole('alertdialog');
+    const confirm = within(dialog).getByRole('button', { name: 'Cancelar troca' });
+    act(() => {
+      confirm.click();
+      confirm.click();
+    });
+    const deletes = () => requests.filter((r) => r.method === 'DELETE');
+    await waitFor(() => expect(deletes()).toHaveLength(1));
+    expect(deletes()).toHaveLength(1);
   });
 });
