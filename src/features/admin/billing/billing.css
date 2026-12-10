@@ -32,6 +32,11 @@
   @apply underline;
 }
 
+/* O nome do casal no detalhe é um link solto: 44 px de toque, sem mudar a linha (445). */
+.kore-admin-billing__link {
+  @apply max-lg:relative max-lg:after:absolute max-lg:after:inset-x-0 max-lg:after:top-1/2 max-lg:after:h-11 max-lg:after:-translate-y-1/2;
+}
+
 .kore-admin-billing__status {
   @apply inline-flex flex-col items-start gap-1;
 }
