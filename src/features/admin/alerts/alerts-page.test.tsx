@@ -192,6 +192,14 @@ describe('os Alertas (RN12)', () => {
         }),
         alert(),
         alert({ type: 'access_email_unlocked', data: { byName: 'Renata Lima' } }),
+        loose({
+          type: 'pix_key_churn',
+          data: { changes: 3, referrerId: 'r1', referrerName: 'Fabiana Soares' },
+        }),
+        loose({
+          type: 'pix_key_churn',
+          data: { changes: 1, referrerId: 'r1', referrerName: 'Fabiana Soares' },
+        }),
       ].map((item, index) => ({ ...item, id: `a${index}` })),
     });
     await open();
@@ -221,6 +229,8 @@ describe('os Alertas (RN12)', () => {
       ['E-mail de acesso trocado', couple, 'Admin · 2ª troca em 7 dias'],
       ['Troca de e-mail de acesso travada', couple, '3 conferências falharam em 24 h'],
       ['Trava da troca de e-mail liberada', couple, 'por Renata Lima (Admin)'],
+      ['Várias trocas de chave Pix', 'Fabiana Soares', '3 trocas em 24 h'],
+      ['Várias trocas de chave Pix', 'Fabiana Soares', '1 troca em 24 h'],
     ]);
   });
 
@@ -288,6 +298,30 @@ describe('os Alertas (RN12)', () => {
     const block = ['Abrir no log', 'Bloquear', 'Resolver'];
     const without = ['Abrir no log', 'Resolver'];
     expect(lines().map(actions)).toEqual([block, block, block, block, without, without, without]);
+  });
+
+  it('o pix_key_churn do indicador: o nome na coluna do assunto, com o link ao detalhe dele (441(1); 443)', async () => {
+    api({
+      items: [
+        loose({
+          id: 'a1',
+          type: 'pix_key_churn',
+          data: { changes: 3, referrerId: 'r1', referrerName: 'Fabiana Soares' },
+        }),
+        // Do casamento (443(3)): sem indicador, sem link e sem nome.
+        alert({
+          id: 'a2',
+          type: 'pix_key_churn',
+          data: { changes: 3, referrerId: 'r1', referrerName: null },
+        }),
+      ],
+    });
+    await open();
+    const link = screen.getByRole('link', { name: 'Fabiana Soares' });
+    expect(link).toHaveAttribute('href', '/admin/cerimonialistas/r1');
+    expect(screen.getAllByRole('link', { name: 'Fabiana Soares' })).toHaveLength(1);
+    expect(screen.queryByRole('link', { name: 'Ana & Marcos' })).toBeNull();
+    expect(rows()[1]).toEqual(['Várias trocas de chave Pix', 'Ana & Marcos', '3 trocas em 24 h']);
   });
 
   it('Bloquear só no alerta de um casamento não bloqueado, fora os de dinheiro', async () => {

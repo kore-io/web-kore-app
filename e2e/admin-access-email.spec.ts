@@ -8,6 +8,7 @@ import {
   type Db,
 } from './support/backoffice';
 import { createStaff, signInStaff, type StaffRole } from './support/staff';
+import { TODAY_SQL } from './support/today';
 
 /*
  * Ajudar a recuperar o acesso (E27 da F3; Backoffice - acesso RN09; decisões 253, 264(A) e
@@ -43,8 +44,8 @@ async function paidWedding() {
        monthly_list_cents, amount_cents, gateway, external_reference, payer_name,
        payer_tax_id_hash, payer_tax_id_hash_version, payer_tax_id_last4, idempotency_key,
        request_hash, created_by_user_id, paid_at, applied_at)
-     values ($1::uuid, now(), $2, 'publication', 'paid', 'pix', 1, '2026-11', current_date,
-       current_date + 210, 7, 14900, 2900, 35200, 'local', $1::text, 'Ana Moreira', 'hash', 1,
+     values ($1::uuid, now(), $2, 'publication', 'paid', 'pix', 1, '2026-11', ${TODAY_SQL},
+       ${TODAY_SQL} + 210, 7, 14900, 2900, 35200, 'local', $1::text, 'Ana Moreira', 'hash', 1,
        '4821', gen_random_uuid(), 'e2e', $3, now(), now())`,
     [paymentId, weddingId, couple],
   );

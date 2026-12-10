@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1
  */
 import type { CommissionLineResponseBlockReason } from './commissionLineResponseBlockReason';
+import type { CommissionLineResponseHoldReason } from './commissionLineResponseHoldReason';
 import type { CommissionLineResponseKind } from './commissionLineResponseKind';
 import type { CommissionLineResponsePaymentKind } from './commissionLineResponsePaymentKind';
 import type { CommissionLineResponseStatus } from './commissionLineResponseStatus';
@@ -25,6 +26,8 @@ export interface CommissionLineResponse {
   status: CommissionLineResponseStatus;
   /** @nullable */
   blockReason: CommissionLineResponseBlockReason;
+  /** @nullable */
+  holdReason: CommissionLineResponseHoldReason;
   availableAt: string;
   /** @nullable */
   paidAt: string | null;

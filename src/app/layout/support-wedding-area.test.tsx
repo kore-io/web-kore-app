@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../tests/a11y';
@@ -249,6 +249,17 @@ describe('o fim da sessão (RN08; decisão 403(8))', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(DETAIL));
     expect(calls).toContainEqual({ method: 'POST', path: '/v1/admin/support-sessions/s1/end' });
     expect(screen.getAllByText(ENDED)).toHaveLength(1);
+  });
+
+  it('dois toques seguidos no Sair mandam um pedido só (430)', async () => {
+    const calls = api({ end: () => json({ status: 'ended' }) });
+    const { router } = await open();
+    const button = screen.getByRole('button', { name: 'Sair' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(await screen.findByText(ENDED)).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).toBe(DETAIL));
+    expect(calls.filter((call) => call.path.endsWith('/end'))).toHaveLength(1);
   });
 
   it('o Sair que falha mantém a tela, com o aviso genérico', async () => {

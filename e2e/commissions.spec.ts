@@ -117,7 +117,9 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
   await expect(row.getByText(money(commission?.amount_cents ?? 0))).toBeVisible();
   await expect(row.getByText('Aguardando liberação')).toBeVisible();
   await expect(row.getByText(/^Libera em \d{2}\/\d{2}/)).toBeVisible();
-  await expect(planner.getByText(/%/)).toHaveCount(0);
+  // O percentual só na célula Comissão da linha, "R$ 67,42 (20%)" (371 e 373).
+  await expect(row.getByText(/\(\d+%\)/)).toBeVisible();
+  await expect(planner.getByText(/%/)).toHaveCount(1);
   await planner.getByRole('button', { name: 'Por casamento' }).click();
   await expect(
     planner

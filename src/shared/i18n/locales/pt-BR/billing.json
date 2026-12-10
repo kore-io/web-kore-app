@@ -168,6 +168,11 @@
       "refunded": "Reembolsado",
       "disputed": "Em contestação"
     },
+    "failedCaption": {
+      "publication": "O banco do cartão não aprovou este pagamento. O site continua em rascunho.",
+      "publicationLive": "O banco do cartão não aprovou este pagamento.",
+      "extension": "O banco do cartão não aprovou este pagamento. A data de saída do ar não mudou com ele."
+    },
     "empty": {
       "title": "Nenhum pagamento ainda.",
       "description": "Ele aparece aqui quando vocês publicarem o site."
@@ -190,14 +195,16 @@
       "keep": "Manter o site no ar",
       "withExtensions": {
         "card": "O site sai do ar e volta a ser rascunho. Devolvemos {{total}} no cartão: {{publication}} da publicação e {{extensions}}, cada valor no cartão que pagou.",
-        "cardInterest": "O site sai do ar e volta a ser rascunho. Devolvemos {{total}} no cartão, com os juros: {{publication}} da publicação e {{extensions}}, cada valor no cartão que pagou.",
+        "cardInterest": "O site sai do ar e volta a ser rascunho. Devolvemos {{total}} no cartão: {{publication}} da publicação, com os juros, e {{extensions}}, cada valor no cartão que pagou.",
+        "cardInterestExtension": "O site sai do ar e volta a ser rascunho. Devolvemos {{total}} no cartão: {{publication}} da publicação e {{extensionAmount}}, com os juros, da extensão, cada valor no cartão que pagou.",
+        "cardInterestBoth": "O site sai do ar e volta a ser rascunho. Devolvemos {{total}} no cartão: {{publication}} da publicação e {{extensionAmount}} da extensão, as duas com os juros, cada valor no cartão que pagou.",
         "pix": "O site sai do ar e volta a ser rascunho. Devolvemos {{total}} por Pix: {{publication}} da publicação e {{extensions}}, cada valor para a conta que pagou.",
         "extensions_one": "{{amount}} da extensão",
         "extensions_other": "{{amount}} das extensões",
         "mixedTotal": "O site sai do ar e volta a ser rascunho. Devolvemos {{total}}.",
         "subject": {
           "publication": "A publicação",
-          "publicationAndExtensions_one": "A publicação e uma extensão",
+          "publicationAndExtensions_one": "A publicação e a extensão",
           "publicationAndExtensions_other": "A publicação e as extensões",
           "extensions_one": "A extensão",
           "extensions_other": "As extensões",
@@ -209,7 +216,9 @@
         "withInterest": "{{amount}} com os juros",
         "where": {
           "card": "no cartão que pagou",
-          "pix": "por Pix, para a conta que pagou"
+          "pix": "por Pix, para a conta que pagou",
+          "cardEach": "no cartão, cada valor no cartão que pagou",
+          "pixEach": "por Pix, cada valor para a conta que pagou"
         }
       }
     },

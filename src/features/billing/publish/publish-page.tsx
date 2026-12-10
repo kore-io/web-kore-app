@@ -42,6 +42,7 @@ import {
   capStartsAtMonths,
   installmentOptions,
   isEndDateInRange,
+  maxInstallmentsFromError,
   summaryRows,
   type SummaryRow,
 } from './quote-view';
@@ -318,7 +319,9 @@ function PublishForm({
     },
     { query: { enabled: inRange, placeholderData: keepPreviousData } },
   );
-  const maxInstallments = quote.data?.maxInstallments ?? null;
+  // A cotação recusada pelas parcelas (12x e a data encurtada) traz o máximo novo no erro.
+  const refusedMax = maxInstallmentsFromError({ error: quote.error });
+  const maxInstallments = quote.data?.maxInstallments ?? refusedMax;
   // O total com juros é o mesmo de 7x a 12x (RN01): uma 2ª cotação na 1ª parcela com juros
   // (decisão 322). Só quando o cartão permite parcelar com juros.
   const interestQuote = useBillingQuoteControllerGetQuoteV1(
@@ -335,7 +338,7 @@ function PublishForm({
 
   const fieldError =
     typedOutOfRange || apiErrorCode({ error: quote.error }) === 'END_DATE_OUT_OF_RANGE';
-  const quoteFailed = quote.isError && !fieldError;
+  const quoteFailed = quote.isError && !fieldError && refusedMax === null;
   const shown = inRange && !fieldError ? quote.data : undefined;
   const options =
     shown?.totalsByMethod && shown.maxInstallments

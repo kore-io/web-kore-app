@@ -8,6 +8,8 @@
 }
 
 .kore-lifecycle-banner__link {
+  /* 44 px de toque no celular e no tablet, sem mudar a caixa (439, 445). */
+  @apply max-lg:relative max-lg:after:absolute max-lg:after:inset-x-0 max-lg:after:top-1/2 max-lg:after:h-11 max-lg:after:-translate-y-1/2;
   @apply type-link text-primary-dark;
 }
 

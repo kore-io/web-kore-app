@@ -16,6 +16,8 @@
 }
 
 .kore-site__names {
+  /* 44 px de toque no celular e no tablet, sem mudar a caixa (439, 445). */
+  @apply max-lg:relative max-lg:after:absolute max-lg:after:inset-x-0 max-lg:after:top-1/2 max-lg:after:h-11 max-lg:after:-translate-y-1/2;
   @apply font-site-display text-site-foreground type-heading;
 }
 
@@ -64,6 +66,8 @@
 
 .kore-site__footer-links a {
   @apply inline-flex min-h-11 items-center hover:underline;
+  /* O link curto ganha 44 px de largura de toque, sem mudar a caixa (445). */
+  @apply max-lg:relative max-lg:after:absolute max-lg:after:inset-y-0 max-lg:after:left-1/2 max-lg:after:w-full max-lg:after:min-w-11 max-lg:after:-translate-x-1/2;
 }
 
 .kore-site__made-with {

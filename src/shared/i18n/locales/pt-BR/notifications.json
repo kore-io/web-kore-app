@@ -46,6 +46,7 @@
     "refundCompleted": "Reembolso concluído",
     "endDateSoon_one": "O site fica no ar até {{date}}, daqui a {{count}} dia. Adiem a data para mantê-lo",
     "endDateSoon_other": "O site fica no ar até {{date}}, daqui a {{count}} dias. Adiem a data para mantê-lo",
+    "endDateToday": "O site fica no ar até hoje, {{date}}. Adiem a data para mantê-lo",
     "endDateTomorrow": "O site fica no ar até amanhã, {{date}}. Adiem a data para mantê-lo",
     "grace": "A data de saída do ar passou. O site fica no ar só até {{date}}",
     "expired": "O site saiu do ar. Renovem para os convidados voltarem a vê-lo",

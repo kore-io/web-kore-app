@@ -107,7 +107,14 @@ function Payments({ weddingId, owner }: { weddingId: string; owner: boolean }) {
           now={now}
         />
       )}
-      {owner && <History payments={data.payments ?? []} timezone={timezone} now={now} />}
+      {owner && (
+        <History
+          payments={data.payments ?? []}
+          status={data.status}
+          timezone={timezone}
+          now={now}
+        />
+      )}
     </div>
   );
 }
@@ -146,13 +153,31 @@ function subtitleOf({
   return null;
 }
 
+/**
+ * A linha do histórico é lida muito depois: com o site já publicado, a publicação recusada
+ * não diz que ele continua em rascunho (449(1)).
+ */
+function failedCaptionOf({
+  kind,
+  weddingStatus,
+}: {
+  kind: BillingPaymentDto['kind'];
+  weddingStatus: string;
+}) {
+  if (kind === 'publication' && !canOpenPublish(weddingStatus)) return 'publicationLive';
+  return kind;
+}
+
 /** O histórico (RN01): sem os `canceled`; o vazio do Penpot. */
 function History({
   payments,
+  status: weddingStatus,
   timezone,
   now,
 }: {
   payments: BillingPaymentDto[];
+  /** O status do casamento, para a legenda do Não aprovado da publicação (449(1)). */
+  status: string;
   timezone: string | null;
   now: Date;
 }) {
@@ -197,7 +222,8 @@ function History({
         {rows.map(({ payment, status }) => (
           <DataTableRow key={payment.id}>
             <DataTableCell label={header.date}>
-              {payment.paidAt ? day(dayIn({ at: payment.paidAt, timezone })) : null}
+              {/* Pendente e Não aprovado não têm `paidAt`: a data é a da tentativa (444(1)). */}
+              {day(dayIn({ at: payment.paidAt ?? payment.createdAt, timezone }))}
             </DataTableCell>
             <DataTableCell primary>{t(`payments.kind.${payment.kind}`)}</DataTableCell>
             <DataTableCell label={header.months}>
@@ -220,7 +246,16 @@ function History({
                   : t('payments.method.card')}
             </DataTableCell>
             <DataTableCell label={header.status}>
-              <Badge tone={PAYMENT_STATUS_TONES[status]}>{t(`payments.status.${status}`)}</Badge>
+              <span className="kore-payments__status">
+                <Badge tone={PAYMENT_STATUS_TONES[status]}>{t(`payments.status.${status}`)}</Badge>
+                {status === 'failed' && (
+                  <span className="kore-payments__help">
+                    {t(
+                      `payments.failedCaption.${failedCaptionOf({ kind: payment.kind, weddingStatus })}`,
+                    )}
+                  </span>
+                )}
+              </span>
             </DataTableCell>
           </DataTableRow>
         ))}

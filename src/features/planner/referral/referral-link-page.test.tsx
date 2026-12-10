@@ -65,8 +65,14 @@ const referred = [
 function api({
   weddings = referred,
   discountPercent = 10 as number | null,
+  ratePercent = 20,
   failWeddings = false,
-}: { weddings?: object[]; discountPercent?: number | null; failWeddings?: boolean } = {}) {
+}: {
+  weddings?: object[];
+  discountPercent?: number | null;
+  ratePercent?: number;
+  failWeddings?: boolean;
+} = {}) {
   mockApi(({ path }) => {
     if (path === '/v1/me') return Response.json(me);
     if (path === '/v1/me/referrer') {
@@ -74,7 +80,7 @@ function api({
         referralCode: 'juliana-prado',
         link: 'https://kore.com.br/i/juliana-prado',
         discountPercent,
-        ratePercent: 20,
+        ratePercent,
         balances: { availableCents: 0, pendingCents: 0, receivedCents: 0, inPayoutCents: 0 },
         taxIdMasked: null,
         pixKeyMasked: null,
@@ -90,16 +96,17 @@ function api({
 }
 
 describe('Link de indicação (Link de indicação RN01 a RN06; Penpot 09; decisão 288)', () => {
-  it('o link, o subtítulo do desconto sem o percentual da comissão e a lista Casal · Status · Comissão', async () => {
+  it('o link, o subtítulo do desconto e da comissão e a lista Casal · Status · Comissão', async () => {
     api();
     const { container } = renderRoute({ url: URL });
     expect(
       await screen.findByRole('heading', { name: 'Link de indicação', level: 1 }),
     ).toBeVisible();
     expect(
-      await screen.findByText('Quem se cadastrar por este link ganha 10% de desconto na ativação.'),
+      await screen.findByText(
+        'Quem se cadastrar por este link ganha 10% de desconto na ativação. Você ganha 20% do que o casal pagar pelo site, sem os juros do cartão.',
+      ),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/20%/)).toBeNull();
     expect(screen.getByText('kore.com.br/i/juliana-prado')).toBeInTheDocument();
     const list = screen.getByRole('region', { name: 'Casais com a sua indicação' });
     const table = within(list).getByRole('table');
@@ -218,6 +225,54 @@ describe('Link de indicação (Link de indicação RN01 a RN06; Penpot 09; decis
     renderRoute({ url: URL });
     expect(await screen.findByRole('button', { name: /Tentar de novo/ })).toBeInTheDocument();
     expect(screen.queryByText('kore.com.br/i/juliana-prado')).toBeNull();
+  });
+
+  it.each([
+    [
+      'sem o desconto, só a comissão (373(2))',
+      { discountPercent: null, ratePercent: 20 },
+      'Você ganha 20% do que cada casal indicado pagar pelo site, sem os juros do cartão.',
+    ],
+    [
+      'com a comissão em 0%, só a frase do desconto (373(3))',
+      { discountPercent: 10, ratePercent: 0 },
+      'Quem se cadastrar por este link ganha 10% de desconto na ativação.',
+    ],
+  ])('o subtítulo %s', async (_name, options, text) => {
+    api(options);
+    renderRoute({ url: URL });
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(screen.queryByText(/ 0%/)).toBeNull();
+  });
+
+  it('sem desconto e com a comissão em 0%, sem subtítulo nem "0%"', async () => {
+    api({ discountPercent: null, ratePercent: 0 });
+    renderRoute({ url: URL });
+    await screen.findByRole('table');
+    expect(screen.queryByText(/ganha/)).toBeNull();
+    expect(screen.queryByText(/0%/)).toBeNull();
+  });
+
+  it('a comissão recebida com a aguardando: "R$ 50,02 recebido · R$ 17,40 aguardando" (363(1))', async () => {
+    api({
+      weddings: [
+        {
+          ...referred[1],
+          commission: {
+            totalCents: 6742,
+            byStatus: [
+              { status: 'pending', amountCents: 1740 },
+              { status: 'paid', amountCents: 5002 },
+            ],
+          },
+        },
+      ],
+    });
+    renderRoute({ url: URL });
+    const table = await screen.findByRole('table');
+    expect(within(table).getAllByRole('row')[1]).toHaveTextContent(
+      'R$ 67,42R$ 50,02 recebido · R$ 17,40 aguardando',
+    );
   });
 
   it('a comissão recebida: "R$ 50,02 recebido" (363(1))', async () => {

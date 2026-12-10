@@ -8,6 +8,7 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
+import { TODAY_SQL } from './support/today';
 
 /*
  * O site do convidado fora do ar (E15 da F3; Data de saída RN08; Bloqueado RN05; decisões 240
@@ -58,9 +59,9 @@ test('o mesmo link do grupo: no ar, a carência só leitura, o expirado, a exclu
   ).json()) as { link: { url: string } };
   const setState = (sql: string) =>
     db.query(`update weddings set ${sql} where id = $1`, [weddingId]);
-  await setState(`status = 'published', published_at = now(), event_date = current_date + 60,
-    end_date = current_date + 150,
-    paid_through = current_date + 150, publication_source = 'payment'`);
+  await setState(`status = 'published', published_at = now(), event_date = ${TODAY_SQL} + 60,
+    end_date = ${TODAY_SQL} + 150,
+    paid_through = ${TODAY_SQL} + 150, publication_source = 'payment'`);
 
   const guest = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const site = await guest.newPage();
@@ -69,8 +70,8 @@ test('o mesmo link do grupo: no ar, a carência só leitura, o expirado, a exclu
   await expect(site.getByText('Convite para Família Moreira')).toBeVisible();
 
   // Carência: o site continua, e o RSVP fica só leitura (240).
-  await setState(`status = 'grace', event_date = current_date - 30, end_date = current_date - 4,
-    paid_through = current_date - 4, grace_until = current_date + 3`);
+  await setState(`status = 'grace', event_date = ${TODAY_SQL} - 30, end_date = ${TODAY_SQL} - 4,
+    paid_through = ${TODAY_SQL} - 4, grace_until = ${TODAY_SQL} + 3`);
   await site.goto(`${SITE_ORIGIN}/${slug}/confirmar-presenca`);
   await expect(
     site.getByText('O casamento já aconteceu. As respostas ficam guardadas aqui.'),
@@ -87,13 +88,13 @@ test('o mesmo link do grupo: no ar, a carência só leitura, o expirado, a exclu
   };
 
   // Expirado: a página do B1.
-  await setState(`status = 'expired', grace_until = current_date - 1, expired_at = current_date`);
+  await setState(`status = 'expired', grace_until = ${TODAY_SQL} - 1, expired_at = ${TODAY_SQL}`);
   await offPage(EXPIRED);
 
   // Exclusão agendada, com o site no ar pelo status: a mesma página do expirado (RN08).
-  await setState(`status = 'published', event_date = current_date + 60, end_date = current_date + 150,
-    paid_through = current_date + 150, grace_until = null, expired_at = null,
-    deletion_scheduled_for = current_date + 7`);
+  await setState(`status = 'published', event_date = ${TODAY_SQL} + 60, end_date = ${TODAY_SQL} + 150,
+    paid_through = ${TODAY_SQL} + 150, grace_until = null, expired_at = null,
+    deletion_scheduled_for = ${TODAY_SQL} + 7`);
   await offPage(EXPIRED);
 
   // Bloqueado: a página neutra, que não diz que foi bloqueado (RN05).

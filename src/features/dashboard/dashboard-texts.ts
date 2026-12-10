@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { ActivityResponse, DashboardStatsResponse } from '../../shared/api/generated/model';
 import { shortDayMonth } from '../../shared/date-texts';
+import { groupDisplayName, isRemovedGroupName } from '../notifications/notification-shape';
 
 type DashboardT = TFunction<'dashboard'>;
 
@@ -156,11 +157,14 @@ export function activityTexts({
       first.declined > 0 && t('activity.declined', { count: first.declined }),
     ].filter((part): part is string => Boolean(part));
     return {
-      title: t('activity.one', { name: first.name }),
+      // O grupo removido a pedido do titular (253(3); 264(A)): "Um grupo removido respondeu…".
+      title: isRemovedGroupName(first.name)
+        ? t('activity.oneRemoved')
+        : t('activity.one', { name: first.name }),
       detail: parts.length > 0 ? parts.join(', ') : null,
     };
   }
-  const names = item.groups.slice(0, 3).map((group) => group.name);
+  const names = item.groups.slice(0, 3).map((group) => groupDisplayName(group.name));
   const more = item.count - names.length;
   return {
     title: t('activity.many', { count: item.count }),

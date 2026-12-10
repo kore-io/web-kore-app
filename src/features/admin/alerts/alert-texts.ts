@@ -137,6 +137,7 @@ export function alertDetail({
       const label = t('shell.roles.admin');
       return name ? t('alerts.detail.by', { name, role: label }) : label;
     }
+    // "3 trocas em 24 h" (441(1) e 443(2)); quem trocou vai na coluna do assunto.
     case 'pix_key_churn': {
       const changes = count(data, 'changes');
       return changes === null ? null : t('alerts.detail.pix_key_churn', { count: changes });
@@ -166,13 +167,27 @@ export function alertDetail({
         when: alertWhen({ at: since, t, now }),
       });
     }
-    // Este a F3 não abre: as fotos são do Mural.
+    // As fotos são do Mural, fora da F3.
     case 'photo_flood':
       return null;
     // Um tipo que o app ainda não conhece (426(4)).
     default:
       return null;
   }
+}
+
+/**
+ * O indicador do alerta (decisões 441(1) e 443(2)): o `referrerId` do `data`, que a API
+ * resolve nos alertas de indicador (`pix_key_churn`, `payout_failed`, `manual_adjustment`); o
+ * nome vai na coluna do assunto, com o link ao detalhe dele. Nulo no alerta de casamento.
+ */
+export function alertReferrerId({
+  alert,
+}: {
+  alert: Pick<AdminAlertResponse, 'weddingId' | 'data'>;
+}): string | null {
+  if (alert.weddingId) return null;
+  return text(alert.data ?? {}, 'referrerId');
 }
 
 /** "Casamento ou usuário": o casal, a lápide, a pessoa, o e-mail mascarado ou o IP (415(10)). */

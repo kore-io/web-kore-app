@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -204,6 +204,23 @@ describe('Reatribuir o indicador (RN07)', () => {
     expect(panel()).toHaveTextContent('antes: Juliana Prado');
     expect(reads).toHaveLength(2);
     await waitFor(() => expect(button()).toHaveFocus());
+  });
+
+  it('dois toques seguidos no Reatribuir mandam um pedido só (430)', async () => {
+    const user = userEvent.setup();
+    const { puts } = api({});
+    await open();
+    await user.click(button());
+    await user.type(field(), 'fabi');
+    await user.click(await screen.findByRole('option', { name: /Fabiana Soares/ }));
+    await user.type(
+      within(dialog()).getByRole('textbox', { name: 'Motivo' }),
+      'Indicação por engano',
+    );
+    fireEvent.click(confirm());
+    fireEvent.click(confirm());
+    expect(await screen.findByText('Indicador reatribuído.')).toBeInTheDocument();
+    expect(puts).toHaveLength(1);
   });
 
   it('o motivo pede 10 caracteres, sem os espaços das pontas', async () => {

@@ -71,9 +71,12 @@ export function billingTexts({
       return build(t('billing.refundCompleted'), 'payments', money());
     case 'end_date_soon':
       return build(
-        entry.daysLeft === 1
-          ? t('billing.endDateTomorrow', { date: day(entry.endDate) })
-          : t('billing.endDateSoon', { count: entry.daysLeft ?? 0, date: day(entry.endDate) }),
+        // "hoje" e "amanhã" trocam o "daqui a {n} dias" (298(2); 444(3)); o 0 cairia no singular.
+        entry.daysLeft === 0
+          ? t('billing.endDateToday', { date: day(entry.endDate) })
+          : entry.daysLeft === 1
+            ? t('billing.endDateTomorrow', { date: day(entry.endDate) })
+            : t('billing.endDateSoon', { count: entry.daysLeft ?? 0, date: day(entry.endDate) }),
         'endDate',
       );
     case 'grace':
