@@ -1,7 +1,7 @@
 import { Alert, Button } from '@kore-io/design';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { QrBlobImage } from './qr-blob-image';
+import { QrBlobImage } from '../../../shared/components/qr-blob-image';
 
 /**
  * Estado "Teste o QR no seu banco" (G1 RN04; decisões 115, 123 D2, 375 T4 e 380):

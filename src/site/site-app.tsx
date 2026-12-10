@@ -3,6 +3,7 @@ import { CloudOff, Clock, Globe, Link } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PublicSiteResponse } from '../shared/api/generated/model';
+import { PartyEntryCard, isInEventDayWindow } from './components/party-entry-card';
 import { PreviewBar } from './components/preview-bar';
 import { SiteHero } from './components/site-hero';
 import { SiteLayout } from './components/site-layout';
@@ -186,6 +187,12 @@ function PartyBanner({ site }: { site: PublicSiteResponse }) {
 /** O Início do site (ou o Confirmar presença), com a Aparência do casal no documento. */
 function SiteHome({ site, view }: { site: PublicSiteResponse; view: SiteView }) {
   const { appearance } = site;
+  const now = new Date();
+  const inWindow = isInEventDayWindow({
+    eventDate: site.eventDate,
+    timezone: site.timezone,
+    now,
+  });
   const rsvp = useRsvp({ slug: site.slug, enabled: site.viewer.party !== null });
   const rsvpHref = rsvp.data && rsvp.data.state !== 'post_event' ? rsvpPath(site.slug) : null;
   useEffect(() => {
@@ -203,10 +210,12 @@ function SiteHome({ site, view }: { site: PublicSiteResponse; view: SiteView }) 
       }
     >
       {view === 'rsvp' ? (
-        <RsvpPage slug={site.slug} now={new Date()} />
+        <RsvpPage slug={site.slug} now={now} />
       ) : (
         <>
-          <SiteHero site={site} now={new Date()} rsvpHref={rsvpHref} />
+          {inWindow && <PartyEntryCard site={site} />}
+          <SiteHero site={site} now={now} rsvpHref={rsvpHref} />
+          {!inWindow && <PartyEntryCard site={site} />}
           <SiteSections sections={site.sections} gifts={<SiteGifts site={site} />} />
         </>
       )}

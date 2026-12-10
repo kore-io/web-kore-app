@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GIFT_MAX_CENTS, GIFT_MIN_CENTS, parseAmount } from '../../features/gifts/list/gift-draft';
-import { QrBlobImage } from '../../features/gifts/pix-key/qr-blob-image';
+import { QrBlobImage } from '../../shared/components/qr-blob-image';
 import type {
   GiftPixCodeResponse,
   GiftSignerResponse,
