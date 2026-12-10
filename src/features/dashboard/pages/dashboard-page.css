@@ -13,6 +13,14 @@
   @apply col-span-2 m-0 type-caption text-gray-700 md:basis-full lg:text-right;
 }
 
+/* De 1024 a 1279, o motivo comprido quebra embaixo dos botões: numa linha só, ele alargava
+   as ações do cabeçalho (que não encolhem) para fora da tela e esmagava o título. */
+@media (width >= 64rem) and (width < 80rem) {
+  .kore-dashboard__actions {
+    @apply max-w-sm;
+  }
+}
+
 .kore-dashboard__grid {
   @apply grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6;
 }

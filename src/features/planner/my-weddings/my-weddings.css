@@ -107,6 +107,14 @@
   @apply type-body-md border-t border-gray-300 px-5 py-3 text-left font-normal text-ink;
 }
 
+/* Nas larguras em que as colunas não cabem com 20 px de cada lado (a tabela passava do
+   espaço dela), 12 px: de 768 a 899 e, já com a Sidebar, de 1024 a 1099. */
+@media (48rem <= width < 56.25rem) or (64rem <= width < 68.75rem) {
+  .kore-my-weddings__table :is(thead, tbody) :is(th, td) {
+    @apply px-3;
+  }
+}
+
 .kore-my-weddings__row {
   @apply cursor-pointer hover:bg-background;
 }

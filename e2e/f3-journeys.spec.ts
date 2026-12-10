@@ -11,6 +11,7 @@ import {
   type Db,
 } from './support/backoffice';
 import { createStaff, signInStaff } from './support/staff';
+import { TODAY_SQL } from './support/today';
 
 /*
  * O E2E de ponta a ponta da F3 (E35; plano do front da F3), contra a API local de verdade: as
@@ -213,10 +214,10 @@ test('a extensão no expirado: o convidado vê o site fora do ar, o casal renova
   test.setTimeout(180_000);
   const wedding = await newCouple({ label: 'jornada-expirado' });
   await db.query(
-    `update weddings set status = 'expired', event_date = current_date - 60,
+    `update weddings set status = 'expired', event_date = ${TODAY_SQL} - 60,
        published_at = now() - interval '90 days', publication_source = 'payment',
-       end_date = current_date - 20, paid_through = current_date - 20,
-       grace_until = current_date - 13, expired_at = current_date - 12
+       end_date = ${TODAY_SQL} - 20, paid_through = ${TODAY_SQL} - 20,
+       grace_until = ${TODAY_SQL} - 13, expired_at = ${TODAY_SQL} - 12
      where id = $1`,
     [wedding.weddingId],
   );
@@ -230,7 +231,7 @@ test('a extensão no expirado: o convidado vê o site fora do ar, o casal renova
   await page.locator('.kore-lifecycle-banner').getByRole('link', { name: 'Renovar' }).click();
   const {
     rows: [target],
-  } = await db.query<{ day: string }>(`select to_char(current_date + 60, 'YYYY-MM-DD') as day`);
+  } = await db.query<{ day: string }>(`select to_char(${TODAY_SQL} + 60, 'YYYY-MM-DD') as day`);
   await page.getByLabel('Nova data de saída do ar').fill(target?.day ?? '');
   const paymentId = await payWithPix({
     page,
@@ -265,8 +266,8 @@ test('o bloqueio pelo Backoffice, visto pelo casal e pelo convidado, e o Ver com
   test.setTimeout(180_000);
   const wedding = await newCouple({ label: 'jornada-bloqueio' });
   await db.query(
-    `update weddings set status = 'published', event_date = current_date + 60,
-       end_date = current_date + 150, paid_through = current_date + 150,
+    `update weddings set status = 'published', event_date = ${TODAY_SQL} + 60,
+       end_date = ${TODAY_SQL} + 150, paid_through = ${TODAY_SQL} + 150,
        published_at = now(), publication_source = 'payment'
      where id = $1`,
     [wedding.weddingId],
