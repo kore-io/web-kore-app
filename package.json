@@ -16,6 +16,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:f7": "playwright test --config playwright.f7.config.ts",
+    "test:e2e:f9": "playwright test --config playwright.f9.config.ts",
     "test:e2e:institucional": "pnpm build:institucional && playwright test --config playwright.institucional.config.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/sw",
     "lint": "eslint . && stylelint \"src/**/*.css\" --allow-empty-input",
