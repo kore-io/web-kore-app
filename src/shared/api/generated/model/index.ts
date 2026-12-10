@@ -52,6 +52,8 @@ export * from './adminAlertsResponse';
 export * from './adminAlertUserResponse';
 export * from './adminBlockResponse';
 export * from './adminBlockStateResponse';
+export * from './adminEventStaffResponse';
+export * from './adminEventStaffResponseSituation';
 export * from './adminHeldCommissionResponse';
 export * from './adminHeldCommissionResponseBlockReason';
 export * from './adminHeldCommissionResponseHeldBy';

@@ -21,4 +21,5 @@ export const AdminLogActorResponseRole = {
   collaborator: 'collaborator',
   planner: 'planner',
   seller: 'seller',
+  event_staff: 'event_staff',
 } as const;

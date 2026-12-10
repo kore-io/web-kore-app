@@ -158,7 +158,8 @@
     "origin": {
       "couple": "Casal",
       "planner": "Cerimonialista",
-      "seller": "Vendedor"
+      "seller": "Vendedor",
+      "event_staff": "Equipe do evento"
     },
     "columns": {
       "couple": "Casal",
@@ -300,6 +301,12 @@
         "collaborator": "Cerimonialista (colaboração)"
       }
     },
+    "eventStaff": {
+      "title": "Equipe do evento",
+      "pending": "Convite pendente",
+      "window": "{{start}} a {{end}}",
+      "invitedBy": "Convite de {{name}}"
+    },
     "tabs": {
       "label": "Seção",
       "general": "Geral",
@@ -405,6 +412,16 @@
       "reversed": "Comissão estornada",
       "unblocked": "Desbloquear comissão"
     },
+    "event_day": {
+      "settings_updated": "Alterar mesa e QR no site"
+    },
+    "event_staff": {
+      "accepted": "Aceitar convite da equipe do evento",
+      "invite_resent": "Reenviar convite da equipe do evento",
+      "invited": "Convidar para a equipe do evento",
+      "removed": "Remover da equipe do evento",
+      "revoked": "Acesso da equipe encerrado"
+    },
     "gift": {
       "deleted": "Excluir presente",
       "restored": "Restaurar presente"
@@ -414,11 +431,15 @@
       "unhidden": "Reexibir presente informado"
     },
     "guest": {
+      "check_in_undone": "Desfazer chegada",
+      "checked_in": "Marcar chegada",
       "deleted": "Excluir convidado",
       "erased_on_request": "Remover dados a pedido do titular",
       "moved": "Mover convidado",
       "response_changed": "Alterar resposta do convidado",
       "restored": "Restaurar convidado",
+      "seated": "Sentar convidado",
+      "unseated": "Tirar convidado da mesa",
       "updated": "Editar convidado"
     },
     "guests": {
@@ -491,6 +512,11 @@
       "tax_id_set": "Cadastrar CPF ou CNPJ",
       "unblocked": "Desbloquear indicador"
     },
+    "seating_table": {
+      "created": "Criar mesa",
+      "removed": "Remover mesa",
+      "updated": "Editar mesa"
+    },
     "settings": {
       "referral_updated": "Alterar configurações da indicação"
     },
@@ -558,7 +584,8 @@
       "owner": "Casal",
       "collaborator": "Cerimonialista (colaboração)",
       "planner": "Cerimonialista",
-      "seller": "Vendedor"
+      "seller": "Vendedor",
+      "event_staff": "Equipe do evento"
     },
     "system": {
       "name": "Kore",
@@ -587,6 +614,17 @@
       "requester_removed": "Quem pediu saiu do casamento",
       "access_email_changed": "E-⁠mail de acesso trocado"
     },
+    "checkInVia": {
+      "qr": "Pelo QR",
+      "search": "Pela busca"
+    },
+    "eventStaffRemoved": {
+      "pending": "Convite cancelado"
+    },
+    "eventStaffRevoked": {
+      "collaborator_left": "Quem convidou saiu do casamento",
+      "became_member": "Passou a colaborar no casamento"
+    },
     "details": {
       "who": "Quem",
       "role": "Papel",
@@ -613,7 +651,8 @@
         "referrer": "Indicador",
         "access": "Acesso e conta",
         "system": "Sistema",
-        "gifts": "Presentes"
+        "gifts": "Presentes",
+        "event_day": "Dia do evento"
       },
       "users": {
         "loading": "Carregando os usuários",

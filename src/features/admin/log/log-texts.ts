@@ -36,9 +36,16 @@ const CANCEL_REASONS = [
   'access_email_changed',
 ] as const;
 
+/** Origens do check-in (CI RN15; Pena 86; decisão 462(2)). */
+const CHECK_IN_VIAS = ['qr', 'search'] as const;
+
+/** Motivos da queda automática da equipe do evento (EE RN15; Pena 56). */
+const EVENT_STAFF_REVOKED_REASONS = ['collaborator_left', 'became_member'] as const;
+
 /**
- * O motivo do registro: o texto que alguém escreveu ou, no pedido de chave Pix cancelado, o
- * rótulo do código (437(7)); um código sem rótulo não aparece.
+ * O motivo/detalhe do registro: o texto livre ou o rótulo fechado para códigos da API
+ * (`pix_key.canceled`, `guest.checked_in`, `event_staff.removed` e `event_staff.revoked`);
+ * um código sem rótulo não aparece.
  */
 export function reasonOf({
   entry,
@@ -48,9 +55,24 @@ export function reasonOf({
   t: TFunction<'admin'>;
 }) {
   const reason = text(entry.data, 'reason');
-  if (entry.action !== 'pix_key.canceled') return reason;
-  const code = CANCEL_REASONS.find((item) => item === reason);
-  return code ? t(`log.pixKeyCanceled.${code}`) : null;
+  if (entry.action === 'pix_key.canceled') {
+    const code = CANCEL_REASONS.find((item) => item === reason);
+    return code ? t(`log.pixKeyCanceled.${code}`) : null;
+  }
+  if (entry.action === 'guest.checked_in' || entry.action === 'guest.check_in_undone') {
+    const via = text(entry.data, 'via');
+    const code = CHECK_IN_VIAS.find((item) => item === via);
+    return code ? t(`log.checkInVia.${code}`) : null;
+  }
+  if (entry.action === 'event_staff.removed') {
+    const pending = (entry.data as Record<string, unknown> | null)?.pending === true;
+    return pending ? t('log.eventStaffRemoved.pending') : reason;
+  }
+  if (entry.action === 'event_staff.revoked') {
+    const code = EVENT_STAFF_REVOKED_REASONS.find((item) => item === reason);
+    return code ? t(`log.eventStaffRevoked.${code}`) : null;
+  }
+  return reason;
 }
 
 export const whenOf = ({ at, t }: { at: string; t: TFunction<'admin'> }) =>
