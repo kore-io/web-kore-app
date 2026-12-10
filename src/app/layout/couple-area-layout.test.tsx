@@ -331,6 +331,7 @@ describe('área do casal com o /v1/me (decisão 163)', () => {
         me({
           activeProfile: 'couple',
           profiles: ['couple', 'seller'],
+          referrer: { id: 'r1', kind: 'seller', status: 'active' },
           memberships: [
             {
               weddingId: 'w1',

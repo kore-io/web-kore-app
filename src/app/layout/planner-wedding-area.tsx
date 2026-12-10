@@ -160,7 +160,7 @@ export function PlannerWeddingArea() {
             <WeddingNavigation
               area={area}
               songsEnabled={songQuestion?.enabled === true}
-              eventDayEnabled={me.profiles.includes('planner') && !me.profiles.includes('seller')}
+              eventDayEnabled={me.referrer?.kind !== 'seller'}
             />
           </>
         }

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { apiError, mockApi, renderRoute } from '../../../tests/render-route';
 
@@ -61,10 +61,16 @@ const partyItem = {
   tags: [],
 };
 
-function mockWeddings({ parties = [partyItem] }: { parties?: object[] } = {}) {
+function mockWeddings({
+  parties = [partyItem],
+  meOverride,
+}: {
+  parties?: object[];
+  meOverride?: Record<string, unknown>;
+} = {}) {
   const asked: string[] = [];
   mockApi(({ path }) => {
-    if (path === '/v1/me') return Response.json(me);
+    if (path === '/v1/me') return Response.json(meOverride ? { ...me, ...meOverride } : me);
     asked.push(path);
     if (/^\/v1\/weddings\/w[12]\/tags$/.test(path)) return Response.json({ limit: 10, data: [] });
     if (/^\/v1\/weddings\/w[12]\/parties/.test(path)) {
@@ -106,5 +112,28 @@ describe('a área da colaboradora (Colaboradora RN01, RN09)', () => {
     renderRoute({ url: '/cerimonialista/casamentos/w2/convidados' });
     expect(await screen.findByText('Este casamento ainda não tem convidados.')).toBeInTheDocument();
     expect(screen.queryByText('Vocês ainda não cadastraram convidados.')).toBeNull();
+  });
+
+  it('mostra Dia do evento na Sidebar para a colaboradora e oculta para o indicador seller (MM RN01; decisão 463(4))', async () => {
+    mockWeddings({ meOverride: { referrer: null } });
+    renderRoute({ url: '/cerimonialista/casamentos/w2/convidados' });
+    await screen.findByRole('link', { name: 'Família Moreira' });
+    const plannerNav = screen.getAllByRole('navigation', {
+      name: 'Menu principal',
+    })[0] as HTMLElement;
+    expect(within(plannerNav).getByRole('link', { name: 'Dia do evento' })).toBeInTheDocument();
+
+    cleanup();
+    mockWeddings({
+      meOverride: {
+        referrer: { id: 'r1', kind: 'seller', status: 'active' },
+      },
+    });
+    renderRoute({ url: '/cerimonialista/casamentos/w2/convidados' });
+    await screen.findByRole('link', { name: 'Família Moreira' });
+    const sellerNav = screen.getAllByRole('navigation', {
+      name: 'Menu principal',
+    })[0] as HTMLElement;
+    expect(within(sellerNav).queryByRole('link', { name: 'Dia do evento' })).toBeNull();
   });
 });

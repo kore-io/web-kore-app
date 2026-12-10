@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SeatingResponse } from '../../../shared/api/generated/model';
@@ -312,7 +312,6 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
   });
 
   it('liga a chave Mostrar a mesa no site (sem aviso de rascunho; 460 #5) e evita duplo clique (430)', async () => {
-    const user = userEvent.setup();
     let showTableOnSite = false;
     let resolvePatch!: (response: Response) => void;
     const calls = setupApi({
@@ -335,13 +334,19 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
     expect(screen.getByText(/Os convidados não são avisados\./)).toBeInTheDocument();
     expect(screen.queryByText(/rascunho/i)).not.toBeInTheDocument();
 
-    await user.click(toggle);
-    await user.click(toggle);
-    expect(calls.filter((call) => call.path === '/v1/weddings/w1/event-day-settings')).toHaveLength(
-      1,
+    // Dois cliques no mesmo tick (antes do disabled no redesenho): 1 PATCH só (430).
+    fireEvent.click(toggle);
+    fireEvent.click(toggle);
+    await waitFor(() =>
+      expect(
+        calls.filter((call) => call.path === '/v1/weddings/w1/event-day-settings'),
+      ).toHaveLength(1),
     );
     resolvePatch(Response.json({ showTableOnSite: true, showQrOnSite: false }));
     await waitFor(() => expect(toggle).toBeChecked());
+    expect(calls.filter((call) => call.path === '/v1/weddings/w1/event-day-settings')).toHaveLength(
+      1,
+    );
   });
 
   it('cria mesa com validação local, trata TABLE_NAME_TAKEN e bloqueia clique duplo (430)', async () => {
@@ -528,11 +533,12 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
       within(dialog).getByText('Mesa 1 passa de 2 lugares. Dá para sentar mesmo assim.'),
     ).toBeInTheDocument();
     const confirmSingle = within(dialog).getByRole('button', { name: 'Sentar' });
-    await user.click(confirmSingle);
-    await user.click(confirmSingle);
-    expect(calls.filter((call) => call.method === 'PUT')).toHaveLength(1);
+    fireEvent.click(confirmSingle);
+    fireEvent.click(confirmSingle);
+    await waitFor(() => expect(calls.filter((call) => call.method === 'PUT')).toHaveLength(1));
     resolveSeat(Response.json({ guestId: 'g3', tableId: 't1' }));
     expect(await screen.findByText('Carlos Silva foi para Mesa 1.')).toBeInTheDocument();
+    expect(calls.filter((call) => call.method === 'PUT')).toHaveLength(1);
 
     // Seleção múltipla do grupo inteiro pela caixa do grupo (460 #2) + trava de duplo clique (430)
     await user.click(screen.getByRole('checkbox', { name: 'Selecionar Família Silva' }));
@@ -680,15 +686,25 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
     const okButton = within(restoredRow).getByRole('button', {
       name: 'Ok, Marina continua nesta mesa',
     });
-    await user.click(okButton);
-    await user.click(okButton);
-    expect(
-      calls.filter(
-        (call) =>
-          call.method === 'POST' && call.path === '/v1/weddings/w1/guests/g11/seat/acknowledge',
-      ),
-    ).toHaveLength(1);
+    fireEvent.click(okButton);
+    fireEvent.click(okButton);
+    await waitFor(() =>
+      expect(
+        calls.filter(
+          (call) =>
+            call.method === 'POST' && call.path === '/v1/weddings/w1/guests/g11/seat/acknowledge',
+        ),
+      ).toHaveLength(1),
+    );
     resolveAck(new Response(null, { status: 204 }));
+    await waitFor(() =>
+      expect(
+        calls.filter(
+          (call) =>
+            call.method === 'POST' && call.path === '/v1/weddings/w1/guests/g11/seat/acknowledge',
+        ),
+      ).toHaveLength(1),
+    );
 
     await user.click(within(declinedRow).getByRole('button', { name: 'Tirar Otávio da mesa' }));
     expect(await screen.findByText('Otávio saiu de Mesa 1.')).toBeInTheDocument();

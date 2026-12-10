@@ -117,7 +117,8 @@ function SeatingBoard({ weddingId, audience }: { weddingId: string; audience: Au
   const lock = useWriteLock();
 
   const seating = useSeatingControllerGetV1(weddingId);
-  const toggleSettings = useOneRequest(useSeatingControllerSettingsV1());
+  const toggleSettings = useSeatingControllerSettingsV1();
+  const settingsLock = useRequestLock();
   const seatOne = useOneRequest(useSeatingControllerSeatV1());
   const assignBatch = useSeatingControllerAssignV1();
   const batchLock = useRequestLock();
@@ -188,21 +189,24 @@ function SeatingBoard({ weddingId, audience }: { weddingId: string; audience: Au
     queryClient.invalidateQueries({ queryKey: getSeatingControllerGetV1QueryKey(weddingId) });
 
   function toggleShowOnSite(checked: boolean) {
-    toggleSettings.mutate(
-      { weddingId, data: { showTableOnSite: checked } },
-      {
-        onSuccess: (updated) => {
-          queryClient.setQueryData<SeatingResponse>(
-            getSeatingControllerGetV1QueryKey(weddingId),
-            (current) => (current ? { ...current, settings: updated } : current),
-          );
-          void invalidate();
+    settingsLock.run(() => {
+      toggleSettings.mutate(
+        { weddingId, data: { showTableOnSite: checked } },
+        {
+          onSuccess: (updated) => {
+            queryClient.setQueryData<SeatingResponse>(
+              getSeatingControllerGetV1QueryKey(weddingId),
+              (current) => (current ? { ...current, settings: updated } : current),
+            );
+            void invalidate();
+          },
+          onError: (error) => {
+            showToast({ tone: 'danger', message: errorMessage(error) });
+          },
+          onSettled: () => settingsLock.release(),
         },
-        onError: (error) => {
-          showToast({ tone: 'danger', message: errorMessage(error) });
-        },
-      },
-    );
+      );
+    });
   }
 
   function handleUnseatGuest({
@@ -666,7 +670,7 @@ function SeatingBoard({ weddingId, audience }: { weddingId: string; audience: Au
                                 type="button"
                                 className="kore-seating__table-toggle"
                                 aria-expanded={expanded}
-                                aria-controls={bodyId}
+                                {...(expanded && { 'aria-controls': bodyId })}
                                 onClick={() => toggleTableExpanded(table.id)}
                               >
                                 <span className="kore-seating__table-toggle-text">

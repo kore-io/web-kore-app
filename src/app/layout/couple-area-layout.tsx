@@ -121,7 +121,7 @@ export function CoupleAreaLayout() {
         <WeddingNavigation
           area={AREA}
           songsEnabled={songsEnabled}
-          eventDayEnabled={owner || me.profiles.includes('planner')}
+          eventDayEnabled={owner || me.referrer?.kind !== 'seller'}
         />
       }
     >
