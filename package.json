@@ -41,7 +41,8 @@
       ]
     },
     "overrides": {
-      "cross-spawn": "^7.1.0"
+      "cross-spawn": "^7.1.0",
+      "exceljs>unzipper": "^0.12.4"
     }
   },
   "lint-staged": {
