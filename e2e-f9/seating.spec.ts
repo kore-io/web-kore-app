@@ -72,13 +72,17 @@ test('casal monta o Mapa de mesas em 390 px, senta em lote, liga no site, resolv
   await page.getByRole('checkbox', { name: 'Selecionar Pedro Moreira' }).check({ force: true });
   await page.getByRole('button', { name: 'Sentar na mesa…' }).click();
   const choose = page.getByRole('dialog', { name: /Escolher a mesa|Sentar/ });
-  await choose.getByRole('radio', { name: /Mesa 7/ }).check({ force: true });
+  await choose
+    .getByRole('radio', { name: /Mesa 7/ })
+    .locator('..')
+    .click();
+  await expect(choose.getByRole('radio', { name: /Mesa 7/ })).toBeChecked();
   await choose.getByRole('button', { name: /Sentar|Confirmar/ }).click();
 
   // Em 390 px, alterna para a aba "Mesas", confere soft cap, cartão expansível e ausência de rolagem lateral.
   await page.getByRole('radio', { name: 'Mesas' }).locator('..').click();
   await expect(page.getByText('1 pessoa a mais do que os lugares')).toBeVisible();
-  const tableToggle = page.getByRole('button', { name: 'Mesa 7' });
+  const tableToggle = page.getByRole('button', { name: 'Mesa 7', exact: true });
   await expect(tableToggle).toHaveAttribute('aria-expanded', 'false');
   await tableToggle.click();
   await expect(tableToggle).toHaveAttribute('aria-expanded', 'true');
