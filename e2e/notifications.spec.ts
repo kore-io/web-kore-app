@@ -102,7 +102,11 @@ test.describe('Central de notificações e preferências (RN04 a RN07)', () => {
     // No celular, o menu do usuário é uma folha (diálogo) com botões.
     await page.getByRole('dialog').getByRole('button', { name: 'Configurações' }).click();
     await expect(page).toHaveURL(/\/app\/configuracoes\/notificacoes$/);
-    const emailSelect = page.getByRole('combobox', { name: /^E.?-.?mail$/u });
+    // Na F7 há também a linha de Presentes informados; escopa ao seletor de Respostas do convite.
+    const emailSelect = page.getByRole('combobox', {
+      name: /^E.?-.?mail$/u,
+      description: 'Respostas do convite',
+    });
     await expect(emailSelect).toHaveValue('daily');
     await emailSelect.selectOption('immediate');
     await expect(toast({ page, text: 'Preferências salvas.' })).toBeVisible();
