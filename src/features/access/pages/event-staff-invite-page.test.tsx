@@ -164,10 +164,10 @@ describe('Convite da equipe do evento (/convite-equipe/:token; W2; EE RN04; deci
       }),
     );
     await waitFor(() => expect(router.state.location.pathname).toBe('/perfis'));
-    // Pena 58: sem Toast ao aceitar.
-    expect(
-      within(screen.getByRole('region', { name: /^Avisos/ })).queryByRole('status'),
-    ).toBeNull();
+    // Pena 58: sem Toast ao aceitar (falha se qualquer Toast entrar no viewport).
+    const toastRegion = screen.getByRole('region', { name: /^Avisos/ });
+    expect(toastRegion.querySelectorAll('li')).toHaveLength(0);
+    expect(document.querySelectorAll('.kore-toast__message')).toHaveLength(0);
   });
 
   it('trata 403 EVENT_STAFF_EMAIL_MISMATCH exibindo o e-mail mascarado da API e só Entrar com outra conta (410(6), 459(5))', async () => {

@@ -203,7 +203,7 @@ describe('Colaboradores › Equipe do evento (W2; EE RN01–RN03, RN09–RN11; d
     expect(await screen.findByText('Carla Dias')).toBeInTheDocument();
     expect(screen.getByText('Aceitou o convite · Convite de Ana Beatriz')).toBeInTheDocument();
     expect(screen.getByText('pedro@exemplo.com')).toBeInTheDocument();
-    expect(screen.getByText('O convite venceu. · Convite de Ana Beatriz')).toBeInTheDocument();
+    expect(screen.getByText('O convite venceu · Convite de Ana Beatriz')).toBeInTheDocument();
     expect(
       screen.getByText('O acesso vale de 13 de nov., às 0h, até 15 de nov., às 12h.'),
     ).toBeInTheDocument();
@@ -458,6 +458,34 @@ describe('Colaboradores › Equipe do evento (W2; EE RN01–RN03, RN09–RN11; d
     expect(endedButton).toHaveAccessibleDescription(
       'O dia do evento já passou. Não dá mais para convidar.',
     );
+    // Sugestão do Crivo (Pena 41): Reenviar também trava depois da janela.
+    for (const resendButton of screen.getAllByRole('button', { name: 'Reenviar convite' })) {
+      expect(resendButton).toBeDisabled();
+      expect(resendButton).toHaveAccessibleDescription(
+        'O dia do evento já passou. Não dá mais para convidar.',
+      );
+    }
+  });
+
+  it('mostra o aviso de 20 convites por dia (429 RATE_LIMITED) ao reenviar convite (Pena 40)', async () => {
+    const user = userEvent.setup();
+    setupApi({
+      onRequest: ({ method, path }) => {
+        if (method === 'POST' && path.endsWith('/resend')) {
+          return apiError({ status: 429, body: { error: 'RATE_LIMITED' } });
+        }
+        return undefined;
+      },
+    });
+    renderRoute({ url: '/app/colaboradores' });
+    await screen.findByText('pedro@exemplo.com');
+    const [firstResend] = screen.getAllByRole('button', { name: 'Reenviar convite' });
+    await user.click(firstResend as HTMLElement);
+    expect(
+      await screen.findByText(
+        'Vocês chegaram ao limite de 20 convites por dia. Cada reenvio conta. Tentem de novo amanhã.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('acrescenta a frase de queda da equipe nos Dialogs de Remover/Sair da cerimonialista (EE RN10; Pena 43)', async () => {
@@ -509,6 +537,46 @@ describe('Colaboradores › Equipe do evento (W2; EE RN01–RN03, RN09–RN11; d
     expect(
       within(plainDialog).queryByText(
         /A equipe do evento convidada por Juliana Prado perde o acesso junto\./,
+      ),
+    ).toBeNull();
+
+    // Sem equipe ativa/pendente convidada pela cerimonialista, o Sair dela também fica sem a frase (RN10).
+    cleanup();
+    setupApi({
+      me: plannerMe(),
+      eventStaff: baseEventStaff({
+        data: [
+          {
+            id: 'es1',
+            email: 'carla@exemplo.com',
+            name: 'Carla Dias',
+            status: 'accepted',
+            invitedBy: 'Ana Beatriz',
+            expiresAt: null,
+            acceptedAt: '2026-11-06T12:00:00Z',
+          },
+        ],
+        count: 1,
+      }),
+      onRequest: ({ path }) => {
+        if (path === '/v1/me/weddings/w1') {
+          return Response.json({
+            partnerNames: ['Ana', 'Marcos'],
+            status: 'published',
+            hasInvitedEventStaff: false,
+          });
+        }
+        return undefined;
+      },
+    });
+    renderRoute({ url: '/cerimonialista/casamentos/w1/colaboradores' });
+    await user.click(await screen.findByRole('button', { name: 'Sair deste casamento' }));
+    const plainPlannerDialog = await screen.findByRole('alertdialog', {
+      name: /Sair de Ana e Marcos\?/,
+    });
+    expect(
+      within(plainPlannerDialog).queryByText(
+        /A equipe do evento que você convidou perde o acesso junto\./,
       ),
     ).toBeNull();
   });
@@ -572,7 +640,7 @@ describe('Colaboradores › Equipe do evento (W2; EE RN01–RN03, RN09–RN11; d
         profiles: [],
         lastProfileOnDevice: null,
         planner: null,
-        referrer: null,
+        referrer: { id: 'r1', kind: 'seller', status: 'active' },
         plannerSignupEnabled: true,
         supportSession: {
           supportSessionId: 'ss1',

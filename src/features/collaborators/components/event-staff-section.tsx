@@ -213,7 +213,7 @@ export function EventStaffSection({
                         });
                 const meta = person.invitedBy
                   ? t('eventStaff.metaJoin', {
-                      status: statusText,
+                      status: statusText.replace(/\.$/, ''),
                       invitedBy: t('eventStaff.invitedBy', { name: person.invitedBy }),
                     })
                   : statusText;
