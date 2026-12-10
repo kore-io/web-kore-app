@@ -31,6 +31,7 @@ describe('palavras reservadas do endereço do site (Dados básicos RN07)', () =>
       expect.arrayContaining([
         'entrar',
         'convite',
+        'convite-equipe',
         'perfis',
         'cadastro',
         'sessao-expirada',

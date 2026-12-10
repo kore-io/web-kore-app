@@ -11,4 +11,5 @@ export type ExportControllerExportV1Format =
 export const ExportControllerExportV1Format = {
   xlsx: 'xlsx',
   pdf: 'pdf',
+  door_list: 'door_list',
 } as const;

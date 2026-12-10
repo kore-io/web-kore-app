@@ -32,7 +32,7 @@
 }
 
 .kore-collaborators__member {
-  @apply flex items-center gap-3;
+  @apply flex min-w-0 flex-1 items-center gap-3;
 }
 
 .kore-collaborators__who {
@@ -40,11 +40,11 @@
 }
 
 .kore-collaborators__name {
-  @apply type-body-md text-ink;
+  @apply type-body-md wrap-anywhere text-ink;
 }
 
 .kore-collaborators__since {
-  @apply type-caption text-gray-700;
+  @apply break-words type-caption text-gray-700;
 }
 
 .kore-collaborators__actions {
@@ -73,4 +73,48 @@
 
 .kore-collaborators__form {
   @apply flex flex-col gap-4;
+}
+
+.kore-collaborators__event-staff {
+  @apply max-w-160;
+}
+
+.kore-collaborators__event-staff-header {
+  @apply flex flex-col gap-1;
+}
+
+.kore-collaborators__event-staff-row {
+  @apply flex flex-col gap-3 border-b border-gray-300 pb-3 last:border-b-0 last:pb-0 md:flex-row md:items-center md:justify-between;
+}
+
+.kore-collaborators__event-staff-row .kore-collaborators__actions {
+  @apply md:shrink-0;
+}
+
+.kore-collaborators__event-staff-cta {
+  @apply flex flex-col items-start gap-2;
+}
+
+.kore-collaborators__touch-target {
+  @apply min-h-11;
+}
+
+.kore-collaborators__skeleton {
+  @apply flex flex-col gap-3;
+}
+
+.kore-collaborators__skeleton-line {
+  @apply block h-10 w-full animate-pulse rounded-md bg-gray-100;
+}
+
+.kore-collaborators__suggestions {
+  @apply flex flex-col gap-2;
+}
+
+.kore-collaborators__suggestion-list {
+  @apply flex flex-wrap gap-2;
+}
+
+.kore-collaborators__suggestion {
+  @apply h-auto min-h-11 max-w-full whitespace-normal wrap-anywhere py-1.5 text-left;
 }

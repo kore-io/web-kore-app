@@ -8,14 +8,15 @@ import type { ExportControllerExportV1Format } from './exportControllerExportV1F
 import type { ExportControllerExportV1Who } from './exportControllerExportV1Who';
 
 export type ExportControllerExportV1Params = {
-  /** xlsx ou pdf (RN01). */
+  /** xlsx, pdf (RN01) ou door_list, o PDF "Lista da portaria" (RN13). */
   format: ExportControllerExportV1Format;
-  who: ExportControllerExportV1Who;
+  /** Obrigatório em xlsx e pdf; a Lista da portaria não tem filtro. */
+  who?: ExportControllerExportV1Who;
   /** Id de uma tag ativa; obrigatório com who=tag. */
   tag?: string;
   /**
-   * Uma ou mais, separadas por vírgula: name, party, ageGroup, dietaryRestriction, rsvp, phone, tags.
-   * @pattern ^(name|party|ageGroup|dietaryRestriction|rsvp|phone|tags)(,(name|party|ageGroup|dietaryRestriction|rsvp|phone|tags))*$
+   * Obrigatório em xlsx e pdf. Uma ou mais, separadas por vírgula: name, party, ageGroup, dietaryRestriction, rsvp, phone, tags, table, checkedIn. table e checkedIn só saem no xlsx.
+   * @pattern ^(name|party|ageGroup|dietaryRestriction|rsvp|phone|tags|table|checkedIn)(,(name|party|ageGroup|dietaryRestriction|rsvp|phone|tags|table|checkedIn))*$
    */
-  columns: string;
+  columns?: string;
 };

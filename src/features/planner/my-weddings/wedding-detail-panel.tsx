@@ -109,6 +109,7 @@ function DetailContent({
   onClose: () => void;
 }) {
   const { t } = useTranslation('planner');
+  const { t: tCollaborators } = useTranslation('collaborators');
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const send = useOneRequest(useAccessInvitationsControllerSendV1());
@@ -411,7 +412,11 @@ function DetailContent({
         onOpenChange={(open) => !open && setDialog(null)}
         role="alertdialog"
         title={t('myWeddings.detail.leaveDialog.title', { couple })}
-        description={t('myWeddings.detail.leaveDialog.description')}
+        description={
+          detail.hasInvitedEventStaff
+            ? `${t('myWeddings.detail.leaveDialog.description')} ${tCollaborators('eventStaff.plannerCascade.planner')}`
+            : t('myWeddings.detail.leaveDialog.description')
+        }
         actions={
           <>
             <Button variant="secondary" onClick={() => setDialog(null)}>

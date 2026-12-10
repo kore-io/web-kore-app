@@ -17,6 +17,7 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       signInConfirm: '/entrar/confirmar',
       signInGoogle: '/entrar/google',
       invite: '/convite/:token',
+      eventStaffInvite: '/convite-equipe/:token',
       profiles: '/perfis',
       signUp: '/cadastro',
       sessionExpired: '/sessao-expirada',

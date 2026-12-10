@@ -1,0 +1,38 @@
+/*
+ * Convite da equipe do evento (/convite-equipe/:token; EE RN04; decisão 459(10)).
+ */
+.kore-event-staff-invite__loading {
+  @apply flex justify-center py-10;
+}
+
+.kore-event-staff-invite__form {
+  @apply flex flex-col gap-5;
+}
+
+.kore-event-staff-invite__checks {
+  @apply flex flex-col gap-6 py-3;
+}
+
+.kore-event-staff-invite__confidentiality {
+  @apply flex flex-col items-start gap-4;
+}
+
+.kore-event-staff-invite__inline-link {
+  @apply text-primary underline underline-offset-2;
+}
+
+.kore-event-staff-invite__read-link {
+  @apply inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent p-0 type-label text-primary underline underline-offset-2;
+}
+
+.kore-event-staff-invite__commitment-body {
+  @apply flex max-h-80 flex-col gap-3 overflow-y-auto pr-1;
+}
+
+.kore-event-staff-invite__commitment-clause {
+  @apply m-0 type-body-md text-ink;
+}
+
+.kore-event-staff-invite__wrap {
+  @apply wrap-anywhere;
+}
