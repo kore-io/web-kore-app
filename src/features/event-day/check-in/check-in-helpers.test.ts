@@ -33,10 +33,20 @@ describe('check-in-helpers (W4; CI RN02, RN03, RN09, RN10, RN12; Pena 66, 69, 72
           skipped: [
             { guestId: 'g1', reason: 'already_checked_in' },
             { guestId: 'g2', reason: 'already_checked_in' },
+            { guestId: 'g3', reason: 'not_found' },
           ],
         },
       }),
     ).toBe('2 já estavam marcadas.');
+    expect(
+      formatBatchArrivalsToast({
+        t,
+        response: {
+          marked: [],
+          skipped: [{ guestId: 'g3', reason: 'not_found' }],
+        },
+      }),
+    ).toBeNull();
   });
 
   it('formata os extremos do placar conforme Pena 69', () => {
@@ -104,6 +114,17 @@ describe('check-in-helpers (W4; CI RN02, RN03, RN09, RN10, RN12; Pena 66, 69, 72
     });
     expect(support.checkInReason).toBe('Somente leitura no Ver como o casal.');
     expect(support.tableReason).toBe('Somente leitura no Ver como o casal.');
+
+    // A trava local do suporte vale mesmo com o placar ainda dizendo `live` (RN12).
+    const supportOnLiveBoard = resolveCheckInWriteState({
+      mode: 'live',
+      reason: null,
+      writeLockKind: 'support',
+      t,
+    });
+    expect(supportOnLiveBoard.checkInDisabled).toBe(true);
+    expect(supportOnLiveBoard.tableDisabled).toBe(true);
+    expect(supportOnLiveBoard.checkInReason).toBe('Somente leitura no Ver como o casal.');
 
     const deletion = resolveCheckInWriteState({
       mode: 'read_only',

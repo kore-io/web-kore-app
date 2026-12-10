@@ -190,7 +190,7 @@
 }
 
 .kore-check-in__choose-list {
-  @apply flex max-h-64 flex-col gap-2 overflow-y-auto;
+  @apply flex max-h-72 flex-col gap-6 overflow-y-auto py-3;
 }
 
 .kore-check-in__choose-empty {

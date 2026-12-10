@@ -20,7 +20,7 @@ import type {
   CheckInSourceBodyVia,
 } from '../../../shared/api/generated/model';
 import { useSiteControllerGetV1 } from '../../../shared/api/generated/site/site';
-import { apiErrorCode } from '../../../shared/api/http-client';
+import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { useWriteLock } from '../../billing/lifecycle/blocked';
 import { formatEventWindowPoint } from '../../collaborators/event-staff-texts';
@@ -129,22 +129,24 @@ function CheckInWorkspace({
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    const trimmed = searchInput.trim();
-    if (trimmed.length < 2) return;
     const timer = window.setTimeout(() => {
-      setDebouncedQuery(trimmed);
+      setDebouncedQuery(searchInput.trim());
     }, SEARCH_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
   }, [searchInput]);
 
-  const activeQuery = searchInput.trim().length >= 2 ? debouncedQuery : '';
+  const trimmedSearch = searchInput.trim();
+  // A partir de 2 letras (RN08) e só quando o termo digitado já assentou, para não mostrar o
+  // resultado do termo antigo.
+  const activeQuery =
+    trimmedSearch.length >= 2 && trimmedSearch === debouncedQuery ? debouncedQuery : '';
 
   const search = useCheckInControllerSearchV1(
     weddingId,
     { q: activeQuery },
     {
       query: {
-        enabled: activeQuery.length >= 2,
+        enabled: activeQuery !== '',
         retry: false,
       },
     },
@@ -208,7 +210,9 @@ function CheckInWorkspace({
           focusSearch();
           return;
         }
-        if (code === 'WEDDING_NOT_FOUND') return;
+        if (code === 'WEDDING_NOT_FOUND' || (error instanceof ApiError && error.status === 401)) {
+          return;
+        }
         setLookupError('generic');
         setScannerStatus('idle');
       } finally {
@@ -231,7 +235,12 @@ function CheckInWorkspace({
         setOpenParty({ party, via: 'search' });
         setScannerStatus((prev) => (prev === 'active' || prev === 'starting' ? 'idle' : prev));
       } catch (error) {
-        if (apiErrorCode({ error }) === 'WEDDING_NOT_FOUND') return;
+        if (
+          apiErrorCode({ error }) === 'WEDDING_NOT_FOUND' ||
+          (error instanceof ApiError && error.status === 401)
+        ) {
+          return;
+        }
         setPartyLoadError(true);
       } finally {
         setOpeningParty(false);

@@ -21,6 +21,8 @@ export default defineConfig({
       manifest: { ...pwaManifest, icons: [...pwaManifest.icons] },
     }),
   ],
+  // Evita 504 "Outdated Optimize Dep" em dev no primeiro import() sob demanda do leitor de QR.
+  optimizeDeps: { include: ['jsqr'] },
   server: { headers: securityHeaders },
   preview: { headers: securityHeaders },
 });

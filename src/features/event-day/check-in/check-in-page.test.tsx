@@ -11,7 +11,7 @@ import type {
   CheckInPartyResponse,
 } from '../../../shared/api/generated/model';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
-import { apiError, mockApi } from '../../../../tests/render-route';
+import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
 import { CheckInPage } from './check-in-page';
 import type { QrFrameDecoder } from './qr-decoder';
 
@@ -155,6 +155,7 @@ function renderCheckIn({
 }
 
 afterEach(() => {
+  Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
   onlineManager.setOnline(true);
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -532,7 +533,8 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
       ).toBe(true),
     );
 
-    // Recusado: Mudar de mesa desabilitado com motivo do casal + Tirar da mesa funciona (RN11).
+    // Recusado: Mudar de mesa desabilitado com motivo do casal + Tirar da mesa só aparece para recusado (RN11).
+    expect(screen.queryByRole('button', { name: 'Tirar Célia Moreira da mesa' })).toBeNull();
     const declinedChange = screen.getByRole('button', { name: 'Mudar Otávio Silva de mesa' });
     expect(declinedChange).toBeDisabled();
     expect(
@@ -553,9 +555,11 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
     resolveSeat(Response.json({ guestId: 'g4', tableId: null }));
     expect(await screen.findByText('Otávio Silva ficou sem mesa.')).toBeInTheDocument();
 
-    // Mudar de mesa via Dialog (com botão desabilitado antes de escolher, aviso de excesso e trava de duplo clique).
+    // Mudar de mesa via Dialog (botão desabilitado antes de escolher, mesa atual oculta, Sem mesa presente, aviso de excesso e trava de duplo clique).
     await user.click(screen.getByRole('button', { name: 'Mudar Célia Moreira de mesa' }));
     const dialog = await screen.findByRole('dialog', { name: 'Mudar Célia Moreira de mesa' });
+    expect(within(dialog).queryByRole('radio', { name: /Mesa 7/ })).toBeNull();
+    expect(within(dialog).getByRole('radio', { name: 'Sem mesa' })).toBeInTheDocument();
     const confirmBtn = within(dialog).getByRole('button', { name: 'Mudar de mesa' });
     expect(confirmBtn).toBeDisabled();
     await user.click(within(dialog).getByRole('radio', { name: 'Mesa 4 · 2 de 2 lugares' }));
@@ -736,8 +740,10 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
     await user.click(await screen.findByRole('button', { name: /Célia Moreira/ }));
 
     const btn = await screen.findByRole('button', { name: 'Chegou: Célia Moreira' });
-    // Simula aparelho realmente offline no navegador (onlineManager = false):
+    // Simula aparelho realmente offline no navegador (navigator.onLine = false + onlineManager = false):
     // com networkMode: 'always', a mutação NÃO fica pausada no React Query.
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    window.dispatchEvent(new Event('offline'));
     onlineManager.setOnline(false);
     await user.click(btn);
 
@@ -768,6 +774,8 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
 
     // Quando o sinal volta, nenhum PUT dispara sozinho; só ao clicar em "Tentar de novo".
     shouldSucceed = true;
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    window.dispatchEvent(new Event('online'));
     onlineManager.setOnline(true);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2_000);
@@ -778,6 +786,68 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     await waitFor(() => expect(btn).toHaveAttribute('aria-pressed', 'true'));
   });
+
+  it.each([
+    { action: 'desfazer', method: 'DELETE', button: 'Chegou: Célia Moreira' },
+    { action: 'marcar todos', method: 'POST', button: 'Marcar todos os confirmados' },
+  ])(
+    'sem rede, $action também sai na hora e entra na queda curta, sem pausar (CI RN13)',
+    async ({ method: writeMethod, button }) => {
+      const user = userEvent.setup();
+      let writes = 0;
+      mockApi(({ method, path }) => {
+        if (path === '/v1/me') return Response.json(baseMe());
+        if (path === '/v1/weddings/w1/check-in') return Response.json(baseBoard());
+        if (path.startsWith('/v1/weddings/w1/check-in/search')) {
+          return Response.json({
+            data: [
+              {
+                guestId: 'g1',
+                partyId: 'p1',
+                name: 'Célia Moreira',
+                partyName: 'Família Moreira',
+                rsvpStatus: 'confirmed',
+                tableName: 'Mesa 7',
+                checkedInAt: null,
+              },
+            ],
+          });
+        }
+        if (path === '/v1/weddings/w1/check-in/parties/p1') {
+          return Response.json(
+            baseParty({
+              guests: baseParty().guests.map((guest) =>
+                guest.guestId === 'g1'
+                  ? {
+                      ...guest,
+                      checkedInAt: '2026-11-14T21:00:00Z',
+                      checkedInBy: { name: 'Ana Beatriz' },
+                    }
+                  : guest,
+              ),
+            }),
+          );
+        }
+        if (method === writeMethod) {
+          writes += 1;
+          return Promise.reject(new TypeError('Failed to fetch'));
+        }
+        return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+      });
+
+      renderCheckIn();
+      await user.type(await screen.findByPlaceholderText('Buscar convidado ou grupo'), 'celia');
+      await user.click(await screen.findByRole('button', { name: /Célia Moreira/ }));
+      const target = await screen.findByRole('button', { name: button });
+
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+      onlineManager.setOnline(false);
+      await user.click(target);
+
+      expect(await screen.findByText('Sem conexão. Tentando de novo…')).toBeInTheDocument();
+      expect(writes).toBe(1);
+    },
+  );
 
   it('ordena confirmados primeiro, foca o nome do grupo e usa o fuso do casamento (Manaus) na hora da chegada', async () => {
     const user = userEvent.setup();
@@ -954,5 +1024,206 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
     expect(
       await screen.findByText('O check-in não grava fora do dia do evento. Atualizem a tela.'),
     ).toBeInTheDocument();
+  });
+
+  it('trata CHECK_IN_QR_INVALID, 429 e modo/motivo do lookup, busca só com 2+ letras, Sem mesa só para sentado, 404 de mesa e 401 silencioso (RN06, RN07, RN08, RN11)', async () => {
+    const user = userEvent.setup();
+    const { stream } = createMockMediaStream();
+    stubGetUserMedia(vi.fn().mockResolvedValue(stream));
+
+    let nextQr: string | null = null;
+    let lookupResponse: () => Response = () =>
+      apiError({ status: 404, body: { error: 'CHECK_IN_QR_INVALID' } });
+    let seatStatus: 'not_found' | 'unauthorized' = 'not_found';
+    const searchPaths: string[] = [];
+
+    const decoderFactory = async (): Promise<QrFrameDecoder> => ({
+      decode: async () => {
+        const value = nextQr;
+        nextQr = null;
+        return value;
+      },
+    });
+
+    mockApi(({ method, path }) => {
+      if (path === '/v1/me') return Response.json(baseMe());
+      if (path === '/v1/weddings/w1/check-in') return Response.json(baseBoard());
+      if (path.startsWith('/v1/weddings/w1/check-in/search')) {
+        searchPaths.push(path);
+        return Response.json({ data: [] });
+      }
+      if (method === 'POST' && path === '/v1/weddings/w1/check-in/lookup') {
+        return lookupResponse();
+      }
+      if (path === '/v1/weddings/w1/check-in/tables') {
+        return Response.json({ data: [{ id: 't2', name: 'Mesa 4', seats: 8, occupied: 1 }] });
+      }
+      if (method === 'PUT' && path.endsWith('/seat')) {
+        if (seatStatus === 'not_found') {
+          return apiError({ status: 404, body: { error: 'SEATING_TABLE_NOT_FOUND' } });
+        }
+        return apiError({ status: 401, body: { error: 'UNAUTHORIZED' } });
+      }
+      if (method === 'PUT' && path.endsWith('/check-in')) {
+        return apiError({ status: 401, body: { error: 'UNAUTHORIZED' } });
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+
+    renderCheckIn({ decoderFactory });
+
+    // Busca com 1 letra não chama a API (RN08).
+    const searchInput = await screen.findByPlaceholderText('Buscar convidado ou grupo');
+    await user.type(searchInput, 'c');
+    await new Promise((r) => setTimeout(r, 320));
+    expect(searchPaths).toHaveLength(0);
+
+    // 1) CHECK_IN_QR_INVALID vindo do servidor vira "Este QR não vale aqui" (não erro genérico) e foca busca.
+    nextQr = `${SITE_URL}/ana-e-marcos/grupo/${VALID_TOKEN}`;
+    await user.click(screen.getByRole('button', { name: 'Ligar a câmera' }));
+    expect(await screen.findByText('Este QR não vale aqui')).toBeInTheDocument();
+    expect(screen.queryByText('Não foi possível continuar.')).toBeNull();
+    await waitFor(() => expect(searchInput).toHaveFocus());
+
+    // 2) 429 do lookup mostra texto próprio de leituras (Pena 2026-12-10 #11).
+    lookupResponse = () => apiError({ status: 429, body: { error: 'RATE_LIMITED' } });
+    nextQr = `${SITE_URL}/ana-e-marcos/grupo/${VALID_TOKEN}`;
+    await user.click(screen.getByRole('button', { name: 'Ler outro QR' }));
+    expect(
+      await screen.findByText(
+        'Muitas leituras em pouco tempo. Esperem um instante e tentem de novo.',
+      ),
+    ).toBeInTheDocument();
+
+    // 3) Modo/motivo devolvidos pelo lookup sobrescrevem o board live (abre em Modo de teste).
+    lookupResponse = () =>
+      Response.json({
+        mode: 'test',
+        reason: 'after_window',
+        ...baseParty(),
+      });
+    nextQr = `${SITE_URL}/ana-e-marcos/grupo/${VALID_TOKEN}`;
+    await user.click(screen.getByRole('button', { name: 'Ligar a câmera' }));
+    expect(await screen.findByRole('heading', { name: 'Família Moreira' })).toBeInTheDocument();
+    expect(screen.getByText('Modo de teste: nada é gravado.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Chegou: Célia Moreira' })).toBeDisabled();
+
+    // 4) Dialog "Mudar de mesa" para quem NÃO tem mesa (Acompanhante) não mostra opção "Sem mesa";
+    // e 404 SEATING_TABLE_NOT_FOUND mostra aviso próprio da Pena 79.
+    await user.click(screen.getByRole('button', { name: 'Mudar Acompanhante de mesa' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Mudar Acompanhante de mesa' });
+    expect(within(dialog).queryByRole('radio', { name: 'Sem mesa' })).toBeNull();
+    await user.click(within(dialog).getByRole('radio', { name: 'Mesa 4 · 1 de 8 lugares' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Mudar de mesa' }));
+    expect(
+      await screen.findByText('Esta mesa não existe mais. Escolham outra.'),
+    ).toBeInTheDocument();
+
+    // 5) 401 no seat não dispara Toast de erro de conexão (cala para não cobrir a tela 51).
+    seatStatus = 'unauthorized';
+    await user.click(within(dialog).getByRole('button', { name: 'Mudar de mesa' }));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(
+      screen.queryByText('Não foi possível mudar de mesa. Verifique sua conexão e tente de novo.'),
+    ).toBeNull();
+  });
+
+  it('cerimonialista sem data não vê link Dados básicos; rota real /equipe/:id passa staffMode e não herda trava do casal', async () => {
+    const user = userEvent.setup();
+    mockApi(({ path }) => {
+      if (path === '/v1/me') {
+        return Response.json(
+          baseMe({
+            activeProfile: 'planner',
+            profiles: ['planner'],
+            memberships: [
+              {
+                weddingId: 'w1',
+                role: 'collaborator',
+                weddingNames: 'Ana & Marcos',
+                timezone: 'America/Sao_Paulo',
+                lifecycle: { blocked: false, deletionScheduledFor: null },
+              },
+            ],
+          }),
+        );
+      }
+      if (path === '/v1/weddings/w1/check-in') {
+        return Response.json(baseBoard({ mode: 'test', reason: 'no_date', window: null }));
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+
+    const plannerView = renderCheckIn({
+      area: { base: '/cerimonialista/casamentos/w1', weddingId: 'w1', kind: 'planner' },
+    });
+    expect(
+      await screen.findByText(
+        'O casamento ainda não tem data. Só o casal pode informá-la, em Dados básicos.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ir para Dados básicos' })).toBeNull();
+    plannerView.unmount();
+
+    // Rota real /equipe/w1 (via routes.tsx): usuário tem outro casamento bloqueado em memberships,
+    // mas em /equipe/w1 (staffMode = true) NÃO herda a trava de bloqueio do casal.
+    mockApi(({ path }) => {
+      if (path === '/v1/me') {
+        return Response.json(
+          baseMe({
+            activeProfile: 'couple',
+            profiles: ['couple'],
+            memberships: [
+              {
+                weddingId: 'w-other-blocked',
+                role: 'owner',
+                weddingNames: 'Outro Casal',
+                timezone: 'America/Sao_Paulo',
+                lifecycle: { blocked: true, deletionScheduledFor: null },
+              },
+            ],
+            eventStaffAccesses: [
+              {
+                weddingId: 'w1',
+                state: 'open',
+                windowStart: '2026-11-13T03:00:00Z',
+                windowEnd: '2026-11-15T15:00:00Z',
+                wedding: {
+                  names: 'Ana & Marcos',
+                  eventDate: '2026-11-14',
+                  timezone: 'America/Sao_Paulo',
+                  city: 'Campinas',
+                  state: 'SP',
+                },
+              },
+            ],
+          }),
+        );
+      }
+      if (path === '/v1/weddings/w1/check-in') return Response.json(baseBoard({ mode: 'live' }));
+      if (path.startsWith('/v1/weddings/w1/check-in/search')) {
+        return Response.json({
+          data: [
+            {
+              guestId: 'g1',
+              partyId: 'p1',
+              name: 'Célia Moreira',
+              partyName: 'Família Moreira',
+              rsvpStatus: 'confirmed',
+              tableName: 'Mesa 7',
+              checkedInAt: null,
+            },
+          ],
+        });
+      }
+      if (path === '/v1/weddings/w1/check-in/parties/p1') return Response.json(baseParty());
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+
+    renderRoute({ url: '/equipe/w1' });
+    await user.type(await screen.findByPlaceholderText('Buscar convidado ou grupo'), 'celia');
+    await user.click(await screen.findByRole('button', { name: /Célia Moreira/ }));
+    expect(await screen.findByRole('button', { name: 'Chegou: Célia Moreira' })).toBeEnabled();
+    expect(screen.queryByText('Indisponível enquanto o site está bloqueado.')).toBeNull();
   });
 });

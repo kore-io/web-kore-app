@@ -18,7 +18,7 @@ import type {
   CheckInSourceBodyVia,
   CheckInTableResponse,
 } from '../../../shared/api/generated/model';
-import { apiErrorCode } from '../../../shared/api/http-client';
+import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { dayAndTimeIn } from '../../../shared/date-texts';
 import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 import { isWriteLocked, useErrorMessage } from '../../billing/lifecycle/blocked';
@@ -157,7 +157,9 @@ export function CheckInPartyCard({
         showToast({ tone: 'danger', message: errorMessage(error) });
         return;
       }
-      if (code === 'WEDDING_NOT_FOUND') return;
+      if (code === 'WEDDING_NOT_FOUND' || (error instanceof ApiError && error.status === 401)) {
+        return;
+      }
       showToast({
         tone: 'danger',
         message: action === 'mark' ? t('checkIn.errors.mark') : t('checkIn.errors.undo'),
@@ -389,7 +391,16 @@ export function CheckInPartyCard({
             showToast({ tone: 'danger', message: errorMessage(error) });
             return;
           }
-          if (code === 'WEDDING_NOT_FOUND') return;
+          if (code === 'GUEST_DECLINED') {
+            showToast({
+              tone: 'danger',
+              message: t(`checkIn.party.declinedTableReason.${audience}`),
+            });
+            return;
+          }
+          if (code === 'WEDDING_NOT_FOUND' || (error instanceof ApiError && error.status === 401)) {
+            return;
+          }
           showToast({ tone: 'danger', message: t('checkIn.errors.changeTable') });
         } finally {
           if (!cancelledRef.current) setSeatPending(false);
