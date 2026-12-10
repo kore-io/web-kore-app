@@ -55,6 +55,10 @@ describe('os avisos de cobrança na central do casal (E12; decisões 298(2) e 33
     expect(texts({ kind: 'end_date_soon', endDate: '2026-12-02', daysLeft: 1 }).title).toBe(
       'O site fica no ar até amanhã, 2 de dez. Adiem a data para mantê-lo',
     );
+    // No dia da data (444(3)): "hoje", e não "daqui a 0 dia".
+    expect(texts({ kind: 'end_date_soon', endDate: '2026-12-02', daysLeft: 0 }).title).toBe(
+      'O site fica no ar até hoje, 2 de dez. Adiem a data para mantê-lo',
+    );
     // O mesmo texto no 1º e no 5º dia, sem o ponto da abreviação no fim (336(4)).
     for (const day of [1, 5] as const) {
       expect(texts({ kind: 'grace', day, graceUntil: '2026-12-08' })).toMatchObject({

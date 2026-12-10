@@ -89,6 +89,7 @@
   "activity": {
     "title": "Atividade recente",
     "one": "{{name}} respondeu o convite",
+    "oneRemoved": "Um grupo removido respondeu o convite",
     "many_one": "{{count}} grupo respondeu",
     "many_other": "{{count}} grupos responderam",
     "confirmed_one": "{{count}} confirmado",

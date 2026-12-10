@@ -57,3 +57,7 @@
     @apply hidden;
   }
 }
+
+.kore-admin-alerts__subject-link {
+  @apply inline-flex min-h-11 items-center text-primary-dark underline wrap-anywhere;
+}

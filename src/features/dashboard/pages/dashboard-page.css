@@ -14,6 +14,14 @@
   @apply col-span-2 m-0 type-caption text-gray-700 md:basis-full lg:w-0 lg:min-w-full lg:text-right;
 }
 
+/* De 1024 a 1279, o motivo comprido quebra embaixo dos botões: numa linha só, ele alargava
+   as ações do cabeçalho (que não encolhem) para fora da tela e esmagava o título. */
+@media (width >= 64rem) and (width < 80rem) {
+  .kore-dashboard__actions {
+    @apply max-w-sm;
+  }
+}
+
 .kore-dashboard__grid {
   @apply grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6;
 }
@@ -146,6 +154,8 @@ a.kore-dashboard__delivery-row:hover .kore-dashboard__delivery-value {
 }
 
 .kore-dashboard__check-link {
+  /* 44 px de toque no celular e no tablet, sem mudar a caixa (439, 445). */
+  @apply max-lg:relative max-lg:after:absolute max-lg:after:inset-x-0 max-lg:after:top-1/2 max-lg:after:h-11 max-lg:after:-translate-y-1/2;
   @apply rounded-sm type-body-md text-ink no-underline hover:underline focus-visible:shadow-focus-ring focus-visible:outline-none;
 }
 

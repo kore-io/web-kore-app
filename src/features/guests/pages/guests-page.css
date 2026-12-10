@@ -108,8 +108,16 @@
   @apply flex justify-center py-4;
 }
 
+/* O nome da lib corta o que passa dele (reticências): a folga para os 44 px de toque do
+   link entra no padding e sai na margem, e a linha não muda de altura. */
+.kore-group-row__name:has(> .kore-party-list__name) {
+  @apply max-lg:-my-3 max-lg:py-3;
+}
+
 /* Nome do grupo: link para o Painel, com o texto da linha e o foco do DS. */
 .kore-party-list__name {
+  /* 44 px de toque no celular e no tablet, sem mudar a caixa (439, 445). */
+  @apply max-lg:relative max-lg:after:absolute max-lg:after:inset-x-0 max-lg:after:top-1/2 max-lg:after:h-11 max-lg:after:-translate-y-1/2;
   @apply rounded-sm hover:underline;
   @apply focus-visible:shadow-focus-ring focus-visible:outline-2 focus-visible:outline-paper;
 }

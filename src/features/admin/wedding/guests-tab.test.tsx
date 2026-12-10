@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -216,6 +216,19 @@ describe('Remover dados a pedido do titular (RN10)', () => {
       await waitFor(() => expect(rows()).toHaveLength(2));
     },
   );
+
+  it('dois toques seguidos no Remover dados mandam um pedido só (430)', async () => {
+    const user = userEvent.setup();
+    const { posts } = api();
+    await open();
+    const dialog = await openErase(user);
+    await user.selectOptions(within(dialog).getByRole('combobox'), EMAIL);
+    const confirm = within(dialog).getByRole('button', { name: 'Remover dados' });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    expect(await screen.findByText('Dados removidos.')).toBeInTheDocument();
+    expect(posts).toHaveLength(1);
+  });
 
   it('Cancelar não chama a API, e o foco volta ao ⋮', async () => {
     const user = userEvent.setup();

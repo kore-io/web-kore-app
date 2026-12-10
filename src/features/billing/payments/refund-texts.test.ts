@@ -19,6 +19,7 @@ function payment(overrides: Partial<BillingPaymentDto>): BillingPaymentDto {
     method: 'card',
     installments: 2,
     status: 'paid',
+    createdAt: '2026-08-10T14:40:00Z',
     paidAt: '2026-08-10T14:48:00Z',
     refundableUntil: '2026-08-18T02:59:59Z',
     disputeDeadline: null,
@@ -50,10 +51,41 @@ describe('o texto do Dialog da publicação com extensões (Pena; decisões 327(
     );
   });
 
-  it('(b) com juros: "no cartão, com os juros"', () => {
+  it('(b) com juros (339(1)): "com os juros" entre vírgulas, colado ao valor que os tem', () => {
     expect(describeFor(cardInterest, [extension()])).toBe(
       nb(
-        'O site sai do ar e volta a ser rascunho. Devolvemos R$ 438,04 no cartão, com os juros: R$ 351,04 da publicação e R$ 87,00 da extensão, cada valor no cartão que pagou.',
+        'O site sai do ar e volta a ser rascunho. Devolvemos R$ 438,04 no cartão: R$ 351,04 da publicação, com os juros, e R$ 87,00 da extensão, cada valor no cartão que pagou.',
+      ),
+    );
+    // Juros só na extensão.
+    expect(describeFor(card, [extension({ installments: 8 })])).toBe(
+      nb(
+        'O site sai do ar e volta a ser rascunho. Devolvemos R$ 424,10 no cartão: R$ 337,10 da publicação e R$ 87,00, com os juros, da extensão, cada valor no cartão que pagou.',
+      ),
+    );
+    // Juros nas duas.
+    expect(describeFor(cardInterest, [extension({ installments: 8 })])).toBe(
+      nb(
+        'O site sai do ar e volta a ser rascunho. Devolvemos R$ 438,04 no cartão: R$ 351,04 da publicação e R$ 87,00 da extensão, as duas com os juros, cada valor no cartão que pagou.',
+      ),
+    );
+    // Várias extensões e juros na publicação: a soma, como na 328.
+    expect(
+      describeFor(cardInterest, [extension(), extension({ paidAt: '2026-08-13T10:00:00Z' })]),
+    ).toBe(
+      nb(
+        'O site sai do ar e volta a ser rascunho. Devolvemos R$ 525,04 no cartão: R$ 351,04 da publicação, com os juros, e R$ 174,00 das extensões, cada valor no cartão que pagou.',
+      ),
+    );
+    // Várias extensões, juros só em alguma: a frase não cita os juros delas.
+    expect(
+      describeFor(card, [
+        extension({ installments: 8 }),
+        extension({ paidAt: '2026-08-13T10:00:00Z' }),
+      ]),
+    ).toBe(
+      nb(
+        'O site sai do ar e volta a ser rascunho. Devolvemos R$ 511,10 no cartão: R$ 337,10 da publicação e R$ 174,00 das extensões, cada valor no cartão que pagou.',
       ),
     );
   });
@@ -95,7 +127,7 @@ describe('o texto do Dialog da publicação com extensões (Pena; decisões 327(
     );
   });
 
-  it('(c) + (d): agrupa por forma ("a publicação e uma extensão", "a outra extensão", "as extensões")', () => {
+  it('(c) + (d): agrupa por forma ("a publicação e a extensão", "a outra extensão", "as extensões")', () => {
     expect(
       describeFor(card, [
         extension(),
@@ -103,7 +135,7 @@ describe('o texto do Dialog da publicação com extensões (Pena; decisões 327(
       ]),
     ).toBe(
       nb(
-        'O site sai do ar e volta a ser rascunho. Devolvemos R$ 511,10. A publicação e uma extensão, R$ 424,10, voltam no cartão que pagou. A outra extensão, R$ 87,00, volta por Pix, para a conta que pagou.',
+        'O site sai do ar e volta a ser rascunho. Devolvemos R$ 511,10. A publicação e a extensão, R$ 424,10, voltam no cartão, cada valor no cartão que pagou. A outra extensão, R$ 87,00, volta por Pix, para a conta que pagou.',
       ),
     );
     // O acréscimo da 328: duas extensões na forma da publicação e a outra em outra forma.
@@ -115,7 +147,7 @@ describe('o texto do Dialog da publicação com extensões (Pena; decisões 327(
       ]),
     ).toBe(
       nb(
-        'O site sai do ar e volta a ser rascunho. Devolvemos R$ 598,10. A publicação e as extensões, R$ 511,10, voltam no cartão que pagou. A outra extensão, R$ 87,00, volta por Pix, para a conta que pagou.',
+        'O site sai do ar e volta a ser rascunho. Devolvemos R$ 598,10. A publicação e as extensões, R$ 511,10, voltam no cartão, cada valor no cartão que pagou. A outra extensão, R$ 87,00, volta por Pix, para a conta que pagou.',
       ),
     );
     expect(
@@ -126,6 +158,18 @@ describe('o texto do Dialog da publicação com extensões (Pena; decisões 327(
     ).toBe(
       nb(
         'O site sai do ar e volta a ser rascunho. Devolvemos R$ 511,10. A publicação, R$ 337,10, volta no cartão que pagou. As extensões, R$ 174,00, voltam por Pix, para a conta que pagou.',
+      ),
+    );
+    // 337(4): várias extensões na outra forma, "As outras extensões", cada valor.
+    expect(
+      describeFor(card, [
+        extension(),
+        extension({ method: 'pix', paidAt: '2026-08-12T10:00:00Z' }),
+        extension({ method: 'pix', paidAt: '2026-08-13T10:00:00Z' }),
+      ]),
+    ).toBe(
+      nb(
+        'O site sai do ar e volta a ser rascunho. Devolvemos R$ 598,10. A publicação e a extensão, R$ 424,10, voltam no cartão, cada valor no cartão que pagou. As outras extensões, R$ 174,00, voltam por Pix, cada valor para a conta que pagou.',
       ),
     );
   });

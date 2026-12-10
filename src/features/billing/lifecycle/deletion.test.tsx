@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -130,6 +130,16 @@ describe('a exclusão agendada (Retenção RN05)', () => {
     expect(await screen.findByText('Exclusão cancelada. O site voltou ao ar.')).toBeInTheDocument();
     expect(calls).toEqual(['/v1/weddings/w1/deletion/cancel']);
     await vi.waitFor(() => expect(screen.queryByText(COUPLE_BANNER)).toBeNull());
+  });
+
+  it('dois toques seguidos no Cancelar a exclusão mandam um pedido só (430)', async () => {
+    const calls = mockDeletion();
+    renderRoute({ url: '/app' });
+    const button = await screen.findByRole('button', { name: 'Cancelar a exclusão' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(await screen.findByText('Exclusão cancelada. O site voltou ao ar.')).toBeInTheDocument();
+    expect(calls).toEqual(['/v1/weddings/w1/deletion/cancel']);
   });
 
   it('Cancelar a exclusão no expirado: só "Exclusão cancelada."', async () => {

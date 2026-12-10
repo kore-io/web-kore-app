@@ -39,7 +39,7 @@ const me = {
   identities: [{ provider: 'email' }],
 };
 
-const group = (name: string, partyId = `p-${name}`) => ({
+const group = (name: string | null, partyId = `p-${name ?? 'removido'}`) => ({
   at: '2026-09-26T12:12:00Z',
   partyId,
   name,
@@ -85,7 +85,8 @@ const ONE = {
   readAt: '2026-09-13T10:00:00Z',
   updatedAt: '2026-09-12T23:14:00Z',
 };
-const ERASED = { ...ONE, id: 'n5', payload: [group('Grupo removido')] };
+// O que a API grava depois do Remover dados do único convidado do grupo: `name` nulo (253(3)).
+const ERASED = { ...ONE, id: 'n5', payload: [group(null)] };
 const PUBLISHED_COLLABORATING = {
   ...PUBLISHED_REFERRED,
   id: 'n6',

@@ -1,6 +1,10 @@
 import type { TFunction } from 'i18next';
 import type { NotificationResponse } from '../../../shared/api/generated/model';
-import { responseGroups } from '../../notifications/notification-shape';
+import {
+  groupDisplayName,
+  isRemovedGroupName,
+  responseGroups,
+} from '../../notifications/notification-shape';
 import { formatCents } from '../../../shared/money';
 import { coupleName } from '../my-weddings/my-weddings-filters';
 
@@ -19,9 +23,6 @@ export type PlannerFilterType = (typeof PLANNER_TYPES)[number];
 /** Os tipos que a central desenha: os do filtro e a Indicação alterada (317; 318, item 6). */
 export type PlannerType = PlannerFilterType | 'referrer_reassigned';
 const PLANNER_ITEM_TYPES: readonly PlannerType[] = [...PLANNER_TYPES, 'referrer_reassigned'];
-
-/** O nome que a API grava no lugar do grupo apagado a pedido do titular (decisão 253(3)). */
-export const REMOVED_PARTY_NAME = 'Grupo removido';
 
 /**
  * A data do item (RN05; decisão 302(1)), sempre numérica, no fuso do aparelho: "26/09 às
@@ -109,9 +110,9 @@ export function plannerNotificationTitle({
   }
   const [first] = responseGroups(item.payload) ?? [];
   if (item.count <= 1 && first) {
-    return first.name === REMOVED_PARTY_NAME
+    return isRemovedGroupName(first.name)
       ? t('notifications.items.rsvpRemovedGroup', { couple })
-      : t('notifications.items.rsvpOne', { name: first.name, couple });
+      : t('notifications.items.rsvpOne', { name: groupDisplayName(first.name), couple });
   }
   return t('notifications.items.rsvpMany', { count: item.count, couple });
 }

@@ -21,7 +21,7 @@ const today = (hour: number, minute: number) => {
   return date.toISOString();
 };
 
-const entry = (partyId: string, name: string, confirmed = 3, declined = 1) => ({
+const entry = (partyId: string, name: string | null, confirmed = 3, declined = 1) => ({
   at: today(19, 40),
   partyId,
   name,
@@ -114,6 +114,26 @@ describe('Notificações (Central RN04 a RN06)', () => {
     expect(single).toHaveTextContent('Carla e Rafael respondeu o convite');
     expect(single).toHaveTextContent('1 confirmado, 1 recusado · 24/09 às 19h40');
     expect(within(single as HTMLElement).getByRole('button')).not.toHaveAccessibleName(/não lida/);
+  });
+
+  it('o grupo removido a pedido do titular (name nulo): "Um grupo removido respondeu o convite" (253(3); 264(A))', async () => {
+    mockNotifications({
+      pages: [
+        [
+          notification('n7', { payload: [entry('p9', null, 2, 0)] }),
+          notification('n8', {
+            count: 2,
+            payload: [entry('p9', null), entry('p2', 'Família Duarte')],
+          }),
+        ],
+      ],
+    });
+    renderRoute({ url: '/app/notificacoes' });
+    const [single, grouped] = await screen.findAllByRole('listitem');
+    expect(single).toHaveTextContent('Um grupo removido respondeu o convite');
+    expect(single).toHaveTextContent('2 confirmados');
+    expect(grouped).toHaveTextContent('2 grupos responderam');
+    expect(grouped).toHaveTextContent('Grupo removido · Família Duarte');
   });
 
   it('abrir a de 1 grupo leva ao Painel e marca como lida; a agrupada leva à lista (RN05)', async () => {

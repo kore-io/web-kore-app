@@ -107,11 +107,23 @@
   @apply type-body-md border-t border-gray-300 px-5 py-3 text-left font-normal text-ink;
 }
 
+/* Nas larguras em que as colunas não cabem com 20 px de cada lado (a tabela passava do
+   espaço dela), 12 px: de 768 a 899 e, já com a Sidebar, de 1024 a 1099. */
+@media (48rem <= width < 56.25rem) or (64rem <= width < 68.75rem) {
+  .kore-my-weddings__table :is(thead, tbody) :is(th, td) {
+    @apply px-3;
+  }
+}
+
 .kore-my-weddings__row {
   @apply cursor-pointer hover:bg-background;
 }
 
 .kore-my-weddings__couple {
+  /* O nome que quebra em duas linhas precisa de uma caixa só para a área de toque. */
+  @apply max-lg:inline-block;
+  /* 44 px de toque no celular e no tablet, sem mudar a caixa (439, 445). */
+  @apply max-lg:relative max-lg:after:absolute max-lg:after:inset-x-0 max-lg:after:top-1/2 max-lg:after:h-11 max-lg:after:-translate-y-1/2;
   @apply text-ink no-underline hover:underline focus-visible:underline;
 }
 

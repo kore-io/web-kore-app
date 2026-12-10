@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -141,7 +141,10 @@ function mockPublish({
   blockedAfterPay = false,
   pendingPayment = () => null,
   billingFailsAfterPay = false,
+  quote = null,
 }: {
+  /** Troca a resposta da cotação (nulo: a padrão). */
+  quote?: ((params: URLSearchParams) => Response | null) | null;
   lifecycleOverrides?: Partial<typeof lifecycle>;
   site?: { slug: string | null; eventDate: string | null; state: string | null };
   /** O pagador anterior do GET …/billing (316(3)). */
@@ -171,7 +174,7 @@ function mockPublish({
     }
     if (url.pathname === '/v1/weddings/w1/billing/quote') {
       quotes.push(url.searchParams);
-      return Response.json(quoteFor(url.searchParams));
+      return quote?.(url.searchParams) ?? Response.json(quoteFor(url.searchParams));
     }
     if (url.pathname === '/v1/weddings/w1/billing') {
       if (billingFailsAfterPay && payments.length > 0) {
@@ -329,6 +332,42 @@ describe('Publicar o site, a versão do casal (Publicar RN01; Preço RN03, RN04 
     expect(quotes.some((params) => params.get('installments') === '7')).toBe(true);
   });
 
+  it('com 12x, encurtar a data reduz as parcelas pelo maxInstallments do erro (Preço e cotação, borda)', async () => {
+    const user = userEvent.setup();
+    const asked: (string | null)[] = [];
+    mockPublish({
+      quote: (params) => {
+        asked.push(params.get('installments'));
+        const max = params.get('endDate') === '2027-02-14' ? 12 : 3;
+        if (Number(params.get('installments') ?? '1') <= max) {
+          return Response.json({ ...quoteFor(params), maxInstallments: max });
+        }
+        return apiError({
+          status: 400,
+          body: {
+            statusCode: 400,
+            error: 'INSTALLMENTS_OUT_OF_RANGE',
+            message: 'The number of installments is not available for this amount.',
+            maxInstallments: max,
+          },
+        });
+      },
+    });
+    renderAreaScreen({ url: URL_PUBLISH });
+    await chooseDate(user, '2027-02-14');
+    const select = screen.getByLabelText('Parcelas');
+    await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(12));
+    await user.selectOptions(select, '12');
+    await waitFor(() => expect(asked).toContain('12'));
+    await chooseDate(user, '2026-12-20');
+    await waitFor(() => expect(screen.getByLabelText('Parcelas')).toHaveValue('3'));
+    await waitFor(() =>
+      expect(within(screen.getByLabelText('Parcelas')).getAllByRole('option')).toHaveLength(3),
+    );
+    expect(screen.queryByRole('button', { name: /Tentar de novo/ })).toBeNull();
+    expect(asked.at(-1)).toBe('3');
+  });
+
   it('em 8x: a linha dos juros, o Alert de juros e a 3ª linha do Comparar', async () => {
     const user = userEvent.setup();
     mockPublish();
@@ -469,6 +508,21 @@ describe('Publicar o site, o pagar com o cartão (E3; Publicar RN02 a RN07; deci
     // O foco no 1º campo inválido (sugestão do Crivo no E3).
     await waitFor(() => expect(screen.getByLabelText('Número do cartão')).toHaveFocus());
     expect(api.payments).toEqual([]);
+  });
+
+  it('dois toques seguidos em Pagar e publicar mandam um pagamento só (430)', async () => {
+    const user = userEvent.setup();
+    const api = mockPublish();
+    const { router } = renderAreaScreen({ url: URL_PUBLISH });
+    await ready(user);
+    await fillCardAndPayer(user);
+    const pay = payButton();
+    act(() => {
+      pay.click();
+      pay.click();
+    });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app'));
+    expect(api.payments).toHaveLength(1);
   });
 
   it('paga: o corpo com o token local, o total esperado e a Idempotency-Key; confirma e volta ao Dashboard', async () => {
@@ -629,6 +683,53 @@ describe('Publicar o site, o pagar com o cartão (E3; Publicar RN02 a RN07; deci
     if (error === 'PRICE_CHANGED')
       await waitFor(() => expect(api.length).toBeGreaterThan(quotesBefore));
   });
+
+  it.each([
+    ['o Pix', 'pix', '/app/cobranca/pix'],
+    ['o cartão', 'card', null],
+  ])(
+    'o 409 PAYMENT_PENDING leva à tela do pendente de outro dono: %s (RN07)',
+    async (_name, method, path) => {
+      const user = userEvent.setup();
+      const api = mockPublish({
+        paidAfterPay: false,
+        pay: () => apiError({ status: 409, body: { error: 'PAYMENT_PENDING' } }),
+        pendingPayment: (posts) =>
+          posts > 0
+            ? {
+                paymentId: 'p0',
+                kind: 'publication',
+                method,
+                amountCents: 33710,
+                dueAt: method === 'pix' ? '2026-11-25T15:00:00Z' : null,
+                pixCopyPaste: method === 'pix' ? '00020126LOCALPIX' : null,
+                endDate: '2027-02-14',
+              }
+            : null,
+      });
+      const { router } = renderAreaScreen({ url: URL_PUBLISH });
+      await ready(user);
+      await fillCardAndPayer(user);
+      await user.click(payButton());
+      expect(
+        await screen.findByText('Já há um pagamento aguardando confirmação. Vejam em Pagamentos.'),
+      ).toBeInTheDocument();
+      if (path) {
+        await waitFor(() => expect(router.state.location.pathname).toBe(path));
+        expect(router.state.location.state).toEqual({ endDate: '2027-02-14' });
+      } else {
+        expect(
+          (
+            await screen.findAllByText(
+              'Confirmando o pagamento com o banco do cartão. Isso leva alguns segundos.',
+            )
+          ).length,
+        ).toBeGreaterThan(0);
+      }
+      // Um toque, um pedido: o 409 não gerou um segundo POST.
+      expect(api.payments).toHaveLength(1);
+    },
+  );
 
   it('o 403 WEDDING_BLOCKED em corrida refaz o /me: o motivo e a tela desabilitada (Bloqueado RN07)', async () => {
     const user = userEvent.setup();

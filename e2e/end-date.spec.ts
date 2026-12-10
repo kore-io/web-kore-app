@@ -8,6 +8,7 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
+import { TODAY_SQL } from './support/today';
 
 /*
  * Mudar a data de saída do ar (E10 da F3; Data de saída RN05; 289; 293; 294; decisão 333):
@@ -142,11 +143,11 @@ test('o caso B volta ao ar pela faixa, de graça (289(1); 293(5)(6); 333(2))', a
   await page.setViewportSize({ width: 1440, height: 900 });
   const { email, weddingId } = await couple();
   // Antecipou e expirou, com mês pago à frente; o casamento já foi.
-  await db.query(`update weddings set event_date = current_date - 60 where id = $1`, [weddingId]);
+  await db.query(`update weddings set event_date = ${TODAY_SQL} - 60 where id = $1`, [weddingId]);
   await published({
     weddingId,
-    sql: `status = 'expired', end_date = current_date - 20, paid_through = current_date + 30,
-      grace_until = current_date - 13, expired_at = current_date - 12`,
+    sql: `status = 'expired', end_date = ${TODAY_SQL} - 20, paid_through = ${TODAY_SQL} + 30,
+      grace_until = ${TODAY_SQL} - 13, expired_at = ${TODAY_SQL} - 12`,
   });
   await signIn({ page, email });
   await page.goto('/app/envios/convites');

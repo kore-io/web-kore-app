@@ -383,7 +383,17 @@ function statusCaption({
     case 'blocked':
       return { label: t('commissions.status.blocked'), caption: t('commissions.caption.blocked') };
     case 'held':
-      return { label: t('commissions.status.held'), caption: t('commissions.caption.held') };
+      // A legenda pelo motivo (444(4)): a contestação e o reembolso pedido não dizem o mesmo;
+      // sem motivo (o pagamento já reembolsado), só o selo.
+      return {
+        label: t('commissions.status.held'),
+        caption:
+          item.holdReason === 'dispute'
+            ? t('commissions.caption.held')
+            : item.holdReason === 'refund'
+              ? t('commissions.caption.heldRefund')
+              : null,
+      };
     default:
       return { label: t(`commissions.status.${item.status}`), caption: null };
   }
@@ -480,7 +490,12 @@ function CommissionRow({
         {formatCents({ cents: item.baseAmountCents })}
       </DataTableCell>
       <DataTableCell label={header.commission} align="end">
-        {formatCents({ cents: item.amountCents })}
+        {item.ratePercent > 0
+          ? t('commissions.withRate', {
+              value: formatCents({ cents: item.amountCents }),
+              rate: item.ratePercent,
+            })
+          : formatCents({ cents: item.amountCents })}
       </DataTableCell>
       <DataTableCell label={header.status}>
         <span className="kore-commissions__status">

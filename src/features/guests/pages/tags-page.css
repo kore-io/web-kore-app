@@ -77,6 +77,8 @@
 .kore-tag-color {
   @apply relative inline-flex cursor-pointer rounded-full;
   @apply before:absolute before:-inset-y-3 before:inset-x-0;
+  /* A Tag de nome curto tem menos de 44 px de largura. */
+  @apply max-lg:before:left-1/2 max-lg:before:right-auto max-lg:before:w-full max-lg:before:min-w-11 max-lg:before:-translate-x-1/2;
 }
 
 .kore-tag-color__input {

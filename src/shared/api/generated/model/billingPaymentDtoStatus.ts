@@ -5,6 +5,11 @@
  * OpenAPI spec version: 1
  */
 
+/**
+ * `paid`, `refund_requested`, `refunded` e `disputed` (os aplicados), mais
+ * `pending` (o Pendente) e `failed` (o Não aprovado, só do cartão): a RN01 de
+ * Pagamentos e arrependimento (decisão 444(1)).
+ */
 export type BillingPaymentDtoStatus =
   (typeof BillingPaymentDtoStatus)[keyof typeof BillingPaymentDtoStatus];
 

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -126,7 +126,9 @@ function mockEndDate({
   periodStart = '2027-02-14',
   canExtend = true,
   purgeAt = null,
+  quote = null,
 }: {
+  quote?: ((params: URLSearchParams) => Response | null) | null;
   lifecycle?: Record<string, unknown>;
   patch?: (body: { endDate: string }) => Response;
   pay?: (body: unknown) => Response;
@@ -140,6 +142,8 @@ function mockEndDate({
     if (url.pathname === '/v1/me') return Response.json(meFor(me(lifecycle)));
     if (url.pathname === '/v1/pricing') return Response.json(pricing);
     if (url.pathname === '/v1/weddings/w1/billing/quote') {
+      const custom = quote?.(url.searchParams);
+      if (custom) return custom;
       return Response.json(quoteFor({ params: url.searchParams, periodStart, canExtend }));
     }
     if (url.pathname === '/v1/weddings/w1/billing') {
@@ -222,6 +226,38 @@ describe('Mudar a data de saída do ar, sem pagar (Data de saída RN05; 289; 293
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/cobranca'));
   });
 
+  it('dois toques seguidos em Voltar a data mandam um PATCH só (430)', async () => {
+    const calls = mockEndDate({ lifecycle: { endDate: '2027-01-10' } });
+    renderRoute({ url: URL_END_DATE });
+    await ready();
+    setDate('2027-02-14');
+    const back = screen.getByRole('button', { name: 'Voltar a data' });
+    act(() => {
+      back.click();
+      back.click();
+    });
+    expect(
+      await screen.findByText('O site fica no ar até 14 de fev. de 2027.'),
+    ).toBeInTheDocument();
+    expect(calls.patches).toEqual([{ endDate: '2027-02-14' }]);
+  });
+
+  it('dois toques seguidos em Antecipar a data mandam um PATCH só (430)', async () => {
+    const calls = mockEndDate();
+    renderRoute({ url: URL_END_DATE });
+    await ready();
+    setDate('2027-01-10');
+    const button = screen.getByRole('button', { name: 'Antecipar a data' });
+    act(() => {
+      button.click();
+      button.click();
+    });
+    expect(
+      await screen.findByText('O site fica no ar até 10 de jan. de 2027.'),
+    ).toBeInTheDocument();
+    expect(calls.patches).toEqual([{ endDate: '2027-01-10' }]);
+  });
+
   it('quem antecipou: a ajuda em duas faixas e o Voltar a data de graça (293(3)(4))', async () => {
     mockEndDate({ lifecycle: { endDate: '2027-01-10' } });
     renderRoute({ url: URL_END_DATE });
@@ -246,6 +282,23 @@ describe('Mudar a data de saída do ar, sem pagar (Data de saída RN05; 289; 293
     expect(await screen.findByText('Fora do ar desde 28 de nov.')).toBeInTheDocument();
     expect(field()).toHaveValue('2027-02-14');
     await user.click(screen.getByRole('button', { name: 'Voltar ao ar' }));
+    expect(
+      await screen.findByText('O site voltou ao ar e fica até 14 de fev. de 2027.'),
+    ).toBeInTheDocument();
+    expect(calls.patches).toEqual([{ endDate: '2027-02-14' }]);
+  });
+
+  it('dois toques seguidos em Voltar ao ar mandam um PATCH só (430)', async () => {
+    const calls = mockEndDate({
+      lifecycle: { status: 'expired', endDate: '2026-11-20', expiredAt: '2026-11-28' },
+    });
+    renderRoute({ url: URL_END_DATE });
+    await screen.findByText('Fora do ar desde 28 de nov.');
+    const button = screen.getByRole('button', { name: 'Voltar ao ar' });
+    act(() => {
+      button.click();
+      button.click();
+    });
     expect(
       await screen.findByText('O site voltou ao ar e fica até 14 de fev. de 2027.'),
     ).toBeInTheDocument();
@@ -345,6 +398,46 @@ describe('Pagar a extensão (Data de saída RN04; Preço RN03; 293(1)(2); Penpot
       }),
     ]);
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/cobranca'));
+  });
+
+  it('com 12x, encurtar a data reduz as parcelas ao máximo novo, sem o aviso de falha (Preço e cotação, borda)', async () => {
+    const user = userEvent.setup();
+    const asked: (string | null)[] = [];
+    mockEndDate({
+      quote: (params) => {
+        asked.push(params.get('installments'));
+        const max = params.get('endDate') === '2027-05-14' ? 12 : 3;
+        if (Number(params.get('installments') ?? '1') <= max) {
+          return Response.json({
+            ...quoteFor({ params, periodStart: '2027-02-14', canExtend: true }),
+            maxInstallments: max,
+          });
+        }
+        return apiError({
+          status: 400,
+          body: {
+            statusCode: 400,
+            error: 'INSTALLMENTS_OUT_OF_RANGE',
+            message: 'The number of installments is not available for this amount.',
+            maxInstallments: max,
+          },
+        });
+      },
+    });
+    renderRoute({ url: URL_END_DATE });
+    await ready();
+    setDate('2027-05-14');
+    const select = await screen.findByLabelText('Parcelas');
+    await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(12));
+    await user.selectOptions(select, '12');
+    await waitFor(() => expect(asked).toContain('12'));
+    setDate('2027-02-20');
+    await waitFor(() => expect(screen.getByLabelText('Parcelas')).toHaveValue('3'));
+    await waitFor(() =>
+      expect(within(screen.getByLabelText('Parcelas')).getAllByRole('option')).toHaveLength(3),
+    );
+    expect(screen.queryByRole('button', { name: /Tentar de novo/ })).toBeNull();
+    expect(asked.at(-1)).toBe('3');
   });
 
   it('renovar o expirado sem mês pago: "de hoje" no Resumo e a ajuda, com o Pagar e renovar (293(1)(2))', async () => {

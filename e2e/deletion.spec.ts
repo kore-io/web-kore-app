@@ -8,6 +8,7 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
+import { TODAY_SQL } from './support/today';
 
 /*
  * A exclusão agendada no app (E14 da F3, parte 1; Retenção RN05; 316(8); 318(11)): pedida pela
@@ -51,8 +52,8 @@ async function published({
     ...(referrerId && { referrerId }),
   });
   await db.query(
-    `update weddings set status = 'published', event_date = current_date + 60,
-       end_date = current_date + 150, paid_through = current_date + 150,
+    `update weddings set status = 'published', event_date = ${TODAY_SQL} + 60,
+       end_date = ${TODAY_SQL} + 150, paid_through = ${TODAY_SQL} + 150,
        published_at = now(), publication_source = 'payment'
      where id = $1`,
     [weddingId],
