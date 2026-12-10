@@ -234,7 +234,7 @@ export function EventStaffSection({
                         <Button
                           type="button"
                           variant="destructive"
-                          size="sm"
+                          className="kore-collaborators__touch-target"
                           aria-label={t('eventStaff.removeName', { name: displayName })}
                           onClick={() => setRemoving(person)}
                           {...locked}
@@ -246,8 +246,9 @@ export function EventStaffSection({
                           <Button
                             type="button"
                             variant="secondary"
-                            size="sm"
+                            className="kore-collaborators__touch-target"
                             disabled={isBusy || windowEnded}
+                            {...(!lock.locked && windowEnded && { 'aria-describedby': reasonId })}
                             onClick={() => handleResend(person)}
                             {...locked}
                           >
@@ -257,7 +258,7 @@ export function EventStaffSection({
                             <Button
                               type="button"
                               variant="ghost"
-                              size="sm"
+                              className="kore-collaborators__touch-target"
                               disabled={isBusy}
                               onClick={() => handleCancelPending(person)}
                               {...locked}
@@ -278,6 +279,7 @@ export function EventStaffSection({
             <Button
               type="button"
               variant="secondary"
+              className="kore-collaborators__touch-target"
               disabled={lock.locked || inviteBlockedReason !== null}
               {...(lock.locked
                 ? { 'aria-describedby': lockId }
@@ -509,7 +511,7 @@ function InviteEventStaffDialog({
                   key={suggestion}
                   type="button"
                   variant="secondary"
-                  size="sm"
+                  className="kore-collaborators__suggestion"
                   onClick={() => {
                     setEmail(suggestion);
                     setError(undefined);

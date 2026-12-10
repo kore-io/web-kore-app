@@ -214,12 +214,29 @@ describe('Detalhe do casamento (Meus casamentos RN08 a RN11; decisão 260)', () 
         'Você perde o acesso a este casamento. O casal vai receber um aviso. Sua comissão continua.',
       ),
     ).toBeInTheDocument();
+    expect(
+      within(confirm).queryByText(/A equipe do evento que você convidou perde o acesso junto\./),
+    ).toBeNull();
     await user.click(within(confirm).getByRole('button', { name: 'Sair do casamento' }));
     expect(await screen.findByText('Você saiu do casamento de Ana e Marcos.')).toBeInTheDocument();
     expect(writes.map(({ method, path }) => `${method} ${path}`)).toEqual([
       'DELETE /v1/weddings/w1/memberships/m1',
     ]);
     expect(router.state.location.search).toBe('');
+  });
+
+  it('Sair deste casamento com equipe convidada pela cerimonialista acrescenta a frase de queda (EE RN10; Pena 43; 459(6))', async () => {
+    const user = userEvent.setup();
+    api({ detail: { ...published, hasInvitedEventStaff: true } });
+    renderRoute({ url: URL });
+    const dialog = await screen.findByRole('dialog', { name: 'Ana e Marcos' });
+    await user.click(within(dialog).getByRole('button', { name: 'Sair deste casamento' }));
+    const confirm = await screen.findByRole('alertdialog', { name: 'Sair de Ana e Marcos?' });
+    expect(
+      within(confirm).getByText(
+        'Você perde o acesso a este casamento. O casal vai receber um aviso. Sua comissão continua. A equipe do evento que você convidou perde o acesso junto.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('aguardando, por e-mail: o convite, o aviso, Reenviar com o Toast e os dados básicos (RN08, RN09)', async () => {

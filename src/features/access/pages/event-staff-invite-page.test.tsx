@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { EventStaffInvitationResponse } from '../../../shared/api/generated/model';
@@ -126,6 +126,7 @@ describe('Convite da equipe do evento (/convite-equipe/:token; W2; EE RN04; deci
       name: 'Compromisso de confidencialidade da equipe do evento',
     });
     expect(commitment.textContent).not.toContain('[ADV');
+    expect(commitment.textContent).toContain('em relação ao casamento de Ana e Marcos:');
     await user.click(within(commitment).getByRole('button', { name: 'Fechar' }));
 
     await user.click(screen.getByRole('checkbox', { name: /Termos de uso/i }));
@@ -141,16 +142,20 @@ describe('Convite da equipe do evento (/convite-equipe/:token; W2; EE RN04; deci
     await user.type(screen.getByLabelText('Seu nome'), 'Carla Dias');
     await expectNoA11yViolations({ container });
 
-    // Clique duplo manda apenas 1 POST (430).
-    await user.click(acceptButton);
-    await user.click(acceptButton);
-    expect(acceptCalls).toEqual([
-      {
-        name: 'Carla Dias',
-        termsVersion: '2026-09',
-        confidentialityVersion: '2026-12',
-      },
-    ]);
+    // Clique duplo no mesmo frame manda apenas 1 POST (decisão 430).
+    act(() => {
+      acceptButton.click();
+      acceptButton.click();
+    });
+    await waitFor(() =>
+      expect(acceptCalls).toEqual([
+        {
+          name: 'Carla Dias',
+          termsVersion: '2026-09',
+          confidentialityVersion: '2026-12',
+        },
+      ]),
+    );
 
     resolveAccept(
       Response.json({
@@ -209,7 +214,39 @@ describe('Convite da equipe do evento (/convite-equipe/:token; W2; EE RN04; deci
     expect(screen.queryByRole('button', { name: /Sim, usar/i })).not.toBeInTheDocument();
   });
 
-  it('mostra Não dá para aceitar o convite agora no casamento bloqueado sem vazar motivo (Pena 48)', async () => {
+  it('quando o GET já indica sessionEmailMismatch, mostra Este convite é para outro e-mail de imediato sem exigir marcações', async () => {
+    mockApi(({ method, path }) => {
+      if (path === '/v1/me') return Response.json(signedInMe);
+      if (path === '/v1/event-staff-invitations/tok3b') {
+        return Response.json(baseInvitation({ sessionEmailMismatch: true }));
+      }
+      if (method === 'POST' && path === '/v1/event-staff-invitations/tok3b/accept') {
+        return apiError({
+          status: 403,
+          body: {
+            statusCode: 403,
+            error: 'EVENT_STAFF_EMAIL_MISMATCH',
+            message: 'Outro e-mail',
+            emailMasked: 'c***@gmail.com',
+          },
+        });
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+
+    renderRoute({ url: '/convite-equipe/tok3b' });
+    expect(
+      await screen.findByRole('heading', { name: /Este convite é para outro e-.*mail/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /O convite foi enviado para c\*\*\*@gmail\.com, mas você entrou como carla@exemplo\.com\./,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('mostra Não dá para aceitar o convite agora no casamento bloqueado ou em exclusão agendada sem vazar motivo (Pena 48)', async () => {
     const user = userEvent.setup();
     mockApi(({ method, path }) => {
       if (path === '/v1/me') return Response.json(signedInMe);
@@ -240,6 +277,36 @@ describe('Convite da equipe do evento (/convite-equipe/:token; W2; EE RN04; deci
       screen.getByText('Tente de novo mais tarde ou fale com quem convidou você.'),
     ).toBeInTheDocument();
     expect(screen.queryByText(/bloquead/i)).not.toBeInTheDocument();
+  });
+
+  it('mostra Não dá para aceitar o convite agora na exclusão agendada sem vazar motivo (Pena 48)', async () => {
+    const user = userEvent.setup();
+    mockApi(({ method, path }) => {
+      if (path === '/v1/me') return Response.json(signedInMe);
+      if (path === '/v1/event-staff-invitations/tok4b') {
+        return Response.json(
+          baseInvitation({
+            terms: {
+              termsVersion: '2026-09',
+              termsAccepted: true,
+              confidentialityVersion: '2026-12',
+              confidentialityAccepted: true,
+            },
+          }),
+        );
+      }
+      if (method === 'POST' && path === '/v1/event-staff-invitations/tok4b/accept') {
+        return apiError({ status: 409, body: { error: 'WEDDING_DELETION_SCHEDULED' } });
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+
+    renderRoute({ url: '/convite-equipe/tok4b' });
+    await user.click(await screen.findByRole('button', { name: 'Aceitar convite' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Não dá para aceitar o convite agora' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/exclus/i)).not.toBeInTheDocument();
   });
 
   it('convite inválido (410) abre Este convite não vale mais sem dados do casamento (Pena 58)', async () => {

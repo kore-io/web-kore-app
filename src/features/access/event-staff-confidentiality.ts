@@ -13,7 +13,7 @@ export const EVENT_STAFF_CONFIDENTIALITY_TITLE =
   'Compromisso de confidencialidade da equipe do evento';
 
 export function eventStaffConfidentialityIntro({ couple }: { couple: string }): string {
-  return `Ao aceitar, você se compromete com o seguinte, em relação ao casamento de ${couple}:`;
+  return `Ao aceitar, você se compromete com o seguinte, em relação ao casamento de ${couple.replace(/\s+&\s+/g, ' e ')}:`;
 }
 
 export const EVENT_STAFF_CONFIDENTIALITY_CLAUSES: readonly ConfidentialityClause[] = [

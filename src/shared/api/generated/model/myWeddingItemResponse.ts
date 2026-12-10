@@ -4,6 +4,7 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { EventDayWindowResponse } from './eventDayWindowResponse';
 import type { MyWeddingItemResponseOrigin } from './myWeddingItemResponseOrigin';
 import type { MyWeddingItemResponseStatus } from './myWeddingItemResponseStatus';
 
@@ -15,6 +16,12 @@ export interface MyWeddingItemResponse {
   /** WeddingStats.rsvpPercent; com 0 convidados, o app mostra "—" (RN02). */
   rsvpPercent: number;
   origin: MyWeddingItemResponseOrigin;
+  /**
+   * A janela do evento, só enquanto está aberta: o botão "Dia do evento", com o
+   * selo Hoje, Amanhã ou Ontem (RN15). Fora dela, nulo.
+   * @nullable
+   */
+  eventDayWindow: EventDayWindowResponse | null;
   weddingId: string;
   city: string;
   state: string;

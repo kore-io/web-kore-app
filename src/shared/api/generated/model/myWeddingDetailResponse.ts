@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1
  */
 import type { CoupleInvitationResponse } from './coupleInvitationResponse';
+import type { EventDayWindowResponse } from './eventDayWindowResponse';
 import type { MyWeddingDetailResponseOrigin } from './myWeddingDetailResponseOrigin';
 import type { MyWeddingDetailResponseStatus } from './myWeddingDetailResponseStatus';
 import type { MyWeddingStatsResponse } from './myWeddingStatsResponse';
@@ -17,6 +18,12 @@ export interface MyWeddingDetailResponse {
   /** WeddingStats.rsvpPercent; com 0 convidados, o app mostra "—" (RN02). */
   rsvpPercent: number;
   origin: MyWeddingDetailResponseOrigin;
+  /**
+   * A janela do evento, só enquanto está aberta: o botão "Dia do evento", com o
+   * selo Hoje, Amanhã ou Ontem (RN15). Fora dela, nulo.
+   * @nullable
+   */
+  eventDayWindow: EventDayWindowResponse | null;
   /** @nullable */
   slug: string | null;
   stats: MyWeddingStatsResponse;
@@ -35,6 +42,8 @@ export interface MyWeddingDetailResponse {
   blocked: boolean;
   /** A data, a UF e o endereço (Novo casamento RN08). */
   canEditIdentity: boolean;
+  /** Quem ela convidou para a equipe do evento perde o acesso se ela sair (decisão 459(6)). */
+  hasInvitedEventStaff: boolean;
   weddingId: string;
   city: string;
   state: string;

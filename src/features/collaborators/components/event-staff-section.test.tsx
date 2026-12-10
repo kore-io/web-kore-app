@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EventStaffListResponse } from '../../../shared/api/generated/model';
@@ -205,7 +205,7 @@ describe('Colaboradores › Equipe do evento (W2; EE RN01–RN03, RN09–RN11; d
     expect(screen.getByText('pedro@exemplo.com')).toBeInTheDocument();
     expect(screen.getByText('O convite venceu. · Convite de Ana Beatriz')).toBeInTheDocument();
     expect(
-      screen.getByText('O acesso vale de 13 de nov., às 0h até 15 de nov., às 12h.'),
+      screen.getByText('O acesso vale de 13 de nov., às 0h, até 15 de nov., às 12h.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remover Carla Dias' })).toBeInTheDocument();
 
@@ -298,14 +298,103 @@ describe('Colaboradores › Equipe do evento (W2; EE RN01–RN03, RN09–RN11; d
       ),
     ).toBeInTheDocument();
 
-    // 4ª tentativa com clique duplo: apenas 1 POST a mais (total 4).
-    await user.click(submit);
-    await user.click(submit);
+    // 4ª tentativa com clique duplo no mesmo frame: apenas 1 POST a mais (total 4; decisão 430).
+    act(() => {
+      submit.click();
+      submit.click();
+    });
+    await waitFor(() =>
+      expect(
+        calls.filter((call) => call.method === 'POST' && call.path.endsWith('/event-staff')),
+      ).toHaveLength(4),
+    );
+    resolveCreate(Response.json({ id: 'es10', email: 'novo@exemplo.com' }));
+    expect(await screen.findByText('Convite enviado para novo@exemplo.com.')).toBeInTheDocument();
     expect(
       calls.filter((call) => call.method === 'POST' && call.path.endsWith('/event-staff')),
     ).toHaveLength(4);
-    resolveCreate(Response.json({ id: 'es10', email: 'novo@exemplo.com' }));
-    expect(await screen.findByText('Convite enviado para novo@exemplo.com.')).toBeInTheDocument();
+  });
+
+  it('trava clique duplo síncrono em Reenviar, Cancelar e Remover (decisão 430)', async () => {
+    const user = userEvent.setup();
+    let resolveResend!: (response: Response) => void;
+    let resolveCancel!: (response: Response) => void;
+    let resolveRemove!: (response: Response) => void;
+    const calls = setupApi({
+      onRequest: ({ method, path }) => {
+        if (method === 'POST' && path === '/v1/weddings/w1/event-staff/es2/resend') {
+          return new Promise<Response>((resolve) => {
+            resolveResend = resolve;
+          });
+        }
+        if (method === 'DELETE' && path === '/v1/weddings/w1/event-staff/es2') {
+          return new Promise<Response>((resolve) => {
+            resolveCancel = resolve;
+          });
+        }
+        if (method === 'DELETE' && path === '/v1/weddings/w1/event-staff/es1') {
+          return new Promise<Response>((resolve) => {
+            resolveRemove = resolve;
+          });
+        }
+        return undefined;
+      },
+    });
+    renderRoute({ url: '/app/colaboradores' });
+    await screen.findByText('Carla Dias');
+
+    // Reenviar com clique duplo no mesmo frame -> 1 POST.
+    const [firstResend] = screen.getAllByRole('button', { name: 'Reenviar convite' });
+    act(() => {
+      (firstResend as HTMLElement).click();
+      (firstResend as HTMLElement).click();
+    });
+    await waitFor(() =>
+      expect(calls.filter((call) => call.path.endsWith('/es2/resend'))).toHaveLength(1),
+    );
+    resolveResend(Response.json({ id: 'es2', email: 'pedro@exemplo.com' }));
+    expect(
+      await screen.findByText('Convite reenviado para pedro@exemplo.com.'),
+    ).toBeInTheDocument();
+    expect(calls.filter((call) => call.path.endsWith('/es2/resend'))).toHaveLength(1);
+
+    // Cancelar convite com clique duplo no mesmo frame -> 1 DELETE.
+    const cancelButton = screen.getByRole('button', { name: 'Cancelar convite' });
+    act(() => {
+      cancelButton.click();
+      cancelButton.click();
+    });
+    await waitFor(() =>
+      expect(
+        calls.filter((call) => call.method === 'DELETE' && call.path.endsWith('/es2')),
+      ).toHaveLength(1),
+    );
+    resolveCancel(new Response(null, { status: 204 }));
+    expect(await screen.findByText('Convite cancelado.')).toBeInTheDocument();
+    expect(
+      calls.filter((call) => call.method === 'DELETE' && call.path.endsWith('/es2')),
+    ).toHaveLength(1);
+
+    // Remover aceito com clique duplo no mesmo frame -> 1 DELETE.
+    await user.click(screen.getByRole('button', { name: 'Remover Carla Dias' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Remover Carla Dias?' });
+    const confirm = within(dialog).getByRole('button', { name: 'Remover' });
+    act(() => {
+      confirm.click();
+      confirm.click();
+    });
+    await waitFor(() =>
+      expect(
+        calls.filter((call) => call.method === 'DELETE' && call.path.endsWith('/es1')),
+      ).toHaveLength(1),
+    );
+    resolveRemove(new Response(null, { status: 204 }));
+    expect(
+      await screen.findByText('Carla Dias não tem mais acesso ao casamento.'),
+    ).toBeInTheDocument();
+    expect(
+      calls.filter((call) => call.method === 'DELETE' && call.path.endsWith('/es1')),
+    ).toHaveLength(1);
   });
 
   it('cerimonialista colaboradora remove qualquer pessoa da equipe (EE RN09), reenvia e cancela pendente', async () => {
@@ -435,5 +524,103 @@ describe('Colaboradores › Equipe do evento (W2; EE RN01–RN03, RN09–RN11; d
       'Indisponível enquanto o site está bloqueado.',
     );
     expect(screen.getByRole('button', { name: 'Remover Carla Dias' })).toBeDisabled();
+  });
+
+  it('mostra aviso de erro de carga e recupera ao tentar de novo', async () => {
+    const user = userEvent.setup();
+    let shouldFail = true;
+    setupApi({
+      eventStaff: () => {
+        if (shouldFail) return apiError({ status: 500, body: { error: 'INTERNAL_ERROR' } });
+        return Response.json(baseEventStaff());
+      },
+    });
+    renderRoute({ url: '/app/colaboradores' });
+    const section = (await screen.findByRole('heading', { name: 'Equipe do evento' })).closest(
+      'section',
+    ) as HTMLElement;
+    const retry = await within(section).findByRole('button', { name: 'Tentar de novo' });
+    shouldFail = false;
+    await user.click(retry);
+    expect(await within(section).findByText('Carla Dias')).toBeInTheDocument();
+  });
+
+  it('mantém a leitura e trava escrita na exclusão agendada (EE RN11)', async () => {
+    setupApi({ me: coupleMe({ deletionScheduledFor: '2026-12-10' }) });
+    renderRoute({ url: '/app/colaboradores' });
+    const inviteButton = await screen.findByRole('button', {
+      name: 'Convidar para o dia do evento',
+    });
+    expect(inviteButton).toBeDisabled();
+    expect(inviteButton).toHaveAccessibleDescription(
+      'Indisponível enquanto a exclusão está agendada.',
+    );
+    expect(screen.getByRole('button', { name: 'Remover Carla Dias' })).toBeDisabled();
+    for (const button of screen.getAllByRole('button', { name: 'Reenviar convite' })) {
+      expect(button).toBeDisabled();
+    }
+    expect(screen.getByRole('button', { name: 'Cancelar convite' })).toBeDisabled();
+  });
+
+  it('mantém a leitura e trava escrita no Ver como o casal (support; EE RN11)', async () => {
+    setupApi({
+      me: {
+        user: { id: 's1', name: 'Bruno', email: 'bruno@kore.com.br', platformRole: 'support' },
+        activeProfile: null,
+        authenticatedAt: '2026-11-05T12:00:00Z',
+        memberships: [],
+        profiles: [],
+        lastProfileOnDevice: null,
+        planner: null,
+        referrer: null,
+        plannerSignupEnabled: true,
+        supportSession: {
+          supportSessionId: 'ss1',
+          weddingId: 'w1',
+          coupleNames: 'Ana & Marcos',
+          partnerNames: ['Ana', 'Marcos'],
+          lifecycle: lifecycleOf(),
+        },
+      },
+    });
+    renderRoute({ url: '/admin/ver-como/w1/colaboradores' });
+    const inviteButton = await screen.findByRole('button', {
+      name: 'Convidar para o dia do evento',
+    });
+    expect(inviteButton).toBeDisabled();
+    expect(inviteButton).toHaveAccessibleDescription('Somente leitura no Ver como o casal.');
+    expect(screen.getByText('Carla Dias')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remover Carla Dias' })).toBeDisabled();
+    for (const button of screen.getAllByRole('button', { name: 'Reenviar convite' })) {
+      expect(button).toBeDisabled();
+    }
+    expect(screen.getByRole('button', { name: 'Cancelar convite' })).toBeDisabled();
+  });
+
+  it('oculta Equipe do evento para vendedor colaborador sem disparar GET, mas mantém para vendedor dono (EE RN03/RN14)', async () => {
+    const sellerCollaboratorCalls = setupApi({
+      me: {
+        ...plannerMe(),
+        referrer: { id: 'r1', kind: 'seller', status: 'active' },
+      },
+    });
+    renderRoute({ url: '/cerimonialista/casamentos/w1/colaboradores' });
+    expect(await screen.findByText('Ana Beatriz')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Equipe do evento' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Convidar para o dia do evento' }),
+    ).not.toBeInTheDocument();
+    expect(sellerCollaboratorCalls.some((call) => call.path.endsWith('/event-staff'))).toBe(false);
+
+    // Dono do próprio casamento que também é vendedor continua vendo Equipe do evento.
+    cleanup();
+    setupApi({
+      me: {
+        ...coupleMe(),
+        referrer: { id: 'r1', kind: 'seller', status: 'active' },
+      },
+    });
+    renderRoute({ url: '/app/colaboradores' });
+    expect(await screen.findByRole('heading', { name: 'Equipe do evento' })).toBeInTheDocument();
   });
 });

@@ -24,11 +24,25 @@ import type {
   ActionNotAllowedErrorBody,
   AssignSeatsBody,
   AssignSeatsResponse,
+  CheckInArrivalResponse,
+  CheckInArrivalsBody,
+  CheckInArrivalsResponse,
+  CheckInClosedErrorBody,
+  CheckInControllerSearchV1Params,
+  CheckInControllerUndoV1Params,
+  CheckInLookupBody,
+  CheckInLookupResponse,
+  CheckInPartyResponse,
+  CheckInQrInvalidErrorBody,
+  CheckInSearchResponse,
+  CheckInSourceBody,
+  CheckInTablesResponse,
   CreateSeatingTableBody,
   EventDaySettingsResponse,
   GuestDeclinedErrorBody,
   GuestNotFoundErrorBody,
   OriginNotAllowedErrorBody,
+  PartyNotFoundErrorBody,
   RateLimitedErrorBody,
   SeatGuestBody,
   SeatResponse,
@@ -1243,4 +1257,1163 @@ export const useSeatingControllerSettingsV1 = <
   TContext
 > => {
   return useMutation(getSeatingControllerSettingsV1MutationOptions(options), queryClient);
+};
+export const getCheckInControllerLookupV1Url = (weddingId: string) => {
+  return `/v1/weddings/${weddingId}/check-in/lookup`;
+};
+
+/**
+ * @summary Resolve o QR do convite; não grava (RN06). 60 por minuto, com a busca.
+ */
+export const checkInControllerLookupV1 = async (
+  weddingId: string,
+  checkInLookupBody: CheckInLookupBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<CheckInLookupResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<CheckInLookupResponse>(getCheckInControllerLookupV1Url(weddingId), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(checkInLookupBody),
+  });
+};
+
+export const getCheckInControllerLookupV1MutationKey = () => ['checkInControllerLookupV1'] as const;
+
+export const getCheckInControllerLookupV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingBlockedErrorBody
+    | WeddingNotFoundErrorBody
+    | CheckInQrInvalidErrorBody
+    | WeddingDeletionScheduledErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkInControllerLookupV1>>,
+    TError,
+    CheckInControllerLookupV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkInControllerLookupV1>>,
+  TError,
+  CheckInControllerLookupV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getCheckInControllerLookupV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkInControllerLookupV1>>,
+    CheckInControllerLookupV1MutationVariables
+  > = (props) => {
+    const { weddingId, data } = props ?? {};
+
+    return checkInControllerLookupV1(weddingId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CheckInControllerLookupV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkInControllerLookupV1>>
+>;
+export type CheckInControllerLookupV1MutationBody = CheckInLookupBody;
+export type CheckInControllerLookupV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | ActionNotAllowedErrorBody
+  | SupportSessionEndedErrorBody
+  | SupportReadOnlyErrorBody
+  | WeddingBlockedErrorBody
+  | WeddingNotFoundErrorBody
+  | CheckInQrInvalidErrorBody
+  | WeddingDeletionScheduledErrorBody
+  | RateLimitedErrorBody
+>;
+export type CheckInControllerLookupV1MutationVariables = {
+  weddingId: string;
+  data: CheckInLookupBody;
+};
+
+/**
+ * @summary Resolve o QR do convite; não grava (RN06). 60 por minuto, com a busca.
+ */
+export const useCheckInControllerLookupV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingBlockedErrorBody
+    | WeddingNotFoundErrorBody
+    | CheckInQrInvalidErrorBody
+    | WeddingDeletionScheduledErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkInControllerLookupV1>>,
+      TError,
+      CheckInControllerLookupV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkInControllerLookupV1>>,
+  TError,
+  CheckInControllerLookupV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getCheckInControllerLookupV1MutationOptions(options), queryClient);
+};
+export const getCheckInControllerSearchV1Url = (
+  weddingId: string,
+  params: CheckInControllerSearchV1Params,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/weddings/${weddingId}/check-in/search?${stringifiedParams}`
+    : `/v1/weddings/${weddingId}/check-in/search`;
+};
+
+/**
+ * @summary Busca por nome do convidado ou do grupo, até 20 (RN08).
+ */
+export const checkInControllerSearchV1 = async (
+  weddingId: string,
+  params: CheckInControllerSearchV1Params,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<CheckInSearchResponse> => {
+  return httpClient<CheckInSearchResponse>(getCheckInControllerSearchV1Url(weddingId, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getCheckInControllerSearchV1QueryKey = (
+  weddingId: string,
+  params?: CheckInControllerSearchV1Params,
+) => {
+  return [`/v1/weddings/${weddingId}/check-in/search`, ...(params ? [params] : [])] as const;
+};
+
+export const getCheckInControllerSearchV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof checkInControllerSearchV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params: CheckInControllerSearchV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerSearchV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCheckInControllerSearchV1QueryKey(weddingId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof checkInControllerSearchV1>>> = ({
+    signal,
+  }) => checkInControllerSearchV1(weddingId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: weddingId !== null && weddingId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof checkInControllerSearchV1>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type CheckInControllerSearchV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof checkInControllerSearchV1>>
+>;
+export type CheckInControllerSearchV1QueryError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | ActionNotAllowedErrorBody
+  | SupportSessionEndedErrorBody
+  | WeddingNotFoundErrorBody
+  | RateLimitedErrorBody
+>;
+
+export function useCheckInControllerSearchV1<
+  TData = Awaited<ReturnType<typeof checkInControllerSearchV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params: CheckInControllerSearchV1Params,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerSearchV1>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkInControllerSearchV1>>,
+          TError,
+          Awaited<ReturnType<typeof checkInControllerSearchV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useCheckInControllerSearchV1<
+  TData = Awaited<ReturnType<typeof checkInControllerSearchV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params: CheckInControllerSearchV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerSearchV1>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkInControllerSearchV1>>,
+          TError,
+          Awaited<ReturnType<typeof checkInControllerSearchV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useCheckInControllerSearchV1<
+  TData = Awaited<ReturnType<typeof checkInControllerSearchV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params: CheckInControllerSearchV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerSearchV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Busca por nome do convidado ou do grupo, até 20 (RN08).
+ */
+
+export function useCheckInControllerSearchV1<
+  TData = Awaited<ReturnType<typeof checkInControllerSearchV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params: CheckInControllerSearchV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerSearchV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getCheckInControllerSearchV1QueryOptions(weddingId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCheckInControllerPartyV1Url = (weddingId: string, partyId: string) => {
+  return `/v1/weddings/${weddingId}/check-in/parties/${partyId}`;
+};
+
+/**
+ * @summary O grupo aberto pela busca ou pelas listas.
+ */
+export const checkInControllerPartyV1 = async (
+  weddingId: string,
+  partyId: string,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<CheckInPartyResponse> => {
+  return httpClient<CheckInPartyResponse>(getCheckInControllerPartyV1Url(weddingId, partyId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getCheckInControllerPartyV1QueryKey = (weddingId: string, partyId: string) => {
+  return [`/v1/weddings/${weddingId}/check-in/parties/${partyId}`] as const;
+};
+
+export const getCheckInControllerPartyV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof checkInControllerPartyV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | PartyNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  partyId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerPartyV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCheckInControllerPartyV1QueryKey(weddingId, partyId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof checkInControllerPartyV1>>> = ({
+    signal,
+  }) => checkInControllerPartyV1(weddingId, partyId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      weddingId !== null && weddingId !== undefined && partyId !== null && partyId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof checkInControllerPartyV1>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type CheckInControllerPartyV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof checkInControllerPartyV1>>
+>;
+export type CheckInControllerPartyV1QueryError = ErrorType<
+  | SessionExpiredErrorBody
+  | ActionNotAllowedErrorBody
+  | SupportSessionEndedErrorBody
+  | WeddingNotFoundErrorBody
+  | PartyNotFoundErrorBody
+  | RateLimitedErrorBody
+>;
+
+export function useCheckInControllerPartyV1<
+  TData = Awaited<ReturnType<typeof checkInControllerPartyV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | PartyNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  partyId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerPartyV1>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkInControllerPartyV1>>,
+          TError,
+          Awaited<ReturnType<typeof checkInControllerPartyV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useCheckInControllerPartyV1<
+  TData = Awaited<ReturnType<typeof checkInControllerPartyV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | PartyNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  partyId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerPartyV1>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkInControllerPartyV1>>,
+          TError,
+          Awaited<ReturnType<typeof checkInControllerPartyV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useCheckInControllerPartyV1<
+  TData = Awaited<ReturnType<typeof checkInControllerPartyV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | PartyNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  partyId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerPartyV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary O grupo aberto pela busca ou pelas listas.
+ */
+
+export function useCheckInControllerPartyV1<
+  TData = Awaited<ReturnType<typeof checkInControllerPartyV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | PartyNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  partyId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerPartyV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getCheckInControllerPartyV1QueryOptions(weddingId, partyId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCheckInControllerTablesV1Url = (weddingId: string) => {
+  return `/v1/weddings/${weddingId}/check-in/tables`;
+};
+
+/**
+ * @summary As mesas para o "Mudar de mesa" (RN11).
+ */
+export const checkInControllerTablesV1 = async (
+  weddingId: string,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<CheckInTablesResponse> => {
+  return httpClient<CheckInTablesResponse>(getCheckInControllerTablesV1Url(weddingId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getCheckInControllerTablesV1QueryKey = (weddingId: string) => {
+  return [`/v1/weddings/${weddingId}/check-in/tables`] as const;
+};
+
+export const getCheckInControllerTablesV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof checkInControllerTablesV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerTablesV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getCheckInControllerTablesV1QueryKey(weddingId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof checkInControllerTablesV1>>> = ({
+    signal,
+  }) => checkInControllerTablesV1(weddingId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: weddingId !== null && weddingId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof checkInControllerTablesV1>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type CheckInControllerTablesV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof checkInControllerTablesV1>>
+>;
+export type CheckInControllerTablesV1QueryError = ErrorType<
+  | SessionExpiredErrorBody
+  | ActionNotAllowedErrorBody
+  | SupportSessionEndedErrorBody
+  | WeddingNotFoundErrorBody
+  | RateLimitedErrorBody
+>;
+
+export function useCheckInControllerTablesV1<
+  TData = Awaited<ReturnType<typeof checkInControllerTablesV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerTablesV1>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkInControllerTablesV1>>,
+          TError,
+          Awaited<ReturnType<typeof checkInControllerTablesV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useCheckInControllerTablesV1<
+  TData = Awaited<ReturnType<typeof checkInControllerTablesV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerTablesV1>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkInControllerTablesV1>>,
+          TError,
+          Awaited<ReturnType<typeof checkInControllerTablesV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useCheckInControllerTablesV1<
+  TData = Awaited<ReturnType<typeof checkInControllerTablesV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerTablesV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary As mesas para o "Mudar de mesa" (RN11).
+ */
+
+export function useCheckInControllerTablesV1<
+  TData = Awaited<ReturnType<typeof checkInControllerTablesV1>>,
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerTablesV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getCheckInControllerTablesV1QueryOptions(weddingId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCheckInControllerArriveV1Url = (weddingId: string, guestId: string) => {
+  return `/v1/weddings/${weddingId}/guests/${guestId}/check-in`;
+};
+
+/**
+ * @summary "Chegou": a primeira hora fica; repetir devolve o que já estava (RN09).
+ */
+export const checkInControllerArriveV1 = async (
+  weddingId: string,
+  guestId: string,
+  checkInSourceBody: CheckInSourceBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<CheckInArrivalResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<CheckInArrivalResponse>(getCheckInControllerArriveV1Url(weddingId, guestId), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(checkInSourceBody),
+  });
+};
+
+export const getCheckInControllerArriveV1MutationKey = () => ['checkInControllerArriveV1'] as const;
+
+export const getCheckInControllerArriveV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingBlockedErrorBody
+    | WeddingNotFoundErrorBody
+    | GuestNotFoundErrorBody
+    | CheckInClosedErrorBody
+    | WeddingDeletionScheduledErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkInControllerArriveV1>>,
+    TError,
+    CheckInControllerArriveV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkInControllerArriveV1>>,
+  TError,
+  CheckInControllerArriveV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getCheckInControllerArriveV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkInControllerArriveV1>>,
+    CheckInControllerArriveV1MutationVariables
+  > = (props) => {
+    const { weddingId, guestId, data } = props ?? {};
+
+    return checkInControllerArriveV1(weddingId, guestId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CheckInControllerArriveV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkInControllerArriveV1>>
+>;
+export type CheckInControllerArriveV1MutationBody = CheckInSourceBody;
+export type CheckInControllerArriveV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | ActionNotAllowedErrorBody
+  | SupportSessionEndedErrorBody
+  | SupportReadOnlyErrorBody
+  | WeddingBlockedErrorBody
+  | WeddingNotFoundErrorBody
+  | GuestNotFoundErrorBody
+  | CheckInClosedErrorBody
+  | WeddingDeletionScheduledErrorBody
+  | RateLimitedErrorBody
+>;
+export type CheckInControllerArriveV1MutationVariables = {
+  weddingId: string;
+  guestId: string;
+  data: CheckInSourceBody;
+};
+
+/**
+ * @summary "Chegou": a primeira hora fica; repetir devolve o que já estava (RN09).
+ */
+export const useCheckInControllerArriveV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingBlockedErrorBody
+    | WeddingNotFoundErrorBody
+    | GuestNotFoundErrorBody
+    | CheckInClosedErrorBody
+    | WeddingDeletionScheduledErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkInControllerArriveV1>>,
+      TError,
+      CheckInControllerArriveV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkInControllerArriveV1>>,
+  TError,
+  CheckInControllerArriveV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getCheckInControllerArriveV1MutationOptions(options), queryClient);
+};
+export const getCheckInControllerUndoV1Url = (
+  weddingId: string,
+  guestId: string,
+  params?: CheckInControllerUndoV1Params,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/weddings/${weddingId}/guests/${guestId}/check-in?${stringifiedParams}`
+    : `/v1/weddings/${weddingId}/guests/${guestId}/check-in`;
+};
+
+/**
+ * @summary Desfaz a chegada, também quando não havia (RN09).
+ */
+export const checkInControllerUndoV1 = async (
+  weddingId: string,
+  guestId: string,
+  params?: CheckInControllerUndoV1Params,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<void> => {
+  return httpClient<void>(getCheckInControllerUndoV1Url(weddingId, guestId, params), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getCheckInControllerUndoV1MutationKey = () => ['checkInControllerUndoV1'] as const;
+
+export const getCheckInControllerUndoV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingBlockedErrorBody
+    | WeddingNotFoundErrorBody
+    | GuestNotFoundErrorBody
+    | CheckInClosedErrorBody
+    | WeddingDeletionScheduledErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkInControllerUndoV1>>,
+    TError,
+    CheckInControllerUndoV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkInControllerUndoV1>>,
+  TError,
+  CheckInControllerUndoV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getCheckInControllerUndoV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkInControllerUndoV1>>,
+    CheckInControllerUndoV1MutationVariables
+  > = (props) => {
+    const { weddingId, guestId, params } = props ?? {};
+
+    return checkInControllerUndoV1(weddingId, guestId, params, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CheckInControllerUndoV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkInControllerUndoV1>>
+>;
+
+export type CheckInControllerUndoV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | ActionNotAllowedErrorBody
+  | SupportSessionEndedErrorBody
+  | SupportReadOnlyErrorBody
+  | WeddingBlockedErrorBody
+  | WeddingNotFoundErrorBody
+  | GuestNotFoundErrorBody
+  | CheckInClosedErrorBody
+  | WeddingDeletionScheduledErrorBody
+  | RateLimitedErrorBody
+>;
+export type CheckInControllerUndoV1MutationVariables = {
+  weddingId: string;
+  guestId: string;
+  params?: CheckInControllerUndoV1Params;
+};
+
+/**
+ * @summary Desfaz a chegada, também quando não havia (RN09).
+ */
+export const useCheckInControllerUndoV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingBlockedErrorBody
+    | WeddingNotFoundErrorBody
+    | GuestNotFoundErrorBody
+    | CheckInClosedErrorBody
+    | WeddingDeletionScheduledErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkInControllerUndoV1>>,
+      TError,
+      CheckInControllerUndoV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkInControllerUndoV1>>,
+  TError,
+  CheckInControllerUndoV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getCheckInControllerUndoV1MutationOptions(options), queryClient);
+};
+export const getCheckInControllerArrivalsV1Url = (weddingId: string) => {
+  return `/v1/weddings/${weddingId}/check-in/arrivals`;
+};
+
+/**
+ * @summary "Marcar todos os confirmados", até 200 num pedido (RN09).
+ */
+export const checkInControllerArrivalsV1 = async (
+  weddingId: string,
+  checkInArrivalsBody: CheckInArrivalsBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<CheckInArrivalsResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<CheckInArrivalsResponse>(getCheckInControllerArrivalsV1Url(weddingId), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(checkInArrivalsBody),
+  });
+};
+
+export const getCheckInControllerArrivalsV1MutationKey = () =>
+  ['checkInControllerArrivalsV1'] as const;
+
+export const getCheckInControllerArrivalsV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingBlockedErrorBody
+    | WeddingNotFoundErrorBody
+    | CheckInClosedErrorBody
+    | WeddingDeletionScheduledErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkInControllerArrivalsV1>>,
+    TError,
+    CheckInControllerArrivalsV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkInControllerArrivalsV1>>,
+  TError,
+  CheckInControllerArrivalsV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getCheckInControllerArrivalsV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkInControllerArrivalsV1>>,
+    CheckInControllerArrivalsV1MutationVariables
+  > = (props) => {
+    const { weddingId, data } = props ?? {};
+
+    return checkInControllerArrivalsV1(weddingId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CheckInControllerArrivalsV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkInControllerArrivalsV1>>
+>;
+export type CheckInControllerArrivalsV1MutationBody = CheckInArrivalsBody;
+export type CheckInControllerArrivalsV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | ActionNotAllowedErrorBody
+  | SupportSessionEndedErrorBody
+  | SupportReadOnlyErrorBody
+  | WeddingBlockedErrorBody
+  | WeddingNotFoundErrorBody
+  | CheckInClosedErrorBody
+  | WeddingDeletionScheduledErrorBody
+  | RateLimitedErrorBody
+>;
+export type CheckInControllerArrivalsV1MutationVariables = {
+  weddingId: string;
+  data: CheckInArrivalsBody;
+};
+
+/**
+ * @summary "Marcar todos os confirmados", até 200 num pedido (RN09).
+ */
+export const useCheckInControllerArrivalsV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | SupportReadOnlyErrorBody
+    | WeddingBlockedErrorBody
+    | WeddingNotFoundErrorBody
+    | CheckInClosedErrorBody
+    | WeddingDeletionScheduledErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkInControllerArrivalsV1>>,
+      TError,
+      CheckInControllerArrivalsV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkInControllerArrivalsV1>>,
+  TError,
+  CheckInControllerArrivalsV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getCheckInControllerArrivalsV1MutationOptions(options), queryClient);
 };

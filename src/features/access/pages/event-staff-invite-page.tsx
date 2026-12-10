@@ -1,6 +1,6 @@
 import { Alert, Button, Checkbox, Dialog, Input, Spinner, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { paths } from '../../../app/paths';
@@ -80,6 +80,8 @@ export function EventStaffInvitePage() {
   const [termsOutdated, setTermsOutdated] = useState(false);
   const [commitmentOpen, setCommitmentOpen] = useState(false);
   const [outcome, setOutcome] = useState<PageOutcome>(null);
+  const [mismatchCheckFailed, setMismatchCheckFailed] = useState(false);
+  const mismatchChecked = useRef<string | null>(null);
 
   const invitation = invitationQuery.data;
   const invitationGone =
@@ -87,6 +89,43 @@ export function EventStaffInvitePage() {
     (invitationQuery.error.status === 410 ||
       invitationQuery.error.status === 404 ||
       apiErrorCode({ error: invitationQuery.error }) === 'INVITATION_INVALID');
+
+  // Quando a sessão atual já é de outro e-mail (sessionEmailMismatch), busca o e-mail mascarado
+  // na API sem exigir marcar Termos/confidencialidade antes (EE RN04; decisão 459(5)).
+  const needsMismatchCheck =
+    signedIn &&
+    invitation?.sessionEmailMismatch === true &&
+    outcome === null &&
+    !mismatchCheckFailed;
+
+  useEffect(() => {
+    if (!needsMismatchCheck || !viewer) return;
+    const key = `${token}:${viewer.id}`;
+    if (mismatchChecked.current === key) return;
+    mismatchChecked.current = key;
+    accept.mutate(
+      { token, data: {} },
+      {
+        onError: (error) => {
+          const code = apiErrorCode({ error });
+          if (code === 'EVENT_STAFF_EMAIL_MISMATCH') {
+            const body = (error as ApiError<Partial<EventStaffEmailMismatchErrorBody>>).body;
+            setOutcome({ kind: 'email-mismatch', emailMasked: body.emailMasked ?? '' });
+            return;
+          }
+          if (code === 'INVITATION_INVALID') {
+            setOutcome({ kind: 'invalid' });
+            return;
+          }
+          if (code === 'WEDDING_BLOCKED' || code === 'WEDDING_DELETION_SCHEDULED') {
+            setOutcome({ kind: 'unavailable' });
+            return;
+          }
+          setMismatchCheckFailed(true);
+        },
+      },
+    );
+  }, [needsMismatchCheck, token, viewer, accept]);
 
   if (outcome?.kind === 'invalid' || invitationGone) {
     return (
@@ -117,7 +156,7 @@ export function EventStaffInvitePage() {
         <div className="kore-sign-in">
           <div className="kore-sign-in__heading">
             <h1 className="kore-sign-in__title">{t('eventStaffInvite.emailMismatch.title')}</h1>
-            <p className="kore-sign-in__description">
+            <p className="kore-sign-in__description kore-event-staff-invite__wrap">
               {t('eventStaffInvite.emailMismatch.description', {
                 invitedEmail: outcome.emailMasked,
                 currentEmail: viewer.email,
@@ -155,7 +194,7 @@ export function EventStaffInvitePage() {
     );
   }
 
-  if (!invitation) {
+  if (!invitation || needsMismatchCheck) {
     return (
       <AccessLayout showLegal={false}>
         <div className="kore-event-staff-invite__loading">

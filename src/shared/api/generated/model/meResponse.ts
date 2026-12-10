@@ -4,6 +4,7 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { MeEventStaffAccessResponse } from './meEventStaffAccessResponse';
 import type { MeIdentityResponse } from './meIdentityResponse';
 import type { MeMembershipResponse } from './meMembershipResponse';
 import type { MePlannerResponse } from './mePlannerResponse';
@@ -29,6 +30,11 @@ export interface MeResponse {
   identities: MeIdentityResponse[];
   /** @nullable */
   supportSession: MeSupportSessionResponse | null;
+  /**
+   * Os acessos de equipe do evento que ainda não acabaram (Equipe do evento
+   * RN05 e RN12), na ordem em que abrem.
+   */
+  eventStaffAccesses: MeEventStaffAccessResponse[];
   user: MeUserResponse;
   authenticatedAt: string;
   /** O cadastro próprio de cerimonialista está aberto (Cadastro e perfil RN02). */

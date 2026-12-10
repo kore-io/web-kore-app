@@ -72,7 +72,7 @@
     "subtitle": "Quem ajuda no dia da festa.",
     "loading": "Carregando a equipe",
     "help": "A equipe faz o check-in e muda convidados de mesa, só neste casamento e só nos dias da festa. Não vê telefone nem e-mail dos convidados.",
-    "window": "O acesso vale de {{start}} até {{end}}.",
+    "window": "O acesso vale de {{start}}, até {{end}}.",
     "noDate": {
       "couple": "O acesso da equipe só vale com a data do casamento. Informem a data em Dados básicos.",
       "planner": "Este casamento ainda não tem data. Peça ao casal para informá-la: sem ela, o acesso da equipe não vale."

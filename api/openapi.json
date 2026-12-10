@@ -11727,6 +11727,792 @@
         ]
       }
     },
+    "/v1/weddings/{weddingId}/check-in/lookup": {
+      "post": {
+        "operationId": "CheckInController_lookup_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInLookupBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInLookupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CheckInQrInvalidErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Resolve o QR do convite; não grava (RN06). 60 por minuto, com a busca.",
+        "tags": [
+          "event-day"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/check-in/search": {
+      "get": {
+        "operationId": "CheckInController_search_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInSearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Busca por nome do convidado ou do grupo, até 20 (RN08).",
+        "tags": [
+          "event-day"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/check-in/parties/{partyId}": {
+      "get": {
+        "operationId": "CheckInController_party_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "partyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInPartyResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PartyNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "O grupo aberto pela busca ou pelas listas.",
+        "tags": [
+          "event-day"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/check-in/tables": {
+      "get": {
+        "operationId": "CheckInController_tables_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInTablesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "As mesas para o \"Mudar de mesa\" (RN11).",
+        "tags": [
+          "event-day"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/guests/{guestId}/check-in": {
+      "put": {
+        "operationId": "CheckInController_arrive_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "guestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInSourceBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInArrivalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GuestNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CheckInClosedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "\"Chegou\": a primeira hora fica; repetir devolve o que já estava (RN09).",
+        "tags": [
+          "event-day"
+        ]
+      },
+      "delete": {
+        "operationId": "CheckInController_undo_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "guestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "via",
+            "required": false,
+            "in": "query",
+            "description": "Por onde a pessoa foi achada, para o log (RN15).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "qr",
+                "search"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GuestNotFoundErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CheckInClosedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Desfaz a chegada, também quando não havia (RN09).",
+        "tags": [
+          "event-day"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/check-in/arrivals": {
+      "post": {
+        "operationId": "CheckInController_arrivals_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInArrivalsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInArrivalsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportReadOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingBlockedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CheckInClosedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WeddingDeletionScheduledErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "\"Marcar todos os confirmados\", até 200 num pedido (RN09).",
+        "tags": [
+          "event-day"
+        ]
+      }
+    },
     "/v1/sites/{slug}/rsvp": {
       "get": {
         "operationId": "RsvpController_get_v1",
@@ -20033,6 +20819,73 @@
           "expiresAt"
         ]
       },
+      "MeEventStaffWeddingResponse": {
+        "type": "object",
+        "properties": {
+          "names": {
+            "type": "string",
+            "example": "Ana & Marcos"
+          },
+          "eventDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "names",
+          "eventDate",
+          "city",
+          "state"
+        ]
+      },
+      "MeEventStaffAccessResponse": {
+        "type": "object",
+        "properties": {
+          "weddingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "description": "`suspended` não diz o motivo.",
+            "enum": [
+              "upcoming",
+              "open",
+              "suspended"
+            ],
+            "type": "string"
+          },
+          "windowStart": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nulos no casamento sem data.",
+            "format": "date-time"
+          },
+          "windowEnd": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "wedding": {
+            "$ref": "#/components/schemas/MeEventStaffWeddingResponse"
+          }
+        },
+        "required": [
+          "weddingId",
+          "state",
+          "windowStart",
+          "windowEnd",
+          "wedding"
+        ]
+      },
       "MeUserResponse": {
         "type": "object",
         "properties": {
@@ -20134,6 +20987,13 @@
               }
             ]
           },
+          "eventStaffAccesses": {
+            "description": "Os acessos de equipe do evento que ainda não acabaram (Equipe do evento\nRN05 e RN12), na ordem em que abrem.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeEventStaffAccessResponse"
+            }
+          },
           "user": {
             "$ref": "#/components/schemas/MeUserResponse"
           },
@@ -20154,6 +21014,7 @@
           "referrer",
           "identities",
           "supportSession",
+          "eventStaffAccesses",
           "user",
           "authenticatedAt",
           "plannerSignupEnabled"
@@ -29490,6 +30351,427 @@
           }
         }
       },
+      "CheckInQrInvalidErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              404
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "CHECK_IN_QR_INVALID"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "CheckInLookupBody": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "O token do QR do convite, no corpo para não ir a log (RN06).",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "CheckInTableRefResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "CheckInByResponse": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nulo quando a conta de quem marcou foi excluída (RN17)."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CheckInGuestResponse": {
+        "type": "object",
+        "properties": {
+          "guestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nulo na vaga de acompanhante sem nome."
+          },
+          "isPlusOne": {
+            "type": "boolean"
+          },
+          "rsvpStatus": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "declined"
+            ],
+            "type": "string"
+          },
+          "table": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckInTableRefResponse"
+              }
+            ]
+          },
+          "checkedInAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "checkedInBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckInByResponse"
+              }
+            ]
+          }
+        },
+        "required": [
+          "guestId",
+          "name",
+          "isPlusOne",
+          "rsvpStatus",
+          "table",
+          "checkedInAt",
+          "checkedInBy"
+        ]
+      },
+      "CheckInLookupResponse": {
+        "type": "object",
+        "properties": {
+          "partyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partyName": {
+            "type": "string"
+          },
+          "guests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckInGuestResponse"
+            }
+          },
+          "mode": {
+            "description": "`test` e `read_only` não gravam.",
+            "enum": [
+              "live",
+              "test",
+              "read_only"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "nullable": true,
+            "enum": [
+              "before_window",
+              "after_window",
+              "draft",
+              "expired",
+              "no_date",
+              "blocked",
+              "deletion_scheduled",
+              "support"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "partyId",
+          "partyName",
+          "guests",
+          "mode",
+          "reason"
+        ]
+      },
+      "CheckInSearchResultResponse": {
+        "type": "object",
+        "properties": {
+          "guestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "partyName": {
+            "type": "string"
+          },
+          "rsvpStatus": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "declined"
+            ],
+            "type": "string"
+          },
+          "tableName": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkedInAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "guestId",
+          "partyId",
+          "name",
+          "partyName",
+          "rsvpStatus",
+          "tableName",
+          "checkedInAt"
+        ]
+      },
+      "CheckInSearchResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckInSearchResultResponse"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CheckInPartyResponse": {
+        "type": "object",
+        "properties": {
+          "partyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partyName": {
+            "type": "string"
+          },
+          "guests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckInGuestResponse"
+            }
+          }
+        },
+        "required": [
+          "partyId",
+          "partyName",
+          "guests"
+        ]
+      },
+      "CheckInTableResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "seats": {
+            "type": "integer"
+          },
+          "occupied": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "seats",
+          "occupied"
+        ]
+      },
+      "CheckInTablesResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckInTableResponse"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CheckInClosedErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              409
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "CHECK_IN_CLOSED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "CheckInSourceBody": {
+        "type": "object",
+        "properties": {
+          "via": {
+            "description": "Por onde a pessoa foi achada, para o log (RN15).",
+            "enum": [
+              "qr",
+              "search"
+            ],
+            "type": "string"
+          }
+        }
+      },
+      "CheckInArrivalResponse": {
+        "type": "object",
+        "properties": {
+          "guestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "checkedInAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "checkedInBy": {
+            "$ref": "#/components/schemas/CheckInByResponse"
+          }
+        },
+        "required": [
+          "guestId",
+          "checkedInAt",
+          "checkedInBy"
+        ]
+      },
+      "CheckInArrivalsBody": {
+        "type": "object",
+        "properties": {
+          "via": {
+            "description": "Por onde a pessoa foi achada, para o log (RN15).",
+            "enum": [
+              "qr",
+              "search"
+            ],
+            "type": "string"
+          },
+          "guestIds": {
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "guestIds"
+        ]
+      },
+      "CheckInSkippedResponse": {
+        "type": "object",
+        "properties": {
+          "guestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "enum": [
+              "already_checked_in",
+              "not_found"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "guestId",
+          "reason"
+        ]
+      },
+      "CheckInArrivalsResponse": {
+        "type": "object",
+        "properties": {
+          "marked": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckInSkippedResponse"
+            }
+          }
+        },
+        "required": [
+          "marked",
+          "skipped"
+        ]
+      },
       "RsvpPartyResponse": {
         "type": "object",
         "properties": {
@@ -31000,6 +32282,23 @@
           "invitationsNotSent"
         ]
       },
+      "EventDayWindowResponse": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
       "MyWeddingItemResponse": {
         "type": "object",
         "properties": {
@@ -31042,6 +32341,16 @@
             ],
             "type": "string"
           },
+          "eventDayWindow": {
+            "nullable": true,
+            "description": "A janela do evento, só enquanto está aberta: o botão \"Dia do evento\", com o\nselo Hoje, Amanhã ou Ontem (RN15). Fora dela, nulo.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventDayWindowResponse"
+              }
+            ]
+          },
           "weddingId": {
             "type": "string"
           },
@@ -31068,6 +32377,7 @@
           "status",
           "rsvpPercent",
           "origin",
+          "eventDayWindow",
           "weddingId",
           "city",
           "state",
@@ -31207,6 +32517,16 @@
             ],
             "type": "string"
           },
+          "eventDayWindow": {
+            "nullable": true,
+            "description": "A janela do evento, só enquanto está aberta: o botão \"Dia do evento\", com o\nselo Hoje, Amanhã ou Ontem (RN15). Fora dela, nulo.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventDayWindowResponse"
+              }
+            ]
+          },
           "slug": {
             "type": "string",
             "nullable": true
@@ -31242,6 +32562,10 @@
             "type": "boolean",
             "description": "A data, a UF e o endereço (Novo casamento RN08)."
           },
+          "hasInvitedEventStaff": {
+            "type": "boolean",
+            "description": "Quem ela convidou para a equipe do evento perde o acesso se ela sair (decisão 459(6))."
+          },
           "weddingId": {
             "type": "string"
           },
@@ -31268,6 +32592,7 @@
           "status",
           "rsvpPercent",
           "origin",
+          "eventDayWindow",
           "slug",
           "stats",
           "myMembershipId",
@@ -31276,6 +32601,7 @@
           "hasOwner",
           "blocked",
           "canEditIdentity",
+          "hasInvitedEventStaff",
           "weddingId",
           "city",
           "state",

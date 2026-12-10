@@ -32,3 +32,7 @@
 .kore-event-staff-invite__commitment-clause {
   @apply m-0 type-body-md text-ink;
 }
+
+.kore-event-staff-invite__wrap {
+  @apply wrap-anywhere;
+}
