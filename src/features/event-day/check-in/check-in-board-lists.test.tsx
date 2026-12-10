@@ -285,8 +285,25 @@ describe('Placar ao vivo, listas com cursor e controles de QR/portaria (W5; CI R
     vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
     const user = userEvent.setup();
     const patchCalls: unknown[] = [];
+    const exportCalls: string[] = [];
     let showQr = false;
     let resolvePatch!: (response: Response) => void;
+    let resolveExport!: (response: Response) => void;
+    const clickedDownloads: string[] = [];
+    const createObjectUrlSpy = vi.fn(() => 'blob:kore/door-list');
+    const revokeObjectUrlSpy = vi.fn();
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, {
+        createObjectURL: createObjectUrlSpy,
+        revokeObjectURL: revokeObjectUrlSpy,
+      }),
+    );
+    const anchorSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clickedDownloads.push(this.download);
+    });
 
     mockApi(({ method, path, body }) => {
       if (path === '/v1/me') {
@@ -313,6 +330,12 @@ describe('Placar ao vivo, listas com cursor e controles de QR/portaria (W5; CI R
           }),
         );
       }
+      if (path.startsWith('/v1/weddings/w1/guests/export')) {
+        exportCalls.push(path);
+        return new Promise<Response>((resolve) => {
+          resolveExport = resolve;
+        });
+      }
       if (method === 'PATCH' && path === '/v1/weddings/w1/event-day-settings') {
         patchCalls.push(body);
         showQr = Boolean((body as { showQrOnSite?: boolean })?.showQrOnSite);
@@ -335,10 +358,28 @@ describe('Placar ao vivo, listas com cursor e controles de QR/portaria (W5; CI R
         'Baixem a Lista da portaria antes da festa. Ela é o plano B se faltar sinal.',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Baixar a Lista da portaria' })).toHaveAttribute(
-      'href',
-      '/app/convidados/exportar',
+    // Decisão 459(8) e 466: botão baixa o PDF direto sem who/columns, com proteção contra duplo clique (430).
+    const doorBtn = screen.getByRole('button', { name: 'Baixar a Lista da portaria' });
+    expect(doorBtn).toBeEnabled();
+    act(() => {
+      doorBtn.click();
+      doorBtn.click();
+    });
+    await waitFor(() => expect(resolveExport).toBeDefined());
+    expect(exportCalls).toEqual(['/v1/weddings/w1/guests/export?format=door_list']);
+    resolveExport(
+      new Response(new Blob(['%PDF-1.4']), {
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition':
+            'attachment; filename="lista-da-portaria-ana-e-marcos-2026-12-20.pdf"',
+        },
+      }),
     );
+    await waitFor(() =>
+      expect(clickedDownloads).toEqual(['lista-da-portaria-ana-e-marcos-2026-12-20.pdf']),
+    );
+    anchorSpy.mockRestore();
 
     // Duplo clique síncrono no Switch envia apenas 1 PATCH (decisão 430).
     await waitFor(() => expect(qrSwitch).toBeEnabled());
@@ -390,11 +431,39 @@ describe('Placar ao vivo, listas com cursor e controles de QR/portaria (W5; CI R
     const staffRender = renderCheckIn({ staffMode: true });
     await screen.findByRole('heading', { name: 'Ler o QR do convite' });
     expect(screen.queryByRole('switch', { name: 'Mostrar o QR no site' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Baixar a Lista da portaria' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Baixar a Lista da portaria' })).toBeNull();
     expect(seatingCalledForStaff).toBe(false);
     staffRender.unmount();
 
-    // Casamento sem data + Ver como o casal: texto sem data + Switch desabilitado.
+    // Casamento bloqueado: Switch do QR fechado, mas Lista da portaria segue liberada (CI RN14, Exportação RN13).
+    mockApi(({ path }) => {
+      if (path === '/v1/me') {
+        return Response.json(
+          baseMe({
+            memberships: [
+              {
+                weddingId: 'w1',
+                role: 'owner',
+                weddingNames: 'Ana & Marcos',
+                timezone: 'America/Sao_Paulo',
+                lifecycle: { blocked: true, deletionScheduledFor: null },
+              },
+            ],
+          }),
+        );
+      }
+      if (path === '/v1/weddings/w1/seating') return Response.json(baseSeating());
+      if (path === '/v1/weddings/w1/check-in') {
+        return Response.json(baseBoard({ mode: 'read_only', reason: 'blocked' }));
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+    const blockedRender = renderCheckIn();
+    expect(await screen.findByRole('switch', { name: 'Mostrar o QR no site' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Baixar a Lista da portaria' })).toBeEnabled();
+    blockedRender.unmount();
+
+    // Casamento sem data + Ver como o casal: texto sem data + Switch e Lista da portaria desabilitados.
     mockApi(({ path }) => {
       if (path === '/v1/me') return Response.json(baseMe());
       if (path === '/v1/weddings/w1/site') return Response.json({ timezone: 'America/Sao_Paulo' });
@@ -418,10 +487,7 @@ describe('Placar ao vivo, listas com cursor e controles de QR/portaria (W5; CI R
         'Baixe a Lista da portaria antes da festa. Ela é o plano B se faltar sinal.',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Baixar a Lista da portaria' })).toHaveAttribute(
-      'href',
-      '/admin/ver-como/w1/convidados/exportar',
-    );
+    expect(screen.getByRole('button', { name: 'Baixar a Lista da portaria' })).toBeDisabled();
     void user;
   });
 

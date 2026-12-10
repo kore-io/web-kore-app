@@ -9,7 +9,7 @@ import {
   Switch,
   useToast,
 } from '@kore-io/design';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check, FileDown } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +35,7 @@ import type {
 import { useSiteControllerGetV1 } from '../../../shared/api/generated/site/site';
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
+import { useOneRequest } from '../../../shared/hooks/use-one-request';
 import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 import {
   lockedProps,
@@ -43,6 +44,7 @@ import {
   WriteLockReason,
 } from '../../billing/lifecycle/blocked';
 import { formatEventWindowPoint } from '../../collaborators/event-staff-texts';
+import { downloadExport } from '../../guests/export-download';
 import { useActiveWedding, type Audience } from '../../guests/hooks/use-active-wedding';
 import { formatScoreboardHeadline, resolveCheckInWriteState } from './check-in-helpers';
 import { CheckInListsPanel } from './check-in-lists-panel';
@@ -131,6 +133,7 @@ function CheckInWorkspace({
   siteUrl?: string;
 }) {
   const { t } = useTranslation('eventDay');
+  const { t: tAccess } = useTranslation('access');
   const { showToast } = useToast();
   const errorMessage = useErrorMessage();
   const writeLock = useWriteLock();
@@ -138,6 +141,17 @@ function CheckInWorkspace({
   const queryClient = useQueryClient();
   const qrLockId = useId();
   const qrSettingsLock = useRequestLock();
+  // Decisão 459(8) e 466: o lembrete no Check-in baixa a Lista da portaria direto (vale bloqueado, só fecha no suporte).
+  const doorListDownload = useOneRequest(
+    useMutation({
+      mutationFn: downloadExport,
+      onError: () =>
+        showToast({
+          tone: 'danger',
+          message: `${tAccess('alerts.generic.title')}. ${tAccess('alerts.generic.description')}`,
+        }),
+    }),
+  );
 
   // Decisão 478: no Ver como o casal, o placar carrega uma vez e não faz polling.
   const board = useCheckInBoard({ weddingId, poll: writeLockKind !== 'support' });
@@ -392,6 +406,7 @@ function CheckInWorkspace({
       })
     : t('checkIn.qrSetting.noDate');
   const qrLocked = !staffMode && writeLock.locked;
+  const isSupport = writeLockKind === 'support';
 
   return (
     <div className="kore-check-in">
@@ -413,11 +428,22 @@ function CheckInWorkspace({
           </div>
           <div className="kore-check-in__door-reminder">
             <p className="kore-check-in__door-text">{t(`checkIn.doorListReminder.${audience}`)}</p>
-            <Button asChild variant="secondary" className="kore-check-in__touch-btn">
-              <Link to={paths.guestExport}>
-                <FileDown aria-hidden="true" strokeWidth={1.75} />
-                {t('checkIn.doorListReminder.action')}
-              </Link>
+            <Button
+              type="button"
+              variant="secondary"
+              className="kore-check-in__touch-btn"
+              disabled={isSupport || doorListDownload.isPending}
+              {...(isSupport && { 'aria-describedby': qrLockId })}
+              onClick={() => {
+                if (isSupport) return;
+                doorListDownload.mutate({
+                  weddingId,
+                  params: { format: 'door_list' },
+                });
+              }}
+            >
+              <FileDown aria-hidden="true" strokeWidth={1.75} />
+              {t('checkIn.doorListReminder.action')}
             </Button>
           </div>
         </section>
