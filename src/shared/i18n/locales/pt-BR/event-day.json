@@ -1,0 +1,177 @@
+{
+  "title": "Dia do evento",
+  "tabs": {
+    "label": "Dia do evento",
+    "seating": "Mapa de mesas",
+    "checkIn": "Check-in"
+  },
+  "seating": {
+    "loading": "Carregando as mesas",
+    "newTable": "Nova mesa",
+    "tableLimit": {
+      "couple": "Vocês já têm 100 mesas, o limite. Removam uma para criar outra.",
+      "planner": "Este casamento já tem 100 mesas, o limite. Remova uma para criar outra."
+    },
+    "showOnSite": {
+      "label": "Mostrar a mesa no site",
+      "help": "Os convidados não são avisados.",
+      "liveHelp": "Cada mudança no mapa vale na hora."
+    },
+    "totals": {
+      "seated": "Sentados",
+      "unseated": "Sem mesa",
+      "freeSeats": "Lugares livres"
+    },
+    "searchPlaceholder": "Buscar convidado ou mesa",
+    "mobileTabs": {
+      "label": "Mapa de mesas",
+      "unseated": "Sem mesa",
+      "tables": "Mesas"
+    },
+    "empty": {
+      "noTables": {
+        "title": {
+          "couple": "Vocês ainda não criaram mesas.",
+          "planner": "Este casamento ainda não tem mesas."
+        },
+        "description": {
+          "couple": "Criem as mesas e sentem os convidados aos poucos, mesmo antes de todos responderem.",
+          "planner": "Crie as mesas e sente os convidados aos poucos, mesmo antes de todos responderem."
+        }
+      },
+      "noGuests": {
+        "title": {
+          "couple": "Vocês ainda não têm convidados para sentar.",
+          "planner": "Este casamento ainda não tem convidados para sentar."
+        },
+        "description": "Quem recusou a presença não entra nas mesas.",
+        "action": "Ir para Convidados"
+      },
+      "allSeated": "Todo mundo já tem mesa."
+    },
+    "attention": {
+      "title": "Precisa de atenção",
+      "description": "A lista de convidados mudou depois que estas pessoas foram sentadas. Ninguém saiu da mesa sozinho.",
+      "item": "{{name}} · {{table}}",
+      "reason": {
+        "declined": "Recusou a presença",
+        "trashed": "Está na lixeira",
+        "restored": "Voltou da lixeira"
+      },
+      "removeFromTable": "Tirar da mesa",
+      "removeFromTableAria": "Tirar {{name}} da mesa",
+      "changeTable": "Mudar de mesa",
+      "changeTableAria": "Mudar {{name}} de mesa",
+      "ok": "Ok",
+      "okAria": "Ok, {{name}} continua nesta mesa"
+    },
+    "table": {
+      "occupancy": "{{occupied}} de {{seats}} lugares",
+      "full": "Mesa cheia",
+      "over_one": "1 pessoa a mais do que os lugares",
+      "over_other": "{{count}} pessoas a mais do que os lugares",
+      "babyNote": "Bebês não contam nos lugares.",
+      "menuAria": "Ações de {{name}}",
+      "edit": "Editar mesa",
+      "remove": "Remover mesa"
+    },
+    "guest": {
+      "companion": "Acompanhante",
+      "pending": "Pendente",
+      "baby": "Bebê",
+      "selectAria": "Selecionar {{name}}",
+      "actionsAria": "Ações de {{name}}",
+      "changeTable": "Mudar de mesa",
+      "removeFromTable": "Tirar da mesa",
+      "seat": "Sentar na mesa…",
+      "seatAria": "Sentar {{name}} na mesa…",
+      "declinedReason": "Quem recusou a presença não pode ser sentado."
+    },
+    "selection": {
+      "count_one": "{{count}} pessoa selecionada",
+      "count_other": "{{count}} pessoas selecionadas",
+      "seat": "Sentar na mesa…"
+    },
+    "form": {
+      "createTitle": "Nova mesa",
+      "editTitle": "Editar mesa",
+      "nameLabel": "Nome da mesa",
+      "nameHelp": "O nome da mesa aparece para os convidados no site, quando a mesa está visível.",
+      "seatsLabel": "Lugares",
+      "cancel": "Cancelar",
+      "createSubmit": "Criar mesa",
+      "editSubmit": "Salvar alterações",
+      "errors": {
+        "nameEmpty": {
+          "couple": "Deem um nome à mesa.",
+          "planner": "Dê um nome à mesa."
+        },
+        "nameTooLong": "O nome passa de 40 caracteres.",
+        "nameTaken": "Já existe uma mesa com este nome.",
+        "seatsRange": {
+          "couple": "Informem de 1 a 50 lugares.",
+          "planner": "Informe de 1 a 50 lugares."
+        },
+        "versionConflict": {
+          "couple": "Outra pessoa mudou esta mesa. Confiram os dados e salvem de novo.",
+          "planner": "Outra pessoa mudou esta mesa. Confira os dados e salve de novo."
+        },
+        "notFound": {
+          "couple": "Esta mesa não existe mais. Atualizem a tela para ver as mesas.",
+          "planner": "Esta mesa não existe mais. Atualize a tela para ver as mesas."
+        }
+      }
+    },
+    "removeDialog": {
+      "title": "Remover {{name}}?",
+      "empty": "A mesa não tem ninguém sentado. Não dá para desfazer.",
+      "occupied_one": "A pessoa sentada nela volta para “sem mesa”. Não dá para desfazer.",
+      "occupied_other": "As {{count}} pessoas sentadas nela voltam para “sem mesa”. Não dá para desfazer.",
+      "cancel": "Cancelar",
+      "confirm": "Remover mesa"
+    },
+    "chooseDialog": {
+      "title": "Escolher a mesa",
+      "searchPlaceholder": "Buscar mesa",
+      "noTable": "Sem mesa",
+      "option": "{{name}} · {{occupied}} de {{seats}} lugares",
+      "empty": "Nenhuma mesa encontrada.",
+      "overWarning": "{{table}} passa de {{seats}} lugares. Dá para sentar mesmo assim.",
+      "cancel": "Cancelar",
+      "confirm": "Sentar",
+      "confirmChange": "Mudar de mesa"
+    },
+    "toasts": {
+      "created": "Mesa criada.",
+      "updated": "Alterações salvas.",
+      "removed": "Mesa removida.",
+      "seatedOne": "{{name}} foi para {{table}}.",
+      "seatedMany_one": "1 pessoa foi para {{table}}.",
+      "seatedMany_other": "{{count}} pessoas foram para {{table}}.",
+      "unseatedOne": "{{name}} saiu de {{table}}.",
+      "unseatedMany_one": "1 pessoa ficou sem mesa.",
+      "unseatedMany_other": "{{count}} pessoas ficaram sem mesa.",
+      "batchNone": "Ninguém foi para {{table}}. {{skipped}}",
+      "batchWithSkipped": "{{seated}} {{skipped}}",
+      "skippedSingle": {
+        "declined_one": "1 ficou de fora: recusou a presença.",
+        "declined_other": "{{count}} ficaram de fora: recusaram a presença.",
+        "trashed_one": "1 ficou de fora: está na lixeira.",
+        "trashed_other": "{{count}} ficaram de fora: estão na lixeira.",
+        "not_found_one": "1 ficou de fora: não está mais na lista.",
+        "not_found_other": "{{count}} ficaram de fora: não estão mais na lista."
+      },
+      "skippedMixed": "{{total}} ficaram de fora: {{parts}}.",
+      "skippedPart": {
+        "declined_one": "1 recusou a presença",
+        "declined_other": "{{count}} recusaram a presença",
+        "trashed_one": "1 está na lixeira",
+        "trashed_other": "{{count}} estão na lixeira",
+        "not_found_one": "1 não está mais na lista",
+        "not_found_other": "{{count}} não estão mais na lista"
+      },
+      "listAnd": " e ",
+      "listComma": ", "
+    }
+  }
+}

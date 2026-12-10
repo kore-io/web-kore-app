@@ -1,5 +1,6 @@
 import { NavItem } from '@kore-io/design';
 import {
+  CalendarCheck,
   CreditCard,
   Gift,
   Globe,
@@ -21,9 +22,12 @@ import type { AreaPaths } from '../area';
 export function WeddingNavigation({
   area,
   songsEnabled,
+  eventDayEnabled = true,
 }: {
   area: AreaPaths;
   songsEnabled: boolean;
+  /** Mapa de mesas RN01 e decisão 463(4): oculto para quem não tem a ação (vendedor colaborador). */
+  eventDayEnabled?: boolean;
 }) {
   const { t } = useTranslation('layout');
   // O Dashboard só na raiz: telas sem item na Sidebar não marcam nada.
@@ -31,6 +35,7 @@ export function WeddingNavigation({
   const onGuests = useMatch({ path: area.guests, end: false }) !== null;
   const onSite = useMatch({ path: area.site, end: false }) !== null;
   const onGifts = useMatch({ path: area.gifts, end: false }) !== null;
+  const onEventDay = useMatch({ path: area.eventDay, end: false }) !== null;
   const onDeliveries = useMatch({ path: area.deliveries, end: false }) !== null;
   const onSongs = useMatch({ path: area.songs, end: false }) !== null;
   // Cobrança e publicação marca também o Publicar e o Pix (Pagamentos RN01; E6).
@@ -53,6 +58,11 @@ export function WeddingNavigation({
       <NavItem asChild icon={<Gift />} current={onGifts}>
         <Link to={area.gifts}>{t('nav.gifts')}</Link>
       </NavItem>
+      {eventDayEnabled && (
+        <NavItem asChild icon={<CalendarCheck />} current={onEventDay}>
+          <Link to={area.eventDay}>{t('nav.eventDay')}</Link>
+        </NavItem>
+      )}
       {songsEnabled && (
         <NavItem asChild icon={<Music />} current={onSongs}>
           <Link to={area.songs}>{t('nav.songs')}</Link>

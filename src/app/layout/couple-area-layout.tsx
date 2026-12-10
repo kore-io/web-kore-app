@@ -117,7 +117,13 @@ export function CoupleAreaLayout() {
         unread: owner ? (unread.data?.unreadCount ?? 0) : 0,
         onOpen: () => void navigate(AREA.notifications),
       }}
-      navigation={<WeddingNavigation area={AREA} songsEnabled={songsEnabled} />}
+      navigation={
+        <WeddingNavigation
+          area={AREA}
+          songsEnabled={songsEnabled}
+          eventDayEnabled={owner || me.referrer?.kind !== 'seller'}
+        />
+      }
     >
       {/* O bloqueio substitui as faixas do ciclo de vida (Bloqueado RN04; 329(4)). */}
       {lifecycle?.lifecycle.blocked && <BlockedBanner />}

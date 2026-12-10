@@ -2,6 +2,7 @@ export * from './access-invitations/access-invitations';
 export * from './admin/admin';
 export * from './auth/auth';
 export * from './billing/billing';
+export * from './event-day/event-day';
 export * from './gifts/gifts';
 export * from './guest-imports/guest-imports';
 export * from './guests/guests';
