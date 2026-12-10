@@ -80,6 +80,11 @@ export function destinationAfterLogin({
   if (returnPath === paths.pixKeyConfirm && (next === 'home' || next === 'choose_profile')) {
     return { kind: 'route', path: paths.pixKeyConfirm };
   }
+  // Convite da equipe do evento (EE RN04; decisão 459(3)): depois do login, volta ao link do
+  // convite independentemente do perfil (inclusive quem não tem perfil ainda).
+  if (returnPath && returnPath.startsWith('/convite-equipe/')) {
+    return { kind: 'route', path: returnPath };
+  }
   switch (next) {
     case 'home':
       return { kind: 'route', path: returnPath ?? paths.coupleArea };

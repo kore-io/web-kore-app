@@ -11,6 +11,8 @@ export const paths = {
   signInGoogle: '/entrar/google',
   /** Convites de acesso (parceiro, casal e cerimonialista). */
   invite: '/convite/:token',
+  /** Convite da equipe do evento (Equipe do evento RN04; decisão 459(3)). */
+  eventStaffInvite: '/convite-equipe/:token',
   /** Seleção de perfil. */
   profiles: '/perfis',
   /** Criar conta e casamento (Primeiro acesso do casal). */

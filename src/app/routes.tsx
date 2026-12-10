@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
+import { EventStaffInvitePage } from '../features/access/pages/event-staff-invite-page';
 import { InvitePage } from '../features/access/pages/invite-page';
 import { ProfilesPage } from '../features/access/pages/profiles-page';
 import { SessionExpiredPage } from '../features/access/pages/session-expired-page';
@@ -246,6 +247,7 @@ export const routes: RouteObject[] = [
       { id: 'sign-in-confirm', path: paths.signInConfirm, element: <SignInConfirmPage /> },
       { id: 'sign-in-google', path: paths.signInGoogle, element: <SignInGooglePage /> },
       { id: 'invite', path: paths.invite, element: <InvitePage /> },
+      { id: 'event-staff-invite', path: paths.eventStaffInvite, element: <EventStaffInvitePage /> },
       { id: 'profiles', path: paths.profiles, element: <ProfilesPage /> },
       { id: 'sign-up', path: paths.signUp, element: <SignUpPage /> },
       { id: 'planner-sign-up', path: paths.plannerSignUp, element: <PlannerSignUpPage /> },

@@ -3,6 +3,7 @@ export * from './admin/admin';
 export * from './auth/auth';
 export * from './billing/billing';
 export * from './event-day/event-day';
+export * from './event-staff/event-staff';
 export * from './gifts/gifts';
 export * from './guest-imports/guest-imports';
 export * from './guests/guests';

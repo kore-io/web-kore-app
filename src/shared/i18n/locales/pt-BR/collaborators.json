@@ -66,5 +66,70 @@
     "remove": "Remover",
     "onlyCouple": "Só o casal pode convidar ou remover quem colabora.",
     "leave": "Sair deste casamento"
+  },
+  "eventStaff": {
+    "title": "Equipe do evento",
+    "subtitle": "Quem ajuda no dia da festa.",
+    "loading": "Carregando a equipe",
+    "help": "A equipe faz o check-in e muda convidados de mesa, só neste casamento e só nos dias da festa. Não vê telefone nem e-mail dos convidados.",
+    "window": "O acesso vale de {{start}} até {{end}}.",
+    "noDate": {
+      "couple": "O acesso da equipe só vale com a data do casamento. Informem a data em Dados básicos.",
+      "planner": "Este casamento ainda não tem data. Peça ao casal para informá-la: sem ela, o acesso da equipe não vale."
+    },
+    "empty": {
+      "couple": "Vocês ainda não convidaram ninguém para o dia do evento.",
+      "planner": "Este casamento ainda não tem equipe do evento."
+    },
+    "inviteButton": "Convidar para o dia do evento",
+    "accepted": "Aceitou o convite",
+    "pending": "Convite enviado · vale até {{date}}",
+    "expired": "O convite venceu.",
+    "invitedBy": "Convite de {{name}}",
+    "metaJoin": "{{status}} · {{invitedBy}}",
+    "resend": "Reenviar convite",
+    "cancelInvitation": "Cancelar convite",
+    "remove": "Remover",
+    "removeName": "Remover {{name}}",
+    "removeDialog": {
+      "title": "Remover {{name}}?",
+      "description": "{{name}} perde o acesso na hora. As chegadas que marcou continuam registradas.",
+      "cancel": "Cancelar",
+      "confirm": "Remover"
+    },
+    "plannerCascade": {
+      "couple": "A equipe do evento convidada por {{name}} perde o acesso junto.",
+      "planner": "A equipe do evento que você convidou perde o acesso junto."
+    },
+    "inviteDialog": {
+      "title": "Convidar para o dia do evento",
+      "description": "A pessoa recebe um e-mail e entra com a própria conta. O convite vale até o fim do dia do evento ou por 30 dias, o que vier antes.",
+      "email": "E-mail da pessoa",
+      "placeholder": "nome@email.com",
+      "suggestions": "E-mails já convidados antes",
+      "submit": "Enviar convite",
+      "cancel": "Cancelar"
+    },
+    "toasts": {
+      "sent": "Convite enviado para {{email}}.",
+      "resent": "Convite reenviado para {{email}}.",
+      "canceled": "Convite cancelado.",
+      "removed": "{{name}} não tem mais acesso ao casamento."
+    },
+    "errors": {
+      "invalidEmail": "Informe um e-mail válido.",
+      "alreadyMember": "Este e-mail já tem acesso a este casamento como casal ou cerimonialista.",
+      "alreadyInvited": "Este e-mail já tem um convite ou acesso à equipe. Veja a lista de pessoas.",
+      "sendError": "Não foi possível enviar agora. Verifique sua conexão e tente de novo.",
+      "limit": {
+        "couple": "A equipe já tem 10 pessoas, o limite. Removam alguém para convidar outra.",
+        "planner": "A equipe já tem 10 pessoas, o limite. Remova alguém para convidar outra."
+      },
+      "dailyLimit": {
+        "couple": "Vocês chegaram ao limite de 20 convites por dia. Cada reenvio conta. Tentem de novo amanhã.",
+        "planner": "Você chegou ao limite de 20 convites por dia. Cada reenvio conta. Tente de novo amanhã."
+      },
+      "windowEnded": "O dia do evento já passou. Não dá mais para convidar."
+    }
   }
 }

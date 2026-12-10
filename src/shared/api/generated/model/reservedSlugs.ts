@@ -13,6 +13,8 @@ export type ReservedSlugs = (typeof ReservedSlugs)[keyof typeof ReservedSlugs];
 export const ReservedSlugs = {
   grupo: 'grupo',
   convite: 'convite',
+  'convite-equipe': 'convite-equipe',
+  equipe: 'equipe',
   evento: 'evento',
   previa: 'previa',
   simule: 'simule',

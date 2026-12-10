@@ -5,6 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useArea } from '../../../app/area';
 import { paths } from '../../../app/paths';
+import {
+  getEventStaffControllerListV1QueryKey,
+  useEventStaffControllerListV1,
+} from '../../../shared/api/generated/event-staff/event-staff';
 import { getMeControllerMeV1QueryKey } from '../../../shared/api/generated/me/me';
 import {
   getWeddingMembersControllerListV1QueryKey,
@@ -22,7 +26,9 @@ import { useWeddingTimezone } from '../../../shared/use-wedding-timezone';
 import { useActiveWedding } from '../../guests/hooks/use-active-wedding';
 import { coupleName } from '../../planner/my-weddings/my-weddings-filters';
 import { InviteButton, InvitePlanner, PendingInvitation } from '../components/access-invitation';
+import { EventStaffSection } from '../components/event-staff-section';
 import { availableAtText, initials, memberGroups, cardDate } from '../collaborators-texts';
+import { hasActiveStaffInvitedBy } from '../event-staff-texts';
 import {
   lockedProps,
   useErrorMessage,
@@ -94,6 +100,7 @@ function CoupleCollaborators({ weddingId }: { weddingId: string }) {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const { members, timezone } = useMembers({ weddingId });
+  const eventStaff = useEventStaffControllerListV1(weddingId);
   const remove = useOneRequest(useWeddingMembersControllerRemoveV1());
   const [removing, setRemoving] = useState<WeddingMemberResponse | null>(null);
   const ownersId = useId();
@@ -113,6 +120,9 @@ function CoupleCollaborators({ weddingId }: { weddingId: string }) {
           setRemoving(null);
           void queryClient.invalidateQueries({
             queryKey: getWeddingMembersControllerListV1QueryKey(weddingId),
+          });
+          void queryClient.invalidateQueries({
+            queryKey: getEventStaffControllerListV1QueryKey(weddingId),
           });
           showToast({ tone: 'success', message: t('couple.removeDialog.done', { name }) });
         },
@@ -227,12 +237,22 @@ function CoupleCollaborators({ weddingId }: { weddingId: string }) {
           </section>
         </div>
       )}
+      {members.data && (
+        <EventStaffSection weddingId={weddingId} audience="couple" timezone={timezone} />
+      )}
       <Dialog
         open={removing !== null}
         onOpenChange={(open) => !open && setRemoving(null)}
         role="alertdialog"
         title={t('couple.removeDialog.title', { name: removing?.name ?? '' })}
-        description={t('couple.removeDialog.description', { name: removing?.name ?? '' })}
+        description={
+          hasActiveStaffInvitedBy({
+            people: eventStaff.data?.data,
+            inviterName: removing?.name,
+          })
+            ? `${t('couple.removeDialog.description', { name: removing?.name ?? '' })} ${t('eventStaff.plannerCascade.couple', { name: removing?.name ?? '' })}`
+            : t('couple.removeDialog.description', { name: removing?.name ?? '' })
+        }
         actions={
           <>
             <Button variant="secondary" onClick={() => setRemoving(null)}>
@@ -256,6 +276,7 @@ function PlannerCollaborators({ weddingId }: { weddingId: string }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { members, timezone } = useMembers({ weddingId });
+  const eventStaff = useEventStaffControllerListV1(weddingId);
   // O nome do casal para o Sair, que o staff não tem (a API recusa a leitura dele).
   const { support } = useArea();
   const detail = useMyWeddingsControllerDetailV1(weddingId, { query: { enabled: !support } });
@@ -361,6 +382,7 @@ function PlannerCollaborators({ weddingId }: { weddingId: string }) {
               {t('planner.leave')}
             </Button>
           )}
+          <EventStaffSection weddingId={weddingId} audience="planner" timezone={timezone} />
         </>
       )}
       <Dialog
@@ -368,7 +390,14 @@ function PlannerCollaborators({ weddingId }: { weddingId: string }) {
         onOpenChange={(open) => setLeaving(open)}
         role="alertdialog"
         title={tPlanner('myWeddings.detail.leaveDialog.title', { couple })}
-        description={tPlanner('myWeddings.detail.leaveDialog.description')}
+        description={
+          hasActiveStaffInvitedBy({
+            people: eventStaff.data?.data,
+            inviterName: me?.name,
+          })
+            ? `${tPlanner('myWeddings.detail.leaveDialog.description')} ${t('eventStaff.plannerCascade.planner')}`
+            : tPlanner('myWeddings.detail.leaveDialog.description')
+        }
         actions={
           <>
             <Button variant="secondary" onClick={() => setLeaving(false)}>
