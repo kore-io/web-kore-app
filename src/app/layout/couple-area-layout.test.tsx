@@ -323,4 +323,30 @@ describe('área do casal com o /v1/me (decisão 163)', () => {
       expect(calls).toBeGreaterThanOrEqual(2);
     },
   );
+
+  it('oculta Dia do evento na Sidebar do vendedor colaborador e mantém para o casal (MM RN01; decisão 463(4))', async () => {
+    mockApi(({ path }) =>
+      meOnly(
+        path,
+        me({
+          activeProfile: 'couple',
+          profiles: ['couple', 'seller'],
+          memberships: [
+            {
+              weddingId: 'w1',
+              role: 'collaborator',
+              weddingName: 'Ana & Marcos',
+              eventDate: '2026-11-14',
+              city: 'Campinas',
+              state: 'SP',
+            },
+          ],
+        }),
+      ),
+    );
+    renderRoute({ url: '/app' });
+    await screen.findByRole('button', { name: 'Menu do usuário' });
+    const nav = screen.getAllByRole('navigation', { name: 'Menu principal' })[0] as HTMLElement;
+    expect(within(nav).queryByRole('link', { name: 'Dia do evento' })).toBeNull();
+  });
 });

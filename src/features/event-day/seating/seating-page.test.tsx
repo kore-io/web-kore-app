@@ -170,6 +170,47 @@ function setupApi({
 }
 
 describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 459 e 460)', () => {
+  it('mostra Skeleton enquanto carrega (463(2)) e cartões de mesa que abrem e fecham no celular (407 e 463(1))', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      media: '(min-width: 64rem)',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    let resolveSeating!: (response: Response) => void;
+    setupApi({
+      seating: () =>
+        new Promise<Response>((resolve) => {
+          resolveSeating = resolve;
+        }),
+    });
+
+    const { container } = renderRoute({ url: '/app/dia-do-evento/mapa' });
+    expect(await screen.findByRole('status', { name: 'Carregando as mesas' })).toBeInTheDocument();
+
+    resolveSeating(Response.json(baseSeating()));
+    const toggle = await screen.findByRole('button', { name: 'Mesa 1' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Sandra Moreira')).toBeNull();
+
+    // Abre o cartão da mesa no celular e mostra os sentados + nota dos bebês.
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Sandra Moreira')).toBeInTheDocument();
+    expect(screen.getByText('Bebês não contam nos lugares.')).toBeInTheDocument();
+    await expectNoA11yViolations({ container });
+
+    // Fecha de novo.
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Sandra Moreira')).toBeNull();
+
+    // Busca por convidado sentado abre a mesa que casa.
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar convidado ou mesa' }), 'Sandra');
+    expect(screen.getByText('Sandra Moreira')).toBeInTheDocument();
+  });
+
   it('mostra Dia do evento entre Presentes e Músicas na Sidebar, redireciona /dia-do-evento para /mapa e passa no axe', async () => {
     setupApi({ songsEnabled: true });
     const { router, container } = renderRoute({ url: '/app/dia-do-evento' });
@@ -354,10 +395,11 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
     expect(await screen.findByText('Mesa criada.')).toBeInTheDocument();
   });
 
-  it('edita mesa e trata 409 SEATING_TABLE_VERSION_CONFLICT relendo os dados e salvando com a versão nova (Pena 19)', async () => {
+  it('edita mesa, trata 409 SEATING_TABLE_VERSION_CONFLICT e bloqueia clique duplo (Pena 19 e 430)', async () => {
     const user = userEvent.setup();
     let getCount = 0;
     const versionsSent: number[] = [];
+    let resolveSecondPatch!: (response: Response) => void;
     setupApi({
       seating: () => {
         getCount += 1;
@@ -382,12 +424,8 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
           if (payload.version === 1) {
             return apiError({ status: 409, body: { error: 'SEATING_TABLE_VERSION_CONFLICT' } });
           }
-          return Response.json({
-            id: 't1',
-            name: 'Mesa 1 final',
-            seats: 6,
-            occupied: 2,
-            version: 3,
+          return new Promise<Response>((resolve) => {
+            resolveSecondPatch = resolve;
           });
         }
         return undefined;
@@ -412,13 +450,24 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
 
     await user.clear(within(dialog).getByLabelText('Nome da mesa'));
     await user.type(within(dialog).getByLabelText('Nome da mesa'), 'Mesa 1 final');
-    await user.click(within(dialog).getByRole('button', { name: 'Salvar alterações' }));
-
-    expect(await screen.findByText('Alterações salvas.')).toBeInTheDocument();
+    const saveButton = within(dialog).getByRole('button', { name: 'Salvar alterações' });
+    await user.click(saveButton);
+    await user.click(saveButton);
     expect(versionsSent).toEqual([1, 2]);
+
+    resolveSecondPatch(
+      Response.json({
+        id: 't1',
+        name: 'Mesa 1 final',
+        seats: 6,
+        occupied: 2,
+        version: 3,
+      }),
+    );
+    expect(await screen.findByText('Alterações salvas.')).toBeInTheDocument();
   });
 
-  it('remove mesa com contagem de pessoas e bloqueia duplo clique (Pena 17 e 430)', async () => {
+  it('remove mesa com contagem de pessoas e bloqueia duplo clique (Pena 17, 430 e 463(3))', async () => {
     const user = userEvent.setup();
     let resolveRemove!: (response: Response) => void;
     const calls = setupApi({
@@ -435,7 +484,7 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
     await user.click(await screen.findByRole('button', { name: 'Ações de Mesa 1' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Remover mesa' }));
 
-    const dialog = await screen.findByRole('alertdialog', { name: 'Remover a mesa Mesa 1?' });
+    const dialog = await screen.findByRole('alertdialog', { name: 'Remover Mesa 1?' });
     expect(
       within(dialog).getByText(
         'As 2 pessoas sentadas nela voltam para “sem mesa”. Não dá para desfazer.',
@@ -450,17 +499,20 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
     expect(await screen.findByText('Mesa removida.')).toBeInTheDocument();
   });
 
-  it('senta um convidado (com aviso de excesso sem travar) e senta em lote exibindo skipped (Pena 11, 12, 18 e 20)', async () => {
+  it('senta um convidado (aviso de excesso + clique duplo) e senta em lote com skipped e clique duplo (Pena 11, 12, 18, 20; 430 e 463(3))', async () => {
     const user = userEvent.setup();
+    let resolveSeat!: (response: Response) => void;
+    let resolveBatch!: (response: Response) => void;
     const calls = setupApi({
       onRequest: ({ method, path }) => {
         if (method === 'PUT' && path === '/v1/weddings/w1/guests/g3/seat') {
-          return Response.json({ guestId: 'g3', tableId: 't1' });
+          return new Promise<Response>((resolve) => {
+            resolveSeat = resolve;
+          });
         }
         if (method === 'POST' && path === '/v1/weddings/w1/seating/assignments') {
-          return Response.json({
-            seated: ['g3'],
-            skipped: [{ guestId: 'g4', reason: 'declined' }],
+          return new Promise<Response>((resolve) => {
+            resolveBatch = resolve;
           });
         }
         return undefined;
@@ -468,40 +520,89 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
     });
 
     renderRoute({ url: '/app/dia-do-evento/mapa' });
-    const [firstSeatButton] = await screen.findAllByRole('button', { name: 'Sentar na mesa…' });
-    expect(firstSeatButton).toBeDefined();
-    await user.click(firstSeatButton as HTMLElement);
+    await user.click(await screen.findByRole('button', { name: 'Sentar Carlos Silva na mesa…' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Escolher a mesa' });
     await user.click(within(dialog).getByRole('radio', { name: 'Mesa 1 · 2 de 2 lugares' }));
     expect(
-      within(dialog).getByText('A Mesa 1 passa de 2 lugares. Dá para sentar mesmo assim.'),
+      within(dialog).getByText('Mesa 1 passa de 2 lugares. Dá para sentar mesmo assim.'),
     ).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Sentar' }));
-    expect(await screen.findByText('Carlos Silva foi para a Mesa 1.')).toBeInTheDocument();
+    const confirmSingle = within(dialog).getByRole('button', { name: 'Sentar' });
+    await user.click(confirmSingle);
+    await user.click(confirmSingle);
+    expect(calls.filter((call) => call.method === 'PUT')).toHaveLength(1);
+    resolveSeat(Response.json({ guestId: 'g3', tableId: 't1' }));
+    expect(await screen.findByText('Carlos Silva foi para Mesa 1.')).toBeInTheDocument();
 
-    // Seleção múltipla do grupo inteiro pela caixa do grupo (460 #2)
+    // Seleção múltipla do grupo inteiro pela caixa do grupo (460 #2) + trava de duplo clique (430)
     await user.click(screen.getByRole('checkbox', { name: 'Selecionar Família Silva' }));
     expect(screen.getByText('2 pessoas selecionadas')).toBeInTheDocument();
-    const [batchButton] = screen.getAllByRole('button', { name: 'Sentar na mesa…' });
-    expect(batchButton).toBeDefined();
-    await user.click(batchButton as HTMLElement);
+    await user.click(screen.getByRole('button', { name: 'Sentar na mesa…' }));
 
     const batchDialog = await screen.findByRole('dialog', { name: 'Escolher a mesa' });
     await user.click(
       within(batchDialog).getByRole('radio', { name: 'Padrinhos · 5 de 4 lugares' }),
     );
-    await user.click(within(batchDialog).getByRole('button', { name: 'Sentar' }));
+    const confirmBatch = within(batchDialog).getByRole('button', { name: 'Sentar' });
+    await user.click(confirmBatch);
+    await user.click(confirmBatch);
     expect(
-      await screen.findByText(
-        '1 pessoa foi para a Padrinhos. 1 ficou de fora: recusou a presença.',
-      ),
+      calls.filter((call) => call.path === '/v1/weddings/w1/seating/assignments'),
+    ).toHaveLength(1);
+    resolveBatch(
+      Response.json({
+        seated: ['g3'],
+        skipped: [{ guestId: 'g4', reason: 'declined' }],
+      }),
+    );
+    expect(
+      await screen.findByText('1 pessoa foi para Padrinhos. 1 ficou de fora: recusou a presença.'),
     ).toBeInTheDocument();
-    expect(calls.some((call) => call.path === '/v1/weddings/w1/seating/assignments')).toBe(true);
   });
 
-  it('mostra Precisa de atenção com ações de recusado, lixeira e restaurado (Mudar de mesa, Tirar da mesa e Ok; RN07 e 410(3))', async () => {
+  it('divide o sentar em lote acima de 200 pessoas em mais de um pedido sem perder ninguém', async () => {
     const user = userEvent.setup();
+    const guests = Array.from({ length: 230 }, (_, index) => ({
+      guestId: `g-${index + 1}`,
+      partyId: 'p-big',
+      partyName: 'Grande Grupo',
+      name: `Pessoa ${index + 1}`,
+      rsvpStatus: 'confirmed' as const,
+      isPlusOne: false,
+      ageGroup: 'adult' as const,
+      tableId: null,
+    }));
+    const batchSizes: number[] = [];
+    setupApi({
+      seating: baseSeating({
+        guests,
+        totals: { seated: 0, unseated: 230, freeSeats: 6 },
+      }),
+      onRequest: ({ method, path, body }) => {
+        if (method === 'POST' && path === '/v1/weddings/w1/seating/assignments') {
+          const payload = body as { guestIds: string[] };
+          batchSizes.push(payload.guestIds.length);
+          return Response.json({ seated: payload.guestIds, skipped: [] });
+        }
+        return undefined;
+      },
+    });
+
+    renderRoute({ url: '/app/dia-do-evento/mapa' });
+    await user.click(await screen.findByRole('checkbox', { name: 'Selecionar Grande Grupo' }));
+    expect(screen.getByText('230 pessoas selecionadas')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Sentar na mesa…' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Escolher a mesa' });
+    await user.click(within(dialog).getByRole('radio', { name: 'Padrinhos · 5 de 4 lugares' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Sentar' }));
+
+    expect(await screen.findByText('230 pessoas foram para Padrinhos.')).toBeInTheDocument();
+    expect(batchSizes).toEqual([200, 30]);
+  });
+
+  it('mostra Precisa de atenção provando RN07 (recusado e lixeira só têm Tirar da mesa; restaurado tem as 3) e trava duplo clique no Ok (430)', async () => {
+    const user = userEvent.setup();
+    let resolveAck!: (response: Response) => void;
     const calls = setupApi({
       seating: baseSeating({
         attention: [
@@ -512,6 +613,15 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
             name: 'Otávio',
             isPlusOne: false,
             reason: 'declined',
+            tableId: 't1',
+          },
+          {
+            guestId: 'g12',
+            partyId: 'p12',
+            partyName: 'Família C',
+            name: 'Paulo',
+            isPlusOne: false,
+            reason: 'trashed',
             tableId: 't1',
           },
           {
@@ -527,7 +637,9 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
       }),
       onRequest: ({ method, path }) => {
         if (method === 'POST' && path === '/v1/weddings/w1/guests/g11/seat/acknowledge') {
-          return new Response(null, { status: 204 });
+          return new Promise<Response>((resolve) => {
+            resolveAck = resolve;
+          });
         }
         if (method === 'PUT' && path === '/v1/weddings/w1/guests/g10/seat') {
           return Response.json({ guestId: 'g10', tableId: null });
@@ -538,26 +650,48 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
 
     renderRoute({ url: '/app/dia-do-evento/mapa' });
     expect(await screen.findByRole('heading', { name: 'Precisa de atenção' })).toBeInTheDocument();
-    expect(screen.getByText('Otávio · Mesa 1')).toBeInTheDocument();
-    expect(screen.getByText('Recusou a presença')).toBeInTheDocument();
-    expect(screen.getByText('Marina · Padrinhos')).toBeInTheDocument();
-    expect(screen.getByText('Voltou da lixeira')).toBeInTheDocument();
 
-    const okButton = screen.getByRole('button', { name: 'Ok, Marina continua nesta mesa' });
+    // RN07: recusado e lixeira têm APENAS "Tirar da mesa" (sem "Mudar de mesa" nem "Ok").
+    const declinedRow = screen.getByText('Otávio · Mesa 1').closest('li') as HTMLElement;
+    expect(within(declinedRow).getByText('Recusou a presença')).toBeInTheDocument();
+    expect(
+      within(declinedRow).getByRole('button', { name: 'Tirar Otávio da mesa' }),
+    ).toBeInTheDocument();
+    expect(within(declinedRow).queryByRole('button', { name: /Mudar/ })).toBeNull();
+    expect(within(declinedRow).queryByRole('button', { name: /^Ok/ })).toBeNull();
+
+    const trashedRow = screen.getByText('Paulo · Mesa 1').closest('li') as HTMLElement;
+    expect(within(trashedRow).getByText('Está na lixeira')).toBeInTheDocument();
+    expect(
+      within(trashedRow).getByRole('button', { name: 'Tirar Paulo da mesa' }),
+    ).toBeInTheDocument();
+    expect(within(trashedRow).queryByRole('button', { name: /Mudar/ })).toBeNull();
+    expect(within(trashedRow).queryByRole('button', { name: /^Ok/ })).toBeNull();
+
+    // RN07 + 410(3): restaurado tem Mudar de mesa, Tirar da mesa e Ok (com trava de duplo clique).
+    const restoredRow = screen.getByText('Marina · Padrinhos').closest('li') as HTMLElement;
+    expect(within(restoredRow).getByText('Voltou da lixeira')).toBeInTheDocument();
+    expect(
+      within(restoredRow).getByRole('button', { name: 'Mudar Marina de mesa' }),
+    ).toBeInTheDocument();
+    expect(
+      within(restoredRow).getByRole('button', { name: 'Tirar Marina da mesa' }),
+    ).toBeInTheDocument();
+    const okButton = within(restoredRow).getByRole('button', {
+      name: 'Ok, Marina continua nesta mesa',
+    });
     await user.click(okButton);
-    await waitFor(() =>
-      expect(
-        calls.some(
-          (call) =>
-            call.method === 'POST' && call.path === '/v1/weddings/w1/guests/g11/seat/acknowledge',
-        ),
-      ).toBe(true),
-    );
+    await user.click(okButton);
+    expect(
+      calls.filter(
+        (call) =>
+          call.method === 'POST' && call.path === '/v1/weddings/w1/guests/g11/seat/acknowledge',
+      ),
+    ).toHaveLength(1);
+    resolveAck(new Response(null, { status: 204 }));
 
-    const [firstRemove] = screen.getAllByRole('button', { name: 'Tirar da mesa' });
-    expect(firstRemove).toBeDefined();
-    await user.click(firstRemove as HTMLElement);
-    expect(await screen.findByText('Otávio saiu da Mesa 1.')).toBeInTheDocument();
+    await user.click(within(declinedRow).getByRole('button', { name: 'Tirar Otávio da mesa' }));
+    expect(await screen.findByText('Otávio saiu de Mesa 1.')).toBeInTheDocument();
   });
 
   it('trava Nova mesa ao atingir 100 mesas (MM RN03; Pena 16)', async () => {
@@ -643,7 +777,7 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
     const dialog = await screen.findByRole('dialog', { name: 'Escolher a mesa' });
     await user.click(within(dialog).getByRole('radio', { name: 'Sem mesa' }));
     await user.click(within(dialog).getByRole('button', { name: 'Mudar de mesa' }));
-    expect(await screen.findByText('Sandra Moreira saiu da Mesa 1.')).toBeInTheDocument();
+    expect(await screen.findByText('Sandra Moreira saiu de Mesa 1.')).toBeInTheDocument();
     expect(bodies[0]).toEqual({ tableId: null });
 
     await user.click(screen.getByRole('button', { name: 'Ações de Sandra Moreira' }));

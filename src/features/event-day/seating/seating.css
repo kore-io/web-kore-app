@@ -14,8 +14,20 @@
   @apply flex flex-col gap-6;
 }
 
-.kore-seating__loading {
-  @apply flex justify-center py-10;
+.kore-seating__skeleton {
+  @apply flex flex-col gap-6;
+}
+
+.kore-seating__skeleton-bar {
+  @apply block h-16 w-full animate-pulse rounded-lg bg-gray-100;
+}
+
+.kore-seating__skeleton-cards {
+  @apply grid grid-cols-1 gap-4 md:grid-cols-3;
+}
+
+.kore-seating__skeleton-card {
+  @apply block h-24 w-full animate-pulse rounded-lg bg-gray-100;
 }
 
 .kore-seating__bar {
@@ -80,7 +92,7 @@
 }
 
 .kore-seating__attention-actions {
-  @apply flex flex-wrap items-center gap-2;
+  @apply flex flex-wrap items-center gap-3 py-1;
 }
 
 /* Busca e troca de abas no celular */
@@ -171,9 +183,15 @@
   @apply inline-flex flex-wrap items-center gap-1.5;
 }
 
-/* Grade de cartões de mesas */
+/* Grade de cartões de mesas: 1 coluna em 320–767 e em 1024–1279 (onde divide espaço com Sem mesa e Sidebar); 2 colunas em 768–1023 e >= 1280. */
 .kore-seating__tables-grid {
-  @apply grid grid-cols-1 gap-4 md:grid-cols-2;
+  @apply grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1;
+}
+
+@media (min-width: 80rem) {
+  .kore-seating__tables-grid {
+    @apply grid-cols-2;
+  }
 }
 
 .kore-seating__table-card {
@@ -184,8 +202,28 @@
   @apply flex items-start justify-between gap-2;
 }
 
+.kore-seating__table-heading {
+  @apply m-0 min-w-0 flex-1;
+}
+
 .kore-seating__table-name {
-  @apply m-0 min-w-0 type-heading text-ink break-words;
+  @apply m-0 min-w-0 flex-1 type-heading text-ink break-words;
+}
+
+.kore-seating__table-toggle {
+  @apply flex min-h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left type-heading text-ink;
+}
+
+.kore-seating__table-toggle-text {
+  @apply min-w-0 break-words;
+}
+
+.kore-seating__table-chevron {
+  @apply h-5 w-5 shrink-0 text-gray-700 transition-transform;
+}
+
+.kore-seating__table-chevron--open {
+  @apply rotate-180;
 }
 
 .kore-seating__table-occupancy {
@@ -198,6 +236,10 @@
 
 .kore-seating__table-occupancy-text {
   @apply type-caption text-gray-700;
+}
+
+.kore-seating__over-badge {
+  @apply h-auto max-w-full whitespace-normal py-1 text-left;
 }
 
 .kore-seating__seated-list {

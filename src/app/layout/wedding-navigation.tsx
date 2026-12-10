@@ -22,9 +22,12 @@ import type { AreaPaths } from '../area';
 export function WeddingNavigation({
   area,
   songsEnabled,
+  eventDayEnabled = true,
 }: {
   area: AreaPaths;
   songsEnabled: boolean;
+  /** Mapa de mesas RN01 e decisão 463(4): oculto para quem não tem a ação (vendedor colaborador). */
+  eventDayEnabled?: boolean;
 }) {
   const { t } = useTranslation('layout');
   // O Dashboard só na raiz: telas sem item na Sidebar não marcam nada.
@@ -55,9 +58,11 @@ export function WeddingNavigation({
       <NavItem asChild icon={<Gift />} current={onGifts}>
         <Link to={area.gifts}>{t('nav.gifts')}</Link>
       </NavItem>
-      <NavItem asChild icon={<CalendarCheck />} current={onEventDay}>
-        <Link to={area.eventDay}>{t('nav.eventDay')}</Link>
-      </NavItem>
+      {eventDayEnabled && (
+        <NavItem asChild icon={<CalendarCheck />} current={onEventDay}>
+          <Link to={area.eventDay}>{t('nav.eventDay')}</Link>
+        </NavItem>
+      )}
       {songsEnabled && (
         <NavItem asChild icon={<Music />} current={onSongs}>
           <Link to={area.songs}>{t('nav.songs')}</Link>

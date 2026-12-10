@@ -157,7 +157,11 @@ export function PlannerWeddingArea() {
             <NavItem asChild icon={<ArrowLeft />}>
               <Link to={paths.plannerArea}>{t('weddingArea.backToWeddings')}</Link>
             </NavItem>
-            <WeddingNavigation area={area} songsEnabled={songQuestion?.enabled === true} />
+            <WeddingNavigation
+              area={area}
+              songsEnabled={songQuestion?.enabled === true}
+              eventDayEnabled={me.profiles.includes('planner') && !me.profiles.includes('seller')}
+            />
           </>
         }
       >

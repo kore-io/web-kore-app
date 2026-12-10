@@ -7,14 +7,13 @@ import {
   Input,
   Progress,
   SegmentedControl,
-  Spinner,
   StatCard,
   Switch,
   useToast,
 } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Check, LayoutGrid, Users } from 'lucide-react';
-import { useId, useMemo, useState } from 'react';
+import { AlertTriangle, Check, ChevronDown, LayoutGrid, Users } from 'lucide-react';
+import { useId, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useAreaPaths } from '../../../app/area';
@@ -27,6 +26,7 @@ import {
   useSeatingControllerSettingsV1,
 } from '../../../shared/api/generated/event-day/event-day';
 import type {
+  AssignSeatsResponse,
   SeatingAttentionResponse,
   SeatingGuestResponse,
   SeatingResponse,
@@ -35,6 +35,7 @@ import type {
 import { apiErrorCode } from '../../../shared/api/http-client';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { useOneRequest } from '../../../shared/hooks/use-one-request';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 import {
   lockedProps,
   useErrorMessage,
@@ -55,6 +56,30 @@ import {
   guestDisplayName,
 } from './seating-helpers';
 import { TableFormDialog } from './table-form-dialog';
+
+const DESKTOP_QUERY = '(min-width: 64rem)';
+
+const subscribeDesktop = (onStoreChange: () => void) => {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {};
+  }
+  const query = window.matchMedia(DESKTOP_QUERY);
+  query.addEventListener('change', onStoreChange);
+  return () => query.removeEventListener('change', onStoreChange);
+};
+
+const getDesktopSnapshot = () =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia(DESKTOP_QUERY).matches
+    : true;
+
+/**
+ * Diz se a tela está na largura de desktop (>= 1024 px): no celular (< 1024), cada cartão de mesa
+ * abre e fecha para evitar listas muito compridas (decisões 407 e 463(1)).
+ */
+function useIsDesktop(): boolean {
+  return useSyncExternalStore(subscribeDesktop, getDesktopSnapshot, () => true);
+}
 
 type MobileTab = 'unseated' | 'tables';
 
@@ -94,12 +119,16 @@ function SeatingBoard({ weddingId, audience }: { weddingId: string; audience: Au
   const seating = useSeatingControllerGetV1(weddingId);
   const toggleSettings = useOneRequest(useSeatingControllerSettingsV1());
   const seatOne = useOneRequest(useSeatingControllerSeatV1());
-  const assignBatch = useOneRequest(useSeatingControllerAssignV1());
+  const assignBatch = useSeatingControllerAssignV1();
+  const batchLock = useRequestLock();
   const acknowledge = useOneRequest(useSeatingControllerAcknowledgeV1());
+  const isDesktop = useIsDesktop();
 
   const [search, setSearch] = useState('');
   const [mobileTab, setMobileTab] = useState<MobileTab>('unseated');
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
+  const [expandedTableIds, setExpandedTableIds] = useState<ReadonlySet<string>>(new Set());
+  const [batchSubmitting, setBatchSubmitting] = useState(false);
   const [formState, setFormState] = useState<{ open: boolean; table: SeatingTableResponse | null }>(
     {
       open: false,
@@ -263,34 +292,60 @@ function SeatingBoard({ weddingId, audience }: { weddingId: string; audience: Au
       return;
     }
 
-    const guestIds = chooseTarget.guests.map((guest) => guest.guestId).slice(0, MAX_ASSIGN_BATCH);
-    assignBatch.mutate(
-      { weddingId, data: { tableId: table?.id ?? null, guestIds } },
-      {
-        onSuccess: (result) => {
-          void invalidate();
-          setChooseTarget(null);
-          setSelectedIds(new Set());
-          showToast({
-            tone: result.seated.length === 0 && result.skipped.length > 0 ? 'danger' : 'success',
-            message: formatBatchSeatToast({ result, tableName: table?.name ?? null, t }),
+    const allIds = chooseTarget.guests.map((guest) => guest.guestId);
+    const chunks: string[][] = [];
+    for (let offset = 0; offset < allIds.length; offset += MAX_ASSIGN_BATCH) {
+      chunks.push(allIds.slice(offset, offset + MAX_ASSIGN_BATCH));
+    }
+    void batchLock.hold(async () => {
+      setBatchSubmitting(true);
+      const seated: string[] = [];
+      const skipped: AssignSeatsResponse['skipped'] = [];
+      try {
+        for (const guestIds of chunks) {
+          const part = await assignBatch.mutateAsync({
+            weddingId,
+            data: { tableId: table?.id ?? null, guestIds },
           });
-        },
-        onError: (error) => {
-          const code = apiErrorCode({ error });
-          setChooseTarget(null);
-          void invalidate();
-          if (code === 'SEATING_TABLE_NOT_FOUND') {
-            showToast({
-              tone: 'danger',
-              message: t(`seating.form.errors.notFound.${audience}`),
-            });
-            return;
-          }
-          showToast({ tone: 'danger', message: errorMessage(error) });
-        },
-      },
-    );
+          seated.push(...part.seated);
+          skipped.push(...part.skipped);
+        }
+        void invalidate();
+        setChooseTarget(null);
+        setSelectedIds(new Set());
+        showToast({
+          tone: seated.length === 0 && skipped.length > 0 ? 'danger' : 'success',
+          message: formatBatchSeatToast({
+            result: { seated, skipped },
+            tableName: table?.name ?? null,
+            t,
+          }),
+        });
+      } catch (error) {
+        const code = apiErrorCode({ error });
+        setChooseTarget(null);
+        void invalidate();
+        if (code === 'SEATING_TABLE_NOT_FOUND') {
+          showToast({
+            tone: 'danger',
+            message: t(`seating.form.errors.notFound.${audience}`),
+          });
+          return;
+        }
+        showToast({ tone: 'danger', message: errorMessage(error) });
+      } finally {
+        setBatchSubmitting(false);
+      }
+    });
+  }
+
+  function toggleTableExpanded(tableId: string) {
+    setExpandedTableIds((current) => {
+      const next = new Set(current);
+      if (next.has(tableId)) next.delete(tableId);
+      else next.add(tableId);
+      return next;
+    });
   }
 
   function toggleGuestSelection(guestId: string, checked: boolean) {
@@ -323,8 +378,19 @@ function SeatingBoard({ weddingId, audience }: { weddingId: string; audience: Au
 
   if (!data) {
     return (
-      <div className="kore-seating__loading">
-        <Spinner label={t('seating.loading')} />
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={t('seating.loading')}
+        className="kore-seating__skeleton"
+      >
+        <span className="kore-seating__skeleton-bar" aria-hidden="true" />
+        <div className="kore-seating__skeleton-cards" aria-hidden="true">
+          <span className="kore-seating__skeleton-card" />
+          <span className="kore-seating__skeleton-card" />
+          <span className="kore-seating__skeleton-card" />
+        </div>
+        <span className="kore-seating__skeleton-bar" aria-hidden="true" />
       </div>
     );
   }
@@ -540,6 +606,7 @@ function SeatingBoard({ weddingId, audience }: { weddingId: string; audience: Au
                                   type="button"
                                   variant="secondary"
                                   size="sm"
+                                  aria-label={t('seating.guest.seatAria', { name: displayName })}
                                   onClick={() =>
                                     setChooseTarget({
                                       kind: 'single',
@@ -586,10 +653,38 @@ function SeatingBoard({ weddingId, audience }: { weddingId: string; audience: Au
                       occupied: table.occupied,
                       seats: table.seats,
                     });
+                    const collapsible = !isDesktop && seated.length > 0;
+                    const expanded =
+                      !collapsible || search.trim().length > 0 || expandedTableIds.has(table.id);
+                    const bodyId = `kore-seating-table-${table.id}`;
                     return (
                       <article key={table.id} className="kore-seating__table-card">
                         <div className="kore-seating__table-header">
-                          <h3 className="kore-seating__table-name">{table.name}</h3>
+                          {collapsible ? (
+                            <h3 className="kore-seating__table-heading">
+                              <button
+                                type="button"
+                                className="kore-seating__table-toggle"
+                                aria-expanded={expanded}
+                                aria-controls={bodyId}
+                                onClick={() => toggleTableExpanded(table.id)}
+                              >
+                                <span className="kore-seating__table-toggle-text">
+                                  {table.name}
+                                </span>
+                                <ChevronDown
+                                  aria-hidden="true"
+                                  className={
+                                    expanded
+                                      ? 'kore-seating__table-chevron kore-seating__table-chevron--open'
+                                      : 'kore-seating__table-chevron'
+                                  }
+                                />
+                              </button>
+                            </h3>
+                          ) : (
+                            <h3 className="kore-seating__table-name">{table.name}</h3>
+                          )}
                           <ActionMenu
                             label={t('seating.table.menuAria', { name: table.name })}
                             groups={[
@@ -625,7 +720,11 @@ function SeatingBoard({ weddingId, audience }: { weddingId: string; audience: Au
                               </Badge>
                             )}
                             {isOver && (
-                              <Badge tone="warning" icon={<AlertTriangle strokeWidth={2.4} />}>
+                              <Badge
+                                tone="warning"
+                                className="kore-seating__over-badge"
+                                icon={<AlertTriangle strokeWidth={2.4} />}
+                              >
                                 {t('seating.table.over', { count: overflow })}
                               </Badge>
                             )}
@@ -639,55 +738,60 @@ function SeatingBoard({ weddingId, audience }: { weddingId: string; audience: Au
                           />
                         </div>
 
-                        {seated.length > 0 && (
-                          <ul className="kore-seating__seated-list">
-                            {seated.map((guest) => {
-                              const displayName = guestDisplayName({ name: guest.name, t });
-                              return (
-                                <li key={guest.guestId} className="kore-seating__seated-row">
-                                  <div className="kore-seating__seated-who">
-                                    <span className="kore-seating__guest-name">{displayName}</span>
-                                    <GuestBadges guest={guest} />
-                                  </div>
-                                  <ActionMenu
-                                    label={t('seating.guest.actionsAria', { name: displayName })}
-                                    groups={[
-                                      [
-                                        {
-                                          id: 'change',
-                                          label: t('seating.guest.changeTable'),
-                                          disabled: lock.locked,
-                                          ...(lock.reason && { disabledReason: lock.reason }),
-                                          onSelect: () =>
-                                            setChooseTarget({
-                                              kind: 'single',
-                                              guest,
-                                              changing: true,
-                                            }),
-                                        },
-                                        {
-                                          id: 'remove',
-                                          label: t('seating.guest.removeFromTable'),
-                                          disabled: lock.locked,
-                                          ...(lock.reason && { disabledReason: lock.reason }),
-                                          onSelect: () =>
-                                            handleUnseatGuest({
-                                              guestId: guest.guestId,
-                                              name: guest.name,
-                                              tableId: table.id,
-                                            }),
-                                        },
-                                      ],
-                                    ]}
-                                  />
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        )}
-
-                        {hasBaby && (
-                          <p className="kore-seating__baby-note">{t('seating.table.babyNote')}</p>
+                        {expanded && seated.length > 0 && (
+                          <div id={bodyId}>
+                            <ul className="kore-seating__seated-list">
+                              {seated.map((guest) => {
+                                const displayName = guestDisplayName({ name: guest.name, t });
+                                return (
+                                  <li key={guest.guestId} className="kore-seating__seated-row">
+                                    <div className="kore-seating__seated-who">
+                                      <span className="kore-seating__guest-name">
+                                        {displayName}
+                                      </span>
+                                      <GuestBadges guest={guest} />
+                                    </div>
+                                    <ActionMenu
+                                      label={t('seating.guest.actionsAria', { name: displayName })}
+                                      groups={[
+                                        [
+                                          {
+                                            id: 'change',
+                                            label: t('seating.guest.changeTable'),
+                                            disabled: lock.locked,
+                                            ...(lock.reason && { disabledReason: lock.reason }),
+                                            onSelect: () =>
+                                              setChooseTarget({
+                                                kind: 'single',
+                                                guest,
+                                                changing: true,
+                                              }),
+                                          },
+                                          {
+                                            id: 'remove',
+                                            label: t('seating.guest.removeFromTable'),
+                                            disabled: lock.locked,
+                                            ...(lock.reason && { disabledReason: lock.reason }),
+                                            onSelect: () =>
+                                              handleUnseatGuest({
+                                                guestId: guest.guestId,
+                                                name: guest.name,
+                                                tableId: table.id,
+                                              }),
+                                          },
+                                        ],
+                                      ]}
+                                    />
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                            {hasBaby && (
+                              <p className="kore-seating__baby-note">
+                                {t('seating.table.babyNote')}
+                              </p>
+                            )}
+                          </div>
                         )}
                       </article>
                     );
@@ -735,7 +839,7 @@ function SeatingBoard({ weddingId, audience }: { weddingId: string; audience: Au
         }
         currentTableId={chooseTarget?.kind === 'single' ? chooseTarget.guest.tableId : null}
         changing={chooseTarget?.kind === 'single' && chooseTarget.changing}
-        submitting={seatOne.isPending || assignBatch.isPending}
+        submitting={seatOne.isPending || batchSubmitting}
         onClose={() => setChooseTarget(null)}
         onConfirm={handleConfirmTable}
       />

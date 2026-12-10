@@ -65,6 +65,7 @@ export function AttentionSection({
                     type="button"
                     variant="secondary"
                     size="sm"
+                    aria-label={t('seating.attention.changeTableAria', { name })}
                     disabled={busy}
                     onClick={() => onChangeTable(item)}
                     {...locked}
@@ -76,6 +77,7 @@ export function AttentionSection({
                   type="button"
                   variant="secondary"
                   size="sm"
+                  aria-label={t('seating.attention.removeFromTableAria', { name })}
                   disabled={busy}
                   onClick={() => onRemoveFromTable(item)}
                   {...locked}

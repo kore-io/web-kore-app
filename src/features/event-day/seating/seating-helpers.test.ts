@@ -157,14 +157,14 @@ describe('seating-helpers (MM RN03 a RN08)', () => {
     ).toBe(9);
   });
 
-  it('formata o Toast do sentar em lote com todos os motivos de skipped (Pena 18 e 20)', () => {
+  it('formata o Toast do sentar em lote com todos os motivos de skipped (Pena 18 e 20; 463(3))', () => {
     expect(
       formatBatchSeatToast({
         result: { seated: ['g1', 'g2'], skipped: [] },
         tableName: 'Mesa 4',
         t,
       }),
-    ).toBe('2 pessoas foram para a Mesa 4.');
+    ).toBe('2 pessoas foram para Mesa 4.');
 
     expect(
       formatBatchSeatToast({
@@ -175,7 +175,7 @@ describe('seating-helpers (MM RN03 a RN08)', () => {
         tableName: 'Mesa 4',
         t,
       }),
-    ).toBe('2 pessoas foram para a Mesa 4. 1 ficou de fora: recusou a presença.');
+    ).toBe('2 pessoas foram para Mesa 4. 1 ficou de fora: recusou a presença.');
 
     expect(
       formatBatchSeatToast({
@@ -190,7 +190,7 @@ describe('seating-helpers (MM RN03 a RN08)', () => {
         t,
       }),
     ).toBe(
-      '2 pessoas foram para a Mesa 4. 2 ficaram de fora: 1 recusou a presença e 1 está na lixeira.',
+      '2 pessoas foram para Mesa 4. 2 ficaram de fora: 1 recusou a presença e 1 está na lixeira.',
     );
 
     expect(
@@ -205,7 +205,7 @@ describe('seating-helpers (MM RN03 a RN08)', () => {
         tableName: 'Mesa 4',
         t,
       }),
-    ).toBe('Ninguém foi para a Mesa 4. 2 ficaram de fora: recusaram a presença.');
+    ).toBe('Ninguém foi para Mesa 4. 2 ficaram de fora: recusaram a presença.');
 
     expect(
       formatBatchSeatToast({
@@ -216,6 +216,6 @@ describe('seating-helpers (MM RN03 a RN08)', () => {
         tableName: 'Mesa 4',
         t,
       }),
-    ).toBe('1 pessoa foi para a Mesa 4. 1 ficou de fora: não está mais na lista.');
+    ).toBe('1 pessoa foi para Mesa 4. 1 ficou de fora: não está mais na lista.');
   });
 });
