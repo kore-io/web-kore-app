@@ -141,6 +141,8 @@ a.kore-dashboard__delivery-row:hover .kore-dashboard__delivery-value {
 }
 
 .kore-dashboard__check-link {
+  /* 44 px de toque no celular e no tablet, sem mudar a caixa (439, 445). */
+  @apply max-lg:relative max-lg:after:absolute max-lg:after:inset-x-0 max-lg:after:top-1/2 max-lg:after:h-11 max-lg:after:-translate-y-1/2;
   @apply rounded-sm type-body-md text-ink no-underline hover:underline focus-visible:shadow-focus-ring focus-visible:outline-none;
 }
 
