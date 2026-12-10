@@ -201,7 +201,9 @@ test('site do convidado mostra mesa e QR em claro, creme e escuro (390 px), visi
   await expect(qrOnlyPage.getByRole('button', { name: 'Mostrar o QR da entrada' })).toBeVisible();
   await qrOnlyCtx.close();
 
-  // Prévia como grupo: mostra nota da prévia sem gerar QR/token.
+  // Prévia como grupo: mostra nota da prévia e a resposta da rede não traz entryQr nem token do grupo.
+  const sameTableToken = new URL(sameTableParty.link.url).pathname.split('/').pop() ?? '';
+  expect(sameTableToken).not.toBe('');
   const previewRes = await couple.request.post(
     `${F9_API_ORIGIN}/v1/weddings/${weddingId}/site-previews`,
     { headers: { origin: F9_APP_ORIGIN }, data: { mode: 'party', partyId: sameTableParty.id } },
@@ -210,7 +212,19 @@ test('site do convidado mostra mesa e QR em claro, creme e escuro (390 px), visi
   const { url: previewRawUrl } = (await previewRes.json()) as { url: string };
   const previewUrl = previewRawUrl.replace(/^https?:\/\/[^/]+/, F9_SITE_ORIGIN);
   const previewPage = await coupleCtx.newPage();
-  await previewPage.goto(previewUrl);
+  const [previewSiteRes] = await Promise.all([
+    previewPage.waitForResponse(
+      (res) =>
+        res.request().method() === 'GET' &&
+        res.url().endsWith(`/v1/sites/${slug}`) &&
+        res.status() === 200,
+    ),
+    previewPage.goto(previewUrl),
+  ]);
+  const previewBody = await previewSiteRes.text();
+  expect(previewBody).not.toContain(sameTableToken);
+  const previewJson = JSON.parse(previewBody) as { party?: { entryQr?: unknown } | null };
+  expect(previewJson.party?.entryQr ?? null).toBeNull();
   await expect(previewPage.getByText('Na prévia, o QR não é gerado.')).toBeVisible();
   await expect(previewPage.getByRole('button', { name: 'Mostrar o QR da entrada' })).toBeHidden();
 

@@ -7,7 +7,7 @@ import {
   unique,
   type Db,
 } from '../e2e/support/backoffice';
-import { F9_API_ORIGIN, F9_APP_ORIGIN } from '../playwright.f9.config';
+import { F9_API_ORIGIN, F9_APP_ORIGIN, F9_SITE_ORIGIN } from '../playwright.f9.config';
 import {
   createPartyViaApi,
   signInByCode,
@@ -18,8 +18,9 @@ import {
 
 /*
  * E2E F9 (3/4): Equipe do evento + Check-in — convite via Mailpit, bloqueio de e-mail diferente
- * mascarado, aceite com Termos + confidencialidade, Topbar mínima, busca, Chegou + desfazer +
- * lote, Mudar de mesa, placar + "A lista mudou.", e revogação derrubando para Pena 51 (469(1)).
+ * mascarado, aceite com Termos + confidencialidade, Topbar mínima, QR simulado (QR inválido de
+ * outro host sem lookup + QR do grupo com via='qr'), busca, Chegou + desfazer + lote, Mudar de
+ * mesa, placar + "A lista mudou.", e revogação derrubando para Pena 51 (469(1)).
  */
 
 let db: Db;
@@ -30,7 +31,7 @@ test.afterAll(async () => {
   await db.end();
 });
 
-test('convite da equipe, aceite, check-in por busca/lote/mudar mesa, placar ao vivo e revogação na hora', async ({
+test('convite da equipe, aceite, check-in por QR simulado e busca/lote/mudar mesa, placar ao vivo e revogação na hora', async ({
   browser,
 }) => {
   test.slow();
@@ -99,7 +100,52 @@ test('convite da equipe, aceite, check-in por busca/lote/mudar mesa, placar ao v
   await wrongCtx.close();
 
   // Carla (só equipe) entra direto na tela do convite, aceita Termos + confidencialidade e cai no Check-in.
+  // Simulamos a câmera (canvas.captureStream) e o BarcodeDetector nativo (CI RN05; 459(2) e (4)).
   const carlaCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await carlaCtx.addInitScript(() => {
+    const win = window as typeof window & {
+      __koreNextQr?: string | null;
+      BarcodeDetector?: unknown;
+    };
+    win.__koreNextQr = null;
+
+    class FakeBarcodeDetector {
+      static async getSupportedFormats() {
+        return ['qr_code'];
+      }
+      async detect() {
+        const raw = win.__koreNextQr;
+        if (!raw) return [];
+        win.__koreNextQr = null;
+        return [{ rawValue: raw }];
+      }
+    }
+    win.BarcodeDetector = FakeBarcodeDetector;
+
+    const fakeGetUserMedia = async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, 64, 64);
+      }
+      return canvas.captureStream(15);
+    };
+
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        configurable: true,
+        value: fakeGetUserMedia,
+      });
+    } else {
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: { getUserMedia: fakeGetUserMedia },
+      });
+    }
+  });
   const carla = await carlaCtx.newPage();
   await carla.goto(invitePath);
   await expect(
@@ -130,15 +176,63 @@ test('convite da equipe, aceite, check-in por busca/lote/mudar mesa, placar ao v
   await expect(carla.getByRole('switch', { name: 'Mostrar o QR no site' })).toBeHidden();
   await expect(carla.getByRole('link', { name: 'Mapa de mesas' })).toBeHidden();
 
-  // Busca por nome, abre o grupo, marca chegada, desfaz, marca todos e muda de mesa.
-  await carla.getByRole('searchbox', { name: /Buscar convidado ou grupo/ }).fill('Célia');
-  await carla.getByRole('button', { name: /Célia Moreira/ }).click();
-  await expect(carla.getByRole('heading', { name: 'Família Moreira' })).toBeVisible();
+  // Observa chamadas ao lookup e ao PUT check-in para validar CI RN05 e via='qr'/'search'.
+  let lookupCalls = 0;
+  const checkInVias: string[] = [];
+  carla.on('request', (req) => {
+    if (req.method() === 'POST' && req.url().endsWith(`/weddings/${weddingId}/check-in/lookup`)) {
+      lookupCalls += 1;
+    }
+    if (
+      req.method() === 'PUT' &&
+      req.url().includes(`/weddings/${weddingId}/guests/`) &&
+      req.url().endsWith('/check-in')
+    ) {
+      const body = req.postDataJSON() as { via?: string } | null;
+      if (body?.via) checkInVias.push(body.via);
+    }
+  });
+
+  // Check-in por QR simulado: (a) QR de outro host é barrado no aparelho sem chamar lookup (CI RN05; 459(4)).
+  const partyPath = new URL(party.link.url).pathname;
+  await carla.evaluate((qr) => {
+    (window as typeof window & { __koreNextQr?: string | null }).__koreNextQr = qr;
+  }, `https://outro-site.exemplo${partyPath}`);
+  await carla.getByRole('button', { name: 'Ligar a câmera' }).click();
+  await expect(carla.getByText('Este QR não vale aqui')).toBeVisible();
+  expect(lookupCalls).toBe(0);
+  await expect(carla.getByRole('searchbox', { name: /Buscar convidado ou grupo/ })).toBeFocused();
+
+  // (b) QR válido do grupo abre o grupo com foco no título e grava chegada com via='qr'.
+  await carla.evaluate((qr) => {
+    (window as typeof window & { __koreNextQr?: string | null }).__koreNextQr = qr;
+  }, `${F9_SITE_ORIGIN}${partyPath}`);
+  await carla.getByRole('button', { name: 'Ler outro QR' }).click();
+  const partyHeading = carla.getByRole('heading', { name: 'Família Moreira' });
+  await expect(partyHeading).toBeVisible();
+  await expect(partyHeading).toBeFocused();
+  expect(lookupCalls).toBe(1);
 
   const celiaBtn = carla.getByRole('button', { name: 'Chegou: Célia Moreira' });
   await celiaBtn.click();
   await expect(celiaBtn).toHaveAttribute('aria-pressed', 'true');
   await expect(carla.getByText(/Chegou às .*Carla Dias/)).toBeVisible();
+  expect(checkInVias).toEqual(['qr']);
+
+  // Desfaz a chegada marcada por QR e testa também o fluxo por busca + lote + mudar mesa.
+  await celiaBtn.click();
+  await expect(celiaBtn).toHaveAttribute('aria-pressed', 'false');
+
+  await carla.getByRole('searchbox', { name: /Buscar convidado ou grupo/ }).fill('Célia');
+  await carla
+    .getByRole('list', { name: 'Resultados da busca' })
+    .getByRole('button', { name: /Célia Moreira/ })
+    .click();
+  await expect(partyHeading).toBeVisible();
+
+  await celiaBtn.click();
+  await expect(celiaBtn).toHaveAttribute('aria-pressed', 'true');
+  expect(checkInVias).toEqual(['qr', 'search']);
 
   // Desfaz e usa "Marcar todos os confirmados" (462).
   await celiaBtn.click();
@@ -199,7 +293,8 @@ test('equipe aceita convite de casamento futuro e vê tela "Antes da janela" sem
   const { rows } = await db.query<{ day: string }>(
     `select to_char(((now() at time zone 'America/Sao_Paulo')::date + 10), 'YYYY-MM-DD') as day`,
   );
-  const futureDate = rows[0]?.day ?? '2027-06-15';
+  const futureDate = rows[0]?.day;
+  if (!futureDate) throw new Error('não foi possível calcular a data futura');
   const weddingId = await createWedding({
     db,
     partners: ['Ana', `Marcos${suffix}`],
