@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { focusManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
@@ -149,6 +151,58 @@ describe('Site do casal › seção Presentes (Presentes no site RN02 a RN04 e R
     expect(section.querySelector('progress, [role="progressbar"]')).toBeNull();
     expect(calls(api, ITEM_CODE)).toEqual([]);
     await expectNoA11yViolations({ container });
+  });
+
+  it('o menu principal lista "Presentes" depois de "FAQ", apontando para #presentes (RN01)', async () => {
+    const base = siteWith();
+    mockSite({
+      site: () =>
+        Response.json({
+          ...base,
+          sections: [
+            {
+              type: 'faq',
+              title: 'FAQ',
+              content: { items: [{ question: 'Há estacionamento?', answer: 'Sim, no local.' }] },
+            },
+            ...base.sections,
+          ],
+        }),
+    });
+    open();
+    await give('Jogo de panelas');
+    const nav = screen.getByRole('navigation', { name: 'Menu principal' });
+    const links = within(nav).getAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual(['FAQ', 'Presentes']);
+    expect(within(nav).getByRole('link', { name: 'Presentes' })).toHaveAttribute(
+      'href',
+      '#presentes',
+    );
+  });
+
+  it('descrição longa recebe line-clamp-3 no cartão e aparece inteira no modal Dar presente (RN04)', async () => {
+    const longDescription =
+      'Conjunto completo com cinco panelas de fundo triplo em aço inox, tampas de vidro temperado com saída de vapor e cabos anatômicos para acompanhar nossas primeiras receitas na casa nova. Ideal para o dia a dia e para receber a família nos almoços de domingo com muita fartura e carinho.';
+    mockSite({
+      gifts: () =>
+        Response.json({
+          ...list,
+          items: [gift({ description: longDescription })],
+        }),
+    });
+    const { user } = open();
+    const button = await give('Jogo de panelas');
+    const section = screen.getByRole('region', { name: 'Presentes' });
+    const cardDescription = within(section).getByText(longDescription);
+    expect(cardDescription).toHaveClass('kore-site-gift__description');
+    const css = readFileSync(resolve(process.cwd(), 'src/site/gifts/gifts.css'), 'utf8');
+    expect(css).toMatch(/\.kore-site-gift__description\s*\{[^}]*line-clamp-3/s);
+
+    await user.click(button);
+    const dialog = await screen.findByRole('dialog');
+    const modalDescription = within(dialog).getByText(longDescription);
+    expect(modalDescription).toBeVisible();
+    expect(modalDescription).not.toHaveClass('kore-site-gift__description');
   });
 
   it('no topo, a linha do Pix vem depois do Confirmar presença (decisões 421(3) e 422(4))', () => {

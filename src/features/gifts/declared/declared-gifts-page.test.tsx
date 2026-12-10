@@ -308,6 +308,21 @@ describe('Presentes › Informados (Presentes informados RN06 a RN09 e RN13)', (
     const view = await open({ me: coupleMe({ blocked: true }) });
     await rows();
     await waitFor(() => expect(exportButton()).toBeEnabled());
+    expect(screen.getByText('Indisponível enquanto o site está bloqueado.')).toBeInTheDocument();
+    await view.user.click(menu('Família Rocha'));
+    expect(screen.getByRole('menuitem', { name: /Ocultar/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await view.user.click(screen.getByRole('menuitem', { name: /Ocultar/ }));
+    expect(view.api.writes).toEqual([]);
+  });
+
+  it('exclusão agendada: Ocultar desabilitado com o motivo, e Exportar liberado (RN15)', async () => {
+    const view = await open({ me: coupleMe({ deletionScheduledFor: '2027-02-25' }) });
+    await rows();
+    await waitFor(() => expect(exportButton()).toBeEnabled());
+    expect(screen.getByText('Indisponível enquanto a exclusão está agendada.')).toBeInTheDocument();
     await view.user.click(menu('Família Rocha'));
     expect(screen.getByRole('menuitem', { name: /Ocultar/ })).toHaveAttribute(
       'aria-disabled',

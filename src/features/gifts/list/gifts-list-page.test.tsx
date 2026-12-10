@@ -441,8 +441,29 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
     setup({ me: coupleMe({ blocked: true }) });
     renderRoute({ url: '/app/presentes' });
     const add = await screen.findByRole('button', { name: 'Adicionar presente' });
+    const reopen = screen.getByRole('button', { name: 'Reabrir' });
     expect(add).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Reabrir' })).toBeDisabled();
+    expect(add).toHaveAccessibleDescription('Indisponível enquanto o site está bloqueado.');
+    expect(reopen).toBeDisabled();
+    expect(reopen).toHaveAccessibleDescription('Indisponível enquanto o site está bloqueado.');
+    expect(screen.getByText('Indisponível enquanto o site está bloqueado.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ações de Jogo de panelas' }));
+    for (const name of ['Editar', 'Subir', 'Descer', 'Encerrar', 'Remover']) {
+      expect(screen.getByRole('menuitem', { name })).toHaveAttribute('aria-disabled', 'true');
+    }
+  });
+
+  it('exclusão agendada: a lista abre em leitura, com os botões de escrita desabilitados e o motivo (RN09)', async () => {
+    const user = userEvent.setup();
+    setup({ me: coupleMe({ deletionScheduledFor: '2027-02-25' }) });
+    renderRoute({ url: '/app/presentes' });
+    const add = await screen.findByRole('button', { name: 'Adicionar presente' });
+    const reopen = screen.getByRole('button', { name: 'Reabrir' });
+    expect(add).toBeDisabled();
+    expect(add).toHaveAccessibleDescription('Indisponível enquanto a exclusão está agendada.');
+    expect(reopen).toBeDisabled();
+    expect(reopen).toHaveAccessibleDescription('Indisponível enquanto a exclusão está agendada.');
+    expect(screen.getByText('Indisponível enquanto a exclusão está agendada.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Ações de Jogo de panelas' }));
     for (const name of ['Editar', 'Subir', 'Descer', 'Encerrar', 'Remover']) {
       expect(screen.getByRole('menuitem', { name })).toHaveAttribute('aria-disabled', 'true');

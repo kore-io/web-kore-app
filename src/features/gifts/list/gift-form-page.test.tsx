@@ -464,7 +464,15 @@ describe('Presentes › Adicionar e editar presente (G2 RN01 a RN05; decisões 3
     renderRoute({ url: NEW });
     const save = await screen.findByRole('button', { name: 'Salvar' });
     expect(save).toBeDisabled();
-    expect(save.getAttribute('aria-describedby')).toBeTruthy();
+    expect(save).toHaveAccessibleDescription('Indisponível enquanto o site está bloqueado.');
+  });
+
+  it('exclusão agendada: o Salvar desabilitado com o motivo (RN09)', async () => {
+    setup({ me: coupleMe({ deletionScheduledFor: '2027-02-25' }) });
+    renderRoute({ url: NEW });
+    const save = await screen.findByRole('button', { name: 'Salvar' });
+    expect(save).toBeDisabled();
+    expect(save).toHaveAccessibleDescription('Indisponível enquanto a exclusão está agendada.');
   });
 
   it('Cancelar volta à lista sem gravar', async () => {
