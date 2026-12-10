@@ -1,0 +1,454 @@
+import { QueryClient, QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query';
+import { ToastProvider } from '@kore-io/design';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppRoot } from '../../../app/app-root';
+import { routes } from '../../../app/routes';
+import { ApiError } from '../../../shared/api/http-client';
+import { expectNoA11yViolations } from '../../../../tests/a11y';
+import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
+import { destinationAfterLogin } from '../../access/login-navigation';
+import { EventStaffArea } from './event-staff-area';
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-14T15:00:00Z'));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+const baseStaffMe = (overrides: Record<string, unknown> = {}) => ({
+  user: {
+    id: 'u9',
+    name: 'Carla Dias',
+    email: 'carla@exemplo.com',
+    platformRole: 'none',
+  },
+  activeProfile: null,
+  authenticatedAt: '2026-11-14T12:00:00Z',
+  memberships: [],
+  profiles: [],
+  lastProfileOnDevice: null,
+  planner: null,
+  referrer: null,
+  identities: [{ provider: 'email' }],
+  supportSession: null,
+  eventStaffAccesses: [],
+  plannerSignupEnabled: true,
+  ...overrides,
+});
+
+const accessOf = (overrides: Record<string, unknown> = {}) => ({
+  weddingId: 'w1',
+  state: 'open',
+  windowStart: '2026-11-13T03:00:00Z',
+  windowEnd: '2026-11-15T15:00:00Z',
+  wedding: {
+    names: 'Ana & Marcos',
+    eventDate: '2026-11-14',
+    city: 'Campinas',
+    state: 'SP',
+  },
+  ...overrides,
+});
+
+function setupMe(me: object | (() => Response)) {
+  const calls: { method: string; path: string }[] = [];
+  mockApi(({ method, path }) => {
+    calls.push({ method, path });
+    if (path === '/v1/me') return typeof me === 'function' ? me() : Response.json(me);
+    if (path === '/v1/auth/logout' && method === 'POST') return new Response(null, { status: 204 });
+    if (path === '/v1/me/active-profile' && method === 'POST') {
+      return Response.json({ activeProfile: 'planner', home: '/cerimonialista' });
+    }
+    return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+  });
+  return calls;
+}
+
+describe('Sessão e roteamento da equipe do evento (W3; EE RN05, RN07, RN12; decisões 407(2), 417(1), 459(7), 460 #9)', () => {
+  it('destinationAfterLogin preserva /equipe e /equipe/:weddingId ao voltar do login', () => {
+    expect(destinationAfterLogin({ next: 'choose_profile', returnPath: '/equipe/w1' })).toEqual({
+      kind: 'route',
+      path: '/equipe/w1',
+    });
+    expect(destinationAfterLogin({ next: 'home', returnPath: '/equipe' })).toEqual({
+      kind: 'route',
+      path: '/equipe',
+    });
+  });
+
+  it('só-equipe com 1 acesso open entra direto em /equipe/:weddingId com Topbar mínima e sem Sidebar', async () => {
+    setupMe(baseStaffMe({ eventStaffAccesses: [accessOf()] }));
+    const { router, container } = renderRoute({ url: '/perfis' });
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/equipe/w1'));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ana & Marcos' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    // Sem Sidebar, sem sino, sem botão de troca (só 1 casamento aberto e sem outro perfil).
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Trocar de/i })).toBeNull();
+    expect(screen.queryByText(/Criar o site do casamento/i)).toBeNull();
+    expect(window.localStorage.length).toBe(0);
+    expect(window.sessionStorage.length).toBe(0);
+    await expectNoA11yViolations({ container });
+  });
+
+  it('só-equipe com >1 acesso open abre "Casamentos de hoje" e Topbar traz "Trocar de casamento" (Pena 53 e 460 #9)', async () => {
+    const user = userEvent.setup();
+    setupMe(
+      baseStaffMe({
+        eventStaffAccesses: [
+          accessOf({ weddingId: 'w1' }),
+          accessOf({
+            weddingId: 'w2',
+            wedding: {
+              names: 'Fernanda & João',
+              eventDate: '2026-11-14',
+              city: 'Vinhedo',
+              state: 'SP',
+            },
+          }),
+        ],
+      }),
+    );
+    const { router, container } = renderRoute({ url: '/perfis' });
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/equipe'));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Casamentos de hoje' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Escolha o casamento em que você vai trabalhar.')).toBeInTheDocument();
+    expect(screen.getAllByText('Equipe do evento')).toHaveLength(2);
+    await expectNoA11yViolations({ container });
+
+    await user.click(screen.getByRole('button', { name: /Fernanda & João/ }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/equipe/w2'));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Fernanda & João' }),
+    ).toBeInTheDocument();
+    const switchWedding = screen.getByRole('button', { name: 'Trocar de casamento' });
+    expect(switchWedding).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Trocar de perfil' })).toBeNull();
+
+    await user.click(switchWedding);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/equipe'));
+  });
+
+  it('só-equipe sem open e com 1 upcoming mostra "Antes da janela" (Pena 50) e nunca oferta de criar site', async () => {
+    vi.setSystemTime(new Date('2026-11-10T12:00:00Z'));
+    setupMe(baseStaffMe({ eventStaffAccesses: [accessOf({ state: 'upcoming' })] }));
+    const { router, container } = renderRoute({ url: '/perfis' });
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/equipe'));
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Seu acesso começa em 13 de nov., às 0h',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Casamento de Ana e Marcos · sáb., 14 de nov. de 2026 · Campinas (SP). Entre no Kore na véspera, quando o acesso começa: na porta o sinal pode falhar e o código de entrada demorar.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    expect(screen.queryByText(/Criar o site do casamento/i)).toBeNull();
+    await expectNoA11yViolations({ container });
+  });
+
+  it('só-equipe com 1 upcoming sem data mostra Data a definir sem inventar janela', async () => {
+    setupMe(
+      baseStaffMe({
+        eventStaffAccesses: [
+          accessOf({
+            state: 'upcoming',
+            windowStart: null,
+            windowEnd: null,
+            wedding: { names: 'Ana & Marcos', eventDate: null, city: 'Campinas', state: 'SP' },
+          }),
+        ],
+      }),
+    );
+    renderRoute({ url: '/equipe' });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Data a definir' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Casamento de Ana e Marcos · Campinas (SP). O acesso da equipe só vale com a data do casamento.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('só-equipe com >1 upcoming lista cartões em ordem de abertura com Sair (decisão 459(7))', async () => {
+    vi.setSystemTime(new Date('2026-11-10T12:00:00Z'));
+    setupMe(
+      baseStaffMe({
+        eventStaffAccesses: [
+          accessOf({ weddingId: 'w1', state: 'upcoming' }),
+          accessOf({
+            weddingId: 'w2',
+            state: 'upcoming',
+            windowStart: '2026-11-20T03:00:00Z',
+            windowEnd: '2026-11-22T15:00:00Z',
+            wedding: {
+              names: 'Beatriz & Lucas',
+              eventDate: '2026-11-21',
+              city: 'São Paulo',
+              state: 'SP',
+            },
+          }),
+        ],
+      }),
+    );
+    const { container } = renderRoute({ url: '/equipe' });
+    expect(await screen.findByText('Ana & Marcos')).toBeInTheDocument();
+    expect(screen.getByText('Seu acesso começa em 13 de nov., às 0h')).toBeInTheDocument();
+    expect(screen.getByText('Beatriz & Lucas')).toBeInTheDocument();
+    expect(screen.getByText('Seu acesso começa em 20 de nov., às 0h')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    await expectNoA11yViolations({ container });
+  });
+
+  it('só-equipe com acesso suspended mostra "Seu acesso não está disponível" sem motivo nem nome do casal (Pena 51)', async () => {
+    setupMe(baseStaffMe({ eventStaffAccesses: [accessOf({ state: 'suspended' })] }));
+    const { router, container } = renderRoute({ url: '/perfis' });
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/equipe'));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Seu acesso não está disponível' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Fale com quem convidou você para saber mais.')).toBeInTheDocument();
+    expect(screen.queryByText(/Ana/)).toBeNull();
+    expect(screen.queryByText(/bloquead/i)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    await expectNoA11yViolations({ container });
+  });
+
+  it('sem acesso válido em /equipe mostra "O acesso à equipe do evento terminou" (Pena 52)', async () => {
+    setupMe(baseStaffMe({ eventStaffAccesses: [] }));
+    const { container } = renderRoute({ url: '/equipe' });
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'O acesso à equipe do evento terminou',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'O dia do evento acabou, e o acesso ao casamento terminou com ele. Agradecemos a ajuda.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    await expectNoA11yViolations({ container });
+  });
+
+  it('1 perfil + acesso open de equipe NÃO pula /perfis, mostra "Casamentos de hoje" acima e Topbar traz "Trocar de perfil" (407(2) E3, 460 #9)', async () => {
+    const user = userEvent.setup();
+    setupMe(
+      baseStaffMe({
+        profiles: ['planner'],
+        planner: { organization: 'Prado Assessoria', weddingsCount: 3 },
+        eventStaffAccesses: [
+          accessOf({ weddingId: 'w1' }),
+          accessOf({
+            weddingId: 'w2',
+            wedding: {
+              names: 'Fernanda & João',
+              eventDate: '2026-11-14',
+              city: 'Vinhedo',
+              state: 'SP',
+            },
+          }),
+        ],
+      }),
+    );
+    const { router, container } = renderRoute({ url: '/perfis' });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Casamentos de hoje' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Com qual perfil você quer entrar?' }),
+    ).toBeInTheDocument();
+    // Com apenas 1 perfil, não diz "sua conta tem dois perfis".
+    expect(screen.queryByText(/dois perfis/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /^Cerimonialista/ })).toBeInTheDocument();
+    await expectNoA11yViolations({ container });
+
+    await user.click(screen.getByRole('button', { name: /Ana & Marcos/ }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/equipe/w1'));
+    // Mesmo com 2 casamentos abertos, quem tem outro perfil vê SÓ "Trocar de perfil" (460 #9).
+    expect(await screen.findByRole('button', { name: 'Trocar de perfil' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Trocar de casamento' })).toBeNull();
+  });
+
+  it('1 perfil + acesso de equipe fora da janela (upcoming) continua pulando /perfis direto ao perfil (EE RN12)', async () => {
+    const calls = setupMe(
+      baseStaffMe({
+        profiles: ['planner'],
+        planner: { organization: 'Prado Assessoria', weddingsCount: 3 },
+        eventStaffAccesses: [accessOf({ state: 'upcoming' })],
+      }),
+    );
+    const { router } = renderRoute({ url: '/perfis' });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista'));
+    expect(calls.some((call) => call.path === '/v1/me/active-profile')).toBe(true);
+  });
+
+  it('escuta 404 WEDDING_NOT_FOUND no QueryCache e MutationCache, relê /v1/me e transiciona na hora para suspenso/removido (EE RN07 e RN09)', async () => {
+    const user = userEvent.setup();
+    let revoked = false;
+    setupMe(() =>
+      Response.json(
+        baseStaffMe({
+          eventStaffAccesses: revoked ? [accessOf({ state: 'suspended' })] : [accessOf()],
+        }),
+      ),
+    );
+
+    function Trigger404() {
+      const probe = useQuery({
+        queryKey: ['probe-404'],
+        enabled: false,
+        retry: false,
+        queryFn: async () => {
+          throw new ApiError({ status: 404, body: { error: 'WEDDING_NOT_FOUND' } });
+        },
+      });
+      const mut = useMutation({
+        mutationFn: async () => {
+          throw new ApiError({ status: 404, body: { error: 'WEDDING_NOT_FOUND' } });
+        },
+      });
+      return (
+        <div>
+          <button
+            type="button"
+            onClick={() => {
+              revoked = true;
+              void probe.refetch();
+            }}
+          >
+            Falhar leitura
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              revoked = true;
+              mut.mutate();
+            }}
+          >
+            Falhar gravação
+          </button>
+        </div>
+      );
+    }
+
+    const renderCustom = () => {
+      const qc = new QueryClient({
+        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      });
+      const router = createMemoryRouter(
+        [
+          {
+            element: <AppRoot />,
+            children: [
+              {
+                path: '/equipe/:weddingId',
+                element: <EventStaffArea />,
+                children: [{ index: true, element: <Trigger404 /> }],
+              },
+            ],
+          },
+        ],
+        { initialEntries: ['/equipe/w1'] },
+      );
+      render(
+        <QueryClientProvider client={qc}>
+          <ToastProvider label="Avisos" dismissLabel="Fechar">
+            <RouterProvider router={router} />
+          </ToastProvider>
+        </QueryClientProvider>,
+      );
+    };
+
+    renderCustom();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ana & Marcos' }),
+    ).toBeInTheDocument();
+
+    // 1) Falha em leitura -> relê /me -> tela de suspenso sem nome do casal.
+    await user.click(screen.getByRole('button', { name: 'Falhar leitura' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Seu acesso não está disponível' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Ana & Marcos/)).toBeNull();
+
+    // 2) Falha em mutação -> relê /me -> tela de encerrado se a janela já passou.
+    cleanup();
+    revoked = false;
+    setupMe(() =>
+      Response.json(
+        baseStaffMe({
+          eventStaffAccesses: revoked ? [] : [accessOf()],
+        }),
+      ),
+    );
+    renderCustom();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ana & Marcos' }),
+    ).toBeInTheDocument();
+    vi.setSystemTime(new Date('2026-11-15T16:00:00Z'));
+    await user.click(screen.getByRole('button', { name: 'Falhar gravação' }));
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'O acesso à equipe do evento terminou',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('401 em /equipe/:weddingId vai para Sessão expirada preservando ?next= e erro de carga oferece Tentar de novo', async () => {
+    const user = userEvent.setup();
+    setupMe(() => apiError({ status: 401, body: { error: 'SESSION_EXPIRED' } }));
+    const { router } = renderRoute({ url: '/equipe/w1' });
+    await waitFor(() =>
+      expect(`${router.state.location.pathname}${router.state.location.search}`).toBe(
+        '/sessao-expirada?next=%2Fequipe%2Fw1',
+      ),
+    );
+
+    cleanup();
+    let fail = true;
+    setupMe(() =>
+      fail
+        ? apiError({ status: 500, body: { error: 'INTERNAL_ERROR' } })
+        : Response.json(baseStaffMe({ eventStaffAccesses: [accessOf()] })),
+    );
+    renderRoute({ url: '/equipe/w1' });
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
+    fail = false;
+    await user.click(retry);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ana & Marcos' }),
+    ).toBeInTheDocument();
+  });
+});
+
+// Garante que rotas declaradas incluem /equipe e /equipe/:weddingId no router real.
+describe('rotas da equipe montadas no router real', () => {
+  it('routes contém /equipe e /equipe/:weddingId', () => {
+    const flat = JSON.stringify(routes);
+    expect(flat).toContain('/equipe');
+    expect(flat).toContain('/equipe/:weddingId');
+  });
+});

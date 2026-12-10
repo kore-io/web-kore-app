@@ -13,6 +13,10 @@ export const paths = {
   invite: '/convite/:token',
   /** Convite da equipe do evento (Equipe do evento RN04; decisão 459(3)). */
   eventStaffInvite: '/convite-equipe/:token',
+  /** Lista "Casamentos de hoje" e telas fora da janela da equipe (EE RN12; decisão 459(3)). */
+  eventStaffHome: '/equipe',
+  /** Moldura mínima do Check-in da equipe do evento (EE RN12; decisão 459(3)). */
+  eventStaffWedding: '/equipe/:weddingId',
   /** Seleção de perfil. */
   profiles: '/perfis',
   /** Criar conta e casamento (Primeiro acesso do casal). */
@@ -89,3 +93,8 @@ export const paths = {
   /** Cadastro do cerimonialista (Cadastro e perfil RN01): o Fazer parceria do app. */
   plannerSignUp: '/cerimonialista/cadastro',
 } as const;
+
+/** Caminho da moldura mínima da equipe para um casamento específico. */
+export function eventStaffWeddingPath({ weddingId }: { weddingId: string }): string {
+  return `/equipe/${encodeURIComponent(weddingId)}`;
+}

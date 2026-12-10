@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { paths } from '../../../app/paths';
+import { eventStaffWeddingPath, paths } from '../../../app/paths';
 import {
   getMeControllerMeV1QueryKey,
   useMeControllerMeV1,
@@ -12,10 +12,16 @@ import { ApiError } from '../../../shared/api/http-client';
 import { safeReturnPath } from '../login-navigation';
 import { useSetActiveProfile, type ProfileKind } from '../api/me-active-profile';
 import { useOneRequest } from '../../../shared/hooks/use-one-request';
+import { partitionEventStaffAccesses } from '../../event-day/staff/event-staff-routing';
 
 /**
- * Seleção de perfil (/perfis; RN14 a RN16 do Login; decisões 152, 173(e), 174(7) e 176): lê os
- * perfis do /me, entra direto com um perfil só, e escolhe pelo POST /v1/me/active-profile.
+ * Seleção de perfil (/perfis; RN14 a RN16 do Login; EE RN12; decisões 152, 173(e), 174(7),
+ * 176 e 407(2)):
+ * - só-equipe (`profiles.length === 0` com `eventStaffAccesses`): nunca cai na oferta de criar
+ *   site; 1 aberto vai direto para `/equipe/:weddingId`, demais casos vão para `/equipe`;
+ * - 1 perfil + acesso de equipe aberto na janela: permanece em `/perfis` exibindo
+ *   "Casamentos de hoje" acima do perfil (407(2) E3); fora da janela, entra direto como antes;
+ * - múltiplos perfis: exibe "Casamentos de hoje" acima se houver acessos abertos.
  */
 export function useProfiles() {
   const { t } = useTranslation('access');
@@ -29,10 +35,23 @@ export function useProfiles() {
   const signedOut = me.error instanceof ApiError && me.error.status === 401;
   const data = me.data;
   const profiles = data?.profiles ?? [];
+  const eventStaffAccesses = data?.eventStaffAccesses ?? [];
+  const { open: openEventStaff } = partitionEventStaffAccesses({ accesses: eventStaffAccesses });
+
+  const staffOnlyTarget =
+    data !== undefined && profiles.length === 0 && eventStaffAccesses.length > 0
+      ? openEventStaff.length === 1 && openEventStaff[0]
+        ? eventStaffWeddingPath({ weddingId: openEventStaff[0].weddingId })
+        : paths.eventStaffHome
+      : undefined;
 
   useEffect(() => {
-    if (signedOut) void navigate(paths.signIn, { replace: true });
-  }, [signedOut, navigate]);
+    if (signedOut) {
+      void navigate(paths.signIn, { replace: true });
+    } else if (staffOnlyTarget) {
+      void navigate(staffOnlyTarget, { replace: true });
+    }
+  }, [signedOut, staffOnlyTarget, navigate]);
 
   function choose({ profile }: { profile: ProfileKind }) {
     setActiveProfile.mutate(
@@ -60,8 +79,9 @@ export function useProfiles() {
     );
   }
 
-  // RN14: com um perfil só, entra direto nele.
-  const onlyProfile = profiles.length === 1 ? profiles[0] : undefined;
+  // RN14 + 407(2) E3: com um perfil só, entra direto apenas quando não há acesso de equipe aberto.
+  const onlyProfile =
+    profiles.length === 1 && openEventStaff.length === 0 ? profiles[0] : undefined;
   useEffect(() => {
     if (!onlyProfile || enteredDirectly.current) return;
     enteredDirectly.current = true;
@@ -72,16 +92,20 @@ export function useProfiles() {
   const owned = data?.memberships?.find((membership) => membership.role === 'owner');
 
   return {
-    loading: me.isPending || signedOut || onlyProfile !== undefined,
+    loading:
+      me.isPending || signedOut || onlyProfile !== undefined || staffOnlyTarget !== undefined,
     failed: me.isError && !signedOut,
     retry: () => void me.refetch(),
     me: data,
     profiles,
+    openEventStaff,
     couple: owned,
     planner: data?.planner ?? undefined,
     lastUsed: data?.lastProfileOnDevice ?? undefined,
     choosing: setActiveProfile.isPending,
     choose,
+    openEventStaffWedding: ({ weddingId }: { weddingId: string }) =>
+      void navigate(eventStaffWeddingPath({ weddingId })),
     createWedding: () => void navigate(paths.signUp),
     partnership: () => void navigate(paths.plannerSignUp),
   };

@@ -63,19 +63,23 @@ export function CoupleAreaLayout() {
     eventDate: ownMembership.eventDate,
     timezone: ownMembership.timezone,
   };
-  // Trocar de perfil com mais de um perfil; Criar outro perfil quando falta o de
-  // cerimonialista, a conta não é de vendas e o cadastro de cerimonialista está aberto
-  // (Cadastro e perfil RN08; decisões 85 e 308(1)).
+  // Trocar de perfil com mais de um perfil ou com acesso de equipe aberto na janela (EE RN12);
+  // Criar outro perfil quando falta o de cerimonialista, a conta não é de vendas e o cadastro
+  // de cerimonialista está aberto (Cadastro e perfil RN08; decisões 85 e 308(1)).
+  const hasOpenEventStaff =
+    me.eventStaffAccesses?.some((access) => access.state === 'open') ?? false;
   const profileItems = [
-    ...(me.profiles.length > 1
+    ...(me.profiles.length > 1 || hasOpenEventStaff
       ? [
           {
             id: 'switch-profile',
             label: t('switchProfile'),
-            // O outro perfil na linha de apoio (Voz): o de cerimonialista ou o de vendas.
+            // O outro perfil na linha de apoio (Voz): o de cerimonialista, vendas ou Casamentos de hoje.
             ...(me.planner
               ? { detail: t('switchProfilePlanner', { organization: me.planner.organization }) }
-              : me.profiles.includes('seller') && { detail: t('switchProfileSeller') }),
+              : me.profiles.includes('seller')
+                ? { detail: t('switchProfileSeller') }
+                : hasOpenEventStaff && { detail: t('switchProfileEventStaff') }),
             onSelect: () => void navigate(paths.profiles),
           },
         ]

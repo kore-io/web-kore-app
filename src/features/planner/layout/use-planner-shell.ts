@@ -32,15 +32,19 @@ export function usePlannerShell({ me }: { me: MeResponse | undefined }) {
   const organization = me?.planner?.organization ?? '';
   const couple = me?.memberships.find((membership) => membership.role === 'owner')?.weddingName;
   const profiles = me?.profiles ?? [];
-  // Trocar de perfil com mais de um perfil; Criar outro perfil quando falta o de casal e a
-  // conta não é de vendas (RN08; decisão 85): a cerimonialista cria o casal pelo /cadastro.
+  const hasOpenEventStaff =
+    me?.eventStaffAccesses?.some((access) => access.state === 'open') ?? false;
+  // Trocar de perfil com mais de um perfil ou com acesso de equipe aberto (EE RN12); Criar outro
+  // perfil quando falta o de casal e a conta não é de vendas (RN08; decisão 85).
   const profileItems: UserMenuItem[] = [
-    ...(profiles.length > 1
+    ...(profiles.length > 1 || hasOpenEventStaff
       ? [
           {
             id: 'switch-profile',
             label: t('menu.switchProfile'),
-            ...(couple && { detail: t('menu.switchProfileCouple', { couple }) }),
+            ...(couple
+              ? { detail: t('menu.switchProfileCouple', { couple }) }
+              : hasOpenEventStaff && { detail: t('menu.switchProfileEventStaff') }),
             onSelect: () => void navigate(paths.profiles),
           },
         ]

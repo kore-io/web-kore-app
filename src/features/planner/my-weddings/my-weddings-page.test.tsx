@@ -79,9 +79,10 @@ function api({
     weddings,
   },
   profileComplete = true,
-}: { list?: object; profileComplete?: boolean } = {}) {
+  meBody = me,
+}: { list?: object; profileComplete?: boolean; meBody?: object } = {}) {
   mockApi(({ path }) => {
-    if (path === '/v1/me') return Response.json(me);
+    if (path === '/v1/me') return Response.json(meBody);
     if (path === '/v1/me/weddings') return Response.json(list);
     if (path.startsWith('/v1/me/weddings/')) {
       return Response.json({
@@ -400,5 +401,111 @@ describe('Meus casamentos (RN01 a RN07, RN12, RN13; Penpot 03, sem a F3)', () =>
     expect(rowNames()).toEqual(['Paula e Diego']);
     await user.selectOptions(status, 'draft');
     expect(rowNames()).toEqual(['Clara e Heitor']);
+  });
+
+  it('dentro da janela do evento exibe botão "Dia do evento" + selo relativo (Hoje/Amanhã/Ontem) levando ao Check-in (RN15; Pena 88; 410(2))', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-14T15:00:00Z'));
+    try {
+      const user = userEvent.setup();
+      api({
+        meBody: {
+          ...me,
+          memberships: [
+            {
+              weddingId: 'w1',
+              role: 'collaborator',
+              weddingName: 'Ana & Marcos',
+              eventDate: '2026-11-14',
+              city: 'Campinas',
+              state: 'SP',
+              timezone: 'America/Sao_Paulo',
+              lifecycle: {
+                status: 'published',
+                endDate: null,
+                graceUntil: null,
+                expiredAt: null,
+                deletionScheduledFor: null,
+                blocked: false,
+              },
+            },
+          ],
+        },
+        list: {
+          summary: {
+            active: 2,
+            awaitingCouple: 0,
+            awaitingPayment: 0,
+            commissionAvailableCents: 0,
+          },
+          alerts: { pendingResponses: [], invitationsNotSent: [] },
+          weddings: [
+            item({
+              weddingId: 'w1',
+              partnerNames: ['Ana', 'Marcos'],
+              eventDayWindow: {
+                start: '2026-11-13T03:00:00Z',
+                end: '2026-11-15T15:00:00Z',
+              },
+            }),
+            item({
+              weddingId: 'w2',
+              partnerNames: ['Natália', 'Vinícius'],
+              eventDayWindow: {
+                start: '2026-11-14T03:00:00Z',
+                end: '2026-11-16T15:00:00Z',
+              },
+            }),
+            item({
+              weddingId: 'w4',
+              partnerNames: ['Beatriz', 'Lucas'],
+              eventDayWindow: {
+                start: '2026-11-12T03:00:00Z',
+                end: '2026-11-14T15:30:00Z',
+              },
+            }),
+            item({
+              weddingId: 'w3',
+              partnerNames: ['Fernanda', 'João'],
+              eventDayWindow: null,
+            }),
+          ],
+        },
+      });
+      const { router, container } = renderRoute({ url: URL });
+      const tbl = await screen.findByRole('table');
+      const anaButton = within(tbl).getByRole('button', { name: 'Dia do evento de Ana e Marcos' });
+      expect(anaButton).toHaveTextContent('Dia do evento');
+      const anaRow = anaButton.closest('tr') as HTMLElement;
+      expect(within(anaRow).getByText('Hoje')).toBeInTheDocument();
+
+      const nataliaButton = within(tbl).getByRole('button', {
+        name: 'Dia do evento de Natália e Vinícius',
+      });
+      const nataliaRow = nataliaButton.closest('tr') as HTMLElement;
+      expect(within(nataliaRow).getByText('Amanhã')).toBeInTheDocument();
+
+      const beatrizButton = within(tbl).getByRole('button', {
+        name: 'Dia do evento de Beatriz e Lucas',
+      });
+      const beatrizRow = beatrizButton.closest('tr') as HTMLElement;
+      expect(within(beatrizRow).getByText('Ontem')).toBeInTheDocument();
+
+      // Fora da janela: nenhum botão para Fernanda e João.
+      expect(
+        within(tbl).queryByRole('button', { name: 'Dia do evento de Fernanda e João' }),
+      ).toBeNull();
+      await expectNoA11yViolations({ container });
+
+      await user.click(anaButton);
+      await waitFor(() =>
+        expect(router.state.location.pathname).toBe(
+          '/cerimonialista/casamentos/w1/dia-do-evento/check-in',
+        ),
+      );
+      expect(router.state.location.search).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
