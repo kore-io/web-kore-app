@@ -17,7 +17,7 @@ describe('Referrer-Policy: no-referrer (decisão 139)', () => {
 
   it('no servidor de desenvolvimento e no preview do Vite', () => {
     expect(securityHeaders).toEqual({ 'Referrer-Policy': 'no-referrer' });
-    expect(viteConfig).toMatchObject({
+    expect(viteConfig({ command: 'serve', mode: 'test' })).toMatchObject({
       server: { headers: securityHeaders },
       preview: { headers: securityHeaders },
     });

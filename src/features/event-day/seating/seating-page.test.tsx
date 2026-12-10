@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SeatingResponse } from '../../../shared/api/generated/model';
@@ -239,6 +239,7 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
     expect(screen.getByText('Mesa cheia')).toBeInTheDocument();
     expect(screen.getByText('1 pessoa a mais do que os lugares')).toBeInTheDocument();
     expect(screen.getByText('Bebês não contam nos lugares.')).toBeInTheDocument();
+    expect(screen.getAllByText('Pendente').length).toBeGreaterThan(0);
     expect(screen.getByText('Acompanhante')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ações de Mesa 1' })).toBeInTheDocument();
 
@@ -735,10 +736,14 @@ describe('Dia do evento › Mapa de mesas (W1; MM RN01 a RN10; decisões 410, 45
     expect(newButton).toHaveAccessibleDescription('Indisponível enquanto o site está bloqueado.');
     expect(screen.getByRole('switch', { name: 'Mostrar a mesa no site' })).toBeDisabled();
 
-    setupApi({ me: coupleMe({ deletionScheduledFor: '2026-12-30T00:00:00Z' }) });
+    cleanup();
+    setupApi({ me: coupleMe({ deletionScheduledFor: '2026-12-30' }) });
     renderRoute({ url: '/app/dia-do-evento/mapa' });
-    const lockedButtons = await screen.findAllByRole('button', { name: 'Nova mesa' });
-    expect(lockedButtons[lockedButtons.length - 1]).toBeDisabled();
+    const deletionLockedButton = await screen.findByRole('button', { name: 'Nova mesa' });
+    expect(deletionLockedButton).toBeDisabled();
+    expect(deletionLockedButton).toHaveAccessibleDescription(
+      'Indisponível enquanto a exclusão está agendada.',
+    );
   });
 
   it('no Ver como o casal, lê o Mapa de mesas e trava toda escrita com o motivo de suporte (Backoffice RN08)', async () => {

@@ -8,10 +8,6 @@
   @apply mx-auto flex w-full max-w-2xl flex-col gap-4;
 }
 
-.kore-site-entry__preview-note {
-  @apply m-0 rounded-lg border border-site-border bg-site-surface px-4 py-3 text-center type-body-md text-site-foreground wrap-anywhere;
-}
-
 .kore-site-entry__card {
   @apply flex flex-col items-center gap-4 rounded-xl border border-site-border bg-site-surface px-6 py-6 text-center;
 }
@@ -55,7 +51,7 @@
 }
 
 .kore-site-entry__qr-preview {
-  @apply m-0 rounded-lg border border-site-border bg-site-background px-4 py-2.5 type-body-md text-site-muted-foreground wrap-anywhere;
+  @apply m-0 flex size-60 max-w-full items-center justify-center rounded-lg border border-dashed border-site-border bg-site-background px-6 text-center type-body-md text-site-muted-foreground wrap-anywhere;
 }
 
 /* Dialog nativo em tela cheia: QR SEMPRE preto sobre branco puro (>= 200 px), fora do tema do casal. */

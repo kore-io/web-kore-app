@@ -49,20 +49,20 @@ export function formatEventWindowPoint({
 }
 
 /**
- * Diz se a pessoa nomeada (cerimonialista) convidou alguém da equipe com convite ou acesso
- * vigente (EE RN10; Pena 43; decisão 459(6)), para acrescentar o aviso de queda conjunta nos
- * Dialogs de Remover / Sair.
+ * Diz se o vínculo indicado (cerimonialista) convidou alguém da equipe com convite ou acesso
+ * vigente (EE RN10; Pena 43; decisões 459(6) e 480(5)), comparando pelo id do vínculo
+ * (`invitedByMembershipId`, o mesmo `members[].id` do `GET …/memberships`), para acrescentar o
+ * aviso de queda conjunta nos Dialogs de Remover / Sair.
  */
 export function hasActiveStaffInvitedBy({
   people,
-  inviterName,
+  membershipId,
 }: {
   people: readonly EventStaffPersonResponse[] | undefined;
-  inviterName: string | null | undefined;
+  membershipId: string | null | undefined;
 }): boolean {
-  const target = inviterName?.trim();
-  if (!target || !people) return false;
+  if (!membershipId || !people) return false;
   return people.some(
-    (person) => person.status !== 'expired' && person.invitedBy?.trim() === target,
+    (person) => person.status !== 'expired' && person.invitedByMembershipId === membershipId,
   );
 }

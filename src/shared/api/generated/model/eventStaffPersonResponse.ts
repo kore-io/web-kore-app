@@ -21,6 +21,13 @@ export interface EventStaffPersonResponse {
    */
   invitedBy: string | null;
   /**
+   * O vínculo ativo de quem convidou, o mesmo `id` de GET .../memberships; nulo
+   * quando quem convidou não tem mais vínculo no casamento. Para a frase de
+   * queda ao remover a cerimonialista (decisão 480(5)).
+   * @nullable
+   */
+  invitedByMembershipId: string | null;
+  /**
    * Até quando o convite vale; nulo no aceito, que segue a janela.
    * @nullable
    */

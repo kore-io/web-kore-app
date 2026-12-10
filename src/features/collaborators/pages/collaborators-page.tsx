@@ -263,7 +263,7 @@ function CoupleCollaborators({
         description={
           hasActiveStaffInvitedBy({
             people: eventStaff.data?.data,
-            inviterName: removing?.name,
+            membershipId: removing?.id,
           })
             ? `${t('couple.removeDialog.description', { name: removing?.name ?? '' })} ${t('eventStaff.plannerCascade.couple', { name: removing?.name ?? '' })}`
             : t('couple.removeDialog.description', { name: removing?.name ?? '' })
@@ -419,7 +419,7 @@ function PlannerCollaborators({
           (detail.data?.hasInvitedEventStaff ??
           hasActiveStaffInvitedBy({
             people: eventStaff.data?.data,
-            inviterName: me?.name,
+            membershipId: me?.id,
           }))
             ? `${tPlanner('myWeddings.detail.leaveDialog.description')} ${t('eventStaff.plannerCascade.planner')}`
             : tPlanner('myWeddings.detail.leaveDialog.description')

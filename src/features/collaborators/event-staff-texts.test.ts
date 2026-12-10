@@ -33,7 +33,7 @@ describe('event-staff-texts (EE RN05 e RN10)', () => {
     ).toBe('10 de jan. de 2027, às 18h45');
   });
 
-  it('detecta equipe vigente convidada pela cerimonialista, ignorando convite vencido', () => {
+  it('detecta equipe vigente pelo id do vínculo (480(5)), ignorando homônimos, vencidos e id nulo', () => {
     const people: EventStaffPersonResponse[] = [
       {
         id: 'es1',
@@ -41,6 +41,7 @@ describe('event-staff-texts (EE RN05 e RN10)', () => {
         name: 'Carla',
         status: 'accepted',
         invitedBy: 'Juliana Prado',
+        invitedByMembershipId: 'm2',
         expiresAt: null,
         acceptedAt: '2026-11-10T12:00:00Z',
       },
@@ -50,12 +51,25 @@ describe('event-staff-texts (EE RN05 e RN10)', () => {
         name: null,
         status: 'expired',
         invitedBy: 'Outra Pessoa',
+        invitedByMembershipId: 'm3',
         expiresAt: '2026-10-01T12:00:00Z',
         acceptedAt: null,
       },
+      {
+        id: 'es3',
+        email: 'sem-vinculo@exemplo.com',
+        name: 'Rafael',
+        status: 'accepted',
+        invitedBy: 'Juliana Prado',
+        invitedByMembershipId: null,
+        expiresAt: null,
+        acceptedAt: '2026-11-09T12:00:00Z',
+      },
     ];
-    expect(hasActiveStaffInvitedBy({ people, inviterName: 'Juliana Prado' })).toBe(true);
-    expect(hasActiveStaffInvitedBy({ people, inviterName: 'Outra Pessoa' })).toBe(false);
-    expect(hasActiveStaffInvitedBy({ people, inviterName: 'Ana Beatriz' })).toBe(false);
+    expect(hasActiveStaffInvitedBy({ people, membershipId: 'm2' })).toBe(true);
+    // Mesmo nome, mas outro id de vínculo (homônima) ou vínculo encerrado (nulo) não dispara.
+    expect(hasActiveStaffInvitedBy({ people, membershipId: 'm-homonima' })).toBe(false);
+    expect(hasActiveStaffInvitedBy({ people, membershipId: 'm3' })).toBe(false);
+    expect(hasActiveStaffInvitedBy({ people, membershipId: null })).toBe(false);
   });
 });
