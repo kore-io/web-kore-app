@@ -160,10 +160,10 @@ describe('Presentes › Informados (Presentes informados RN06 a RN09 e RN13)', (
       'Mensagem: Aproveitem muito!',
       'Data: 27/09 às 22h30',
     ]);
-    // Grupo expurgado: sem assinatura nem mensagem; a pessoa expurgada sozinha tem nome.
+    // Grupo expurgado e convidado expurgado sozinho mostram "Pessoa removida" em Quem assinou (RN13; 383; 455(2)).
     expect(cells(second as HTMLElement).slice(0, 5)).toEqual([
       'Grupo removido',
-      '—',
+      'Quem assinou: Pessoa removida',
       'Presente: Cafeteirainformado — confira no extrato',
       'Valor informado: R$ 200',
       '—',

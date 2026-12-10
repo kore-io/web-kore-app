@@ -336,8 +336,8 @@ function DeclaredTable({
         {items.map((item) => {
           const party = item.partyName ?? t('declared.removedParty');
           const { date, time } = dayAndTimeIn({ at: item.createdAt, timezone });
-          // Sem assinatura num grupo que existe, a pessoa foi expurgada (RN13; 383).
-          const signer = item.signerName ?? (item.partyName ? t('declared.removedPerson') : null);
+          // Sem assinatura (convidado ou grupo expurgado): "Pessoa removida", igual à planilha (RN13; 383; 455(2)).
+          const signer = item.signerName ?? t('declared.removedPerson');
           return (
             <tr key={item.id}>
               <td className="kore-declared__party">{party}</td>
