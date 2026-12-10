@@ -4,8 +4,24 @@
  * opções lado a lado (em coluna no celular); as colunas quebram linha. O texto de apoio
  * em type.caption gray.700 e o Exportar à direita (largura cheia no celular).
  */
+.kore-export-stack {
+  @apply flex max-w-180 flex-col gap-5;
+}
+
 .kore-export {
-  @apply flex max-w-180 flex-col gap-4 rounded-lg border border-gray-300 bg-white p-5;
+  @apply flex flex-col gap-4 rounded-lg border border-gray-300 bg-white p-5;
+}
+
+.kore-export__door-header {
+  @apply flex flex-col gap-1.5;
+}
+
+.kore-export__title {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-export__description {
+  @apply m-0 type-body-md text-gray-700;
 }
 
 .kore-export__group {
