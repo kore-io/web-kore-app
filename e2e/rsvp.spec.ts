@@ -8,6 +8,7 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
+import { TODAY_SQL } from './support/today';
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
 const APP = { origin: 'http://localhost:5173' };
@@ -161,7 +162,7 @@ test.describe('Confirmar presença (RN01 a RN11; decisão 232)', () => {
     browser,
   }) => {
     const { weddingId, party, slug } = await publishedWithParty({ page });
-    await db.query(`update weddings set rsvp_deadline = current_date - 1 where id = $1`, [
+    await db.query(`update weddings set rsvp_deadline = ${TODAY_SQL} - 1 where id = $1`, [
       weddingId,
     ]);
     const guest = await (await browser.newContext()).newPage();

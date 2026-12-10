@@ -9,6 +9,7 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
+import { TODAY_SQL } from './support/today';
 
 /*
  * O casamento bloqueado no app (E13 da F3; Bloqueado RN02, RN04 e RN07): a faixa do casal e a
@@ -54,8 +55,8 @@ async function published({
     ...(referrerId && { referrerId }),
   });
   await db.query(
-    `update weddings set status = 'published', event_date = current_date + 60,
-       end_date = current_date + 150, paid_through = current_date + 150,
+    `update weddings set status = 'published', event_date = ${TODAY_SQL} + 60,
+       end_date = ${TODAY_SQL} + 150, paid_through = ${TODAY_SQL} + 150,
        published_at = now(), publication_source = 'payment'
      where id = $1`,
     [weddingId],

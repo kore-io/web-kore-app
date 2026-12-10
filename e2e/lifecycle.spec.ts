@@ -9,13 +9,19 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
+import { TODAY_SQL } from './support/today';
 
 /*
  * O ciclo de vida na tela (E8 da F3; Data de saída do ar RN01 e RN06; 231 P1 e P2; 293; 314;
  * decisão 329): o selo da Topbar, a faixa e o cartão Status do Dashboard. O estado vem do
- * banco, com as datas relativas a current_date (sem relógio): a carência do casal, o caso B
- * da colaboradora e o sem renovação do casal, com o Exportar os convidados.
+ * banco, com as datas relativas ao dia de hoje no fuso do casamento: a carência do casal, o
+ * caso B da colaboradora e o sem renovação do casal, com o Exportar os convidados.
  */
+
+/* O relógio do navegador fica preso: o dia não vira no meio do teste. */
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date());
+});
 
 let db: Db;
 test.beforeAll(async () => {
@@ -51,7 +57,7 @@ async function wedding({
     ...(referrerId && { referrerId }),
   });
   await db.query(
-    `update weddings set event_date = current_date - $2::int, published_at = now() - interval '400 days'
+    `update weddings set event_date = ${TODAY_SQL} - $2::int, published_at = now() - interval '400 days'
      where id = $1`,
     [weddingId, eventDaysAgo],
   );
@@ -84,8 +90,8 @@ test('a carência do casal: o selo, a faixa, o cartão Status e o subtítulo de 
   const weddingId = await wedding({ ownerId, eventDaysAgo: 30 });
   // A data passou há 4 dias: o site fica no ar até daqui a 3 e expira daqui a 4.
   await db.query(
-    `update weddings set status = 'grace', end_date = current_date - 4, paid_through = current_date - 4,
-       grace_until = current_date + 3, publication_source = 'payment' where id = $1`,
+    `update weddings set status = 'grace', end_date = ${TODAY_SQL} - 4, paid_through = ${TODAY_SQL} - 4,
+       grace_until = ${TODAY_SQL} + 3, publication_source = 'payment' where id = $1`,
     [weddingId],
   );
   await signIn({ page, email });
@@ -126,8 +132,8 @@ test('o caso B para a colaboradora: o texto dela, sem link (293(5); 296(2))', as
   });
   // Antecipou e expirou com mês pago à frente.
   await db.query(
-    `update weddings set status = 'expired', end_date = current_date - 20, paid_through = current_date + 10,
-       grace_until = current_date - 13, expired_at = current_date - 12, publication_source = 'payment'
+    `update weddings set status = 'expired', end_date = ${TODAY_SQL} - 20, paid_through = ${TODAY_SQL} + 10,
+       grace_until = ${TODAY_SQL} - 13, expired_at = ${TODAY_SQL} - 12, publication_source = 'payment'
      where id = $1`,
     [weddingId],
   );
@@ -150,8 +156,8 @@ test('sem renovação: o casal com o Exportar os convidados na faixa e no cartã
   // O casamento foi há mais de 12 meses: não há data possível.
   const weddingId = await wedding({ ownerId, eventDaysAgo: 400 });
   await db.query(
-    `update weddings set status = 'expired', end_date = current_date - 30, paid_through = current_date - 30,
-       grace_until = current_date - 23, expired_at = current_date - 22, publication_source = 'payment'
+    `update weddings set status = 'expired', end_date = ${TODAY_SQL} - 30, paid_through = ${TODAY_SQL} - 30,
+       grace_until = ${TODAY_SQL} - 23, expired_at = ${TODAY_SQL} - 22, publication_source = 'payment'
      where id = $1`,
     [weddingId],
   );

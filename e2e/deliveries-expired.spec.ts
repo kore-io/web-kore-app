@@ -8,12 +8,13 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
+import { TODAY_SQL } from './support/today';
 
 /*
  * Envios no expirado (E9 da F3; Data de saída do ar RN07; 314(3); decisões 331 e 332): na
  * carência, como no pós-evento (só leitura, com o motivo da 337(1)); no expirado, o Continuar e o Enviar convites do
  * Dashboard fecham com o texto da RN07; no sem renovação, o texto único com o Exportar os
- * convidados do casal. O estado vem do banco, com as datas relativas a current_date.
+ * convidados do casal. O estado vem do banco, com as datas relativas ao dia de hoje.
  */
 
 const POST_EVENT =
@@ -53,7 +54,7 @@ async function wedding({
     ...(referrerId && { referrerId }),
   });
   await db.query(
-    `update weddings set event_date = current_date - $2::int, published_at = now() - interval '400 days'
+    `update weddings set event_date = ${TODAY_SQL} - $2::int, published_at = now() - interval '400 days'
      where id = $1`,
     [weddingId, eventDaysAgo],
   );
@@ -80,8 +81,8 @@ test('a carência segue o pós-evento; o expirado fecha com o texto da RN07 (332
   await page.setViewportSize({ width: 1440, height: 900 });
   const { email, weddingId } = await couple({
     eventDaysAgo: 30,
-    state: `status = 'grace', end_date = current_date - 4, paid_through = current_date - 4,
-      grace_until = current_date + 3`,
+    state: `status = 'grace', end_date = ${TODAY_SQL} - 4, paid_through = ${TODAY_SQL} - 4,
+      grace_until = ${TODAY_SQL} + 3`,
   });
   await signIn({ page, email });
   await page.goto('/app');
@@ -100,7 +101,7 @@ test('a carência segue o pós-evento; o expirado fecha com o texto da RN07 (332
   await expect(page.getByText(/^Publiquem o site|^O site está fora do ar\./)).toHaveCount(0);
 
   await db.query(
-    `update weddings set status = 'expired', grace_until = current_date - 1, expired_at = current_date
+    `update weddings set status = 'expired', grace_until = ${TODAY_SQL} - 1, expired_at = ${TODAY_SQL}
      where id = $1`,
     [weddingId],
   );
@@ -124,8 +125,8 @@ test('sem renovação: o texto único e o Exportar os convidados do casal nos En
   await page.setViewportSize({ width: 1440, height: 900 });
   const { email } = await couple({
     eventDaysAgo: 400,
-    state: `status = 'expired', end_date = current_date - 30, paid_through = current_date - 30,
-      grace_until = current_date - 23, expired_at = current_date - 22`,
+    state: `status = 'expired', end_date = ${TODAY_SQL} - 30, paid_through = ${TODAY_SQL} - 30,
+      grace_until = ${TODAY_SQL} - 23, expired_at = ${TODAY_SQL} - 22`,
   });
   await signIn({ page, email });
   await page.goto('/app/envios/convites');

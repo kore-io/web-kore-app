@@ -8,12 +8,13 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
+import { TODAY_SQL } from './support/today';
 
 /*
  * Pagar a extensão (E11 da F3; Data de saída RN04; Preço RN03; 293; 314): adiar no cartão
  * com a confirmação pela rota dev; renovar o expirado no Pix, pela faixa, com a tela do Pix
- * da extensão; e a A7 do sem renovação. O estado vem do banco, com datas relativas a
- * current_date, e o dinheiro passa pela rota dev.
+ * da extensão; e a A7 do sem renovação. O estado vem do banco, com datas relativas ao
+ * dia de hoje, e o dinheiro passa pela rota dev.
  */
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
@@ -143,18 +144,18 @@ test('renovar o expirado no Pix, pela faixa: o "de hoje", a tela do Pix e a volt
   test.slow();
   await page.setViewportSize({ width: 1440, height: 900 });
   const { email, weddingId } = await couple();
-  await db.query(`update weddings set event_date = current_date - 60 where id = $1`, [weddingId]);
+  await db.query(`update weddings set event_date = ${TODAY_SQL} - 60 where id = $1`, [weddingId]);
   await published({
     weddingId,
-    sql: `status = 'expired', end_date = current_date - 20, paid_through = current_date - 20,
-      grace_until = current_date - 13, expired_at = current_date - 12`,
+    sql: `status = 'expired', end_date = ${TODAY_SQL} - 20, paid_through = ${TODAY_SQL} - 20,
+      grace_until = ${TODAY_SQL} - 13, expired_at = ${TODAY_SQL} - 12`,
   });
   await signIn({ page, email });
   await page.goto('/app');
   await page.locator('.kore-lifecycle-banner').getByRole('link', { name: 'Renovar' }).click();
   await expect(page).toHaveURL(/\/app\/cobranca\/data-de-saida$/);
   const { rows: target } = await db.query<{ day: string }>(
-    `select to_char(current_date + 60, 'YYYY-MM-DD') as day`,
+    `select to_char(${TODAY_SQL} + 60, 'YYYY-MM-DD') as day`,
   );
   await field(page).fill(target[0]?.day ?? '');
   await expect(page.getByText(/^\d+ meses × R\$\s29 \(de hoje até .+\)$/)).toBeVisible();
@@ -183,11 +184,11 @@ test('sem renovação: a A7, com a guarda dos dados e o Exportar os convidados (
   test.slow();
   await page.setViewportSize({ width: 1440, height: 900 });
   const { email, weddingId } = await couple();
-  await db.query(`update weddings set event_date = current_date - 400 where id = $1`, [weddingId]);
+  await db.query(`update weddings set event_date = ${TODAY_SQL} - 400 where id = $1`, [weddingId]);
   await published({
     weddingId,
-    sql: `status = 'expired', end_date = current_date - 30, paid_through = current_date - 30,
-      grace_until = current_date - 23, expired_at = current_date - 22, purge_at = current_date + 160`,
+    sql: `status = 'expired', end_date = ${TODAY_SQL} - 30, paid_through = ${TODAY_SQL} - 30,
+      grace_until = ${TODAY_SQL} - 23, expired_at = ${TODAY_SQL} - 22, purge_at = ${TODAY_SQL} + 160`,
   });
   await signIn({ page, email });
   await page.goto('/app/cobranca');
