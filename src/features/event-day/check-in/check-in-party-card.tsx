@@ -31,6 +31,7 @@ import {
   CHECK_IN_RETRY_DELAYS_MS,
   formatBatchArrivalsToast,
   isCheckInNetworkError,
+  sortPartyGuestsConfirmedFirst,
   type CheckInWriteState,
 } from './check-in-helpers';
 
@@ -80,10 +81,13 @@ export function CheckInPartyCard({
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
 
-  const arrive = useCheckInControllerArriveV1();
-  const undo = useCheckInControllerUndoV1();
-  const batchArrivals = useCheckInControllerArrivalsV1();
-  const seat = useSeatingControllerSeatV1();
+  // networkMode: 'always' impede o React Query de pausar a mutação offline (CI RN13):
+  // a queda curta tenta 3 vezes em memória (5 s, 15 s, 40 s) e, ao falhar, mostra "Sem internet"
+  // sem disparar um PUT sozinho quando o aparelho volta online.
+  const arrive = useCheckInControllerArriveV1({ mutation: { networkMode: 'always' } });
+  const undo = useCheckInControllerUndoV1({ mutation: { networkMode: 'always' } });
+  const batchArrivals = useCheckInControllerArrivalsV1({ mutation: { networkMode: 'always' } });
+  const seat = useSeatingControllerSeatV1({ mutation: { networkMode: 'always' } });
   const batchLock = useRequestLock();
   const seatLock = useRequestLock();
 
@@ -98,6 +102,7 @@ export function CheckInPartyCard({
   const retryTimersRef = useRef<Set<number>>(new Set());
   const cancelledRef = useRef(false);
   const partyRef = useRef(party);
+  const partyHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const changeReturnRef = useRef<HTMLElement | null>(null);
 
   const checkInReasonId = useId();
@@ -111,6 +116,8 @@ export function CheckInPartyCard({
 
   useEffect(() => {
     cancelledRef.current = false;
+    // CI Telas (Grupo lido): ao abrir o cartão, o foco vai para o nome do grupo.
+    partyHeadingRef.current?.focus();
     const timers = retryTimersRef.current;
     return () => {
       cancelledRef.current = true;
@@ -403,7 +410,8 @@ export function CheckInPartyCard({
     ],
   );
 
-  const hasDeclinedGuest = party.guests.some((guest) => guest.rsvpStatus === 'declined');
+  const orderedGuests = sortPartyGuestsConfirmedFirst(party.guests);
+  const hasDeclinedGuest = orderedGuests.some((guest) => guest.rsvpStatus === 'declined');
   const markAllDisabled = writeState.checkInDisabled || !hasConfirmed || batchState !== null;
   const markAllDescribedBy = !hasConfirmed
     ? noConfirmedReasonId
@@ -414,7 +422,9 @@ export function CheckInPartyCard({
   return (
     <section className="kore-check-in__party" aria-label={party.partyName}>
       <div className="kore-check-in__party-header">
-        <h2 className="kore-check-in__party-title">{party.partyName}</h2>
+        <h2 ref={partyHeadingRef} tabIndex={-1} className="kore-check-in__party-title">
+          {party.partyName}
+        </h2>
       </div>
 
       {offlineRetry && (
@@ -468,7 +478,7 @@ export function CheckInPartyCard({
       </div>
 
       <ul className="kore-check-in__guest-list">
-        {party.guests.map((guest) => {
+        {orderedGuests.map((guest) => {
           const displayName = guest.name ?? t('checkIn.party.companion');
           const tableLabel = guest.table?.name ?? t('checkIn.party.noTable');
           const guestPending = pendingByGuest[guest.guestId];

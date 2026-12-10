@@ -1,5 +1,5 @@
 import { ToastProvider } from '@kore-io/design';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -155,6 +155,7 @@ function renderCheckIn({
 }
 
 afterEach(() => {
+  onlineManager.setOnline(true);
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -363,7 +364,10 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
     });
 
     await user.click(await screen.findByRole('button', { name: 'Ligar a câmera' }));
-    expect(await screen.findByRole('heading', { name: 'Família Moreira' })).toBeInTheDocument();
+    const partyHeading = await screen.findByRole('heading', { name: 'Família Moreira' });
+    expect(partyHeading).toBeInTheDocument();
+    // Telas (Grupo lido): foco vai para o nome do grupo ao abrir o cartão.
+    expect(partyHeading).toHaveFocus();
     // 21:42Z em America/Manaus (UTC-4) = 17h42 + Equipe (conta excluída) (RN17).
     expect(screen.getByText('Chegou às 17h42 · Equipe (conta excluída)')).toBeInTheDocument();
     expect(screen.getByText('Acompanhante')).toBeInTheDocument();
@@ -510,7 +514,10 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
       within(results).getByRole('button', { name: /Célia Moreira · Família Moreira · Mesa 7/ }),
     );
 
-    expect(await screen.findByRole('heading', { name: 'Família Moreira' })).toBeInTheDocument();
+    const partyHeading = await screen.findByRole('heading', { name: 'Família Moreira' });
+    expect(partyHeading).toBeInTheDocument();
+    // Telas (Grupo lido): foco vai para o nome do grupo ao abrir o cartão.
+    expect(partyHeading).toHaveFocus();
 
     // Chegou pela busca envia via: 'search'.
     await user.click(screen.getByRole('button', { name: 'Chegou: Célia Moreira' }));
@@ -546,14 +553,16 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
     resolveSeat(Response.json({ guestId: 'g4', tableId: null }));
     expect(await screen.findByText('Otávio Silva ficou sem mesa.')).toBeInTheDocument();
 
-    // Mudar de mesa via Dialog (com aviso de excesso sem travar e trava de duplo clique).
+    // Mudar de mesa via Dialog (com botão desabilitado antes de escolher, aviso de excesso e trava de duplo clique).
     await user.click(screen.getByRole('button', { name: 'Mudar Célia Moreira de mesa' }));
     const dialog = await screen.findByRole('dialog', { name: 'Mudar Célia Moreira de mesa' });
+    const confirmBtn = within(dialog).getByRole('button', { name: 'Mudar de mesa' });
+    expect(confirmBtn).toBeDisabled();
     await user.click(within(dialog).getByRole('radio', { name: 'Mesa 4 · 2 de 2 lugares' }));
+    expect(confirmBtn).toBeEnabled();
     expect(
       within(dialog).getByText('Mesa 4 passa de 2 lugares. Dá para sentar mesmo assim.'),
     ).toBeInTheDocument();
-    const confirmBtn = within(dialog).getByRole('button', { name: 'Mudar de mesa' });
     act(() => {
       confirmBtn.click();
       confirmBtn.click();
@@ -647,7 +656,24 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
           ],
         });
       }
-      if (path === '/v1/weddings/w1/check-in/parties/p1') return Response.json(baseParty());
+      if (path === '/v1/weddings/w1/check-in/parties/p1') {
+        return Response.json(
+          baseParty({
+            guests: [
+              ...baseParty().guests,
+              {
+                guestId: 'g4',
+                name: 'Otávio Silva',
+                isPlusOne: false,
+                rsvpStatus: 'declined',
+                table: { id: 't1', name: 'Mesa 7' },
+                checkedInAt: null,
+                checkedInBy: null,
+              },
+            ],
+          }),
+        );
+      }
       return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
     });
 
@@ -662,6 +688,7 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
     expect(await screen.findByRole('button', { name: 'Chegou: Célia Moreira' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Marcar todos os confirmados' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Mudar Célia Moreira de mesa' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Tirar Otávio Silva da mesa' })).toBeDisabled();
     expect(screen.getAllByText('Somente leitura no Ver como o casal.').length).toBeGreaterThan(0);
   });
 
@@ -709,6 +736,9 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
     await user.click(await screen.findByRole('button', { name: /Célia Moreira/ }));
 
     const btn = await screen.findByRole('button', { name: 'Chegou: Célia Moreira' });
+    // Simula aparelho realmente offline no navegador (onlineManager = false):
+    // com networkMode: 'always', a mutação NÃO fica pausada no React Query.
+    onlineManager.setOnline(false);
     await user.click(btn);
 
     expect(await screen.findByText('Sem conexão. Tentando de novo…')).toBeInTheDocument();
@@ -733,12 +763,116 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
       ),
     ).toBeInTheDocument();
     expect(btn).toBeEnabled();
+    expect(btn).not.toHaveAttribute('aria-busy', 'true');
     expect(btn).toHaveAttribute('aria-pressed', 'false');
 
-    // Sinal volta e "Tentar de novo" conclui a marcação.
+    // Quando o sinal volta, nenhum PUT dispara sozinho; só ao clicar em "Tentar de novo".
     shouldSucceed = true;
+    onlineManager.setOnline(true);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_000);
+    });
+    expect(arriveAttempts).toBe(4);
+    expect(btn).toHaveAttribute('aria-pressed', 'false');
+
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     await waitFor(() => expect(btn).toHaveAttribute('aria-pressed', 'true'));
+  });
+
+  it('ordena confirmados primeiro, foca o nome do grupo e usa o fuso do casamento (Manaus) na hora da chegada', async () => {
+    const user = userEvent.setup();
+    mockApi(({ path }) => {
+      if (path === '/v1/me') {
+        return Response.json(
+          baseMe({
+            memberships: [
+              {
+                weddingId: 'w1',
+                role: 'owner',
+                weddingNames: 'Ana & Marcos',
+                timezone: 'America/Manaus',
+                lifecycle: { blocked: false, deletionScheduledFor: null },
+              },
+            ],
+          }),
+        );
+      }
+      if (path === '/v1/weddings/w1/check-in') return Response.json(baseBoard());
+      if (path.startsWith('/v1/weddings/w1/check-in/search')) {
+        return Response.json({
+          data: [
+            {
+              guestId: 'g-conf-1',
+              partyId: 'p-order',
+              name: 'Célia Moreira',
+              partyName: 'Família Ordem',
+              rsvpStatus: 'confirmed',
+              tableName: 'Mesa 7',
+              checkedInAt: null,
+            },
+          ],
+        });
+      }
+      if (path === '/v1/weddings/w1/check-in/parties/p-order') {
+        return Response.json({
+          partyId: 'p-order',
+          partyName: 'Família Ordem',
+          guests: [
+            {
+              guestId: 'g-pend',
+              name: 'Pedro Pendente',
+              isPlusOne: false,
+              rsvpStatus: 'pending',
+              table: null,
+              checkedInAt: null,
+              checkedInBy: null,
+            },
+            {
+              guestId: 'g-decl',
+              name: 'Otávio Recusado',
+              isPlusOne: false,
+              rsvpStatus: 'declined',
+              table: null,
+              checkedInAt: null,
+              checkedInBy: null,
+            },
+            {
+              guestId: 'g-conf-1',
+              name: 'Célia Moreira',
+              isPlusOne: false,
+              rsvpStatus: 'confirmed',
+              table: { id: 't1', name: 'Mesa 7' },
+              // 21:42Z = 17h42 em America/Manaus (UTC-4), não 18h42 (SP).
+              checkedInAt: '2026-11-14T21:42:00Z',
+              checkedInBy: { name: 'Carla Dias' },
+            },
+            {
+              guestId: 'g-conf-2',
+              name: 'Luiz Moreira',
+              isPlusOne: false,
+              rsvpStatus: 'confirmed',
+              table: { id: 't1', name: 'Mesa 7' },
+              checkedInAt: null,
+              checkedInBy: null,
+            },
+          ],
+        });
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+
+    renderCheckIn();
+    await user.type(await screen.findByPlaceholderText('Buscar convidado ou grupo'), 'celia');
+    await user.click(await screen.findByRole('button', { name: /Célia Moreira/ }));
+
+    const heading = await screen.findByRole('heading', { name: 'Família Ordem' });
+    expect(heading).toHaveFocus();
+
+    const names = [...document.querySelectorAll('.kore-check-in__guest-name')].map(
+      (el) => el.textContent,
+    );
+    expect(names).toEqual(['Célia Moreira', 'Luiz Moreira', 'Pedro Pendente', 'Otávio Recusado']);
+    expect(screen.getByText('Chegou às 17h42 · Carla Dias')).toBeInTheDocument();
   });
 
   it('mostra erro de carga do Check-in e 429 da busca/leitura e 409 CHECK_IN_CLOSED (Pena 79 e 2026-12-10 #11)', async () => {

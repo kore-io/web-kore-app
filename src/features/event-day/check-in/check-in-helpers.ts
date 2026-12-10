@@ -4,6 +4,7 @@ import type {
   CheckInBoardResponse,
   CheckInBoardResponseMode,
   CheckInBoardResponseReason,
+  CheckInGuestResponse,
 } from '../../../shared/api/generated/model';
 import { ApiError } from '../../../shared/api/http-client';
 import type { WriteLockKind } from '../../billing/lifecycle/blocked';
@@ -17,6 +18,19 @@ export const CHECK_IN_RETRY_DELAYS_MS = [5_000, 15_000, 40_000] as const;
 /** Falha de rede sem resposta HTTP da API (erro de transporte/fetch). */
 export function isCheckInNetworkError(error: unknown): boolean {
   return !(error instanceof ApiError);
+}
+
+/**
+ * Ordena as pessoas do cartão do grupo com confirmados primeiro (CI Telas: "confirmados primeiro"),
+ * preservando a ordem relativa vinda da API dentro de cada faixa.
+ */
+export function sortPartyGuestsConfirmedFirst(
+  guests: readonly CheckInGuestResponse[],
+): CheckInGuestResponse[] {
+  return [
+    ...guests.filter((guest) => guest.rsvpStatus === 'confirmed'),
+    ...guests.filter((guest) => guest.rsvpStatus !== 'confirmed'),
+  ];
 }
 
 /**
