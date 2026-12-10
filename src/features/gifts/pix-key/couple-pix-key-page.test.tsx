@@ -455,6 +455,24 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     );
   });
 
+  it('trava de 48 h sem chave ativa (access_email) mostra Alert "Não dá para cadastrar a chave Pix agora" no lugar do envio (RN05)', async () => {
+    setupApi({
+      pixKeyState: {
+        ...emptyPixState(),
+        recentAccessChangeUntil: '2099-09-30T17:00:00Z',
+        recentAccessChangeCause: 'access_email',
+      },
+    });
+    renderRoute({ url: PIX_KEY_URL });
+
+    expect(await screen.findByText('Não dá para cadastrar a chave Pix agora')).toBeInTheDocument();
+    expect(screen.getByText(/30 de set\./)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Testar o QR' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Chave')).toBeDisabled();
+    expect(screen.getByLabelText('Nome do titular')).toBeDisabled();
+    expect(screen.getByLabelText('Cidade')).toBeDisabled();
+  });
+
   it('sessão de 2 horas pede novo login ao abrir o cadastro da primeira chave (RN04, RN05)', async () => {
     const staleAt = new Date(Date.now() - 2 * 60 * 60_000).toISOString();
     setupApi({
@@ -722,6 +740,35 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     expect(cancelBtn).toHaveAccessibleDescription('Indisponível enquanto o site está bloqueado.');
   });
 
+  it('exclusão agendada trava o cadastro e as ações da chave com o motivo (RN19)', async () => {
+    const deletion = { deletionScheduledFor: '2027-02-25' };
+    setupApi({
+      me: coupleMe(deletion),
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+    });
+    const activeView = renderRoute({ url: PIX_KEY_URL });
+    const changeBtn = await screen.findByRole('button', { name: 'Trocar chave' });
+    const holderBtn = screen.getByRole('button', { name: 'Mudar nome ou cidade' });
+    expect(changeBtn).toBeDisabled();
+    expect(holderBtn).toBeDisabled();
+    expect(changeBtn).toHaveAccessibleDescription(
+      'Indisponível enquanto a exclusão está agendada.',
+    );
+    expect(holderBtn).toHaveAccessibleDescription(
+      'Indisponível enquanto a exclusão está agendada.',
+    );
+    activeView.unmount();
+
+    setupApi({
+      me: coupleMe(deletion),
+      pixKeyState: emptyPixState(),
+    });
+    renderRoute({ url: PIX_KEY_URL });
+    const testBtn = await screen.findByRole('button', { name: 'Testar o QR' });
+    expect(testBtn).toBeDisabled();
+    expect(testBtn).toHaveAccessibleDescription('Indisponível enquanto a exclusão está agendada.');
+  });
+
   it('colaboradora sem chave ativa vê aviso sem formulário (RN01; 396)', async () => {
     setupApi({
       me: plannerMe(),
@@ -815,6 +862,34 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
         'Esta imagem passa de 4 MB. Enviem uma menor ou colem o copia e cola.',
       ),
     ).toBeInTheDocument();
+  });
+
+  it('RN03 leitura do QR exibe o Spinner "Lendo o QR" enquanto carrega e o texto do 429', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    let finishRead: (response: Response) => void = () => undefined;
+    setupApi({
+      readQr: () =>
+        new Promise<Response>((resolve) => {
+          finishRead = resolve;
+        }),
+    });
+    const { container } = renderRoute({ url: PIX_KEY_URL });
+
+    await screen.findByLabelText('Chave');
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const pngFile = new File([new Uint8Array([137, 80, 78, 71])], 'qr.png', { type: 'image/png' });
+    const upload = user.upload(fileInput, pngFile);
+
+    expect(await screen.findByText('Lendo o QR')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Enviar a imagem do QR' })).toBeDisabled();
+
+    finishRead(apiError({ status: 429, body: { error: 'RATE_LIMITED' } }));
+    await upload;
+
+    expect(
+      await screen.findByText('Muitas tentativas seguidas. Esperem um pouco e tentem de novo.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Lendo o QR')).not.toBeInTheDocument();
   });
 
   it('RN05/RN10 cancelar no app com REAUTH_REQUIRED redireciona ao Entrar com texto da troca', async () => {

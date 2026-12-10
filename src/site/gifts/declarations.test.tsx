@@ -419,11 +419,17 @@ describe('Site do casal › Dar presente, passo 3 (Presentes informados RN03 a R
   });
 
   it.each([
+    [401, 'PARTY_SESSION_INVALID', 'Este link não funciona mais. Peça um novo link ao casal.'],
     [404, 'DECLARATION_NOT_FOUND', 'Este aviso já foi desfeito, ou o presente saiu da lista.'],
     [
       409,
       'PIX_KEY_UNAVAILABLE',
       'A lista de presentes não está disponível agora, e o aviso não foi desfeito. Falem com o casal.',
+    ],
+    [
+      409,
+      'SITE_EXPIRED',
+      'Este site não está mais disponível, e o aviso não foi desfeito. Falem com o casal.',
     ],
     [
       423,

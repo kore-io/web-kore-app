@@ -392,16 +392,24 @@ describe('o filtro Indicador (388(1) e 393)', () => {
     const { reads } = api();
     const { router } = await open();
     await user.type(field(), 'juli');
-    await user.click(await screen.findByRole('option', { name: /Juliana Prado/ }));
+    await user.click(
+      await screen.findByRole('option', { name: /Juliana Prado/ }, { timeout: 5000 }),
+    );
     await waitFor(() => expect(router.state.location.search).toBe(`?${FILTER}`));
+    await waitFor(() => expect(reads.at(-1)).toBe(`?page=1&${FILTER}`));
     await user.clear(field());
     await waitFor(() => expect(router.state.location.search).toBe(''));
     await waitFor(() => expect(reads.at(-1)).toBe('?page=1'));
     await user.type(field(), 'juli');
-    await user.click(await screen.findByRole('option', { name: /Juliana Prado/ }));
+    await user.click(
+      await screen.findByRole('option', { name: /Juliana Prado/ }, { timeout: 5000 }),
+    );
+    await waitFor(() => expect(router.state.location.search).toBe(`?${FILTER}`));
+    await waitFor(() => expect(reads.at(-1)).toBe(`?page=1&${FILTER}`));
+    expect(field()).toHaveValue('Juliana Prado');
     await user.type(field(), 'xx', { initialSelectionStart: 0, initialSelectionEnd: 99 });
     await user.tab();
-    expect(field()).toHaveValue('Juliana Prado');
+    await waitFor(() => expect(field()).toHaveValue('Juliana Prado'));
     expect(router.state.location.search).toBe(`?${FILTER}`);
   });
 
