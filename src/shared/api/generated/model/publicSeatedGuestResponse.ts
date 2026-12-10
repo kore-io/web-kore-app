@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1
  */
 
-export interface PublicPartyResponse {
+export interface PublicSeatedGuestResponse {
   name: string;
+  table: string;
 }

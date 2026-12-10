@@ -33,6 +33,7 @@ const baseInvitation = (
   wedding: {
     names: 'Ana & Marcos',
     eventDate: '2026-11-14',
+    timezone: 'America/Sao_Paulo',
     city: 'Campinas',
     state: 'SP',
   },
@@ -95,6 +96,41 @@ describe('Convite da equipe do evento (/convite-equipe/:token; W2; EE RN04; deci
     expect(screen.queryByRole('button', { name: /Recusar/i })).not.toBeInTheDocument();
 
     await expectNoA11yViolations({ container });
+  });
+
+  it('formata a janela no fuso do casamento fora de São Paulo (America/Manaus → 0h a 12h; EE RN05, decisão 468)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
+    mockApi(({ path }) => {
+      if (path === '/v1/me') return apiError({ status: 401, body: { error: 'SESSION_EXPIRED' } });
+      if (path === '/v1/event-staff-invitations/tok-manaus') {
+        return Response.json(
+          baseInvitation({
+            wedding: {
+              names: 'Ana & Marcos',
+              eventDate: '2026-12-20',
+              timezone: 'America/Manaus',
+              city: 'Manaus',
+              state: 'AM',
+            },
+            // 19/12 00:00 e 21/12 12:00 em America/Manaus (UTC-4).
+            window: { start: '2026-12-19T04:00:00Z', end: '2026-12-21T16:00:00Z' },
+          }),
+        );
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+
+    renderRoute({ url: '/convite-equipe/tok-manaus' });
+    expect(
+      await screen.findByText(
+        'Você vai fazer o check-in e mudar convidados de mesa, só neste casamento e de 19 de dez., 0h a 21 de dez., 12h.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('com sessão, exige nome (se pedido), Termos e compromisso, abre o compromisso sem marcas [ADV], evita duplo clique (430) e aceita sem Toast (Pena 58)', async () => {

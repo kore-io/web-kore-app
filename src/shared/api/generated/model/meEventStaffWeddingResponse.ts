@@ -9,6 +9,8 @@ export interface MeEventStaffWeddingResponse {
   names: string;
   /** @nullable */
   eventDate: string | null;
+  /** O fuso do casamento, em que a janela é mostrada (decisão 468). */
+  timezone: string;
   /** @nullable */
   city: string | null;
   /** @nullable */

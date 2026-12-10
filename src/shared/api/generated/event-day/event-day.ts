@@ -27,9 +27,12 @@ import type {
   CheckInArrivalResponse,
   CheckInArrivalsBody,
   CheckInArrivalsResponse,
+  CheckInBoardResponse,
   CheckInClosedErrorBody,
+  CheckInControllerListsV1Params,
   CheckInControllerSearchV1Params,
   CheckInControllerUndoV1Params,
+  CheckInListResponse,
   CheckInLookupBody,
   CheckInLookupResponse,
   CheckInPartyResponse,
@@ -1258,6 +1261,392 @@ export const useSeatingControllerSettingsV1 = <
 > => {
   return useMutation(getSeatingControllerSettingsV1MutationOptions(options), queryClient);
 };
+export const getCheckInControllerBoardV1Url = (weddingId: string) => {
+  return `/v1/weddings/${weddingId}/check-in`;
+};
+
+/**
+ * @summary O estado e o placar (RN10), consultado de tempos em tempos: com o
+`If-None-Match` da resposta anterior, 304 quando nada mudou. O `ETag` cobre
+a revisão e o estado, para a janela que abre ou fecha não virar 304.
+ */
+export const checkInControllerBoardV1 = async (
+  weddingId: string,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<CheckInBoardResponse> => {
+  return httpClient<CheckInBoardResponse>(getCheckInControllerBoardV1Url(weddingId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getCheckInControllerBoardV1QueryKey = (weddingId: string) => {
+  return [`/v1/weddings/${weddingId}/check-in`] as const;
+};
+
+export const getCheckInControllerBoardV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof checkInControllerBoardV1>>,
+  TError = ErrorType<
+    | void
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerBoardV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getCheckInControllerBoardV1QueryKey(weddingId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof checkInControllerBoardV1>>> = ({
+    signal,
+  }) => checkInControllerBoardV1(weddingId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: weddingId !== null && weddingId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof checkInControllerBoardV1>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type CheckInControllerBoardV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof checkInControllerBoardV1>>
+>;
+export type CheckInControllerBoardV1QueryError = ErrorType<
+  | void
+  | SessionExpiredErrorBody
+  | ActionNotAllowedErrorBody
+  | SupportSessionEndedErrorBody
+  | WeddingNotFoundErrorBody
+  | RateLimitedErrorBody
+>;
+
+export function useCheckInControllerBoardV1<
+  TData = Awaited<ReturnType<typeof checkInControllerBoardV1>>,
+  TError = ErrorType<
+    | void
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerBoardV1>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkInControllerBoardV1>>,
+          TError,
+          Awaited<ReturnType<typeof checkInControllerBoardV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useCheckInControllerBoardV1<
+  TData = Awaited<ReturnType<typeof checkInControllerBoardV1>>,
+  TError = ErrorType<
+    | void
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerBoardV1>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkInControllerBoardV1>>,
+          TError,
+          Awaited<ReturnType<typeof checkInControllerBoardV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useCheckInControllerBoardV1<
+  TData = Awaited<ReturnType<typeof checkInControllerBoardV1>>,
+  TError = ErrorType<
+    | void
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerBoardV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary O estado e o placar (RN10), consultado de tempos em tempos: com o
+`If-None-Match` da resposta anterior, 304 quando nada mudou. O `ETag` cobre
+a revisão e o estado, para a janela que abre ou fecha não virar 304.
+ */
+
+export function useCheckInControllerBoardV1<
+  TData = Awaited<ReturnType<typeof checkInControllerBoardV1>>,
+  TError = ErrorType<
+    | void
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerBoardV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getCheckInControllerBoardV1QueryOptions(weddingId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCheckInControllerListsV1Url = (
+  weddingId: string,
+  params: CheckInControllerListsV1Params,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/weddings/${weddingId}/check-in/lists?${stringifiedParams}`
+    : `/v1/weddings/${weddingId}/check-in/lists`;
+};
+
+/**
+ * @summary Quem chegou e quem falta, de 50 em 50 (RN10).
+ */
+export const checkInControllerListsV1 = async (
+  weddingId: string,
+  params: CheckInControllerListsV1Params,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<CheckInListResponse> => {
+  return httpClient<CheckInListResponse>(getCheckInControllerListsV1Url(weddingId, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getCheckInControllerListsV1QueryKey = (
+  weddingId: string,
+  params?: CheckInControllerListsV1Params,
+) => {
+  return [`/v1/weddings/${weddingId}/check-in/lists`, ...(params ? [params] : [])] as const;
+};
+
+export const getCheckInControllerListsV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof checkInControllerListsV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params: CheckInControllerListsV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerListsV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getCheckInControllerListsV1QueryKey(weddingId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof checkInControllerListsV1>>> = ({
+    signal,
+  }) => checkInControllerListsV1(weddingId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: weddingId !== null && weddingId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof checkInControllerListsV1>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type CheckInControllerListsV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof checkInControllerListsV1>>
+>;
+export type CheckInControllerListsV1QueryError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | ActionNotAllowedErrorBody
+  | SupportSessionEndedErrorBody
+  | WeddingNotFoundErrorBody
+  | RateLimitedErrorBody
+>;
+
+export function useCheckInControllerListsV1<
+  TData = Awaited<ReturnType<typeof checkInControllerListsV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params: CheckInControllerListsV1Params,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerListsV1>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkInControllerListsV1>>,
+          TError,
+          Awaited<ReturnType<typeof checkInControllerListsV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useCheckInControllerListsV1<
+  TData = Awaited<ReturnType<typeof checkInControllerListsV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params: CheckInControllerListsV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerListsV1>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkInControllerListsV1>>,
+          TError,
+          Awaited<ReturnType<typeof checkInControllerListsV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useCheckInControllerListsV1<
+  TData = Awaited<ReturnType<typeof checkInControllerListsV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params: CheckInControllerListsV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerListsV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Quem chegou e quem falta, de 50 em 50 (RN10).
+ */
+
+export function useCheckInControllerListsV1<
+  TData = Awaited<ReturnType<typeof checkInControllerListsV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | ActionNotAllowedErrorBody
+    | SupportSessionEndedErrorBody
+    | WeddingNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  weddingId: string,
+  params: CheckInControllerListsV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkInControllerListsV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getCheckInControllerListsV1QueryOptions(weddingId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getCheckInControllerLookupV1Url = (weddingId: string) => {
   return `/v1/weddings/${weddingId}/check-in/lookup`;
 };

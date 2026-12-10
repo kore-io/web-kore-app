@@ -213,8 +213,14 @@ export function EventStaffInvitePage() {
 
   const description = invitation.window
     ? t('eventStaffInvite.description', {
-        start: formatEventWindowPoint({ at: invitation.window.start, timezone: null }),
-        end: formatEventWindowPoint({ at: invitation.window.end, timezone: null }),
+        start: formatEventWindowPoint({
+          at: invitation.window.start,
+          timezone: invitation.wedding.timezone,
+        }),
+        end: formatEventWindowPoint({
+          at: invitation.window.end,
+          timezone: invitation.wedding.timezone,
+        }),
       })
     : t('eventStaffInvite.descriptionNoWindow');
 

@@ -4,15 +4,15 @@
  * Kore API
  * OpenAPI spec version: 1
  */
-import type { PublicPartyResponse } from './publicPartyResponse';
 import type { PublicPreviewModeResponse } from './publicPreviewModeResponse';
+import type { PublicViewerPartyResponse } from './publicViewerPartyResponse';
 import type { PublicViewerResponseKind } from './publicViewerResponseKind';
 
 export interface PublicViewerResponse {
   /** Visitante, grupo identificado (link do convite) ou prévia (Site público RN05). */
   kind: PublicViewerResponseKind;
   /** @nullable */
-  party: PublicPartyResponse | null;
+  party: PublicViewerPartyResponse | null;
   /** @nullable */
   preview: PublicPreviewModeResponse | null;
 }

@@ -5856,19 +5856,21 @@
             "name": "format",
             "required": true,
             "in": "query",
-            "description": "xlsx ou pdf (RN01).",
+            "description": "xlsx, pdf (RN01) ou door_list, o PDF \"Lista da portaria\" (RN13).",
             "schema": {
               "type": "string",
               "enum": [
                 "xlsx",
-                "pdf"
+                "pdf",
+                "door_list"
               ]
             }
           },
           {
             "name": "who",
-            "required": true,
+            "required": false,
             "in": "query",
+            "description": "Obrigatório em xlsx e pdf; a Lista da portaria não tem filtro.",
             "schema": {
               "type": "string",
               "enum": [
@@ -5890,12 +5892,12 @@
           },
           {
             "name": "columns",
-            "required": true,
+            "required": false,
             "in": "query",
-            "description": "Uma ou mais, separadas por vírgula: name, party, ageGroup, dietaryRestriction, rsvp, phone, tags.",
+            "description": "Obrigatório em xlsx e pdf. Uma ou mais, separadas por vírgula: name, party, ageGroup, dietaryRestriction, rsvp, phone, tags, table, checkedIn. table e checkedIn só saem no xlsx.",
             "schema": {
               "type": "string",
-              "pattern": "^(name|party|ageGroup|dietaryRestriction|rsvp|phone|tags)(,(name|party|ageGroup|dietaryRestriction|rsvp|phone|tags))*$",
+              "pattern": "^(name|party|ageGroup|dietaryRestriction|rsvp|phone|tags|table|checkedIn)(,(name|party|ageGroup|dietaryRestriction|rsvp|phone|tags|table|checkedIn))*$",
               "example": "name,party,ageGroup,dietaryRestriction,rsvp"
             }
           }
@@ -11722,6 +11724,197 @@
           }
         },
         "summary": "As chaves \"Mostrar a mesa no site\" e \"Mostrar o QR no site\" (RN09).",
+        "tags": [
+          "event-day"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/check-in": {
+      "get": {
+        "operationId": "CheckInController_board_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInBoardResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nada mudou desde o ETag enviado."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "O estado e o placar (RN10), consultado de tempos em tempos: com o\n`If-None-Match` da resposta anterior, 304 quando nada mudou. O `ETag` cobre\na revisão e o estado, para a janela que abre ou fecha não virar 304.",
+        "tags": [
+          "event-day"
+        ]
+      }
+    },
+    "/v1/weddings/{weddingId}/check-in/lists": {
+      "get": {
+        "operationId": "CheckInController_lists_v1",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "arrived",
+                "missing"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "O `nextCursor` da página anterior.",
+            "schema": {
+              "maxLength": 1000,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupportSessionEndedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeddingNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Quem chegou e quem falta, de 50 em 50 (RN10).",
         "tags": [
           "event-day"
         ]
@@ -20831,6 +21024,11 @@
             "nullable": true,
             "format": "date"
           },
+          "timezone": {
+            "type": "string",
+            "description": "O fuso do casamento, em que a janela é mostrada (decisão 468).",
+            "example": "America/Sao_Paulo"
+          },
           "city": {
             "type": "string",
             "nullable": true
@@ -20843,6 +21041,7 @@
         "required": [
           "names",
           "eventDate",
+          "timezone",
           "city",
           "state"
         ]
@@ -23107,6 +23306,11 @@
             "nullable": true,
             "format": "date"
           },
+          "timezone": {
+            "type": "string",
+            "description": "O fuso do casamento, em que a janela é mostrada (decisão 468).",
+            "example": "America/Sao_Paulo"
+          },
           "city": {
             "type": "string",
             "nullable": true
@@ -23119,6 +23323,7 @@
         "required": [
           "names",
           "eventDate",
+          "timezone",
           "city",
           "state"
         ]
@@ -28914,15 +29119,100 @@
           "height"
         ]
       },
-      "PublicPartyResponse": {
+      "PublicSeatedGuestResponse": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string"
+          },
+          "table": {
+            "type": "string"
           }
         },
         "required": [
-          "name"
+          "name",
+          "table"
+        ]
+      },
+      "PublicPartyTableResponse": {
+        "type": "object",
+        "properties": {
+          "together": {
+            "type": "string",
+            "description": "O grupo junto: uma linha com o nome da mesa. Vem este ou `guests` (RN03).",
+            "example": "Mesa 7"
+          },
+          "guests": {
+            "description": "Dividido ou em parte sem mesa: só quem tem mesa, nome por nome.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicSeatedGuestResponse"
+            }
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Só na prévia: a chave da mesa está desligada."
+          }
+        }
+      },
+      "PublicEntryQrResponse": {
+        "type": "object",
+        "properties": {
+          "svg": {
+            "type": "string",
+            "description": "O QR do link do grupo, preto sobre branco, com margem (Mesa e QR no site RN06)."
+          }
+        },
+        "required": [
+          "svg"
+        ]
+      },
+      "PublicViewerPartyResponse": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "nullable": true,
+            "description": "Nula quando não há mesa para mostrar.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicPartyTableResponse"
+              }
+            ]
+          },
+          "entryQr": {
+            "nullable": true,
+            "description": "Só dentro da janela do evento; sempre nulo na prévia.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicEntryQrResponse"
+              }
+            ]
+          },
+          "tableHiddenReason": {
+            "nullable": true,
+            "description": "Só na prévia: por que os convidados não veem a mesa (decisão 459(9)).",
+            "enum": [
+              "setting_off",
+              "after_window"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "entryQrPreview": {
+            "type": "boolean",
+            "description": "Só na prévia: a chave do QR está ligada; no lugar dele vai o texto."
+          }
+        },
+        "required": [
+          "table",
+          "entryQr",
+          "tableHiddenReason",
+          "name",
+          "entryQrPreview"
         ]
       },
       "PublicPreviewModeResponse": {
@@ -28971,7 +29261,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/PublicPartyResponse"
+                "$ref": "#/components/schemas/PublicViewerPartyResponse"
               }
             ]
           },
@@ -30351,6 +30641,154 @@
           }
         }
       },
+      "CheckInWindowResponse": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
+      "CheckInBoardResponse": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "nullable": true,
+            "description": "Para o aparelho recusar o QR de outro casamento antes do `lookup` (decisão 459(4))."
+          },
+          "mode": {
+            "enum": [
+              "live",
+              "test",
+              "read_only"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "nullable": true,
+            "enum": [
+              "before_window",
+              "after_window",
+              "draft",
+              "expired",
+              "no_date",
+              "blocked",
+              "deletion_scheduled",
+              "support"
+            ],
+            "type": "string"
+          },
+          "window": {
+            "nullable": true,
+            "description": "Nula sem a data do casamento.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckInWindowResponse"
+              }
+            ]
+          },
+          "confirmedArrived": {
+            "type": "integer"
+          },
+          "confirmedTotal": {
+            "type": "integer",
+            "description": "A vaga sem nome nunca entra."
+          },
+          "unconfirmedArrived": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "string",
+            "description": "Quando muda, as listas são relidas."
+          }
+        },
+        "required": [
+          "slug",
+          "mode",
+          "reason",
+          "window",
+          "confirmedArrived",
+          "confirmedTotal",
+          "unconfirmedArrived",
+          "revision"
+        ]
+      },
+      "CheckInSearchResultResponse": {
+        "type": "object",
+        "properties": {
+          "guestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "partyName": {
+            "type": "string"
+          },
+          "rsvpStatus": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "declined"
+            ],
+            "type": "string"
+          },
+          "tableName": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkedInAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "guestId",
+          "partyId",
+          "name",
+          "partyName",
+          "rsvpStatus",
+          "tableName",
+          "checkedInAt"
+        ]
+      },
+      "CheckInListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckInSearchResultResponse"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor"
+        ]
+      },
       "CheckInQrInvalidErrorBody": {
         "type": "object",
         "properties": {
@@ -30522,52 +30960,6 @@
           "guests",
           "mode",
           "reason"
-        ]
-      },
-      "CheckInSearchResultResponse": {
-        "type": "object",
-        "properties": {
-          "guestId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "partyId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "partyName": {
-            "type": "string"
-          },
-          "rsvpStatus": {
-            "enum": [
-              "pending",
-              "confirmed",
-              "declined"
-            ],
-            "type": "string"
-          },
-          "tableName": {
-            "type": "string",
-            "nullable": true
-          },
-          "checkedInAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "guestId",
-          "partyId",
-          "name",
-          "partyName",
-          "rsvpStatus",
-          "tableName",
-          "checkedInAt"
         ]
       },
       "CheckInSearchResponse": {
