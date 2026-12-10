@@ -15,7 +15,13 @@ const makeAccess = (
   state,
   windowStart: '2026-11-13T03:00:00Z',
   windowEnd: '2026-11-15T15:00:00Z',
-  wedding: { names: 'Ana & Marcos', eventDate: '2026-11-14', city: 'Campinas', state: 'SP' },
+  wedding: {
+    names: 'Ana & Marcos',
+    eventDate: '2026-11-14',
+    timezone: 'America/Sao_Paulo',
+    city: 'Campinas',
+    state: 'SP',
+  },
 });
 
 describe('event-staff-routing (W3; EE RN05, RN12; Meus casamentos RN15; decisões 410(2) e 460 #9)', () => {

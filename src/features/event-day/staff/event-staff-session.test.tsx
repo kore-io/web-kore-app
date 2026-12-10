@@ -51,6 +51,7 @@ const accessOf = (overrides: Record<string, unknown> = {}) => ({
   wedding: {
     names: 'Ana & Marcos',
     eventDate: '2026-11-14',
+    timezone: 'America/Sao_Paulo',
     city: 'Campinas',
     state: 'SP',
   },
@@ -112,6 +113,7 @@ describe('Sessão e roteamento da equipe do evento (W3; EE RN05, RN07, RN12; dec
             wedding: {
               names: 'Fernanda & João',
               eventDate: '2026-11-14',
+              timezone: 'America/Sao_Paulo',
               city: 'Vinhedo',
               state: 'SP',
             },
@@ -172,7 +174,13 @@ describe('Sessão e roteamento da equipe do evento (W3; EE RN05, RN07, RN12; dec
             state: 'upcoming',
             windowStart: null,
             windowEnd: null,
-            wedding: { names: 'Ana & Marcos', eventDate: null, city: 'Campinas', state: 'SP' },
+            wedding: {
+              names: 'Ana & Marcos',
+              eventDate: null,
+              timezone: 'America/Sao_Paulo',
+              city: 'Campinas',
+              state: 'SP',
+            },
           }),
         ],
       }),
@@ -188,7 +196,38 @@ describe('Sessão e roteamento da equipe do evento (W3; EE RN05, RN07, RN12; dec
     ).toBeInTheDocument();
   });
 
-  it('só-equipe com >1 upcoming lista cartões em ordem de abertura com Sair (decisão 459(7))', async () => {
+  it('só-equipe com 1 upcoming fora de São Paulo formata "Seu acesso começa em…" no fuso do casamento (America/Manaus → 0h; decisão 468)', async () => {
+    vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
+    setupMe(
+      baseStaffMe({
+        eventStaffAccesses: [
+          accessOf({
+            weddingId: 'w-manaus',
+            state: 'upcoming',
+            // 19/12 00:00 e 21/12 12:00 em America/Manaus (UTC-4).
+            windowStart: '2026-12-19T04:00:00Z',
+            windowEnd: '2026-12-21T16:00:00Z',
+            wedding: {
+              names: 'Ana & Marcos',
+              eventDate: '2026-12-20',
+              timezone: 'America/Manaus',
+              city: 'Manaus',
+              state: 'AM',
+            },
+          }),
+        ],
+      }),
+    );
+    renderRoute({ url: '/equipe' });
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Seu acesso começa em 19 de dez., às 0h',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('só-equipe com >1 upcoming lista cartões em ordem de abertura no fuso de cada casamento com Sair (decisões 459(7) e 468)', async () => {
     vi.setSystemTime(new Date('2026-11-10T12:00:00Z'));
     setupMe(
       baseStaffMe({
@@ -197,13 +236,15 @@ describe('Sessão e roteamento da equipe do evento (W3; EE RN05, RN07, RN12; dec
           accessOf({
             weddingId: 'w2',
             state: 'upcoming',
-            windowStart: '2026-11-20T03:00:00Z',
-            windowEnd: '2026-11-22T15:00:00Z',
+            // 20/11 00:00 e 22/11 12:00 em America/Manaus (UTC-4).
+            windowStart: '2026-11-20T04:00:00Z',
+            windowEnd: '2026-11-22T16:00:00Z',
             wedding: {
               names: 'Beatriz & Lucas',
               eventDate: '2026-11-21',
-              city: 'São Paulo',
-              state: 'SP',
+              timezone: 'America/Manaus',
+              city: 'Manaus',
+              state: 'AM',
             },
           }),
         ],
@@ -264,6 +305,7 @@ describe('Sessão e roteamento da equipe do evento (W3; EE RN05, RN07, RN12; dec
             wedding: {
               names: 'Fernanda & João',
               eventDate: '2026-11-14',
+              timezone: 'America/Sao_Paulo',
               city: 'Vinhedo',
               state: 'SP',
             },

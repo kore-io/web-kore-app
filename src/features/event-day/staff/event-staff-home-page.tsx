@@ -150,7 +150,7 @@ export function EventStaffHomePage() {
                 ? t('eventStaffSession.beforeWindowTitle', {
                     start: formatEventWindowPoint({
                       at: access.windowStart,
-                      timezone: null,
+                      timezone: access.wedding.timezone,
                       withAs: true,
                       now,
                     }),

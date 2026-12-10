@@ -125,7 +125,7 @@ export function EventStaffBeforeWindowScreen({
   if (access.windowStart) {
     const start = formatEventWindowPoint({
       at: access.windowStart,
-      timezone: null,
+      timezone: access.wedding.timezone,
       withAs: true,
       now,
     });
