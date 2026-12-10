@@ -68,3 +68,4 @@
 @import '../features/gifts/declared/declared-gifts.css' layer(components);
 @import '../features/event-day/seating/seating.css' layer(components);
 @import '../features/event-day/staff/event-staff-area.css' layer(components);
+@import '../features/event-day/check-in/check-in.css' layer(components);

@@ -173,5 +173,155 @@
       "listAnd": " e ",
       "listComma": ", "
     }
+  },
+  "checkIn": {
+    "loading": "Carregando o check-in",
+    "loadingMore": "Carregando mais convidados",
+    "subTabs": {
+      "label": "Check-in",
+      "checkIn": "Check-in",
+      "lists": "Chegaram e faltam"
+    },
+    "testMode": {
+      "title": "Modo de teste: nada é gravado.",
+      "beforeWindow": "O check-in grava de {{start}} a {{end}}.",
+      "afterWindow": "O check-in terminou em {{end}}.",
+      "draft": "O site ainda não está no ar.",
+      "expired": "O site está fora do ar.",
+      "noDate": {
+        "couple": "O casamento ainda não tem data. Informem a data em Dados básicos para gravar as chegadas.",
+        "coupleLink": "Ir para Dados básicos",
+        "planner": "O casamento ainda não tem data. Só o casal pode informá-la, em Dados básicos."
+      },
+      "disabledReason": "Indisponível no modo de teste."
+    },
+    "locks": {
+      "blocked": "Indisponível enquanto o site está bloqueado.",
+      "deletion": "Indisponível enquanto a exclusão está agendada.",
+      "support": "Somente leitura no Ver como o casal."
+    },
+    "scanner": {
+      "idleTitle": "Ler o QR do convite",
+      "idleDescription": "O Kore usa a câmera só para ler o QR. A imagem não sai do aparelho nem é guardada.",
+      "startCamera": "Ligar a câmera",
+      "stopCamera": "Desligar a câmera",
+      "viewfinderAria": "Câmera traseira lendo o QR",
+      "torchOn": "Ligar a lanterna",
+      "torchOff": "Desligar a lanterna",
+      "orientation": {
+        "couple": "Leiam o QR por aqui, não pela câmera do celular. A câmera comum abre o site do grupo neste aparelho.",
+        "planner": "Leia o QR por aqui, não pela câmera do celular. A câmera comum abre o site do grupo neste aparelho."
+      },
+      "deniedTitle": "A câmera está bloqueada",
+      "deniedDescription": {
+        "couple": "Liberem a câmera para este site nas configurações do navegador e tentem de novo. Enquanto isso, busquem o convidado pelo nome.",
+        "planner": "Libere a câmera para este site nas configurações do navegador e tente de novo. Enquanto isso, busque o convidado pelo nome."
+      },
+      "retry": "Tentar de novo",
+      "noCameraTitle": "Este aparelho não tem câmera disponível",
+      "noCameraDescription": {
+        "couple": "Busquem o convidado pelo nome.",
+        "planner": "Busque o convidado pelo nome."
+      },
+      "invalidTitle": "Este QR não vale aqui",
+      "invalidDescription": {
+        "couple": "Busquem o convidado pelo nome.",
+        "planner": "Busque o convidado pelo nome."
+      },
+      "scanAnother": "Ler outro QR"
+    },
+    "search": {
+      "placeholder": "Buscar convidado ou grupo",
+      "loading": "Buscando…",
+      "resultsAria": "Resultados da busca",
+      "empty": "Nenhum convidado ou grupo com esse nome.",
+      "row": "{{person}} · {{party}} · {{table}}"
+    },
+    "party": {
+      "companion": "Acompanhante",
+      "noTable": "Sem mesa",
+      "rsvp": {
+        "confirmed": "Confirmado",
+        "pending": "Pendente",
+        "declined": "Recusado"
+      },
+      "arrivedButton": "Chegou",
+      "arrivedAria": "Chegou: {{name}}",
+      "arrivedStamp": "Chegou às {{time}} · {{by}}",
+      "deletedAccount": "Equipe (conta excluída)",
+      "announcedArrived": "{{name}}: chegou às {{time}}.",
+      "announcedUndone": "{{name}}: chegada desfeita.",
+      "markAllConfirmed": "Marcar todos os confirmados",
+      "noConfirmedReason": {
+        "couple": "Ninguém deste grupo confirmou. Marquem as pessoas uma a uma.",
+        "planner": "Ninguém deste grupo confirmou. Marque as pessoas uma a uma."
+      },
+      "changeTable": "Mudar de mesa",
+      "changeTableAria": "Mudar {{name}} de mesa",
+      "removeFromTable": "Tirar da mesa",
+      "removeFromTableAria": "Tirar {{name}} da mesa",
+      "declinedTableReason": {
+        "couple": "Quem recusou a presença não pode ser sentado. Para mudar, alterem a resposta em Convidados.",
+        "planner": "Quem recusou a presença não pode ser sentado. Só o casal pode alterar a resposta."
+      },
+      "scanNext": "Ler o próximo QR",
+      "close": "Fechar"
+    },
+    "changeTableDialog": {
+      "title": "Mudar {{name}} de mesa",
+      "noTablesTitle": "Ainda não há mesas.",
+      "noTablesDescription": "Quem monta o mapa cria as mesas. Por enquanto, só dá para deixar sem mesa.",
+      "cancel": "Cancelar",
+      "confirm": "Mudar de mesa",
+      "toastMoved": "{{name}} foi para {{table}}.",
+      "toastUnseated": "{{name}} ficou sem mesa."
+    },
+    "batch": {
+      "marked_one": "1 chegada marcada.",
+      "marked_other": "{{count}} chegadas marcadas.",
+      "already_one": "1 já estava marcada.",
+      "already_other": "{{count}} já estavam marcadas.",
+      "combined": "{{marked}} {{already}}"
+    },
+    "network": {
+      "retrying": "Sem conexão. Tentando de novo…",
+      "offlineTitle": "Sem internet",
+      "offlineDescription": {
+        "couple": "A chegada não foi marcada e nada fica guardado neste aparelho. Usem a lista impressa e tentem de novo quando o sinal voltar.",
+        "planner": "A chegada não foi marcada e nada fica guardado neste aparelho. Use a lista impressa e tente de novo quando o sinal voltar."
+      },
+      "retry": "Tentar de novo"
+    },
+    "errors": {
+      "mark": "Não foi possível marcar a chegada. Verifique sua conexão e tente de novo.",
+      "undo": "Não foi possível desfazer a chegada. Verifique sua conexão e tente de novo.",
+      "changeTable": "Não foi possível mudar de mesa. Verifique sua conexão e tente de novo.",
+      "closed": {
+        "couple": "O check-in não grava fora do dia do evento. Atualizem a tela.",
+        "planner": "O check-in não grava fora do dia do evento. Atualize a tela."
+      },
+      "searchRateLimited": {
+        "couple": "Muitas buscas em pouco tempo. Esperem um instante e tentem de novo.",
+        "planner": "Muitas buscas em pouco tempo. Espere um instante e tente de novo."
+      },
+      "lookupRateLimited": {
+        "couple": "Muitas leituras em pouco tempo. Esperem um instante e tentem de novo.",
+        "planner": "Muitas leituras em pouco tempo. Espere um instante e tente de novo."
+      },
+      "tableNotFound": {
+        "couple": "Esta mesa não existe mais. Escolham outra.",
+        "planner": "Esta mesa não existe mais. Escolha outra."
+      }
+    },
+    "scoreboard": {
+      "zero": "Nenhum dos {{total}} confirmados chegou",
+      "oneOfMany": "1 de {{total}} confirmados chegou",
+      "oneOfOne": "1 de 1 confirmado chegou",
+      "all": "Os {{total}} confirmados chegaram",
+      "partial": "{{arrived}} de {{total}} confirmados chegaram",
+      "emptyConfirmed": "Ninguém chegou ainda.",
+      "unconfirmed_one": "Mais 1 chegou sem confirmar",
+      "unconfirmed_other": "Mais {{count}} chegaram sem confirmar"
+    }
   }
 }
