@@ -1,0 +1,226 @@
+/* Check-in (F9 W4; CI RN01–RN17; decisão 408(2): Chegou e Ler o próximo QR >= 48 px) */
+
+.kore-check-in {
+  @apply flex flex-col gap-5 pb-6;
+}
+
+.kore-check-in__loading {
+  @apply flex justify-center py-8;
+}
+
+.kore-check-in__subtabs {
+  @apply flex flex-wrap items-center gap-3;
+}
+
+.kore-check-in__content {
+  @apply flex flex-col gap-5;
+}
+
+.kore-check-in__scanner-card {
+  @apply flex flex-col gap-4 rounded-lg border border-gray-300 bg-white p-5;
+}
+
+.kore-check-in__idle-head {
+  @apply flex items-start gap-3;
+}
+
+.kore-check-in__idle-icon {
+  @apply flex size-10 shrink-0 items-center justify-center rounded-lg bg-paper text-ink;
+}
+
+.kore-check-in__idle-copy {
+  @apply flex min-w-0 flex-1 flex-col gap-1;
+}
+
+.kore-check-in__idle-title {
+  @apply m-0 type-heading text-ink wrap-anywhere;
+}
+
+.kore-check-in__idle-desc {
+  @apply m-0 type-body-md text-gray-700 wrap-anywhere;
+}
+
+.kore-check-in__idle-actions {
+  @apply flex flex-wrap gap-3;
+}
+
+.kore-check-in__scanner {
+  @apply flex flex-col gap-3 rounded-lg border border-gray-300 bg-white p-4;
+}
+
+.kore-check-in__viewfinder {
+  @apply relative w-full overflow-hidden rounded-lg bg-ink;
+}
+
+.kore-check-in__video {
+  @apply block aspect-square max-h-96 w-full object-cover;
+}
+
+.kore-check-in__scanner-controls {
+  @apply flex flex-wrap gap-2;
+}
+
+.kore-check-in__orientation {
+  @apply m-0 type-body-md text-gray-700 wrap-anywhere;
+}
+
+.kore-check-in__touch-btn {
+  @apply min-h-11;
+}
+
+.kore-check-in__primary-touch {
+  @apply min-h-12;
+}
+
+.kore-check-in__search {
+  @apply flex flex-col gap-3 rounded-lg border border-gray-300 bg-white p-4;
+}
+
+.kore-check-in__search-body {
+  @apply flex flex-col gap-2;
+}
+
+.kore-check-in__search-status,
+.kore-check-in__search-empty {
+  @apply m-0 type-body-md text-gray-700;
+}
+
+.kore-check-in__search-list {
+  @apply m-0 flex list-none flex-col gap-2 p-0;
+}
+
+.kore-check-in__search-item {
+  @apply m-0;
+}
+
+.kore-check-in__search-btn {
+  @apply flex min-h-11 w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-300 bg-paper px-3 py-2 text-left type-body-md text-ink transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink;
+}
+
+.kore-check-in__search-line {
+  @apply min-w-0 flex-1 font-medium wrap-anywhere;
+}
+
+.kore-check-in__search-badges {
+  @apply flex shrink-0 flex-wrap items-center gap-2;
+}
+
+.kore-check-in__party {
+  @apply flex flex-col gap-4 rounded-lg border border-gray-300 bg-white p-5;
+}
+
+.kore-check-in__party-header {
+  @apply flex items-center justify-between gap-3;
+}
+
+.kore-check-in__party-title {
+  @apply m-0 type-heading text-ink wrap-anywhere;
+}
+
+.kore-check-in__batch {
+  @apply flex flex-col items-start gap-2;
+}
+
+.kore-check-in__reason {
+  @apply m-0 type-caption text-gray-700 wrap-anywhere;
+}
+
+.kore-check-in__retrying {
+  @apply m-0 type-caption font-medium text-gray-700;
+}
+
+.kore-check-in__guest-list {
+  @apply m-0 flex list-none flex-col gap-3 p-0;
+}
+
+.kore-check-in__guest-row {
+  @apply flex flex-col gap-3 rounded-lg border border-gray-300 bg-paper p-4 md:flex-row md:items-center md:justify-between;
+}
+
+.kore-check-in__guest-info {
+  @apply flex min-w-0 flex-1 flex-col gap-1;
+}
+
+.kore-check-in__guest-top {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.kore-check-in__guest-name {
+  @apply type-body-md font-semibold text-ink wrap-anywhere;
+}
+
+.kore-check-in__guest-table {
+  @apply m-0 type-body-md text-gray-700 wrap-anywhere;
+}
+
+.kore-check-in__guest-stamp {
+  @apply m-0 type-caption text-gray-700 wrap-anywhere;
+}
+
+.kore-check-in__guest-actions {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.kore-check-in__arrive-btn {
+  @apply min-h-12 min-w-28;
+}
+
+.kore-check-in__party-footer {
+  @apply flex flex-wrap items-center gap-3 border-t border-gray-300 pt-4;
+}
+
+.kore-check-in__dialog-loading {
+  @apply flex justify-center py-6;
+}
+
+.kore-check-in__dialog-empty {
+  @apply flex flex-col gap-2;
+}
+
+.kore-check-in__dialog-empty-title {
+  @apply m-0 type-body-md font-semibold text-ink;
+}
+
+.kore-check-in__dialog-empty-desc {
+  @apply m-0 type-body-md text-gray-700;
+}
+
+.kore-check-in__choose {
+  @apply flex flex-col gap-3;
+}
+
+.kore-check-in__choose-list {
+  @apply flex max-h-64 flex-col gap-2 overflow-y-auto;
+}
+
+.kore-check-in__choose-empty {
+  @apply m-0 type-body-md text-gray-700;
+}
+
+.kore-check-in__board {
+  @apply flex flex-col gap-3 rounded-lg border border-gray-300 bg-white p-5;
+}
+
+.kore-check-in__board-headline {
+  @apply m-0 type-heading text-ink;
+}
+
+.kore-check-in__board-unconfirmed {
+  @apply m-0 type-body-md text-gray-700;
+}
+
+.kore-check-in__alert-body {
+  @apply flex flex-col gap-3;
+}
+
+.kore-check-in__alert-text {
+  @apply m-0 wrap-anywhere;
+}
+
+.kore-check-in__alert-actions {
+  @apply flex flex-wrap gap-2;
+}
+
+.kore-check-in__live {
+  @apply sr-only;
+}

@@ -28,6 +28,7 @@ import { EditGiftPage, NewGiftPage } from '../features/gifts/list/gift-form-page
 import { GiftsListPage } from '../features/gifts/list/gifts-list-page';
 import { PresentesLayout } from '../features/gifts/presentes-layout';
 import { EventDayLayout } from '../features/event-day/event-day-layout';
+import { LazyCheckInRoute } from '../features/event-day/check-in/lazy-check-in-route';
 import { SeatingPage } from '../features/event-day/seating/seating-page';
 import { EventStaffArea } from '../features/event-day/staff/event-staff-area';
 import { EventStaffHomePage } from '../features/event-day/staff/event-staff-home-page';
@@ -160,7 +161,7 @@ function areaRoutes({ prefix }: { prefix: 'couple' | 'planner' | 'support' }): R
       children: [
         { index: true, element: <Navigate to="mapa" replace /> },
         { id: 'event-day-seating', path: 'mapa', element: <SeatingPage /> },
-        { id: 'event-day-check-in', path: 'check-in', element: null },
+        { id: 'event-day-check-in', path: 'check-in', element: <LazyCheckInRoute /> },
       ],
     },
     // Cobrança e publicação (E6): Pagamentos, com o item da Sidebar (decisão 322); o Publicar
@@ -255,7 +256,9 @@ export const routes: RouteObject[] = [
         id: 'event-staff-wedding',
         path: paths.eventStaffWedding,
         element: <EventStaffArea />,
-        children: [{ id: 'event-staff-check-in', index: true, element: null }],
+        children: [
+          { id: 'event-staff-check-in', index: true, element: <LazyCheckInRoute staffMode /> },
+        ],
       },
       { id: 'profiles', path: paths.profiles, element: <ProfilesPage /> },
       { id: 'sign-up', path: paths.signUp, element: <SignUpPage /> },
