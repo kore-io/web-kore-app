@@ -85,6 +85,7 @@
     "accepted": "Aceitou o convite",
     "pending": "Convite enviado · vale até {{date}}",
     "expired": "O convite venceu.",
+    "expiredBeforeSep": "O convite venceu",
     "invitedBy": "Convite de {{name}}",
     "metaJoin": "{{status}} · {{invitedBy}}",
     "resend": "Reenviar convite",

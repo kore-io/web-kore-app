@@ -29,6 +29,8 @@ import { GiftsListPage } from '../features/gifts/list/gifts-list-page';
 import { PresentesLayout } from '../features/gifts/presentes-layout';
 import { EventDayLayout } from '../features/event-day/event-day-layout';
 import { SeatingPage } from '../features/event-day/seating/seating-page';
+import { EventStaffArea } from '../features/event-day/staff/event-staff-area';
+import { EventStaffHomePage } from '../features/event-day/staff/event-staff-home-page';
 import { EndDatePage } from '../features/billing/end-date/end-date-page';
 import { PaymentsPage } from '../features/billing/payments/payments-page';
 import { PixPage } from '../features/billing/pix/pix-page';
@@ -248,6 +250,13 @@ export const routes: RouteObject[] = [
       { id: 'sign-in-google', path: paths.signInGoogle, element: <SignInGooglePage /> },
       { id: 'invite', path: paths.invite, element: <InvitePage /> },
       { id: 'event-staff-invite', path: paths.eventStaffInvite, element: <EventStaffInvitePage /> },
+      { id: 'event-staff-home', path: paths.eventStaffHome, element: <EventStaffHomePage /> },
+      {
+        id: 'event-staff-wedding',
+        path: paths.eventStaffWedding,
+        element: <EventStaffArea />,
+        children: [{ id: 'event-staff-check-in', index: true, element: null }],
+      },
       { id: 'profiles', path: paths.profiles, element: <ProfilesPage /> },
       { id: 'sign-up', path: paths.signUp, element: <SignUpPage /> },
       { id: 'planner-sign-up', path: paths.plannerSignUp, element: <PlannerSignUpPage /> },

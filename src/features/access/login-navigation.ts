@@ -85,6 +85,15 @@ export function destinationAfterLogin({
   if (returnPath && returnPath.startsWith('/convite-equipe/')) {
     return { kind: 'route', path: returnPath };
   }
+  // Rotas da equipe do evento (/equipe e /equipe/:weddingId; EE RN05 e RN12): preserva o retorno
+  // depois de reautenticar via Sessão expirada.
+  if (
+    returnPath &&
+    (returnPath === paths.eventStaffHome || returnPath.startsWith(`${paths.eventStaffHome}/`)) &&
+    next !== 'invite'
+  ) {
+    return { kind: 'route', path: returnPath };
+  }
   switch (next) {
     case 'home':
       return { kind: 'route', path: returnPath ?? paths.coupleArea };

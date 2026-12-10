@@ -351,5 +351,22 @@
       "title": "Não dá para aceitar o convite agora",
       "description": "Tente de novo mais tarde ou fale com quem convidou você."
     }
+  },
+  "eventStaffSession": {
+    "loading": "Carregando o acesso",
+    "badge": "Equipe do evento",
+    "todayTitle": "Casamentos de hoje",
+    "todayDescription": "Escolha o casamento em que você vai trabalhar.",
+    "beforeWindowTitle": "Seu acesso começa em {{start}}",
+    "beforeWindowDescription": "Casamento de {{couple}} · {{details}}. Entre no Kore na véspera, quando o acesso começa: na porta o sinal pode falhar e o código de entrada demorar.",
+    "beforeWindowNoDateDescription": "Casamento de {{couple}} · {{details}}. O acesso da equipe só vale com a data do casamento.",
+    "upcomingListTitle": "Equipe do evento",
+    "suspendedTitle": "Seu acesso não está disponível",
+    "suspendedDescription": "Fale com quem convidou você para saber mais.",
+    "endedTitle": "O acesso à equipe do evento terminou",
+    "endedDescription": "O dia do evento acabou, e o acesso ao casamento terminou com ele. Agradecemos a ajuda.",
+    "switchProfile": "Trocar de perfil",
+    "switchWedding": "Trocar de casamento",
+    "signOut": "Sair"
   }
 }

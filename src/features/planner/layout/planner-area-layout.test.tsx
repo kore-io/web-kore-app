@@ -182,4 +182,66 @@ describe('a moldura da Área do cerimonialista (D3; Cadastro e perfil RN07 e RN0
     renderRoute({ url: '/cerimonialista' });
     expect(await screen.findByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
   });
+
+  it('mostra Trocar de perfil (Casamentos de hoje) no menu da cerimonialista quando há acesso open de equipe, e oculta quando só upcoming (EE RN12)', async () => {
+    const user = userEvent.setup();
+    mockApi(({ path }) =>
+      meOnly(
+        path,
+        me({
+          profiles: ['planner'],
+          eventStaffAccesses: [
+            {
+              weddingId: 'w-staff',
+              state: 'open',
+              windowStart: '2026-11-13T03:00:00Z',
+              windowEnd: '2026-11-15T15:00:00Z',
+              wedding: {
+                names: 'Bia & Caio',
+                eventDate: '2026-11-14',
+                timezone: 'America/Sao_Paulo',
+                city: 'Campinas',
+                state: 'SP',
+              },
+            },
+          ],
+        }),
+      ),
+    );
+    const { router, unmount } = renderRoute({ url: '/cerimonialista' });
+    await user.click(await screen.findByRole('button', { name: 'Menu do usuário' }));
+    const switchItem = await screen.findByRole('menuitem', {
+      name: /Trocar de perfil.*Casamentos de hoje/,
+    });
+    await user.click(switchItem);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/perfis'));
+    unmount();
+
+    mockApi(({ path }) =>
+      meOnly(
+        path,
+        me({
+          profiles: ['planner'],
+          eventStaffAccesses: [
+            {
+              weddingId: 'w-staff',
+              state: 'upcoming',
+              windowStart: '2026-11-20T03:00:00Z',
+              windowEnd: '2026-11-22T15:00:00Z',
+              wedding: {
+                names: 'Bia & Caio',
+                eventDate: '2026-11-21',
+                timezone: 'America/Sao_Paulo',
+                city: 'Campinas',
+                state: 'SP',
+              },
+            },
+          ],
+        }),
+      ),
+    );
+    renderRoute({ url: '/cerimonialista' });
+    await user.click(await screen.findByRole('button', { name: 'Menu do usuário' }));
+    expect(screen.queryByRole('menuitem', { name: /Trocar de perfil/ })).toBeNull();
+  });
 });

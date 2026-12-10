@@ -13,6 +13,7 @@
     "settings": "Configurações",
     "switchProfile": "Trocar de perfil",
     "switchProfileCouple": "Casal · {{couple}}",
+    "switchProfileEventStaff": "Casamentos de hoje",
     "createProfile": "Criar outro perfil",
     "createProfileCouple": "Casal",
     "signOut": "Sair"
@@ -85,6 +86,13 @@
     },
     "noDate": "Data a definir",
     "responses": "Respostas {{percent}}",
+    "eventDay": {
+      "button": "Dia do evento",
+      "ariaLabel": "Dia do evento de {{couple}}",
+      "today": "Hoje",
+      "tomorrow": "Amanhã",
+      "yesterday": "Ontem"
+    },
     "status": {
       "awaiting_couple": "Aguardando o casal",
       "draft": "Rascunho",
