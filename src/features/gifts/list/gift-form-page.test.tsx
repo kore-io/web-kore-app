@@ -272,6 +272,22 @@ describe('Presentes › Adicionar e editar presente (G2 RN01 a RN05; decisões 3
     expect(await screen.findByText('Alterações salvas.')).toBeInTheDocument();
   });
 
+  it('o Salvar da edição manda um PATCH só, mesmo com dois cliques antes de o botão desabilitar', async () => {
+    const { writes } = setup({
+      list: [panelas],
+      save: () => new Promise<Response>(() => undefined),
+    });
+    renderRoute({ url: '/app/presentes/g1/editar' });
+    const save = await screen.findByRole('button', { name: 'Salvar' });
+    act(() => {
+      save.click();
+      save.click();
+    });
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes).toHaveLength(1);
+    expect(writes[0]?.method).toBe('PATCH');
+  });
+
   it('Remover foto tira a imagem do pedido; trocar item por cota manda os campos do tipo novo', async () => {
     const user = userEvent.setup();
     const { writes } = setup({ list: [panelas] });

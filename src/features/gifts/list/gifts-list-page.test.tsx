@@ -60,9 +60,9 @@ interface Setup {
   count?: number;
   pixKey?: Record<string, unknown>;
   listFails?: boolean;
-  move?: (giftId: string, direction: unknown) => Response;
+  move?: (giftId: string, direction: unknown) => Response | Promise<Response>;
   close?: (giftId: string) => Response | Promise<Response>;
-  reopen?: (giftId: string) => Response;
+  reopen?: (giftId: string) => Response | Promise<Response>;
   remove?: (giftId: string) => Response | Promise<Response>;
   /** Segura as releituras da lista até a promessa resolver. */
   listGate?: () => Promise<void> | undefined;
@@ -552,6 +552,32 @@ describe('Presentes › Lista de presentes (G2; decisões 375, 379, 380, 396 e 3
     act(() => {
       confirm.click();
       confirm.click();
+    });
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls).toHaveLength(1);
+  });
+
+  it('subir ou descer manda um POST só enquanto o primeiro pedido está em andamento', async () => {
+    const user = userEvent.setup();
+    const { calls } = setup({ move: () => new Promise<Response>(() => undefined) });
+    renderRoute({ url: '/app/presentes' });
+    await user.click(await screen.findByRole('button', { name: 'Ações de Jogo de panelas' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Descer' }));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    await user.click(screen.getByRole('button', { name: 'Ações de Jogo de panelas' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Descer' }));
+    expect(calls).toHaveLength(1);
+  });
+
+  it('reabrir manda um POST só, mesmo com dois cliques antes de o primeiro terminar', async () => {
+    const user = userEvent.setup();
+    const { calls } = setup({ reopen: () => new Promise<Response>(() => undefined) });
+    renderRoute({ url: '/app/presentes' });
+    await user.click(await screen.findByText('Encerrados (1)'));
+    const reopen = screen.getByRole('button', { name: 'Reabrir' });
+    act(() => {
+      reopen.click();
+      reopen.click();
     });
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls).toHaveLength(1);
