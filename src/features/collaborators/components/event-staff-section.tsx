@@ -205,7 +205,7 @@ export function EventStaffSection({
                   person.status === 'accepted'
                     ? t('eventStaff.accepted')
                     : person.status === 'expired'
-                      ? t('eventStaff.expired')
+                      ? t(person.invitedBy ? 'eventStaff.expiredBeforeSep' : 'eventStaff.expired')
                       : t('eventStaff.pending', {
                           date: person.expiresAt
                             ? cardDate({ at: person.expiresAt, timezone, now })
@@ -213,7 +213,7 @@ export function EventStaffSection({
                         });
                 const meta = person.invitedBy
                   ? t('eventStaff.metaJoin', {
-                      status: statusText.replace(/\.$/, ''),
+                      status: statusText,
                       invitedBy: t('eventStaff.invitedBy', { name: person.invitedBy }),
                     })
                   : statusText;
