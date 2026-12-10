@@ -131,9 +131,12 @@ test('a central com os avisos de cobrança, o filtro, os destinos e a linha das 
 
   // As preferências: a linha com o e-mail fixo e a legenda (236(3)(4)).
   await page.goto('/app/configuracoes/notificacoes');
-  await expect(page.getByText('Cobrança e pagamentos')).toBeVisible();
-  await expect(page.getByText('Sempre', { exact: true })).toBeVisible();
-  await expect(page.getByRole('combobox')).toHaveCount(1);
+  const billingRow = page.locator('.kore-settings__row', { hasText: 'Cobrança e pagamentos' });
+  await expect(billingRow).toBeVisible();
+  await expect(billingRow.getByText('Sempre', { exact: true })).toBeVisible();
+  await expect(billingRow.getByRole('combobox')).toHaveCount(0);
+  // Respostas do convite e Presentes informados (F7) têm seletor; Cobrança e pagamentos não tem.
+  await expect(page.getByRole('combobox')).toHaveCount(2);
   await expect(
     page.getByText(/^Os avisos de pagamento, de saída do ar e de exclusão do casamento sempre/),
   ).toBeVisible();

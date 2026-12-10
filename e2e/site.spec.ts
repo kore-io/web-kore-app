@@ -59,6 +59,8 @@ test.describe('Site › Editor (decisão 214)', () => {
       'Hospedagem e transportedesligada',
       'Dress codedesligada',
       'FAQdesligada',
+      // Presentes entrou na lista na F7 (Lista de presentes G2).
+      'Presentesdesligada',
       // A Pergunta de música entrou na lista na F4 (Música RN01).
       'Pergunta de músicadesligada',
     ]);
