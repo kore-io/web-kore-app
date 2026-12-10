@@ -302,5 +302,24 @@
         "network": "Não foi possível desfazer. Confiram a conexão e tentem de novo."
       }
     }
+  },
+  "entryCard": {
+    "yourTable": "Sua mesa",
+    "yourTableAria": "Sua mesa: {{table}}",
+    "groupTables": "Mesas do grupo",
+    "guestRow": "{{name}} · {{table}}",
+    "qrOnlyTitle": "Entrada na festa",
+    "qrOnlyHelp": "Mostre este QR na porta da festa.",
+    "showQrButton": "Mostrar o QR da entrada",
+    "dialogLabel": "QR da entrada",
+    "dialogInstruction": "Mostre este QR na entrada.",
+    "dialogTip": "Tire um print desta tela agora: no salão pode não ter sinal. Sem o QR, é só dizer seu nome na porta.",
+    "dialogClose": "Fechar",
+    "qrAlt": "QR da entrada do grupo {{name}}",
+    "previewQrPlaceholder": "Na prévia, o QR não é gerado.",
+    "previewHidden": {
+      "setting_off": "Os convidados ainda não veem esta mesa: a chave “Mostrar a mesa no site” está desligada.",
+      "after_window": "Os convidados não veem mais esta mesa: ela some às 12h do dia seguinte ao casamento."
+    }
   }
 }

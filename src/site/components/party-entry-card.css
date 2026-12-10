@@ -1,0 +1,93 @@
+/* Mesa e QR do grupo no site (F9 W6; MQ RN01–RN11; claro, creme e escuro; QR sempre branco puro) */
+
+.kore-site-entry {
+  @apply bg-site-background px-4 py-8 md:px-8;
+}
+
+.kore-site-entry__inner {
+  @apply mx-auto flex w-full max-w-2xl flex-col gap-4;
+}
+
+.kore-site-entry__preview-note {
+  @apply m-0 rounded-lg border border-site-border bg-site-surface px-4 py-3 text-center type-body-md text-site-foreground wrap-anywhere;
+}
+
+.kore-site-entry__card {
+  @apply flex flex-col items-center gap-4 rounded-xl border border-site-border bg-site-surface px-6 py-6 text-center;
+}
+
+.kore-site-entry__together,
+.kore-site-entry__divided,
+.kore-site-entry__qr-only {
+  @apply flex w-full flex-col items-center gap-2;
+}
+
+.kore-site-entry__label {
+  @apply m-0 type-overline text-site-muted-foreground;
+}
+
+.kore-site-entry__table-name {
+  @apply m-0 line-clamp-2 max-w-full font-site-display type-display-md text-site-foreground wrap-anywhere;
+}
+
+.kore-site-entry__title {
+  @apply m-0 font-site-display type-display-sm text-site-foreground wrap-anywhere;
+}
+
+.kore-site-entry__help {
+  @apply m-0 type-body-md text-site-muted-foreground wrap-anywhere;
+}
+
+.kore-site-entry__guest-list {
+  @apply m-0 flex w-full list-none flex-col gap-2 p-0;
+}
+
+.kore-site-entry__guest-item {
+  @apply m-0 border-t border-site-border pt-2 type-body-md text-site-foreground first:border-t-0 first:pt-0 wrap-anywhere;
+}
+
+.kore-site-entry__actions {
+  @apply flex w-full justify-center pt-1;
+}
+
+.kore-site-entry__qr-btn {
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-site-primary px-5 py-2.5 type-label text-site-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-primary;
+}
+
+.kore-site-entry__qr-preview {
+  @apply m-0 rounded-lg border border-site-border bg-site-background px-4 py-2.5 type-body-md text-site-muted-foreground wrap-anywhere;
+}
+
+/* Dialog nativo em tela cheia: QR SEMPRE preto sobre branco puro (>= 200 px), fora do tema do casal. */
+.kore-site-qr-dialog {
+  @apply m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto border-0 bg-white p-0 text-ink backdrop:bg-overlay;
+  @apply md:m-auto md:h-fit md:max-h-11/12 md:w-full md:max-w-md md:rounded-xl md:border md:border-gray-300 md:shadow-lg;
+}
+
+.kore-site-qr-dialog__frame {
+  @apply flex flex-col items-center gap-4 p-6 text-center;
+}
+
+.kore-site-qr-dialog__party {
+  @apply m-0 type-heading text-ink wrap-anywhere;
+}
+
+.kore-site-qr-dialog__instruction {
+  @apply m-0 type-body-md text-gray-700 wrap-anywhere;
+}
+
+.kore-site-qr-dialog__canvas {
+  @apply flex items-center justify-center rounded-lg bg-white p-4;
+}
+
+.kore-site-qr-dialog__image {
+  @apply block size-60 max-w-full;
+}
+
+.kore-site-qr-dialog__tip {
+  @apply m-0 type-caption text-gray-700 wrap-anywhere;
+}
+
+.kore-site-qr-dialog__close {
+  @apply inline-flex min-h-11 min-w-32 cursor-pointer items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-2.5 type-label text-ink hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink;
+}
