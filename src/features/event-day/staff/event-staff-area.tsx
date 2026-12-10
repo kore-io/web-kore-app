@@ -25,13 +25,22 @@ function isWeddingGone(error: unknown): boolean {
 }
 
 /**
+ * Qualquer resposta que sinaliza perda de acesso na moldura da equipe:
+ * - `404 WEDDING_NOT_FOUND` (quem tem outro perfil continua com sessão; EE RN07);
+ * - `401` (quem é só equipe tem a sessão encerrada na API ao perder o acesso; EE RN05, 461, 469).
+ */
+function isStaffAccessLostError(error: unknown): boolean {
+  return isWeddingGone(error) || (error instanceof ApiError && error.status === 401);
+}
+
+/**
  * Moldura mínima da equipe do evento (`/equipe/:weddingId`; EE RN05, RN07, RN09 e RN12;
- * Pena 50–54; decisão 460 #9):
+ * Pena 50–54; decisões 460 #9 e 469):
  * - Topbar com o nome do casal ("Ana & Marcos"), ação opcional de volta ("Trocar de perfil" ou
  *   "Trocar de casamento") e "Sair" — sem Sidebar, sem sino, sem aba Mapa nem chave QR;
- * - Escuta global de `404 WEDDING_NOT_FOUND` no QueryCache e MutationCache (molde
+ * - Escuta global de `404 WEDDING_NOT_FOUND` e `401` no QueryCache e MutationCache (molde
  *   `PlannerWeddingArea`): relê `GET /v1/me` na hora e transiciona imediatamente para a tela
- *   sem dados de suspenso/removido, encerrado ou antes da janela;
+ *   sem dados de suspenso/removido (Pena 51), encerrado (Pena 52) ou antes da janela (Pena 50);
  * - Zero armazenamento local de dados do casamento/convidados.
  */
 export function EventStaffArea() {
@@ -49,36 +58,42 @@ export function EventStaffArea() {
   const { open } = partitionEventStaffAccesses({ accesses: data?.eventStaffAccesses });
   const access = data?.eventStaffAccesses?.find((item) => item.weddingId === weddingId);
 
-  // Guarda o fim da janela do acesso enquanto aberto para distinguir fim de janela vs remoção.
-  const [seenWindow, setSeenWindow] = useState<{
+  // Guarda que a pessoa já viu este casamento aberto (e o fim da janela) para que um `401`
+  // posterior de só-equipe (RN05, 461, 469) mostre Pena 51 ou 52 em vez de Sessão expirada.
+  const [seenOpen, setSeenOpen] = useState<{
     weddingId: string;
     windowEnd: string | null;
   } | null>(null);
   if (
+    !signedOut &&
     access?.state === 'open' &&
-    (seenWindow?.weddingId !== weddingId || seenWindow.windowEnd !== access.windowEnd)
+    (seenOpen?.weddingId !== weddingId || seenOpen.windowEnd !== access.windowEnd)
   ) {
-    setSeenWindow({ weddingId, windowEnd: access.windowEnd });
+    setSeenOpen({ weddingId, windowEnd: access.windowEnd });
   }
-  const seenWindowEnd = seenWindow?.weddingId === weddingId ? seenWindow.windowEnd : null;
+  const hadOpenAccess = seenOpen?.weddingId === weddingId;
+  const seenWindowEnd = hadOpenAccess ? seenOpen.windowEnd : null;
 
-  // Sessão encerrada (401): vai para Sessão expirada preservando o retorno (EE RN05).
+  // Sessão encerrada (401) sem ter visto o acesso aberto (ex.: recarregou a aba): vai para
+  // Sessão expirada preservando o retorno (EE RN05; decisão 469(1)).
   useEffect(() => {
-    if (!signedOut) return;
+    if (!signedOut || hadOpenAccess) return;
     const next = `${location.pathname}${location.search}`;
     void navigate(`${paths.sessionExpired}?next=${encodeURIComponent(next)}`, { replace: true });
-  }, [signedOut, location.pathname, location.search, navigate]);
+  }, [signedOut, hadOpenAccess, location.pathname, location.search, navigate]);
 
-  // Escuta global de 404 WEDDING_NOT_FOUND nas leituras e gravações da equipe (EE RN07 e RN09).
+  // Escuta global de 404 WEDDING_NOT_FOUND e 401 nas leituras e gravações da equipe (EE RN07, RN09, 469).
   useEffect(() => {
+    const meQueryKey = getMeControllerMeV1QueryKey();
     const refreshMe = () => {
-      void queryClient.invalidateQueries({ queryKey: getMeControllerMeV1QueryKey() });
+      void queryClient.invalidateQueries({ queryKey: meQueryKey });
     };
     const queries = queryClient.getQueryCache().subscribe((event) => {
       if (
         event.type === 'updated' &&
         event.action.type === 'error' &&
-        isWeddingGone(event.action.error)
+        event.query.queryKey[0] !== meQueryKey[0] &&
+        isStaffAccessLostError(event.action.error)
       ) {
         refreshMe();
       }
@@ -87,7 +102,7 @@ export function EventStaffArea() {
       if (
         event.type === 'updated' &&
         event.action.type === 'error' &&
-        isWeddingGone(event.action.error)
+        isStaffAccessLostError(event.action.error)
       ) {
         refreshMe();
       }
@@ -97,6 +112,26 @@ export function EventStaffArea() {
       mutations();
     };
   }, [weddingId, queryClient]);
+
+  // Só-equipe que perdeu o acesso depois de já estar dentro da moldura recebe 401 da API
+  // (decisão 469(1)): mostra Pena 52 se o fim da janela já passou, ou Pena 51 nos demais casos.
+  if (signedOut && hadOpenAccess) {
+    const checkedAt = me.errorUpdatedAt || me.dataUpdatedAt;
+    const windowHasEnded = seenWindowEnd !== null && new Date(seenWindowEnd).getTime() <= checkedAt;
+    return (
+      <EventStaffStatusScreen
+        title={t(
+          windowHasEnded ? 'eventStaffSession.endedTitle' : 'eventStaffSession.suspendedTitle',
+        )}
+        description={t(
+          windowHasEnded
+            ? 'eventStaffSession.endedDescription'
+            : 'eventStaffSession.suspendedDescription',
+        )}
+        onSignOut={signOut}
+      />
+    );
+  }
 
   if (me.isError && !signedOut) {
     return (

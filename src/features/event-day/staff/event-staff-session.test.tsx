@@ -457,9 +457,239 @@ describe('Sessão e roteamento da equipe do evento (W3; EE RN05, RN07, RN12; dec
         name: 'O acesso à equipe do evento terminou',
       }),
     ).toBeInTheDocument();
+    // 3) Remoção antes do fim da janela (200 sem o acesso): mostra Pena 51, NÃO "terminou".
+    cleanup();
+    vi.setSystemTime(new Date('2026-11-14T15:00:00Z'));
+    revoked = false;
+    setupMe(() =>
+      Response.json(
+        baseStaffMe({
+          profiles: ['planner'],
+          eventStaffAccesses: revoked ? [] : [accessOf()],
+        }),
+      ),
+    );
+    renderCustom();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ana & Marcos' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Falhar leitura' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Seu acesso não está disponível' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /terminou/i })).toBeNull();
   });
 
-  it('401 em /equipe/:weddingId vai para Sessão expirada preservando ?next= e erro de carga oferece Tentar de novo', async () => {
+  it('só-equipe com acesso aberto que recebe 401 no /me mostra Pena 51 (removida) ou Pena 52 (janela encerrada), sem ir a Sessão expirada (decisão 469(1))', async () => {
+    const user = userEvent.setup();
+    let expired = false;
+    setupMe(() =>
+      expired
+        ? apiError({ status: 401, body: { error: 'SESSION_EXPIRED' } })
+        : Response.json(baseStaffMe({ eventStaffAccesses: [accessOf()] })),
+    );
+
+    function Trigger401() {
+      const probe = useQuery({
+        queryKey: ['probe-401'],
+        enabled: false,
+        retry: false,
+        queryFn: async () => {
+          throw new ApiError({ status: 401, body: { error: 'SESSION_EXPIRED' } });
+        },
+      });
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            expired = true;
+            void probe.refetch();
+          }}
+        >
+          Perder sessão
+        </button>
+      );
+    }
+
+    const mountArea = () => {
+      const qc = new QueryClient({
+        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      });
+      const router = createMemoryRouter(
+        [
+          {
+            element: <AppRoot />,
+            children: [
+              {
+                path: '/equipe/:weddingId',
+                element: <EventStaffArea />,
+                children: [{ index: true, element: <Trigger401 /> }],
+              },
+              { path: '/sessao-expirada', element: <h1>Sessão expirada</h1> },
+            ],
+          },
+        ],
+        { initialEntries: ['/equipe/w1'] },
+      );
+      render(
+        <QueryClientProvider client={qc}>
+          <ToastProvider label="Avisos" dismissLabel="Fechar">
+            <RouterProvider router={router} />
+          </ToastProvider>
+        </QueryClientProvider>,
+      );
+      return router;
+    };
+
+    // Caso 1: removida dentro da janela -> 401 -> Pena 51 ("Seu acesso não está disponível").
+    const router1 = mountArea();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ana & Marcos' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Perder sessão' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Seu acesso não está disponível' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Fale com quem convidou você para saber mais.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    expect(router1.state.location.pathname).toBe('/equipe/w1');
+
+    // Caso 2: janela já passou -> 401 -> Pena 52 ("O acesso à equipe do evento terminou").
+    cleanup();
+    expired = false;
+    vi.setSystemTime(new Date('2026-11-14T15:00:00Z'));
+    const router2 = mountArea();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ana & Marcos' }),
+    ).toBeInTheDocument();
+    vi.setSystemTime(new Date('2026-11-15T16:00:00Z'));
+    await user.click(screen.getByRole('button', { name: 'Perder sessão' }));
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'O acesso à equipe do evento terminou',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    expect(router2.state.location.pathname).toBe('/equipe/w1');
+  });
+
+  it('404 de outro erro (ex.: CHECK_IN_QR_INVALID) não invalida /v1/me e /equipe/:id em upcoming mostra Antes da janela', async () => {
+    const user = userEvent.setup();
+    let meCalls = 0;
+    setupMe(() => {
+      meCalls += 1;
+      return Response.json(baseStaffMe({ eventStaffAccesses: [accessOf()] }));
+    });
+
+    function TriggerOther404() {
+      const probe = useQuery({
+        queryKey: ['probe-other-404'],
+        enabled: false,
+        retry: false,
+        queryFn: async () => {
+          throw new ApiError({ status: 404, body: { error: 'CHECK_IN_QR_INVALID' } });
+        },
+      });
+      return (
+        <button type="button" onClick={() => void probe.refetch()}>
+          Falhar QR
+        </button>
+      );
+    }
+
+    const qc = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    const router = createMemoryRouter(
+      [
+        {
+          element: <AppRoot />,
+          children: [
+            {
+              path: '/equipe/:weddingId',
+              element: <EventStaffArea />,
+              children: [{ index: true, element: <TriggerOther404 /> }],
+            },
+          ],
+        },
+      ],
+      { initialEntries: ['/equipe/w1'] },
+    );
+    render(
+      <QueryClientProvider client={qc}>
+        <ToastProvider label="Avisos" dismissLabel="Fechar">
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </QueryClientProvider>,
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ana & Marcos' }),
+    ).toBeInTheDocument();
+    const callsBefore = meCalls;
+    await user.click(screen.getByRole('button', { name: 'Falhar QR' }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(meCalls).toBe(callsBefore);
+
+    // Acesso direto a /equipe/:id quando state === 'upcoming' mostra Antes da janela (Pena 50).
+    cleanup();
+    vi.setSystemTime(new Date('2026-11-10T12:00:00Z'));
+    setupMe(baseStaffMe({ eventStaffAccesses: [accessOf({ state: 'upcoming' })] }));
+    renderRoute({ url: '/equipe/w1' });
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Seu acesso começa em 13 de nov., às 0h',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('só-equipe com 1 aberto vai direto de /perfis a /equipe/:id; quem tem outro perfil em /equipe vê Casamentos de hoje sem redirecionar', async () => {
+    // 1) Em /perfis, só-equipe com 1 aberto redireciona direto a /equipe/w1 (sem passar por /equipe).
+    setupMe(baseStaffMe({ eventStaffAccesses: [accessOf()] }));
+    const qc = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    const profilesRoute = routes.flatMap((r) => r.children ?? []).find((r) => r.id === 'profiles');
+    if (!profilesRoute) throw new Error('Expected profiles route');
+    const directRouter = createMemoryRouter(
+      [
+        { path: '/perfis', element: profilesRoute.element },
+        { path: '/equipe/:weddingId', element: <h1>Destino direto</h1> },
+        { path: '/equipe', element: <h1>Passou por lista</h1> },
+      ],
+      { initialEntries: ['/perfis'] },
+    );
+    render(
+      <QueryClientProvider client={qc}>
+        <ToastProvider label="Avisos" dismissLabel="Fechar">
+          <RouterProvider router={directRouter} />
+        </ToastProvider>
+      </QueryClientProvider>,
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Destino direto' }),
+    ).toBeInTheDocument();
+    expect(directRouter.state.location.pathname).toBe('/equipe/w1');
+
+    // 2) Em /equipe, quem tem outro perfil + 1 aberto fica na lista com Trocar de perfil (não redireciona).
+    cleanup();
+    setupMe(
+      baseStaffMe({
+        profiles: ['planner'],
+        planner: { organization: 'Prado Assessoria', weddingsCount: 1 },
+        eventStaffAccesses: [accessOf()],
+      }),
+    );
+    const { router } = renderRoute({ url: '/equipe' });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Casamentos de hoje' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Trocar de perfil' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/equipe');
+  });
+
+  it('401 em /equipe/:weddingId sem acesso aberto prévio vai para Sessão expirada preservando ?next= e erro de carga oferece Tentar de novo', async () => {
     const user = userEvent.setup();
     setupMe(() => apiError({ status: 401, body: { error: 'SESSION_EXPIRED' } }));
     const { router } = renderRoute({ url: '/equipe/w1' });

@@ -120,7 +120,8 @@
 }
 
 .kore-my-weddings__couple-cell {
-  @apply flex flex-col items-start gap-2;
+  /* No tablet (768–1023), 16 px evitam que "Dia do evento" cubra o ::after de 44 px do link (DoD). */
+  @apply flex flex-col items-start gap-2 max-lg:gap-4;
 }
 
 .kore-my-weddings__event-day {
