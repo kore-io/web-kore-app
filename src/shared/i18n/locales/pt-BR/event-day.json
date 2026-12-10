@@ -322,6 +322,26 @@
       "emptyConfirmed": "Ninguém chegou ainda.",
       "unconfirmed_one": "Mais 1 chegou sem confirmar",
       "unconfirmed_other": "Mais {{count}} chegaram sem confirmar"
+    },
+    "lists": {
+      "loading": "Carregando as listas",
+      "arrivedTitle": "Chegaram ({{count}})",
+      "missingTitle": "Faltam ({{count}})",
+      "emptyArrived": "Ninguém chegou ainda.",
+      "emptyMissing": "Todo mundo que confirmou já chegou.",
+      "changed": "A lista mudou.",
+      "refresh": "Atualizar",
+      "loadMore": "Carregar mais"
+    },
+    "qrSetting": {
+      "label": "Mostrar o QR no site",
+      "help": "O QR aparece só de {{start}} a {{end}}, para grupos com alguém confirmado. Os convidados não são avisados.",
+      "noDate": "Sem a data do casamento, o QR não aparece."
+    },
+    "doorListReminder": {
+      "couple": "Baixem a Lista da portaria antes da festa. Ela é o plano B se faltar sinal.",
+      "planner": "Baixe a Lista da portaria antes da festa. Ela é o plano B se faltar sinal.",
+      "action": "Baixar a Lista da portaria"
     }
   }
 }

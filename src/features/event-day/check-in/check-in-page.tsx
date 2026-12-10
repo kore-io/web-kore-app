@@ -1,16 +1,28 @@
-import { Alert, Badge, Button, Input, Progress, SegmentedControl, Spinner } from '@kore-io/design';
+import {
+  Alert,
+  Badge,
+  Button,
+  Input,
+  Progress,
+  SegmentedControl,
+  Spinner,
+  Switch,
+  useToast,
+} from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
-import { Check } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, FileDown } from 'lucide-react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { useArea, useAreaPaths } from '../../../app/area';
 import {
   getCheckInControllerBoardV1QueryKey,
   getCheckInControllerPartyV1QueryOptions,
-  useCheckInControllerBoardV1,
+  getSeatingControllerGetV1QueryKey,
   useCheckInControllerLookupV1,
   useCheckInControllerSearchV1,
+  useSeatingControllerGetV1,
+  useSeatingControllerSettingsV1,
 } from '../../../shared/api/generated/event-day/event-day';
 import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import type {
@@ -18,18 +30,27 @@ import type {
   CheckInBoardResponseReason,
   CheckInPartyResponse,
   CheckInSourceBodyVia,
+  SeatingResponse,
 } from '../../../shared/api/generated/model';
 import { useSiteControllerGetV1 } from '../../../shared/api/generated/site/site';
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
-import { useWriteLock } from '../../billing/lifecycle/blocked';
+import { useRequestLock } from '../../../shared/hooks/use-request-lock';
+import {
+  lockedProps,
+  useErrorMessage,
+  useWriteLock,
+  WriteLockReason,
+} from '../../billing/lifecycle/blocked';
 import { formatEventWindowPoint } from '../../collaborators/event-staff-texts';
 import { useActiveWedding, type Audience } from '../../guests/hooks/use-active-wedding';
 import { formatScoreboardHeadline, resolveCheckInWriteState } from './check-in-helpers';
+import { CheckInListsPanel } from './check-in-lists-panel';
 import { CheckInPartyCard } from './check-in-party-card';
 import type { QrFrameDecoder } from './qr-decoder';
 import { QrScanner, type QrScannerStatus } from './qr-scanner';
 import { parseCheckInQrToken } from './qr-url';
+import { useCheckInBoard } from './use-check-in-board';
 
 type SubTab = 'checkIn' | 'lists';
 
@@ -110,11 +131,18 @@ function CheckInWorkspace({
   siteUrl?: string;
 }) {
   const { t } = useTranslation('eventDay');
+  const { showToast } = useToast();
+  const errorMessage = useErrorMessage();
+  const writeLock = useWriteLock();
   const paths = useAreaPaths();
   const queryClient = useQueryClient();
+  const qrLockId = useId();
+  const qrSettingsLock = useRequestLock();
 
-  const board = useCheckInControllerBoardV1(weddingId);
+  const board = useCheckInBoard({ weddingId });
   const lookup = useCheckInControllerLookupV1();
+  const seating = useSeatingControllerGetV1(weddingId, { query: { enabled: !staffMode } });
+  const updateSettings = useSeatingControllerSettingsV1();
 
   const [subTab, setSubTab] = useState<SubTab>('checkIn');
   const [scannerStatus, setScannerStatus] = useState<QrScannerStatus>('idle');
@@ -262,6 +290,40 @@ function CheckInWorkspace({
     }
   }, [openParty, queryClient, weddingId]);
 
+  const handleToggleQrOnSite = useCallback(
+    (checked: boolean) => {
+      qrSettingsLock.run(() => {
+        updateSettings.mutate(
+          { weddingId, data: { showQrOnSite: checked } },
+          {
+            onSuccess: (updated) => {
+              queryClient.setQueryData<SeatingResponse>(
+                getSeatingControllerGetV1QueryKey(weddingId),
+                (current) => (current ? { ...current, settings: updated } : current),
+              );
+              void queryClient.invalidateQueries({
+                queryKey: getSeatingControllerGetV1QueryKey(weddingId),
+              });
+            },
+            onError: (error) => {
+              showToast({ tone: 'danger', message: errorMessage(error) });
+            },
+            onSettled: () => qrSettingsLock.release(),
+          },
+        );
+      });
+    },
+    [errorMessage, qrSettingsLock, queryClient, showToast, updateSettings, weddingId],
+  );
+
+  const handleOpenPartyFromLists = useCallback(
+    (partyId: string) => {
+      setSubTab('checkIn');
+      void handleSelectSearchParty(partyId);
+    },
+    [handleSelectSearchParty],
+  );
+
   if (board.isPending) {
     return (
       <div className="kore-check-in__loading">
@@ -322,8 +384,44 @@ function CheckInWorkspace({
       ? Math.min(100, Math.round((boardData.confirmedArrived / boardData.confirmedTotal) * 100))
       : 0;
 
+  const qrHelpText = boardData.window
+    ? t('checkIn.qrSetting.help', {
+        start: formatEventWindowPoint({ at: boardData.window.start, timezone, withAs: false }),
+        end: formatEventWindowPoint({ at: boardData.window.end, timezone, withAs: false }),
+      })
+    : t('checkIn.qrSetting.noDate');
+  const qrLocked = !staffMode && writeLock.locked;
+
   return (
     <div className="kore-check-in">
+      {!staffMode && (
+        <section className="kore-check-in__controls" aria-label={t('checkIn.qrSetting.label')}>
+          <div className="kore-check-in__qr-setting">
+            <Switch
+              checked={seating.data?.settings.showQrOnSite ?? false}
+              disabled={
+                qrLocked || seating.isPending || seating.isError || updateSettings.isPending
+              }
+              {...lockedProps({ locked: qrLocked, id: qrLockId })}
+              onChange={(event) => handleToggleQrOnSite(event.target.checked)}
+            >
+              {t('checkIn.qrSetting.label')}
+            </Switch>
+            <p className="kore-check-in__qr-help">{qrHelpText}</p>
+            <WriteLockReason id={qrLockId} />
+          </div>
+          <div className="kore-check-in__door-reminder">
+            <p className="kore-check-in__door-text">{t(`checkIn.doorListReminder.${audience}`)}</p>
+            <Button asChild variant="secondary" className="kore-check-in__touch-btn">
+              <Link to={paths.guestExport}>
+                <FileDown aria-hidden="true" strokeWidth={1.75} />
+                {t('checkIn.doorListReminder.action')}
+              </Link>
+            </Button>
+          </div>
+        </section>
+      )}
+
       <div className="kore-check-in__subtabs">
         <SegmentedControl<SubTab>
           label={t('checkIn.subTabs.label')}
@@ -487,18 +585,25 @@ function CheckInWorkspace({
           </section>
         </div>
       ) : (
-        <section className="kore-check-in__board" aria-live="polite">
-          {boardData.confirmedTotal > 0 ? (
-            <Progress value={progressValue} label={scoreboardHeadline} />
-          ) : (
-            <p className="kore-check-in__board-headline">{scoreboardHeadline}</p>
-          )}
-          {boardData.unconfirmedArrived > 0 && (
-            <p className="kore-check-in__board-unconfirmed">
-              {t('checkIn.scoreboard.unconfirmed', { count: boardData.unconfirmedArrived })}
-            </p>
-          )}
-        </section>
+        <div className="kore-check-in__lists-tab">
+          <section className="kore-check-in__board" aria-live="polite">
+            {boardData.confirmedTotal > 0 ? (
+              <Progress value={progressValue} label={scoreboardHeadline} />
+            ) : (
+              <p className="kore-check-in__board-headline">{scoreboardHeadline}</p>
+            )}
+            {boardData.unconfirmedArrived > 0 && (
+              <p className="kore-check-in__board-unconfirmed">
+                {t('checkIn.scoreboard.unconfirmed', { count: boardData.unconfirmedArrived })}
+              </p>
+            )}
+          </section>
+          <CheckInListsPanel
+            weddingId={weddingId}
+            board={boardData}
+            onSelectParty={handleOpenPartyFromLists}
+          />
+        </div>
       )}
     </div>
   );
