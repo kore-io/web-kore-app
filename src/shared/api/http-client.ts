@@ -74,6 +74,19 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
+function throwApiError({ status, body }: { status: number; body: unknown }): never {
+  const error = new ApiError({ status, body });
+  const code = apiErrorCode({ error });
+  if (code === 'WEDDING_BLOCKED' || code === 'WEDDING_DELETION_SCHEDULED') {
+    weddingBlockedListeners.forEach((listener) => listener());
+  }
+  if (code === 'SUPPORT_SESSION_ENDED') {
+    const reason = (body as { reason?: unknown }).reason === 'idle' ? 'idle' : 'max_duration';
+    supportEndedListeners.forEach((listener) => listener(reason));
+  }
+  throw error;
+}
+
 /**
  * Mutator do Orval: fetch com o cookie de sessão (`credentials: 'include'`; o app e a API
  * ficam em subdomínios do mesmo site, SameSite=Lax) e erro tipado em ApiError.
@@ -86,16 +99,43 @@ export async function httpClient<T>(path: string, init: RequestInit = {}): Promi
   });
   const body = await readBody(response);
   if (!response.ok) {
-    const error = new ApiError({ status: response.status, body });
-    const code = apiErrorCode({ error });
-    if (code === 'WEDDING_BLOCKED' || code === 'WEDDING_DELETION_SCHEDULED') {
-      weddingBlockedListeners.forEach((listener) => listener());
-    }
-    if (code === 'SUPPORT_SESSION_ENDED') {
-      const reason = (body as { reason?: unknown }).reason === 'idle' ? 'idle' : 'max_duration';
-      supportEndedListeners.forEach((listener) => listener(reason));
-    }
-    throw error;
+    throwApiError({ status: response.status, body });
   }
   return body as T;
+}
+
+export type HttpClientEtagResult<T> =
+  { status: 304; etag: string | null } | { status: 200; data: T; etag: string | null };
+
+/**
+ * Irmã do `httpClient` para GET condicional com `If-None-Match` (`ETag`) e `304 Not Modified`
+ * (CI RN10; decisões 406(11) e 407(3)): preserva os ouvintes globais (`onSupportSessionEnded`
+ * e `onWeddingBlocked`) em qualquer resposta de erro.
+ */
+export async function httpClientWithEtag<T>({
+  path,
+  etag,
+  signal,
+}: {
+  path: string;
+  etag?: string | null;
+  signal?: AbortSignal;
+}): Promise<HttpClientEtagResult<T>> {
+  const response = await fetch(apiUrl({ path }), {
+    method: 'GET',
+    credentials: 'include',
+    ...(signal && { signal }),
+    headers: {
+      Accept: 'application/json',
+      ...(etag ? { 'If-None-Match': etag } : {}),
+    },
+  });
+  if (response.status === 304) {
+    return { status: 304, etag: response.headers.get('etag') ?? etag ?? null };
+  }
+  const body = await readBody(response);
+  if (!response.ok) {
+    throwApiError({ status: response.status, body });
+  }
+  return { status: 200, data: body as T, etag: response.headers.get('etag') };
 }
