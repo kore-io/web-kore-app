@@ -216,17 +216,28 @@ test('site do convidado mostra mesa e QR em claro, creme e escuro (390 px), visi
     previewPage.waitForResponse(
       (res) =>
         res.request().method() === 'GET' &&
-        res.url().endsWith(`/v1/sites/${slug}`) &&
+        new URL(res.url()).pathname === `/v1/sites/${slug}` &&
         res.status() === 200,
     ),
     previewPage.goto(previewUrl),
   ]);
   const previewBody = await previewSiteRes.text();
   expect(previewBody).not.toContain(sameTableToken);
-  const previewJson = JSON.parse(previewBody) as { party?: { entryQr?: unknown } | null };
-  expect(previewJson.party?.entryQr ?? null).toBeNull();
+  const previewJson = JSON.parse(previewBody) as {
+    viewer?: {
+      party?: { entryQr?: unknown; entryQrPreview?: boolean } | null;
+    } | null;
+  };
+  expect(previewJson.viewer?.party).not.toBeNull();
+  expect(previewJson.viewer?.party).toBeDefined();
+  expect(previewJson.viewer?.party?.entryQr).toBeNull();
+  expect(previewJson.viewer?.party?.entryQrPreview).toBe(true);
   await expect(previewPage.getByText('Na prévia, o QR não é gerado.')).toBeVisible();
   await expect(previewPage.getByRole('button', { name: 'Mostrar o QR da entrada' })).toBeHidden();
+  const swCount = await previewPage.evaluate(async () =>
+    'serviceWorker' in navigator ? (await navigator.serviceWorker.getRegistrations()).length : 0,
+  );
+  expect(swCount).toBe(0);
 
   await coupleCtx.close();
 });
