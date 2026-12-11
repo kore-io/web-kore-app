@@ -398,6 +398,43 @@ describe('Site do casal › o link do grupo (Site público RN06)', () => {
     );
   });
 
+  it.each([
+    ['Depois', 'after', 0],
+    ['Antes', 'before', 2],
+  ] as const)(
+    'prévia como grupo em %s, com o RSVP aberto: o Confirmar presença só em Antes (RN04)',
+    async (_label, phase, links) => {
+      mockParty(
+        () => apiError({ status: 404, body: { error: 'X' } }),
+        () =>
+          Response.json({
+            ...partySite,
+            phase,
+            viewer: {
+              kind: 'preview',
+              party: { name: 'Família Moreira' },
+              preview: { as: 'party', audience: 'couple', published: true, phase },
+            },
+          }),
+        'open',
+      );
+      render(<SiteApp pathname="/ana-e-marcos" />);
+      await screen.findByText('Convite para Família Moreira');
+      // O RSVP é lido da API antes de decidir: espera a leitura, e só então confere.
+      await waitFor(() =>
+        expect(screen.queryAllByRole('link', { name: 'Confirmar presença' })).toHaveLength(links),
+      );
+      if (phase === 'after') {
+        expect(
+          await screen.findByRole('heading', { level: 2, name: 'Que bom ter você com a gente' }),
+        ).toBeInTheDocument();
+        // Dá tempo de a leitura do RSVP chegar: o botão continua ausente.
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        expect(screen.queryByRole('link', { name: 'Confirmar presença' })).toBeNull();
+      }
+    },
+  );
+
   it('/<slug>/confirmar-presenca abre a página do grupo, sem o Hero (232(1))', async () => {
     mockParty(() => apiError({ status: 404, body: { error: 'X' } }));
     render(<SiteApp pathname="/ana-e-marcos/confirmar-presenca" />);
