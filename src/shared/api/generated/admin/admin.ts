@@ -64,6 +64,7 @@ import type {
   AlreadyBlockedErrorBody,
   AlreadyPaidErrorBody,
   ChangeAccessEmailBody,
+  ChangeReferrerAccessEmailBody,
   ChecksFailedErrorBody,
   ChecksRequiredErrorBody,
   CommissionBlockResponse,
@@ -1610,6 +1611,316 @@ export function useAdminPaymentsControllerReceiptV1<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getAdminReferrersControllerChangeAccessEmailV1Url = (id: string) => {
+  return `/v1/admin/referrers/${id}/access-email`;
+};
+
+/**
+ * @summary Trocar o e-mail de quem não consegue entrar (Conta RN07): Admin e suporte.
+ */
+export const adminReferrersControllerChangeAccessEmailV1 = async (
+  id: string,
+  changeReferrerAccessEmailBody: ChangeReferrerAccessEmailBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<AccessEmailChangedResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<AccessEmailChangedResponse>(
+    getAdminReferrersControllerChangeAccessEmailV1Url(id),
+    {
+      ...options,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(changeReferrerAccessEmailBody),
+    },
+  );
+};
+
+export const getAdminReferrersControllerChangeAccessEmailV1MutationKey = () =>
+  ['adminReferrersControllerChangeAccessEmailV1'] as const;
+
+export const getAdminReferrersControllerChangeAccessEmailV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | AccessEmailChangeTooSoonErrorBody
+    | ReferrerNotFoundErrorBody
+    | EmailInUseErrorBody
+    | AccessEmailLockedErrorBody
+    | ChecksRequiredErrorBody
+    | ChecksFailedErrorBody
+    | RateLimitedErrorBody
+    | AccessChangeRateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminReferrersControllerChangeAccessEmailV1>>,
+    TError,
+    AdminReferrersControllerChangeAccessEmailV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminReferrersControllerChangeAccessEmailV1>>,
+  TError,
+  AdminReferrersControllerChangeAccessEmailV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getAdminReferrersControllerChangeAccessEmailV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminReferrersControllerChangeAccessEmailV1>>,
+    AdminReferrersControllerChangeAccessEmailV1MutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return adminReferrersControllerChangeAccessEmailV1(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminReferrersControllerChangeAccessEmailV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminReferrersControllerChangeAccessEmailV1>>
+>;
+export type AdminReferrersControllerChangeAccessEmailV1MutationBody = ChangeReferrerAccessEmailBody;
+export type AdminReferrersControllerChangeAccessEmailV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | StaffOnlyErrorBody
+  | ActionNotAllowedErrorBody
+  | AccessEmailChangeTooSoonErrorBody
+  | ReferrerNotFoundErrorBody
+  | EmailInUseErrorBody
+  | AccessEmailLockedErrorBody
+  | ChecksRequiredErrorBody
+  | ChecksFailedErrorBody
+  | RateLimitedErrorBody
+  | AccessChangeRateLimitedErrorBody
+>;
+export type AdminReferrersControllerChangeAccessEmailV1MutationVariables = {
+  id: string;
+  data: ChangeReferrerAccessEmailBody;
+};
+
+/**
+ * @summary Trocar o e-mail de quem não consegue entrar (Conta RN07): Admin e suporte.
+ */
+export const useAdminReferrersControllerChangeAccessEmailV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | AccessEmailChangeTooSoonErrorBody
+    | ReferrerNotFoundErrorBody
+    | EmailInUseErrorBody
+    | AccessEmailLockedErrorBody
+    | ChecksRequiredErrorBody
+    | ChecksFailedErrorBody
+    | RateLimitedErrorBody
+    | AccessChangeRateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof adminReferrersControllerChangeAccessEmailV1>>,
+      TError,
+      AdminReferrersControllerChangeAccessEmailV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof adminReferrersControllerChangeAccessEmailV1>>,
+  TError,
+  AdminReferrersControllerChangeAccessEmailV1MutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getAdminReferrersControllerChangeAccessEmailV1MutationOptions(options),
+    queryClient,
+  );
+};
+export const getAdminReferrersControllerUnlockAccessEmailV1Url = (id: string) => {
+  return `/v1/admin/referrers/${id}/access-email-unlock`;
+};
+
+/**
+ * @summary Liberar a trava das conferências erradas desta pessoa indicadora: só o Admin.
+ */
+export const adminReferrersControllerUnlockAccessEmailV1 = async (
+  id: string,
+  adminReasonBody: AdminReasonBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<AccessEmailUnlockedResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<AccessEmailUnlockedResponse>(
+    getAdminReferrersControllerUnlockAccessEmailV1Url(id),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(adminReasonBody),
+    },
+  );
+};
+
+export const getAdminReferrersControllerUnlockAccessEmailV1MutationKey = () =>
+  ['adminReferrersControllerUnlockAccessEmailV1'] as const;
+
+export const getAdminReferrersControllerUnlockAccessEmailV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | ReferrerNotFoundErrorBody
+    | NotLockedErrorBody
+    | UnlockTooSoonErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminReferrersControllerUnlockAccessEmailV1>>,
+    TError,
+    AdminReferrersControllerUnlockAccessEmailV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminReferrersControllerUnlockAccessEmailV1>>,
+  TError,
+  AdminReferrersControllerUnlockAccessEmailV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getAdminReferrersControllerUnlockAccessEmailV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminReferrersControllerUnlockAccessEmailV1>>,
+    AdminReferrersControllerUnlockAccessEmailV1MutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return adminReferrersControllerUnlockAccessEmailV1(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminReferrersControllerUnlockAccessEmailV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminReferrersControllerUnlockAccessEmailV1>>
+>;
+export type AdminReferrersControllerUnlockAccessEmailV1MutationBody = AdminReasonBody;
+export type AdminReferrersControllerUnlockAccessEmailV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | StaffOnlyErrorBody
+  | ActionNotAllowedErrorBody
+  | ReferrerNotFoundErrorBody
+  | NotLockedErrorBody
+  | UnlockTooSoonErrorBody
+  | RateLimitedErrorBody
+>;
+export type AdminReferrersControllerUnlockAccessEmailV1MutationVariables = {
+  id: string;
+  data: AdminReasonBody;
+};
+
+/**
+ * @summary Liberar a trava das conferências erradas desta pessoa indicadora: só o Admin.
+ */
+export const useAdminReferrersControllerUnlockAccessEmailV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | ReferrerNotFoundErrorBody
+    | NotLockedErrorBody
+    | UnlockTooSoonErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof adminReferrersControllerUnlockAccessEmailV1>>,
+      TError,
+      AdminReferrersControllerUnlockAccessEmailV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof adminReferrersControllerUnlockAccessEmailV1>>,
+  TError,
+  AdminReferrersControllerUnlockAccessEmailV1MutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getAdminReferrersControllerUnlockAccessEmailV1MutationOptions(options),
+    queryClient,
+  );
+};
 export const getAdminReferrersControllerBlockV1Url = (id: string) => {
   return `/v1/admin/referrers/${id}/block`;
 };

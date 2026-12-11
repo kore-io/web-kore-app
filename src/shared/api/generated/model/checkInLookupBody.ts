@@ -10,6 +10,7 @@ export interface CheckInLookupBody {
    * O token do QR do convite, no corpo para não ir a log (RN06).
    * @minLength 1
    * @maxLength 200
+   * @pattern ^\P{Cc}*$
    */
   token: string;
 }

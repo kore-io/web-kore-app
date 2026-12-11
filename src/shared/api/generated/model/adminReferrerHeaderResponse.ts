@@ -4,6 +4,7 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { AdminReferrerAccessEmailChangeResponse } from './adminReferrerAccessEmailChangeResponse';
 import type { AdminReferrerBalancesResponse } from './adminReferrerBalancesResponse';
 import type { AdminReferrerBlockResponse } from './adminReferrerBlockResponse';
 import type { AdminReferrerHeaderResponseKind } from './adminReferrerHeaderResponseKind';
@@ -23,6 +24,9 @@ export interface AdminReferrerHeaderResponse {
   balances: AdminReferrerBalancesResponse;
   /** A tag "Repasse pedido"; o servidor omite para o suporte (decisão 69). */
   payoutRequested?: boolean;
+  /** A conta da pessoa indicadora. */
+  userId: string;
+  accessEmailChange: AdminReferrerAccessEmailChangeResponse;
   createdAt: string;
   /** "20% · padrão das Configurações" (decisão 75). */
   ratePercent: number;

@@ -20,7 +20,8 @@ export interface AdminPersonResponse {
   since: string;
   /**
    * Até quando uma nova troca do e-mail desta pessoa é só do Admin (a 2ª em 7
-   * dias; RN09 e decisão 253(1)): o suporte vê o botão desabilitado com a causa.
+   * dias; RN09 e decisão 253(1); ou o Cancelar de uma troca própria ainda
+   * valendo, decisão 484(11)): o suporte vê o botão desabilitado com a causa.
    * @nullable
    */
   accessEmailAdminOnlyUntil: string | null;

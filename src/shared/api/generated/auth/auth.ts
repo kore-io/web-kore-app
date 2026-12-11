@@ -23,6 +23,7 @@ import type {
 import type {
   ChallengeExpiredErrorBody,
   ChallengeLockedErrorBody,
+  EmailReservedErrorBody,
   GoogleLoginControllerStartV1Params,
   InvalidCodeErrorBody,
   OriginNotAllowedErrorBody,
@@ -400,6 +401,7 @@ export const getLoginControllerVerifyV1MutationOptions = <
     | InvalidCodeErrorBody
     | OriginNotAllowedErrorBody
     | UserBlockedErrorBody
+    | EmailReservedErrorBody
     | ChallengeExpiredErrorBody
     | ChallengeLockedErrorBody
     | RateLimitedErrorBody
@@ -447,6 +449,7 @@ export type LoginControllerVerifyV1MutationError = ErrorType<
   | InvalidCodeErrorBody
   | OriginNotAllowedErrorBody
   | UserBlockedErrorBody
+  | EmailReservedErrorBody
   | ChallengeExpiredErrorBody
   | ChallengeLockedErrorBody
   | RateLimitedErrorBody
@@ -462,6 +465,7 @@ export const useLoginControllerVerifyV1 = <
     | InvalidCodeErrorBody
     | OriginNotAllowedErrorBody
     | UserBlockedErrorBody
+    | EmailReservedErrorBody
     | ChallengeExpiredErrorBody
     | ChallengeLockedErrorBody
     | RateLimitedErrorBody
