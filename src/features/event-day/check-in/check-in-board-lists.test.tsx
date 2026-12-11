@@ -280,6 +280,86 @@ describe('Placar ao vivo, listas com cursor e controles de QR/portaria (W5; CI R
     await expectNoA11yViolations({ container });
   });
 
+  it('lista congelada vazia sob um título acima de zero aponta o Atualizar, só com o aviso na tela (decisão 482)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    let board = baseBoard({
+      confirmedArrived: 0,
+      confirmedTotal: 3,
+      unconfirmedArrived: 0,
+      revision: 'rev-1',
+    });
+    mockApi(({ path }) => {
+      if (path === '/v1/me') return Response.json(baseMe());
+      if (path === '/v1/weddings/w1/seating') return Response.json(baseSeating());
+      if (path === '/v1/weddings/w1/check-in') return Response.json(board);
+      if (path.startsWith('/v1/weddings/w1/check-in/lists')) {
+        return Response.json({ data: [], nextCursor: null });
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+
+    renderCheckIn();
+    await user.click(await screen.findByRole('radio', { name: 'Chegaram e faltam' }));
+
+    // Sem o aviso "A lista mudou.", valem os vazios de sempre, mesmo com Faltam acima de zero.
+    const missing = await screen.findByRole('region', { name: 'Faltam (3)' });
+    expect(
+      await within(missing).findByText('Todo mundo que confirmou já chegou.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('A lista nova aparece depois de atualizar.')).toBeNull();
+
+    board = { ...board, confirmedArrived: 1, revision: 'rev-2' };
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(CHECK_IN_BOARD_POLL_MS);
+    });
+    expect(await screen.findByText('A lista mudou.')).toBeInTheDocument();
+    for (const name of ['Chegaram (1)', 'Faltam (2)']) {
+      const section = screen.getByRole('region', { name });
+      expect(
+        within(section).getByText('A lista nova aparece depois de atualizar.'),
+      ).toBeInTheDocument();
+    }
+
+    // Com o título em zero, o vazio de Chegaram fica, mesmo com o aviso na tela.
+    board = { ...board, confirmedArrived: 0, revision: 'rev-3' };
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(CHECK_IN_BOARD_POLL_MS);
+    });
+    const arrived = await screen.findByRole('region', { name: 'Chegaram (0)' });
+    expect(within(arrived).getByText('Ninguém chegou ainda.')).toBeInTheDocument();
+  });
+
+  it.each([
+    [1, '1 pessoa chegou sem confirmar'],
+    [2, '2 pessoas chegaram sem confirmar'],
+  ])(
+    'placar sem confirmados com %i chegada não usa "Mais" (decisão 482)',
+    async (unconfirmedArrived, expected) => {
+      const user = userEvent.setup();
+      mockApi(({ path }) => {
+        if (path === '/v1/me') return Response.json(baseMe());
+        if (path === '/v1/weddings/w1/seating') return Response.json(baseSeating());
+        if (path === '/v1/weddings/w1/check-in') {
+          return Response.json(
+            baseBoard({ confirmedArrived: 0, confirmedTotal: 0, unconfirmedArrived }),
+          );
+        }
+        if (path.startsWith('/v1/weddings/w1/check-in/lists')) {
+          return Response.json({ data: [], nextCursor: null });
+        }
+        return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+      });
+
+      renderCheckIn();
+      await user.click(await screen.findByRole('radio', { name: 'Chegaram e faltam' }));
+
+      expect(await screen.findByText('Ninguém confirmou presença')).toBeInTheDocument();
+      expect(screen.getByText(expected)).toBeInTheDocument();
+      expect(screen.queryByText(/^Mais /)).toBeNull();
+    },
+  );
+
   it('mostra chave do QR (fuso do casamento + sem duplo clique 430) e lembrete da portaria ao casal/cerimonialista, e NUNCA à equipe (Pena 31, 75, 89)', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));

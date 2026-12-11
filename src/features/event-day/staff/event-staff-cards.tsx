@@ -141,8 +141,8 @@ export function EventStaffBeforeWindowScreen({
 
   return (
     <EventStaffStatusScreen
-      title={t('profiles.dateToBeDefined')}
-      description={t('eventStaffSession.beforeWindowNoDateDescription', { couple, details })}
+      title={t('eventStaffSession.beforeWindowNoDateTitle')}
+      description={t('eventStaffSession.beforeWindowNoDateDescription', { couple })}
       onSignOut={onSignOut}
       {...(onSwitchProfile && { onSwitchProfile })}
     />

@@ -623,7 +623,8 @@
     },
     "eventStaffRevoked": {
       "collaborator_left": "Quem convidou saiu do casamento",
-      "became_member": "Passou a colaborar no casamento"
+      "became_member": "Passou a colaborar no casamento",
+      "replaced_by_new_invite": "Aceitou um convite novo"
     },
     "details": {
       "who": "Quem",

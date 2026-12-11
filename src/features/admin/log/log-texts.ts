@@ -39,8 +39,12 @@ const CANCEL_REASONS = [
 /** Origens do check-in (CI RN15; Pena 86; decisão 462(2)). */
 const CHECK_IN_VIAS = ['qr', 'search'] as const;
 
-/** Motivos da queda automática da equipe do evento (EE RN15; Pena 56). */
-const EVENT_STAFF_REVOKED_REASONS = ['collaborator_left', 'became_member'] as const;
+/** Motivos da queda automática da equipe do evento (EE RN15; Pena 56; decisão 482). */
+const EVENT_STAFF_REVOKED_REASONS = [
+  'collaborator_left',
+  'became_member',
+  'replaced_by_new_invite',
+] as const;
 
 /**
  * O motivo/detalhe do registro: o texto livre ou o rótulo fechado para códigos da API

@@ -621,7 +621,12 @@ function CheckInWorkspace({
             )}
             {boardData.unconfirmedArrived > 0 && (
               <p className="kore-check-in__board-unconfirmed">
-                {t('checkIn.scoreboard.unconfirmed', { count: boardData.unconfirmedArrived })}
+                {t(
+                  boardData.confirmedTotal > 0
+                    ? 'checkIn.scoreboard.unconfirmed'
+                    : 'checkIn.scoreboard.unconfirmedOnly',
+                  { count: boardData.unconfirmedArrived },
+                )}
               </p>
             )}
           </section>

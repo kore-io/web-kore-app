@@ -556,7 +556,7 @@ describe('o Log da aplicação (RN11)', () => {
         'Acesso da equipe encerrado',
         'Passou a colaborar no casamento',
       ],
-      ['Carla Dias / Equipe do evento', 'Acesso da equipe encerrado', '—'],
+      ['Carla Dias / Equipe do evento', 'Acesso da equipe encerrado', 'Aceitou um convite novo'],
     ]);
 
     // Linha expandida de quem é Equipe do evento mostra Papel = Equipe do evento e Motivo = Pelo QR.
