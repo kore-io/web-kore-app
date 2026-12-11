@@ -1,11 +1,19 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { requireBuildSiteUrl } from '../config/require-site-url';
 import viteConfig from '../vite.config';
 
 describe('requireBuildSiteUrl (Check-in RN05; decisões 459(4) e 480(4))', () => {
+  // O `loadEnv` do Vite também lê o `process.env`, onde o Vitest põe o `.env` de quem roda.
+  beforeEach(() => {
+    vi.stubEnv('VITE_SITE_URL', undefined);
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('falha no build quando VITE_SITE_URL está ausente, vazia ou inválida', () => {
     const emptyDir = mkdtempSync(join(tmpdir(), 'kore-site-url-'));
     try {
