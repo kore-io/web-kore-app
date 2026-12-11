@@ -282,6 +282,15 @@
   @apply m-0 type-body-md text-gray-700;
 }
 
+/* O texto do Kore à vista com o campo do Agradecimento vazio (Agradecimento RN07). */
+.kore-site-thank-you-default {
+  @apply flex flex-col gap-2;
+}
+
+.kore-site-thank-you-default__text {
+  @apply m-0 border-s-4 border-gray-300 ps-3 type-body-md text-ink;
+}
+
 .kore-site-section__link {
   @apply font-semibold text-primary-dark underline;
 }

@@ -4,54 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PublicSiteResponse } from '../../shared/api/generated/model';
 import { QrBlobImage } from '../../shared/components/qr-blob-image';
-import { DEFAULT_TIMEZONE } from '../../shared/date-texts';
-
-function shiftIsoDate(isoDate: string, days: number): string {
-  const [year, month, day] = isoDate.slice(0, 10).split('-').map(Number);
-  const utc = new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, (day ?? 1) + days));
-  const y = String(utc.getUTCFullYear()).padStart(4, '0');
-  const m = String(utc.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(utc.getUTCDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-/**
- * Diz se `now` está dentro da janela do evento (véspera às 00:00 até dia seguinte às 12:00,
- * no fuso do casamento; MQ RN04, RN05 e RN11) para posicionar o cartão no topo do Início
- * durante a festa e abaixo do Confirmar presença fora dela.
- */
-export function isInEventDayWindow({
-  eventDate,
-  timezone,
-  now,
-}: {
-  eventDate: string | null;
-  timezone: string | null | undefined;
-  now: Date;
-}): boolean {
-  if (!eventDate) return false;
-  const zone = timezone || DEFAULT_TIMEZONE;
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: zone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: 'numeric',
-    hourCycle: 'h23',
-  }).formatToParts(now);
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((item) => item.type === type)?.value ?? '';
-  const localDay = `${part('year')}-${part('month')}-${part('day')}`;
-  const localHour = Number(part('hour'));
-
-  const weddingDay = eventDate.slice(0, 10);
-  const eve = shiftIsoDate(weddingDay, -1);
-  const dayAfter = shiftIsoDate(weddingDay, 1);
-
-  if (localDay === eve || localDay === weddingDay) return true;
-  if (localDay === dayAfter && localHour < 12) return true;
-  return false;
-}
 
 /**
  * Cartão "Sua mesa" / "Mesas do grupo" / "Entrada na festa" do grupo identificado no site

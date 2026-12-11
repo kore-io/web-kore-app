@@ -896,3 +896,83 @@ describe('Dashboard › Presentes (Presentes informados RN12; Dashboard RN05; de
     expect(screen.getByRole('button', { name: 'Ver a chave Pix' })).toBeEnabled();
   });
 });
+
+describe('Dashboard › o agradecimento do site (Agradecimento RN08; 484(12))', () => {
+  const TITLE = 'O agradecimento do site';
+  const DEFAULT_TEXT =
+    'Foi muito especial ter você por perto neste momento. Cada abraço, cada mensagem e cada presença vão ficar na nossa memória.';
+
+  function mockThankYou({
+    status = 'post_event',
+    thankYouMessage = null,
+    blocked = false,
+  }: { status?: string; thankYouMessage?: string | null; blocked?: boolean } = {}) {
+    const calls: string[] = [];
+    const data = dashboard();
+    mockApi(({ path }) => {
+      calls.push(path);
+      if (path === '/v1/me') {
+        const memberships = me.memberships.map((membership) => ({
+          ...membership,
+          timezone: 'America/Sao_Paulo',
+          lifecycle: {
+            status,
+            endDate: '2028-02-14',
+            graceUntil: null,
+            expiredAt: null,
+            paidThrough: '2028-02-14',
+            deletionScheduledFor: null,
+            blocked,
+          },
+        }));
+        return Response.json(meFor({ ...me, memberships }));
+      }
+      if (path === '/v1/weddings/w1/dashboard') {
+        return Response.json({ ...data, site: { ...data.site, status } });
+      }
+      if (path === '/v1/weddings/w1/site') return Response.json({ thankYouMessage, sections: [] });
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+    return calls;
+  }
+
+  it('no pós-evento com o texto do Kore: o cartão mostra o texto no ar e leva ao Editor', async () => {
+    const user = userEvent.setup();
+    mockThankYou();
+    const { router, container } = renderRoute({ url: '/app' });
+    const heading = await screen.findByRole('heading', { name: TITLE, level: 2 });
+    const section = heading.closest('section') as HTMLElement;
+    expect(
+      within(section).getByText(
+        'Depois da festa, o site mostra este texto. Querem escrever com as palavras de vocês?',
+      ),
+    ).toBeInTheDocument();
+    expect(within(section).getByText(DEFAULT_TEXT)).toBeInTheDocument();
+    await expectNoA11yViolations({ container });
+    await user.click(within(section).getByRole('button', { name: 'Escrever agradecimento' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/site/agradecimento'));
+  });
+
+  it('com o texto do casal salvo, o cartão some', async () => {
+    const calls = mockThankYou({ thankYouMessage: 'Foi lindo.' });
+    renderRoute({ url: '/app' });
+    await screen.findByText('142');
+    await waitFor(() => expect(calls).toContain('/v1/weddings/w1/site'));
+    expect(screen.queryByRole('heading', { name: TITLE })).not.toBeInTheDocument();
+  });
+
+  it('antes do pós-evento, sem o cartão', async () => {
+    mockThankYou({ status: 'published' });
+    renderRoute({ url: '/app' });
+    await screen.findByText('142');
+    expect(screen.queryByRole('heading', { name: TITLE })).not.toBeInTheDocument();
+  });
+
+  it('bloqueado: o botão desabilitado, descrito pelo motivo do topo', async () => {
+    mockThankYou({ blocked: true });
+    renderRoute({ url: '/app' });
+    const button = await screen.findByRole('button', { name: 'Escrever agradecimento' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription('Indisponível enquanto o site está bloqueado.');
+  });
+});

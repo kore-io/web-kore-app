@@ -48,6 +48,11 @@ export interface SiteEditorResponse {
    * @nullable
    */
   plannerCredit: SitePlannerCreditResponse | null;
+  /**
+   * O agradecimento do casal; nulo = o texto do Kore (Agradecimento RN07).
+   * @nullable
+   */
+  thankYouMessage: string | null;
   status: string;
   /**
    * A preferência do casamento, também sem colaboradora (Assinatura RN05): o

@@ -19,6 +19,7 @@ import {
 import { GiftsSection } from '../sections/gifts-section';
 import { SongQuestionSection } from '../sections/song-question-section';
 import { StorySection } from '../sections/story-section';
+import { ThankYouSection } from '../sections/thank-you-section';
 import { useOpenPreview } from '../preview/use-open-preview';
 import { SitePreview } from '../components/site-preview';
 import { PreviewAppearanceProvider } from '../preview-appearance';
@@ -278,6 +279,9 @@ function SiteEditor({
                   )}
                   {sectionKey === 'song_question' && (
                     <SongQuestionSection weddingId={weddingId} songQuestion={data.songQuestion} />
+                  )}
+                  {sectionKey === 'thankYou' && (
+                    <ThankYouSection weddingId={weddingId} site={data} audience={audience} />
                   )}
                   {(() => {
                     const section = data.sections.find((item) => item.type === sectionKey);

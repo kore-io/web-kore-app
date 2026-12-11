@@ -25,6 +25,6 @@ export interface PublicViewerPartyResponse {
    */
   tableHiddenReason: PublicViewerPartyResponseTableHiddenReason;
   name: string;
-  /** Só na prévia: a chave do QR está ligada; no lugar dele vai o texto. */
+  /** Só na prévia, até o fim da janela: a chave do QR está ligada; no lugar dele vai o texto. */
   entryQrPreview: boolean;
 }

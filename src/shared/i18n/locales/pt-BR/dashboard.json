@@ -127,5 +127,13 @@
     "onlyCouple": "Só o casal pode cadastrar a chave Pix.",
     "seeKey": "Ver a chave Pix",
     "add": "Adicionar presente"
+  },
+  "thankYou": {
+    "title": "O agradecimento do site",
+    "text": {
+      "couple": "Depois da festa, o site mostra este texto. Querem escrever com as palavras de vocês?",
+      "planner": "Depois da festa, o site mostra este texto. Escreva com o casal um texto com as palavras do casal."
+    },
+    "action": "Escrever agradecimento"
   }
 }

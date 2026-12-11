@@ -1,0 +1,91 @@
+import { Alert, useToast } from '@kore-io/design';
+import { useQueryClient } from '@tanstack/react-query';
+import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { SiteEditorResponse } from '../../../shared/api/generated/model';
+import { getDashboardControllerGetV1QueryKey } from '../../../shared/api/generated/rsvp/rsvp';
+import {
+  getSiteControllerGetV1QueryKey,
+  useSiteControllerPatchV1,
+} from '../../../shared/api/generated/site/site';
+import { useErrorMessage } from '../../billing/lifecycle/blocked';
+import type { Audience } from '../../guests/hooks/use-active-wedding';
+import { useSectionForm } from '../section-form';
+import { TextWithCounter } from './section-forms';
+
+export const THANK_YOU_MAX = 600;
+
+/**
+ * Agradecimento (Agradecimento RN01, RN06, RN07 e RN10; decisão 484(12)): o texto de depois
+ * da festa, sem liga/desliga. Com o campo vazio, o texto do Kore fica à vista; apagar volta a
+ * ele (`null`). Sem data, o aviso de que ele não aparece. O Salvar é o do cabeçalho.
+ */
+export function ThankYouSection({
+  weddingId,
+  site,
+  audience,
+}: {
+  weddingId: string;
+  site: SiteEditorResponse;
+  audience: Audience;
+}) {
+  const { t } = useTranslation('site');
+  const { t: tPublic } = useTranslation('publicSite');
+  const { showToast } = useToast();
+  const errorMessage = useErrorMessage();
+  const queryClient = useQueryClient();
+  const patch = useSiteControllerPatchV1();
+  const [original, setOriginal] = useState(site.thankYouMessage ?? '');
+  const [text, setText] = useState(original);
+  const helpId = useId();
+
+  useSectionForm({
+    dirty: text.trim() !== original.trim(),
+    canSave: text.length <= THANK_YOU_MAX,
+    save: async () => {
+      try {
+        const saved = await patch.mutateAsync({
+          weddingId,
+          data: { thankYouMessage: text.trim() || null },
+        });
+        queryClient.setQueryData(getSiteControllerGetV1QueryKey(weddingId), saved);
+        // O cartão do Dashboard some quando o casal salva o texto dele (RN08).
+        void queryClient.invalidateQueries({
+          queryKey: getDashboardControllerGetV1QueryKey(weddingId),
+        });
+        setOriginal(saved.thankYouMessage ?? '');
+        setText(saved.thankYouMessage ?? '');
+        showToast({ tone: 'success', message: t('saved') });
+        return true;
+      } catch (error) {
+        showToast({ tone: 'danger', message: errorMessage(error) });
+        return false;
+      }
+    },
+  });
+
+  return (
+    <div className="kore-site-section">
+      {!site.eventDate && <Alert tone="warning">{t(`thankYou.noDate.${audience}`)}</Alert>}
+      <p className="kore-site-section__help">{t(`thankYou.intro.${audience}`)}</p>
+      <TextWithCounter
+        label={t('thankYou.label')}
+        value={text}
+        max={THANK_YOU_MAX}
+        helpId={helpId}
+        onChange={setText}
+      />
+      <p id={helpId} className="kore-site-section__help">
+        {t(`thankYou.pixHelp.${audience}`)}
+      </p>
+      {!text.trim() && (
+        <div className="kore-site-thank-you-default">
+          <p className="kore-site-section__help">{t(`thankYou.empty.${audience}`)}</p>
+          <blockquote className="kore-site-thank-you-default__text">
+            {tPublic('thankYou.default')}
+          </blockquote>
+        </div>
+      )}
+    </div>
+  );
+}
