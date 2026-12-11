@@ -4,6 +4,7 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { WeddingPixKeyPendingCause } from './weddingPixKeyPendingCause';
 import type { WeddingPixKeyPendingKeyType } from './weddingPixKeyPendingKeyType';
 import type { WeddingPixKeyPendingKind } from './weddingPixKeyPendingKind';
 import type { WeddingPixKeyPendingStatus } from './weddingPixKeyPendingStatus';
@@ -22,5 +23,12 @@ export interface WeddingPixKeyPending {
   requestedAt: string;
   /** @nullable */
   confirmExpiresAt: string | null;
+  /**
+   * `email_change`: um e-mail de acesso foi trocado há pouco, e a chave só vale
+   * quando o Cancelar da troca vencer (Conta RN04). Antes da confirmação, o
+   * `activeFrom` vem nulo.
+   * @nullable
+   */
+  cause: WeddingPixKeyPendingCause;
   requestedBy: WeddingPixKeyRequester;
 }

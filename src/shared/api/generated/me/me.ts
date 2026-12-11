@@ -21,11 +21,23 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CancelEmailChangeBody,
+  ChallengeExpiredErrorBody,
+  ChallengeLockedErrorBody,
+  ConfirmEmailChangeBody,
   ContrastTooLowErrorBody,
   CreatePlannerProfileBody,
   CreatePlannerProfileResponse,
   CreatePlannerWeddingBody,
   CreatePlannerWeddingResponse,
+  EmailChangeCancelUnavailableErrorBody,
+  EmailChangeCanceledResponse,
+  EmailChangeLinkExpiredErrorBody,
+  EmailChangeLinkUsedErrorBody,
+  EmailChangeNotAllowedErrorBody,
+  EmailChangeRequestedResponse,
+  EmailChangeTooSoonErrorBody,
+  EmailChangedResponse,
   MeResponse,
   OriginNotAllowedErrorBody,
   OwnerlessWeddingsLimitErrorBody,
@@ -35,14 +47,19 @@ import type {
   PlannerSignupDisabledErrorBody,
   ProfileNotOwnedErrorBody,
   RateLimitedErrorBody,
+  ReauthRequiredErrorBody,
+  RequestEmailChangeBody,
   SellerCannotBePlannerErrorBody,
   SessionExpiredErrorBody,
   SetActiveProfileBody,
   SetActiveProfileResponse,
   SlugUnavailableErrorBody,
   TermsVersionOutdatedErrorBody,
+  TooManyCodeRequestsErrorBody,
+  TooSoonErrorBody,
   UpdatePlannerProfileBody,
   ValidationErrorBody,
+  WrongEmailChangeCodeErrorBody,
 } from '../model';
 
 import { httpClient } from '../../http-client';
@@ -839,4 +856,424 @@ export const usePlannerControllerUpdateV1 = <
   TContext
 > => {
   return useMutation(getPlannerControllerUpdateV1MutationOptions(options), queryClient);
+};
+export const getMeEmailChangeControllerRequestV1Url = () => {
+  return `/v1/me/email-change`;
+};
+
+/**
+ * @summary Pede o código no endereço novo, com login recente. A resposta é a mesma se o
+endereço já for de outra conta.
+ */
+export const meEmailChangeControllerRequestV1 = async (
+  requestEmailChangeBody: RequestEmailChangeBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<EmailChangeRequestedResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<EmailChangeRequestedResponse>(getMeEmailChangeControllerRequestV1Url(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(requestEmailChangeBody),
+  });
+};
+
+export const getMeEmailChangeControllerRequestV1MutationKey = () =>
+  ['meEmailChangeControllerRequestV1'] as const;
+
+export const getMeEmailChangeControllerRequestV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | EmailChangeNotAllowedErrorBody
+    | EmailChangeTooSoonErrorBody
+    | RateLimitedErrorBody
+    | TooSoonErrorBody
+    | TooManyCodeRequestsErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof meEmailChangeControllerRequestV1>>,
+    TError,
+    MeEmailChangeControllerRequestV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof meEmailChangeControllerRequestV1>>,
+  TError,
+  MeEmailChangeControllerRequestV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getMeEmailChangeControllerRequestV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof meEmailChangeControllerRequestV1>>,
+    MeEmailChangeControllerRequestV1MutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return meEmailChangeControllerRequestV1(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeEmailChangeControllerRequestV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof meEmailChangeControllerRequestV1>>
+>;
+export type MeEmailChangeControllerRequestV1MutationBody = RequestEmailChangeBody;
+export type MeEmailChangeControllerRequestV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | ReauthRequiredErrorBody
+  | EmailChangeNotAllowedErrorBody
+  | EmailChangeTooSoonErrorBody
+  | RateLimitedErrorBody
+  | TooSoonErrorBody
+  | TooManyCodeRequestsErrorBody
+>;
+export type MeEmailChangeControllerRequestV1MutationVariables = { data: RequestEmailChangeBody };
+
+/**
+ * @summary Pede o código no endereço novo, com login recente. A resposta é a mesma se o
+endereço já for de outra conta.
+ */
+export const useMeEmailChangeControllerRequestV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | EmailChangeNotAllowedErrorBody
+    | EmailChangeTooSoonErrorBody
+    | RateLimitedErrorBody
+    | TooSoonErrorBody
+    | TooManyCodeRequestsErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof meEmailChangeControllerRequestV1>>,
+      TError,
+      MeEmailChangeControllerRequestV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof meEmailChangeControllerRequestV1>>,
+  TError,
+  MeEmailChangeControllerRequestV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getMeEmailChangeControllerRequestV1MutationOptions(options), queryClient);
+};
+export const getMeEmailChangeControllerConfirmV1Url = () => {
+  return `/v1/me/email-change/confirm`;
+};
+
+/**
+ * @summary Confirma o código: a troca vale, e as outras sessões caem.
+ */
+export const meEmailChangeControllerConfirmV1 = async (
+  confirmEmailChangeBody: ConfirmEmailChangeBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<EmailChangedResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<EmailChangedResponse>(getMeEmailChangeControllerConfirmV1Url(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(confirmEmailChangeBody),
+  });
+};
+
+export const getMeEmailChangeControllerConfirmV1MutationKey = () =>
+  ['meEmailChangeControllerConfirmV1'] as const;
+
+export const getMeEmailChangeControllerConfirmV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | EmailChangeNotAllowedErrorBody
+    | EmailChangeTooSoonErrorBody
+    | ChallengeExpiredErrorBody
+    | ChallengeLockedErrorBody
+    | WrongEmailChangeCodeErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof meEmailChangeControllerConfirmV1>>,
+    TError,
+    MeEmailChangeControllerConfirmV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof meEmailChangeControllerConfirmV1>>,
+  TError,
+  MeEmailChangeControllerConfirmV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getMeEmailChangeControllerConfirmV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof meEmailChangeControllerConfirmV1>>,
+    MeEmailChangeControllerConfirmV1MutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return meEmailChangeControllerConfirmV1(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeEmailChangeControllerConfirmV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof meEmailChangeControllerConfirmV1>>
+>;
+export type MeEmailChangeControllerConfirmV1MutationBody = ConfirmEmailChangeBody;
+export type MeEmailChangeControllerConfirmV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | EmailChangeNotAllowedErrorBody
+  | EmailChangeTooSoonErrorBody
+  | ChallengeExpiredErrorBody
+  | ChallengeLockedErrorBody
+  | WrongEmailChangeCodeErrorBody
+  | RateLimitedErrorBody
+>;
+export type MeEmailChangeControllerConfirmV1MutationVariables = { data: ConfirmEmailChangeBody };
+
+/**
+ * @summary Confirma o código: a troca vale, e as outras sessões caem.
+ */
+export const useMeEmailChangeControllerConfirmV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | EmailChangeNotAllowedErrorBody
+    | EmailChangeTooSoonErrorBody
+    | ChallengeExpiredErrorBody
+    | ChallengeLockedErrorBody
+    | WrongEmailChangeCodeErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof meEmailChangeControllerConfirmV1>>,
+      TError,
+      MeEmailChangeControllerConfirmV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof meEmailChangeControllerConfirmV1>>,
+  TError,
+  MeEmailChangeControllerConfirmV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getMeEmailChangeControllerConfirmV1MutationOptions(options), queryClient);
+};
+export const getEmailChangeCancellationsControllerCancelV1Url = () => {
+  return `/v1/email-change-cancellations`;
+};
+
+/**
+ * @summary Só o `POST` gasta o token. 410 para o link vencido ou desconhecido, 409 para
+o já usado; 20 falhas por minuto por IP.
+ */
+export const emailChangeCancellationsControllerCancelV1 = async (
+  cancelEmailChangeBody: CancelEmailChangeBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<EmailChangeCanceledResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<EmailChangeCanceledResponse>(
+    getEmailChangeCancellationsControllerCancelV1Url(),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(cancelEmailChangeBody),
+    },
+  );
+};
+
+export const getEmailChangeCancellationsControllerCancelV1MutationKey = () =>
+  ['emailChangeCancellationsControllerCancelV1'] as const;
+
+export const getEmailChangeCancellationsControllerCancelV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | OriginNotAllowedErrorBody
+    | EmailChangeLinkUsedErrorBody
+    | EmailChangeCancelUnavailableErrorBody
+    | EmailChangeLinkExpiredErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof emailChangeCancellationsControllerCancelV1>>,
+    TError,
+    EmailChangeCancellationsControllerCancelV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof emailChangeCancellationsControllerCancelV1>>,
+  TError,
+  EmailChangeCancellationsControllerCancelV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getEmailChangeCancellationsControllerCancelV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof emailChangeCancellationsControllerCancelV1>>,
+    EmailChangeCancellationsControllerCancelV1MutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return emailChangeCancellationsControllerCancelV1(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type EmailChangeCancellationsControllerCancelV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof emailChangeCancellationsControllerCancelV1>>
+>;
+export type EmailChangeCancellationsControllerCancelV1MutationBody = CancelEmailChangeBody;
+export type EmailChangeCancellationsControllerCancelV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | OriginNotAllowedErrorBody
+  | EmailChangeLinkUsedErrorBody
+  | EmailChangeCancelUnavailableErrorBody
+  | EmailChangeLinkExpiredErrorBody
+  | RateLimitedErrorBody
+>;
+export type EmailChangeCancellationsControllerCancelV1MutationVariables = {
+  data: CancelEmailChangeBody;
+};
+
+/**
+ * @summary Só o `POST` gasta o token. 410 para o link vencido ou desconhecido, 409 para
+o já usado; 20 falhas por minuto por IP.
+ */
+export const useEmailChangeCancellationsControllerCancelV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | OriginNotAllowedErrorBody
+    | EmailChangeLinkUsedErrorBody
+    | EmailChangeCancelUnavailableErrorBody
+    | EmailChangeLinkExpiredErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof emailChangeCancellationsControllerCancelV1>>,
+      TError,
+      EmailChangeCancellationsControllerCancelV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof emailChangeCancellationsControllerCancelV1>>,
+  TError,
+  EmailChangeCancellationsControllerCancelV1MutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getEmailChangeCancellationsControllerCancelV1MutationOptions(options),
+    queryClient,
+  );
 };

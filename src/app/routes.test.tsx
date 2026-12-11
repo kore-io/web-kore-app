@@ -37,6 +37,8 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       payoutDataConfirm: '/dados-para-receber/confirmar',
       pixKeyConfirm: '/chave-pix/confirmar',
       pixKeyCancel: '/cancelar-troca-pix',
+      account: '/conta',
+      emailChangeCancel: '/cancelar-troca-email',
       plannerNotifications: '/cerimonialista/notificacoes',
       plannerProfile: '/cerimonialista/perfil',
       plannerSettings: '/cerimonialista/configuracoes',

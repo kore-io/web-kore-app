@@ -4,6 +4,9 @@ import { Trans, useTranslation } from 'react-i18next';
 /** Endereço do suporte nos textos de acesso (Voz, decisão 150). */
 export const SUPPORT_EMAIL = 'suporte@kore.com.br';
 
+/** Endereço da privacidade nos textos do e-mail reservado (Conta RN03). */
+const PRIVACY_EMAIL = 'privacidade@kore.com.br';
+
 /**
  * Situações do login que viram aviso na tela (Voz & Microcopy, Acessos, decisão 150).
  * Os minutos já chegam arredondados para cima e nunca são 0 (quem calcula é a página).
@@ -18,6 +21,8 @@ export type SignInNotice =
   | { kind: 'google-unverified' }
   | { kind: 'blocked' }
   | { kind: 'google-failed' }
+  /** 409 EMAIL_RESERVED (código) ou `?error=email_reserved` (Google): Conta RN03. */
+  | { kind: 'email-reserved' }
   /** 429 RATE_LIMITED, o limite por IP (decisões 142(2) e 157(2)). */
   | { kind: 'rate-limited' }
   /** Rede fora, 5xx ou origem recusada (decisão 157(3)). */
@@ -91,6 +96,18 @@ export function SignInAlert({ notice }: { notice: SignInNotice }) {
               ),
             }}
           />
+        </Alert>
+      );
+    case 'email-reserved':
+      return (
+        <Alert tone="danger" role="alert" title={t('alerts.emailReserved.title')}>
+          <p>{t('alerts.emailReserved.description')}</p>
+          <p>
+            <a className="kore-sign-in__link" href={`mailto:${PRIVACY_EMAIL}`}>
+              {t('alerts.emailReserved.noNotice')}
+            </a>{' '}
+            {t('alerts.emailReserved.noNoticeHelp')}
+          </p>
         </Alert>
       );
     case 'google-failed':

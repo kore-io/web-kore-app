@@ -1,7 +1,9 @@
 import { Alert, Button, PageHeader, Spinner, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { paths } from '../../../app/paths';
 import {
   getMeControllerMeV1QueryKey,
   getPlannerControllerProfileV1QueryKey,
@@ -126,7 +128,13 @@ function ProfileForm({ profile }: { profile: PlannerProfileResponse }) {
       <div className="kore-planner-profile__email">
         <p className="kore-planner-profile__email-label">{t('profile.email')}</p>
         <p className="kore-planner-profile__email-value">{profile.email}</p>
-        <p className="kore-planner-profile__email-hint">{t('profile.emailHint')}</p>
+        <p className="kore-planner-profile__email-hint">
+          <Trans
+            t={t}
+            i18nKey="profile.emailHint"
+            components={{ accessLink: <Link to={paths.plannerSettingsAccess} /> }}
+          />
+        </p>
       </div>
       <PlannerProfileFields
         values={values}

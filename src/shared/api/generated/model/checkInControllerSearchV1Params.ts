@@ -9,6 +9,7 @@ export type CheckInControllerSearchV1Params = {
   /**
    * @minLength 2
    * @maxLength 100
+   * @pattern ^\P{Cc}*$
    */
   q: string;
 };

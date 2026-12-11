@@ -228,6 +228,15 @@
       },
       "rateLimited": "Muitas tentativas seguidas. Espere um pouco e tente de novo.",
       "networkError": "Não foi possível cancelar. Confira sua conexão e tente de novo."
+    },
+    "emailChange": {
+      "text": {
+        "couple": "Um e-mail de acesso foi trocado há pouco. Por segurança, a chave nova vale a partir de {{dateTime}}. Até lá, o site usa a chave atual.",
+        "coupleFirst": "Um e-mail de acesso foi trocado há pouco. Por segurança, a chave vale a partir de {{dateTime}}. Até lá, o site fica sem chave Pix."
+      },
+      "noDate": {
+        "couple": "Um e-mail de acesso foi trocado há pouco. Mesmo depois de confirmada, a chave pode demorar alguns dias para valer."
+      }
     }
   },
   "list": {

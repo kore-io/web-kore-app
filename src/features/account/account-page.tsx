@@ -1,0 +1,34 @@
+import { PageHeader } from '@kore-io/design';
+import { useTranslation } from 'react-i18next';
+import { Navigate } from 'react-router';
+import { paths } from '../../app/paths';
+import { useMeControllerMeV1 } from '../../shared/api/generated/me/me';
+import { ApiError } from '../../shared/api/http-client';
+import { LoadError } from '../../shared/components/load-error';
+import { AccessLayout } from '../access/components/access-layout';
+import { EmailChangeSection } from './email-change-section';
+
+/**
+ * Minha conta (`/conta`; Conta RN01): a conta de quem não tem Configurações › Acesso
+ * (vendedor, equipe do evento, conta sem perfil, Backoffice). Casal e cerimonialista chegam
+ * às mesmas seções por Configurações › Acesso.
+ */
+export function AccountPage() {
+  const { t } = useTranslation('account');
+  const me = useMeControllerMeV1();
+  if (me.error instanceof ApiError && me.error.status === 401) {
+    return <Navigate to={`${paths.signIn}?next=${encodeURIComponent(paths.account)}`} replace />;
+  }
+  return (
+    <AccessLayout showLegal={false} pitch="none">
+      {me.isError ? (
+        <LoadError onRetry={() => void me.refetch()} />
+      ) : me.data ? (
+        <div className="kore-account">
+          <PageHeader title={t('title')} description={t('subtitle')} />
+          <EmailChangeSection user={me.data.user} />
+        </div>
+      ) : null}
+    </AccessLayout>
+  );
+}

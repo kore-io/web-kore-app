@@ -127,5 +127,13 @@
     "onlyCouple": "Só o casal pode cadastrar a chave Pix.",
     "seeKey": "Ver a chave Pix",
     "add": "Adicionar presente"
+  },
+  "contactEmailChange": {
+    "title": "O e-mail de contato do site mudou",
+    "text": {
+      "couple": "Agora é {{email}}, porque a outra pessoa do casal trocou o e-mail de acesso. Se não combinaram isso, confiram em Site › Editor › Dados básicos. Este aviso some em {{date}}.",
+      "planner": "Agora é {{email}}, porque uma pessoa do casal trocou o e-mail de acesso. Este aviso some em {{date}}."
+    },
+    "action": "Ver Dados básicos"
   }
 }

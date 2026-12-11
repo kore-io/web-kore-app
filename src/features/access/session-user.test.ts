@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { menuUser } from './session-user';
 
-const user = { id: 'u1', email: 'ana.moreira@gmail.com', platformRole: 'none' as const };
+const user = {
+  id: 'u1',
+  email: 'ana.moreira@gmail.com',
+  platformRole: 'none' as const,
+  emailChange: null,
+};
 
 describe('pessoa no Menu do usuário (decisão 163(3))', () => {
   it('com nome: o nome e as iniciais do primeiro e do último nome', () => {

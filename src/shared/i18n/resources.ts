@@ -1,3 +1,4 @@
+import account from './locales/pt-BR/account.json';
 import access from './locales/pt-BR/access.json';
 import admin from './locales/pt-BR/admin.json';
 import billing from './locales/pt-BR/billing.json';
@@ -22,6 +23,7 @@ import songs from './locales/pt-BR/songs.json';
 export const resources = {
   'pt-BR': {
     access,
+    account,
     admin,
     billing,
     collaborators,

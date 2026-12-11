@@ -77,6 +77,12 @@
     "generic": {
       "title": "Não foi possível continuar",
       "description": "Confira sua conexão e tente de novo."
+    },
+    "emailReserved": {
+      "title": "Este e-mail foi trocado há pouco",
+      "description": "Uma conta do Kore deixou de usar este endereço. Se a conta é sua, entre com o e-mail novo. Para desfazer a troca, abra o aviso que enviamos para este endereço e use Cancelar a troca.",
+      "noNotice": "Não recebi o aviso",
+      "noNoticeHelp": "Escreva para privacidade@kore.com.br."
     }
   },
   "profiles": {

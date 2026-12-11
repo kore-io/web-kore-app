@@ -46,6 +46,10 @@ export function alertType({
   if (type === 'pix_key_change_canceled' && alert.data?.kind === 'first') {
     return t('alerts.types.pix_key_change_canceled_first');
   }
+  // O Cancelar que desfez também a troca do Admin tem o nome próprio (Conta RN03; 484(11)).
+  if (type === 'email_change_canceled' && alert.data?.adminChangeReverted === true) {
+    return t('alerts.types.email_change_canceled_reverted');
+  }
   return t([`alerts.types.${type}`, 'alerts.unknownType']);
 }
 
@@ -166,6 +170,27 @@ export function alertDetail({
         count: pending,
         when: alertWhen({ at: since, t, now }),
       });
+    }
+    // O sufixo da troca do Admin vem antes dos outros (Pena E2).
+    case 'email_change_canceled': {
+      const parts = [
+        t('alerts.detail.email_change_canceled.base'),
+        data.adminChangeReverted === true && t('alerts.detail.email_change_canceled.adminReverted'),
+        (count(data, 'pixKeysCanceled') ?? 0) > 0 &&
+          t('alerts.detail.email_change_canceled.pixKey'),
+        data.deletionCanceled === true && t('alerts.detail.email_change_canceled.deletion'),
+        text(data, 'payoutHeldId') && t('alerts.detail.email_change_canceled.payoutHeld'),
+      ];
+      return parts.filter(Boolean).join('');
+    }
+    case 'email_change_cancel_blocked': {
+      const changedAt = text(data, 'changedAt');
+      return (
+        changedAt &&
+        t('alerts.detail.email_change_cancel_blocked', {
+          when: alertWhen({ at: changedAt, t, now }),
+        })
+      );
     }
     // As fotos são do Mural, fora da F3.
     case 'photo_flood':

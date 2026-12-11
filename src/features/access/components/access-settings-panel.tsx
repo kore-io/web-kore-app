@@ -6,6 +6,7 @@ import {
   MeIdentityResponseProvider,
   type MeIdentityResponse,
 } from '../../../shared/api/generated/model';
+import { EmailChangeSection } from '../../account/email-change-section';
 import { useSignOutEverywhere } from '../hooks/use-sign-out';
 
 /** As formas de entrar, na ordem do Penpot 15. */
@@ -54,6 +55,7 @@ export function AccessSettingsPanel() {
           </ul>
         </section>
       )}
+      {me.data && <EmailChangeSection user={me.data.user} />}
       <Button
         ref={openButton}
         type="button"

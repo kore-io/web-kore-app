@@ -35,12 +35,18 @@ const referrer = {
   payoutDataComplete: false,
 };
 
-function api({ confirm }: { confirm: () => Response }) {
+function api({
+  confirm,
+  items = [],
+}: {
+  confirm: () => Response;
+  items?: Record<string, unknown>[];
+}) {
   const posts: unknown[] = [];
   mockApi(({ method, path, body }) => {
     if (path === '/v1/me') return Response.json(me);
     if (path === '/v1/me/referrer') return Response.json(referrer);
-    if (path === '/v1/me/referrer/pix-keys') return Response.json({ items: [] });
+    if (path === '/v1/me/referrer/pix-keys') return Response.json({ items });
     if (method === 'POST' && path === '/v1/me/referrer/pix-keys/confirm') {
       posts.push(body);
       return confirm();
@@ -82,6 +88,42 @@ describe('Confirmar a chave pelo link do e-mail', () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it.each([
+    {
+      name: 'com chave anterior',
+      items: [{ id: 'k1', status: 'active' }],
+      activeFrom: '2026-09-28T17:00:00.000Z',
+      toast:
+        /^Seu e-\u2060mail foi trocado há pouco\. Por segurança, a chave nova vale a partir de 28 de set\.( de 2026)? às 14h\. Até lá, vale a anterior\.$/,
+    },
+    {
+      name: 'primeira chave',
+      items: [],
+      activeFrom: '2026-09-28T17:00:00.000Z',
+      toast:
+        /^Seu e-\u2060mail foi trocado há pouco\. Por segurança, a chave vale a partir de 28 de set\.( de 2026)? às 14h\. Até lá, não dá para receber repasse\.$/,
+    },
+    {
+      name: 'sem activeFrom',
+      items: [{ id: 'k1', status: 'active' }],
+      activeFrom: null,
+      toast:
+        /^Seu e-\u2060mail foi trocado há pouco\. Mesmo depois de confirmada, a chave pode demorar alguns dias para valer\.$/,
+    },
+  ])(
+    'na janela da troca do e-mail ($name): o Toast com a data do Cancelar, sem as 48 h (Conta RN04)',
+    async ({ items, activeFrom, toast }) => {
+      api({
+        items: [...items, { id: 'k2', status: 'pending_activation', cause: 'email_change' }],
+        confirm: () => Response.json({ id: 'k2', status: 'pending_activation', activeFrom }),
+      });
+      renderRoute({ url: '/cerimonialista/dados-para-receber/confirmar?token=abc' });
+      const region = await screen.findByRole('region', { name: /^Avisos/ });
+      expect(await within(region).findByText(toast)).toBeInTheDocument();
+      expect(within(region).queryByText(/Troca confirmada\./)).toBeNull();
+    },
+  );
 
   it('o link vencido (410): "Este link venceu. Informe a chave de novo em Dados para receber." e Ir para Dados para receber', async () => {
     const user = userEvent.setup();

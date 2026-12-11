@@ -342,6 +342,100 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     expect(requests.some((r) => r.method === 'DELETE')).toBe(true);
   });
 
+  it('Trocar chave na janela da troca do e-mail: o Dialog com a data do Cancelar, sem as 48 h (Conta RN04)', async () => {
+    const user = userEvent.setup();
+    const base = coupleMe();
+    setupApi({
+      me: {
+        ...base,
+        user: {
+          ...base.user,
+          emailChange: { availableAt: null, cancelableUntil: '2099-03-05T17:00:00.000Z' },
+        },
+      },
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+    });
+    renderRoute({ url: PIX_KEY_URL });
+    await user.click(await screen.findByRole('button', { name: 'Trocar chave' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Trocar chave Pix' });
+    expect(
+      within(dialog).getByText(
+        /^Um e-\u2060mail de acesso foi trocado há pouco\. Por segurança, a chave nova vale a partir de 5 de mar\. de 2099 às 14h\. Até lá, o site usa a chave atual\.$/,
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText(/48 horas/)).toBeNull();
+  });
+
+  describe('a janela da troca do e-mail de acesso (Conta RN04; cause email_change)', () => {
+    const pendingByEmailChange = (overrides: Record<string, unknown>) => ({
+      id: 'pk-2',
+      kind: 'change',
+      status: 'pending_activation',
+      cause: 'email_change',
+      keyType: 'random',
+      keyMasked: 'a1b2…c3d4',
+      holderName: 'Marcos Silva',
+      city: 'Campinas',
+      activeFrom: '2026-09-29T17:00:00Z',
+      requestedAt: '2026-09-27T17:00:00Z',
+      confirmExpiresAt: null,
+      requestedBy: { firstName: 'Ana', emailMasked: 'ana***@exemplo.com', isMe: true },
+      ...overrides,
+    });
+
+    it('com chave anterior e activeFrom: a data no lugar das 48 h', async () => {
+      setupApi({
+        pixKeyState: {
+          ...emptyPixState(),
+          current: activeKey,
+          pending: pendingByEmailChange({}),
+          history: [],
+        },
+      });
+      renderRoute({ url: PIX_KEY_URL });
+      expect(await screen.findByText('Vale a partir de 29/09 às 14h')).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'Um e-\u2060mail de acesso foi trocado há pouco. Por segurança, a chave nova vale a partir de 29/09 às 14h. Até lá, o site usa a chave atual.',
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('Até lá, o site usa a chave atual.')).toBeNull();
+    });
+
+    it('primeira chave: "Até lá, o site fica sem chave Pix."', async () => {
+      setupApi({
+        pixKeyState: {
+          ...emptyPixState(),
+          pending: pendingByEmailChange({ kind: 'first' }),
+          history: [],
+        },
+      });
+      renderRoute({ url: PIX_KEY_URL });
+      expect(
+        await screen.findByText(
+          'Um e-\u2060mail de acesso foi trocado há pouco. Por segurança, a chave vale a partir de 29/09 às 14h. Até lá, o site fica sem chave Pix.',
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('sem activeFrom (antes da confirmação): o texto sem data', async () => {
+      setupApi({
+        pixKeyState: {
+          ...emptyPixState(),
+          current: activeKey,
+          pending: pendingByEmailChange({ status: 'pending_confirmation', activeFrom: null }),
+          history: [],
+        },
+      });
+      renderRoute({ url: PIX_KEY_URL });
+      expect(
+        await screen.findByText(
+          'Um e-\u2060mail de acesso foi trocado há pouco. Mesmo depois de confirmada, a chave pode demorar alguns dias para valer.',
+        ),
+      ).toBeInTheDocument();
+    });
+  });
+
   it('chave ativa, troca em carência (RN07/RN08), mudar nome ou cidade e cancelar troca com Toast', async () => {
     const user = userEvent.setup();
     setupApi({

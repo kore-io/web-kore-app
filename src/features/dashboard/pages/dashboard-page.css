@@ -179,3 +179,7 @@ a.kore-dashboard__delivery-row:hover .kore-dashboard__delivery-value {
 .kore-dashboard__activity-date {
   @apply type-caption text-gray-700;
 }
+
+.kore-dashboard__notice-text {
+  @apply m-0 mb-3;
+}
