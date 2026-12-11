@@ -82,9 +82,7 @@ describe('Meu perfil (Cadastro e perfil RN09 e RN10; Penpot 15)', () => {
     expect(
       screen.getByText('juliana@pradoassessoria.com.br', { selector: 'p' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('Para mudar o e-\u2060mail, escreva para suporte@kore.com.br.'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Configurações › Acesso' })).toBeInTheDocument();
     expect(
       screen.getByText(
         'Aparece no rodapé dos sites que você monta. O casal pode ocultar. Se você atende sem empresa, use o seu nome.',

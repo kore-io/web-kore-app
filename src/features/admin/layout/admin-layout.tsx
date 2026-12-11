@@ -35,6 +35,7 @@ export type StaffRole = 'admin' | 'support';
 export function AdminLayout({ me, children }: { me: MeResponse; children: ReactNode }) {
   const { t } = useTranslation('admin');
   const { t: tCommon } = useTranslation('common');
+  const { t: tLayout } = useTranslation('layout');
   const navigate = useNavigate();
   const signOut = useSignOut({ to: paths.adminSignIn });
   const role: StaffRole = me.user.platformRole === 'admin' ? 'admin' : 'support';
@@ -73,7 +74,16 @@ export function AdminLayout({ me, children }: { me: MeResponse; children: ReactN
       }
       user={menuUser({ user: me.user })}
       activeProfile={t(`shell.roles.${role}`)}
-      userMenuGroups={[[{ id: 'sign-out', label: t('shell.signOut'), onSelect: signOut }]]}
+      userMenuGroups={[
+        [
+          {
+            id: 'account',
+            label: tLayout('myAccount'),
+            onSelect: () => void navigate(paths.account),
+          },
+        ],
+        [{ id: 'sign-out', label: t('shell.signOut'), onSelect: signOut }],
+      ]}
       actionsStart={
         <>
           <GlobalSearch />

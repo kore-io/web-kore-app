@@ -1,0 +1,220 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { expectNoA11yViolations } from '../../../tests/a11y';
+import { apiError, mockApi, renderRoute } from '../../../tests/render-route';
+import { consumeReauthReturn } from '../access/reauth';
+
+const em = (text: string) => text.replaceAll('-mail', '-⁠mail');
+
+const me = ({ emailChange = { availableAt: null, cancelableUntil: null } as unknown } = {}) => ({
+  user: {
+    id: 'u1',
+    name: 'Rafael Dias',
+    email: 'rafael@kore.com.br',
+    platformRole: 'none',
+    emailChange,
+  },
+  activeProfile: 'seller',
+  authenticatedAt: new Date().toISOString(),
+  memberships: [],
+  profiles: ['seller'],
+  lastProfileOnDevice: 'seller',
+  planner: null,
+  referrer: null,
+  plannerSignupEnabled: false,
+  identities: [{ provider: 'email' }],
+  eventStaffAccesses: [],
+});
+
+type Call = { method: string; path: string; body: unknown };
+
+function api({
+  meBody = me(),
+  request = () =>
+    Response.json(
+      { expiresAt: '2026-12-11T20:00:00Z', resendAvailableAt: '2026-12-11T19:00:00Z' },
+      { status: 202 },
+    ),
+  confirm = () => Response.json({ email: 'novo@kore.com.br' }),
+}: {
+  meBody?: ReturnType<typeof me>;
+  request?: () => Response;
+  confirm?: () => Response;
+} = {}) {
+  const calls: Call[] = [];
+  mockApi((req) => {
+    if (req.path === '/v1/me') return Response.json(meBody);
+    if (req.method === 'POST' && req.path === '/v1/me/email-change') {
+      calls.push(req);
+      return request();
+    }
+    if (req.method === 'POST' && req.path === '/v1/me/email-change/confirm') {
+      calls.push(req);
+      return confirm();
+    }
+    return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+  });
+  return calls;
+}
+
+async function openCodeStep(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(await screen.findByLabelText('E-⁠mail novo'), 'novo@kore.com.br');
+  await user.click(screen.getByRole('button', { name: 'Receber código' }));
+  await screen.findByRole('heading', { name: em('Confirmar o e-mail novo') });
+}
+
+async function typeCode(user: ReturnType<typeof userEvent.setup>, code = '481905') {
+  await user.click(screen.getByRole('textbox', { name: 'Número 1 de 6' }));
+  await user.keyboard(code);
+}
+
+describe('Minha conta › Trocar o e-mail (Conta RN01; /conta)', () => {
+  it('mostra o e-mail atual e o formulário, acessível, sem scroll de lista', async () => {
+    api();
+    const { container } = renderRoute({ url: '/conta' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Minha conta' })).toBeVisible();
+    expect(screen.getByText('rafael@kore.com.br')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Receber código' })).toBeEnabled();
+    await expectNoA11yViolations({ container });
+  });
+
+  it('sem emailChange (a conta não troca por aqui), a seção não aparece', async () => {
+    api({ meBody: me({ emailChange: null }) });
+    renderRoute({ url: '/conta' });
+    await screen.findByRole('heading', { level: 1, name: 'Minha conta' });
+    expect(screen.queryByRole('button', { name: 'Receber código' })).toBeNull();
+  });
+
+  it('o mesmo e-mail ou um e-mail inválido não chama a API', async () => {
+    const user = userEvent.setup();
+    const calls = api();
+    renderRoute({ url: '/conta' });
+    const field = await screen.findByLabelText('E-⁠mail novo');
+    await user.type(field, 'RAFAEL@kore.com.br');
+    await user.click(screen.getByRole('button', { name: 'Receber código' }));
+    expect(screen.getByText(em('Este já é o seu e-mail. Informe outro.'))).toBeInTheDocument();
+    await user.clear(field);
+    await user.type(field, 'sem-arroba');
+    await user.click(screen.getByRole('button', { name: 'Receber código' }));
+    expect(screen.getByText(em('Informe um e-mail válido.'))).toBeInTheDocument();
+    expect(calls).toHaveLength(0);
+  });
+
+  it('com availableAt no futuro, o botão fica aria-disabled com a data e não envia', async () => {
+    const user = userEvent.setup();
+    const calls = api({
+      meBody: me({ emailChange: { availableAt: '2099-03-05T15:00:00Z', cancelableUntil: null } }),
+    });
+    renderRoute({ url: '/conta' });
+    const button = await screen.findByRole('button', { name: 'Receber código' });
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(
+      screen.getByText(
+        /Dá para trocar o e-⁠mail uma vez a cada 7 dias\. Disponível a partir de .*2099/,
+      ),
+    ).toBeInTheDocument();
+    await user.type(screen.getByLabelText('E-⁠mail novo'), 'novo@kore.com.br');
+    await user.click(button);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('o fluxo todo: e-mail novo, código e e-mail trocado; um clique duplo, um pedido (430)', async () => {
+    const user = userEvent.setup();
+    const calls = api();
+    renderRoute({ url: '/conta' });
+    await user.type(await screen.findByLabelText('E-⁠mail novo'), 'novo@kore.com.br');
+    await user.dblClick(screen.getByRole('button', { name: 'Receber código' }));
+    await screen.findByRole('heading', { name: em('Confirmar o e-mail novo') });
+    expect(calls.filter((call) => call.path === '/v1/me/email-change')).toEqual([
+      { method: 'POST', path: '/v1/me/email-change', body: { email: 'novo@kore.com.br' } },
+    ]);
+    expect(screen.getByText(/novo@kore\.com\.br\. Ele vale por 15 minutos/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Trocar e-⁠mail' })).toBeDisabled();
+
+    await typeCode(user);
+    await user.dblClick(screen.getByRole('button', { name: 'Trocar e-⁠mail' }));
+    expect(await screen.findByRole('heading', { name: em('E-mail trocado') })).toBeInTheDocument();
+    expect(
+      screen.getByText(em('Agora você entra com novo@kore.com.br. Saímos dos outros aparelhos.')),
+    ).toBeInTheDocument();
+    expect(calls.filter((call) => call.path.endsWith('/confirm'))).toEqual([
+      { method: 'POST', path: '/v1/me/email-change/confirm', body: { code: '481905' } },
+    ]);
+  });
+
+  it('Usar outro e-mail volta ao formulário, com o e-mail digitado', async () => {
+    const user = userEvent.setup();
+    api();
+    renderRoute({ url: '/conta' });
+    await openCodeStep(user);
+    await user.click(screen.getByRole('button', { name: 'Usar outro e-⁠mail' }));
+    expect(await screen.findByLabelText('E-⁠mail novo')).toHaveValue('novo@kore.com.br');
+  });
+
+  it('código errado: mostra as tentativas e marca as casas; vencido e travado têm o seu texto', async () => {
+    const user = userEvent.setup();
+    let body: Record<string, unknown> = { error: 'INVALID_CODE', attemptsLeft: 2 };
+    let status = 422;
+    api({ confirm: () => apiError({ status, body }) });
+    renderRoute({ url: '/conta' });
+    await openCodeStep(user);
+    await typeCode(user);
+    await user.click(screen.getByRole('button', { name: 'Trocar e-⁠mail' }));
+    expect(await screen.findByText('Esse código não confere')).toBeInTheDocument();
+    expect(screen.getByText(/Você ainda tem 2 tentativas\./)).toBeInTheDocument();
+
+    body = { error: 'CHALLENGE_EXPIRED' };
+    status = 410;
+    await user.click(screen.getByRole('button', { name: 'Trocar e-⁠mail' }));
+    expect(await screen.findByText('Esse código não vale mais')).toBeInTheDocument();
+    expect(screen.getByText(/Peça um novo em Reenviar código\./)).toBeInTheDocument();
+
+    body = { error: 'CHALLENGE_LOCKED' };
+    await user.click(screen.getByRole('button', { name: 'Trocar e-⁠mail' }));
+    expect(await screen.findByText(/Foram 5 tentativas\./)).toBeInTheDocument();
+  });
+
+  it('REAUTH_REQUIRED leva ao Entrar e volta à /conta', async () => {
+    const user = userEvent.setup();
+    api({ request: () => apiError({ status: 403, body: { error: 'REAUTH_REQUIRED' } }) });
+    const { router } = renderRoute({ url: '/conta' });
+    await user.type(await screen.findByLabelText('E-⁠mail novo'), 'novo@kore.com.br');
+    await user.click(screen.getByRole('button', { name: 'Receber código' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
+    expect(router.state.location.search).toBe('?next=%2Fconta');
+    expect(consumeReauthReturn({ returnPath: '/conta' })).toEqual({
+      path: '/conta',
+      profile: 'seller',
+    });
+  });
+
+  it('EMAIL_CHANGE_NOT_ALLOWED (a corrida com o Admin) avisa e deixa o formulário', async () => {
+    const user = userEvent.setup();
+    api({
+      request: () => apiError({ status: 403, body: { error: 'EMAIL_CHANGE_NOT_ALLOWED' } }),
+    });
+    renderRoute({ url: '/conta' });
+    await user.type(await screen.findByLabelText('E-⁠mail novo'), 'novo@kore.com.br');
+    await user.click(screen.getByRole('button', { name: 'Receber código' }));
+    expect(
+      await screen.findByText(em('Esta conta não troca o e-mail por aqui. Peça a um Admin.')),
+    ).toBeInTheDocument();
+  });
+
+  it('429 e rede: o aviso certo, sem sair do passo', async () => {
+    const user = userEvent.setup();
+    api({ request: () => apiError({ status: 429, body: { error: 'TOO_MANY_REQUESTS' } }) });
+    renderRoute({ url: '/conta' });
+    await user.type(await screen.findByLabelText('E-⁠mail novo'), 'novo@kore.com.br');
+    await user.click(screen.getByRole('button', { name: 'Receber código' }));
+    expect(await screen.findByText('Você pediu muitos códigos')).toBeInTheDocument();
+  });
+
+  it('sem sessão, /conta leva ao Entrar com o next', async () => {
+    mockApi(() => apiError({ status: 401, body: { error: 'SESSION_EXPIRED' } }));
+    const { router } = renderRoute({ url: '/conta' });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
+    expect(router.state.location.search).toBe('?next=%2Fconta');
+  });
+});

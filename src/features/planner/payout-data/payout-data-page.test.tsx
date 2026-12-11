@@ -550,6 +550,53 @@ describe('Dados para receber: a chave cadastrada (Penpot 15)', () => {
     expect(within(card).getByRole('button', { name: 'Trocar chave' })).toBeInTheDocument();
   });
 
+  it('a janela da troca do e-mail de acesso: a data no lugar de "repasses em espera" (Conta RN04)', async () => {
+    api({
+      initial: referrer(COMPLETE),
+      keys: [
+        key({
+          id: 'k2',
+          keyType: 'phone',
+          keyMasked: '(19) 9****-7730',
+          status: 'pending_activation',
+          cause: 'email_change',
+          createdAt: '2026-09-26T17:00:00.000Z',
+          activeFrom: '2026-09-28T17:00:00.000Z',
+        }),
+        key(),
+      ],
+    });
+    renderRoute({ url: URL });
+    const card = await screen.findByRole('region', { name: 'Chave Pix' });
+    expect(
+      within(card).getByText(
+        'Seu e-\u2060mail foi trocado há pouco. Por segurança, a chave nova vale a partir de 28/09 às 14h. Até lá, vale a anterior.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(card).queryByText('Até lá, os repasses ficam em espera.')).toBeNull();
+  });
+
+  it('a janela da troca do e-mail sem chave anterior e sem data: os textos próprios', async () => {
+    api({
+      initial: referrer(COMPLETE),
+      keys: [
+        key({
+          id: 'k2',
+          status: 'pending_activation',
+          cause: 'email_change',
+          activeFrom: '2026-09-28T17:00:00.000Z',
+        }),
+      ],
+    });
+    renderRoute({ url: URL });
+    const card = await screen.findByRole('region', { name: 'Chave Pix' });
+    expect(
+      within(card).getByText(
+        'Seu e-\u2060mail foi trocado há pouco. Por segurança, a chave vale a partir de 28/09 às 14h. Até lá, não dá para receber repasse.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('a primeira chave esperando o link: sem o Alert do cadastro e com Cancelar cadastro, sem Toast (360)', async () => {
     const user = userEvent.setup();
     const sent = api({

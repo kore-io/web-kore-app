@@ -36,6 +36,8 @@ export const referrerHeader = (
   taxIdMasked: '***.456.789-**',
   pixKeyMasked: 'jul***@pradoassessoria.com.br',
   block: null,
+  userId: '11111111-1111-4111-8111-111111111111',
+  accessEmailChange: { lockedUntil: null, adminOnlyUntil: null, taxIdCheck: true },
   ...overrides,
 });
 

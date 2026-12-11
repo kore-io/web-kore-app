@@ -10,7 +10,7 @@ import type {
   MeMembershipResponse,
 } from '../../../shared/api/generated/model';
 import { useDashboardControllerGetV1 } from '../../../shared/api/generated/rsvp/rsvp';
-import { oneDot } from '../../../shared/date-texts';
+import { dayMonthIn, oneDot } from '../../../shared/date-texts';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { deliveryBadges } from '../../guests/components/delivery-badges';
 import { useActiveWedding, type Audience } from '../../guests/hooks/use-active-wedding';
@@ -214,6 +214,23 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
       {/* Na área da colaboradora, a faixa da moldura já diz isso em toda tela (D5a). */}
       {data.role === 'collaborator' && kind !== 'planner' && (
         <Alert tone="info">{t('header.collaborator')}</Alert>
+      )}
+      {/* O e-mail de contato do site mudou com a troca de outra pessoa do casal (Conta RN05):
+          sem role="alert", some quando vence o Cancelar de quem trocou. */}
+      {data.contactEmailChange && (
+        <Alert tone="info" title={t('contactEmailChange.title')}>
+          <p className="kore-dashboard__notice-text">
+            {t(`contactEmailChange.text.${audience === 'planner' ? 'planner' : 'couple'}`, {
+              email: data.contactEmailChange.email,
+              date: dayMonthIn({ at: data.contactEmailChange.until, timezone: null, now }),
+            })}
+          </p>
+          <Button variant="secondary" asChild>
+            <Link to={area.siteSection({ section: 'dados-basicos' })}>
+              {t('contactEmailChange.action')}
+            </Link>
+          </Button>
+        </Alert>
       )}
       <div className="kore-dashboard__grid">
         {empty ? (

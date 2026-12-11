@@ -282,6 +282,43 @@ describe('os Alertas (RN12)', () => {
     ]);
   });
 
+  it('os alertas da troca do e-mail: o tipo e o detalhe, com e sem o que o Cancelar desfez (Conta RN03; Pena E2)', async () => {
+    const canceled = (data: Record<string, unknown>) =>
+      loose({ type: 'email_change_canceled', entityType: 'user', data });
+    const blocked = (data: Record<string, unknown>) =>
+      loose({ type: 'email_change_cancel_blocked', entityType: 'user', data });
+    api({
+      items: [
+        canceled({
+          changedAt: '2026-11-12T17:03:00.000Z',
+          pixKeysCanceled: 0,
+          adminChangeReverted: false,
+        }),
+        canceled({ pixKeysCanceled: 1, deletionCanceled: false, adminChangeReverted: true }),
+        canceled({ pixKeysCanceled: 2, deletionCanceled: true, payoutHeldId: 'p1' }),
+        blocked({ changedAt: '2026-11-12T17:03:00.000Z' }),
+        blocked({}),
+      ].map((item, index) => ({ ...item, id: `a${index}` })),
+    });
+    await open();
+    expect(rows().map(([type, , detail]) => [type, detail])).toEqual([
+      ['Troca de e-mail cancelada', 'Pelo link do e-mail antigo'],
+      [
+        'Troca de e-mail cancelada (sem mudança)',
+        'Pelo link do e-mail antigo · troca do Admin desfeita · chave Pix cancelada',
+      ],
+      [
+        'Troca de e-mail cancelada',
+        'Pelo link do e-mail antigo · chave Pix cancelada · exclusão cancelada · repasse retido',
+      ],
+      [
+        'Troca de e-mail não cancelada',
+        'O e-mail antigo está em uso em outra conta · troca de 12/11 às 14h03',
+      ],
+      ['Troca de e-mail não cancelada', '—'],
+    ]);
+  });
+
   it('Bloquear nos de suspeita sobre a chave do casal; o e-mail atrasado não leva (437(6))', async () => {
     api({
       items: [

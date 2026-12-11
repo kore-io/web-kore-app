@@ -174,8 +174,19 @@ function PixKeyCard({
       </h2>
       {active && <PixKeyRow item={active} />}
       {pending && <PixKeyRow item={pending} />}
-      {pending?.status === 'pending_activation' && (
-        <p className="kore-payout-data__hint">{t('payoutData.pixKey.waiting')}</p>
+      {pending?.cause === 'email_change' ? (
+        // A janela da troca do e-mail de acesso (Conta RN04): a data, no lugar das 48 h.
+        <p className="kore-payout-data__hint">
+          {pending.activeFrom
+            ? t(firstKey ? 'payoutData.emailChange.textFirst' : 'payoutData.emailChange.text', {
+                dateTime: shortDayTime({ at: pending.activeFrom }),
+              })
+            : t('payoutData.emailChange.noDate')}
+        </p>
+      ) : (
+        pending?.status === 'pending_activation' && (
+          <p className="kore-payout-data__hint">{t('payoutData.pixKey.waiting')}</p>
+        )
       )}
       <div className="kore-payout-data__pix-actions">
         {pending ? (

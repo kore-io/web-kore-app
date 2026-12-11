@@ -16,6 +16,7 @@ import { menuUser } from '../../access/session-user';
  */
 export function usePlannerShell({ me }: { me: MeResponse | undefined }) {
   const { t } = useTranslation('planner');
+  const { t: tLayout } = useTranslation('layout');
   const signOut = useSignOut();
   const navigate = useNavigate();
   const unread = useNotificationsControllerUnreadV1(
@@ -80,6 +81,11 @@ export function usePlannerShell({ me }: { me: MeResponse | undefined }) {
           id: 'settings',
           label: t('menu.settings'),
           onSelect: () => void navigate(paths.plannerSettings),
+        },
+        {
+          id: 'account',
+          label: tLayout('myAccount'),
+          onSelect: () => void navigate(paths.plannerSettingsAccess),
         },
         ...profileItems,
       ],

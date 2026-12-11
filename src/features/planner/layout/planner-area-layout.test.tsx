@@ -86,6 +86,7 @@ describe('a moldura da Área do cerimonialista (D3; Cadastro e perfil RN07 e RN0
       'Meu perfil',
       'Dados para receber',
       'Configurações',
+      'Minha conta',
       'Criar outro perfil Casal',
       'Sair',
     ]);
@@ -143,6 +144,7 @@ describe('a moldura da Área do cerimonialista (D3; Cadastro e perfil RN07 e RN0
       'Meu perfil',
       'Dados para receber',
       'Configurações',
+      'Minha conta',
       'Trocar de perfil Casal · Juliana & Tiago',
       'Sair',
     ]);

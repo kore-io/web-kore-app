@@ -691,8 +691,23 @@ function PendingKeyBlock({
           <Badge tone="warning">{t('pixKey.status.pending_confirmation')}</Badge>
         )}
       </div>
-      {hasCurrent && pending.status === 'pending_activation' && (
-        <p className="kore-pix-key__hint">{t('pixKey.pending.graceWaiting')}</p>
+      {pending.cause === 'email_change' ? (
+        // A janela da troca do e-mail de acesso (Conta RN04): a data, no lugar das 48 h.
+        <p className="kore-pix-key__hint">
+          {pending.activeFrom
+            ? t(
+                hasCurrent
+                  ? 'pixKey.emailChange.text.couple'
+                  : 'pixKey.emailChange.text.coupleFirst',
+                { dateTime: shortDayTimeIn({ at: pending.activeFrom, timezone }) },
+              )
+            : t('pixKey.emailChange.noDate.couple')}
+        </p>
+      ) : (
+        hasCurrent &&
+        pending.status === 'pending_activation' && (
+          <p className="kore-pix-key__hint">{t('pixKey.pending.graceWaiting')}</p>
+        )
       )}
     </div>
   );

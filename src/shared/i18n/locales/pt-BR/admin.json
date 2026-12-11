@@ -729,7 +729,10 @@
       "pix_key_change_canceled_first": "Cadastro de chave Pix cancelado",
       "pix_key_shared": "Mesma chave Pix em outra conta",
       "pix_code_flood": "Muitos códigos Pix gerados",
-      "pix_key_notice_stuck": "E-⁠mail da chave Pix atrasado"
+      "pix_key_notice_stuck": "E-⁠mail da chave Pix atrasado",
+      "email_change_canceled": "Troca de e-⁠mail cancelada",
+      "email_change_canceled_reverted": "Troca de e-⁠mail cancelada (sem mudança)",
+      "email_change_cancel_blocked": "Troca de e-⁠mail não cancelada"
     },
     "detail": {
       "orphan_payment": "{{code}} estornado automaticamente",
@@ -767,7 +770,15 @@
       "access_email_locked_one": "{{count, number}} conferência falhou em 24 h",
       "access_email_locked_other": "{{count, number}} conferências falharam em 24 h",
       "by": "por {{name}} ({{role}})",
-      "repeated": "{{by}} · 2ª troca em 7 dias"
+      "repeated": "{{by}} · 2ª troca em 7 dias",
+      "email_change_canceled": {
+        "base": "Pelo link do e-⁠mail antigo",
+        "adminReverted": " · troca do Admin desfeita",
+        "pixKey": " · chave Pix cancelada",
+        "deletion": " · exclusão cancelada",
+        "payoutHeld": " · repasse retido"
+      },
+      "email_change_cancel_blocked": "O e-⁠mail antigo está em uso em outra conta · troca de {{when}}"
     },
     "openPayment": "Ver pagamento",
     "alreadyResolved": "Este alerta já foi resolvido.",

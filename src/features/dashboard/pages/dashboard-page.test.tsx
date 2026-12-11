@@ -58,6 +58,7 @@ function dashboard(overrides: Partial<DashboardResponse> = {}): DashboardRespons
       status: 'published',
     },
     rsvpDeadline: null,
+    contactEmailChange: null,
     eventDate: null,
     daysUntilEvent: null,
     checklist: [
@@ -412,6 +413,49 @@ describe('Dashboard do casal (RN01 a RN08)', () => {
         'Ainda não há respostas. Elas aparecem aqui conforme os grupos respondem.',
       ),
     ).toBeInTheDocument();
+  });
+
+  describe('o e-mail de contato trocado pela outra pessoa do casal (Conta RN05)', () => {
+    const changed = {
+      email: 'novo@exemplo.com',
+      changedAt: '2026-11-12T15:00:00Z',
+      until: '2026-11-19T15:00:00Z',
+    };
+
+    it('o casal: o aviso com o e-mail, a data em que some e o atalho, sem role alert', async () => {
+      const user = userEvent.setup();
+      mockDashboard({ data: dashboard({ contactEmailChange: changed }) });
+      const { router } = renderRoute({ url: '/app' });
+      const notice = (await screen.findByText('O e-\u2060mail de contato do site mudou')).closest(
+        '.kore-alert',
+      ) as HTMLElement;
+      expect(notice).not.toHaveAttribute('role', 'alert');
+      expect(
+        within(notice).getByText(
+          /Agora é novo@exemplo\.com, porque a outra pessoa do casal trocou o e-\u2060mail de acesso\. Se não combinaram isso, confiram em Site › Editor › Dados básicos\. Este aviso some em 19 de nov\./,
+        ),
+      ).toBeInTheDocument();
+      await user.click(within(notice).getByRole('link', { name: 'Ver Dados básicos' }));
+      expect(router.state.location.pathname).toBe('/app/site/dados-basicos');
+    });
+
+    it('sem contactEmailChange, sem aviso', async () => {
+      mockDashboard();
+      renderRoute({ url: '/app' });
+      await screen.findByText('142');
+      expect(screen.queryByText('O e-\u2060mail de contato do site mudou')).toBeNull();
+    });
+
+    it('a cerimonialista (Ver como o casal): o texto de uma pessoa do casal', async () => {
+      profileUnderTest.current = 'planner';
+      mockDashboard({ data: dashboard({ contactEmailChange: changed }) });
+      renderAreaScreen({ url: '/app' });
+      expect(
+        await screen.findByText(
+          /Agora é novo@exemplo\.com, porque uma pessoa do casal trocou o e-\u2060mail de acesso\. Este aviso some em 19 de nov\./,
+        ),
+      ).toBeInTheDocument();
+    });
   });
 
   it('a colaboradora: a faixa e o motivo no singular (RN01, RN05)', async () => {

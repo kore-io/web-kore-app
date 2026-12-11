@@ -61,7 +61,7 @@ describe('área do casal com o /v1/me (decisão 163)', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Configurações', 'Criar outro perfil Cerimonialista', 'Sair']);
+    ).toEqual(['Configurações', 'Minha conta', 'Criar outro perfil Cerimonialista', 'Sair']);
   });
 
   it('Criar outro perfil leva ao cadastro do cerimonialista (Cadastro e perfil RN08; decisão 85)', async () => {
@@ -83,7 +83,7 @@ describe('área do casal com o /v1/me (decisão 163)', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Configurações', 'Sair']);
+    ).toEqual(['Configurações', 'Minha conta', 'Sair']);
   });
 
   it('com os dois perfis, só o Trocar de perfil, com a assessoria (RN08; Voz)', async () => {
@@ -104,7 +104,12 @@ describe('área do casal com o /v1/me (decisão 163)', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Configurações', 'Trocar de perfil Cerimonialista · Prado Assessoria', 'Sair']);
+    ).toEqual([
+      'Configurações',
+      'Minha conta',
+      'Trocar de perfil Cerimonialista · Prado Assessoria',
+      'Sair',
+    ]);
     await user.click(within(menu).getByRole('menuitem', { name: /Trocar de perfil/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/perfis'));
   });
@@ -119,7 +124,7 @@ describe('área do casal com o /v1/me (decisão 163)', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Configurações', 'Trocar de perfil Vendas · Kore', 'Sair']);
+    ).toEqual(['Configurações', 'Minha conta', 'Trocar de perfil Vendas · Kore', 'Sair']);
   });
 
   it('Configurações, no menu, abre as preferências de notificação (decisão 221)', async () => {

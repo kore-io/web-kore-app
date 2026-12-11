@@ -1,0 +1,76 @@
+{
+  "title": "Minha conta",
+  "subtitle": "Seu e-mail de acesso e seus dados no Kore.",
+  "emailChange": {
+    "title": "Trocar o e-mail",
+    "current": "E-mail atual",
+    "description": "Você vai usar o e-mail novo para entrar no Kore.",
+    "newEmail": "E-mail novo",
+    "submit": "Receber código",
+    "errors": {
+      "same": "Este já é o seu e-mail. Informe outro.",
+      "invalid": "Informe um e-mail válido."
+    },
+    "tooSoon": "Dá para trocar o e-mail uma vez a cada 7 dias. Disponível a partir de {{dateTime}}.",
+    "reauth": "Por segurança, entre de novo para trocar o e-mail.",
+    "notAllowed": "Esta conta não troca o e-mail por aqui. Peça a um Admin.",
+    "generic": "Não foi possível continuar. Confira sua conexão e tente de novo.",
+    "code": {
+      "title": "Confirmar o e-mail novo",
+      "description": "Digite o código de 6 números que enviamos para {{email}}. Ele vale por 15 minutos. Até lá, nada muda.",
+      "label": "Código de 6 números",
+      "submit": "Trocar e-mail",
+      "otherEmail": "Usar outro e-mail",
+      "wrong": {
+        "title": "Esse código não confere",
+        "description_one": "Confira os números no e-mail e tente de novo. Você ainda tem {{count}} tentativa.",
+        "description_other": "Confira os números no e-mail e tente de novo. Você ainda tem {{count}} tentativas."
+      },
+      "expired": {
+        "title": "Esse código não vale mais",
+        "description": "Peça um novo em Reenviar código. Se você pediu mais de um, use o do e-mail mais recente."
+      },
+      "locked": {
+        "title": "Esse código não vale mais",
+        "description": "Foram 5 tentativas. Peça um novo em Reenviar código."
+      },
+      "tooMany": {
+        "title": "Você pediu muitos códigos",
+        "description": "Espere um pouco e tente de novo."
+      }
+    },
+    "done": {
+      "title": "E-mail trocado",
+      "description": "Agora você entra com {{email}}. Saímos dos outros aparelhos.",
+      "cancelable": "Enviamos um aviso para o e-mail antigo. Por 7 dias, dá para cancelar a troca por lá.",
+      "limits": "Até {{dateTime}}, não dá para excluir a conta nem exportar seus dados. Uma chave Pix nova só passa a valer depois dessa data."
+    }
+  },
+  "cancelEmailChange": {
+    "title": "Cancelar a troca do e-mail",
+    "description": "Sua conta volta a usar o e-mail antigo, e saímos de todos os aparelhos.",
+    "submit": "Cancelar a troca",
+    "done": {
+      "title": "Troca cancelada",
+      "description": "Sua conta voltou ao e-mail antigo, e saímos de todos os aparelhos. Entre com ele.",
+      "deletionCanceled": "A exclusão da conta também foi cancelada.",
+      "pixKeyCanceled": "O pedido de chave Pix feito depois da troca também foi cancelado.",
+      "security": "Se não foi você, entre agora e confira sua conta. Precisa de ajuda? Escreva para suporte@kore.com.br.",
+      "signIn": "Entrar no Kore"
+    },
+    "expired": {
+      "title": "Este link não vale mais",
+      "description": "O prazo para cancelar é de 7 dias. Se você não reconhece a troca, escreva para privacidade@kore.com.br."
+    },
+    "used": {
+      "title": "Este link já foi usado",
+      "description": "A troca já foi cancelada. Entre com o e-mail antigo."
+    },
+    "unavailable": {
+      "title": "Não foi possível cancelar a troca",
+      "description": "O e-mail antigo está em uso em outra conta, por isso nada mudou. Escreva para <privacy>privacidade@kore.com.br</privacy>."
+    },
+    "rateLimited": "Muitas tentativas seguidas. Espere um pouco e tente de novo.",
+    "network": "Não foi possível cancelar. Confira sua conexão e tente de novo."
+  }
+}

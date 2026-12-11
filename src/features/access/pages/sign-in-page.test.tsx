@@ -98,6 +98,36 @@ describe('Entrar ligado à API (Login sem senha e sessão; decisões 150, 151 e 
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled();
   });
 
+  it('e-mail reservado no código (409 EMAIL_RESERVED): o aviso com o link da privacidade (Conta RN03)', async () => {
+    const user = userEvent.setup();
+    mockApi(({ path }) =>
+      path === '/v1/auth/login-challenges'
+        ? Response.json({ email: 'a@exemplo.com', resendAvailableAt: inAMinute() }, { status: 202 })
+        : apiError({ status: 409, body: { error: 'EMAIL_RESERVED' } }),
+    );
+    renderRoute({ url: '/entrar' });
+    await askCode(user);
+    await screen.findByRole('heading', { name: 'Confira seu e-\u2060mail' });
+    await user.keyboard('481905');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByText('Este e-\u2060mail foi trocado há pouco')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Para desfazer a troca, abra o aviso que enviamos/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Não recebi o aviso' })).toHaveAttribute(
+      'href',
+      'mailto:privacidade@kore.com.br',
+    );
+    expect(screen.getByText(/Escreva para privacidade@kore\.com\.br\./)).toBeInTheDocument();
+  });
+
+  it('?error=email_reserved do Google mostra o mesmo aviso e sai da URL', async () => {
+    mockApi(() => Response.json({}));
+    const { router } = renderRoute({ url: '/entrar?error=email_reserved' });
+    expect(screen.getByText('Este e-\u2060mail foi trocado há pouco')).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+  });
+
   it('5 erros com código novo: avisa e reinicia a contagem (RN05)', async () => {
     const user = userEvent.setup();
     mockApi(({ path }) =>
