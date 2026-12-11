@@ -97,6 +97,7 @@ describe('CancelEmailChangePage (/cancelar-troca-email; Conta RN03)', () => {
       'href',
       'mailto:privacidade@kore.com.br',
     );
+    expect(screen.getByText(/Este link continua valendo até o fim dos 7 dias\./)).toBeVisible();
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByText('Este link já foi usado')).toBeNull();
   });

@@ -33,6 +33,7 @@ function body(error: unknown): Record<string, unknown> {
  */
 export function useEmailChange({ currentEmail }: { currentEmail: string }) {
   const { t } = useTranslation('account');
+  const { t: tAccess } = useTranslation('access');
   const queryClient = useQueryClient();
   const requestReauth = useRequestReauth();
   const request = useOneRequest(useMeEmailChangeControllerRequestV1());
@@ -46,6 +47,13 @@ export function useEmailChange({ currentEmail }: { currentEmail: string }) {
   const [codeInvalid, setCodeInvalid] = useState(false);
   const [changedEmail, setChangedEmail] = useState('');
   const resendSecondsLeft = useCountdown({ until: resendAt });
+
+  // O texto de rede já aprovado do Entrar (Voz, decisão 157(3)).
+  const genericNotice: EmailChangeNotice = {
+    tone: 'danger',
+    title: tAccess('alerts.generic.title'),
+    text: tAccess('alerts.generic.description'),
+  };
 
   function reauth() {
     requestReauth({ message: t('emailChange.reauth') });
@@ -80,7 +88,7 @@ export function useEmailChange({ currentEmail }: { currentEmail: string }) {
               text: t('emailChange.code.tooMany.description'),
             });
           } else {
-            setNotice({ tone: 'danger', text: t('emailChange.generic') });
+            setNotice(genericNotice);
           }
         },
       },
@@ -134,6 +142,15 @@ export function useEmailChange({ currentEmail }: { currentEmail: string }) {
                   count: Number(errorBody.attemptsLeft ?? 0),
                 }),
               });
+            } else if (code === 'EMAIL_CHANGE_NOT_ALLOWED') {
+              // A corrida com o Admin: a API decide ao aplicar a troca.
+              setNotice({ tone: 'danger', text: t('emailChange.notAllowed') });
+            } else if (code === 'EMAIL_CHANGE_TOO_SOON') {
+              // Outra troca entrou antes: relê o /me e volta ao formulário com o limite.
+              void queryClient.invalidateQueries({ queryKey: getMeControllerMeV1QueryKey() });
+              setNotice(undefined);
+              setStep('form');
+              setResendAt(null);
             } else if (code === 'CHALLENGE_EXPIRED') {
               setNotice({
                 tone: 'danger',
@@ -153,7 +170,7 @@ export function useEmailChange({ currentEmail }: { currentEmail: string }) {
                 text: t('emailChange.code.tooMany.description'),
               });
             } else {
-              setNotice({ tone: 'danger', text: t('emailChange.generic') });
+              setNotice(genericNotice);
             }
           },
         },

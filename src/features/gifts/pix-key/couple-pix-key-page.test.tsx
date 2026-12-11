@@ -342,6 +342,30 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     expect(requests.some((r) => r.method === 'DELETE')).toBe(true);
   });
 
+  it('Trocar chave na janela da troca do e-mail: o Dialog com a data do Cancelar, sem as 48 h (Conta RN04)', async () => {
+    const user = userEvent.setup();
+    const base = coupleMe();
+    setupApi({
+      me: {
+        ...base,
+        user: {
+          ...base.user,
+          emailChange: { availableAt: null, cancelableUntil: '2099-03-05T17:00:00.000Z' },
+        },
+      },
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+    });
+    renderRoute({ url: PIX_KEY_URL });
+    await user.click(await screen.findByRole('button', { name: 'Trocar chave' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Trocar chave Pix' });
+    expect(
+      within(dialog).getByText(
+        /^Um e-\u2060mail de acesso foi trocado há pouco\. Por segurança, a chave nova vale a partir de 5 de mar\. de 2099 às 14h\. Até lá, o site usa a chave atual\.$/,
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText(/48 horas/)).toBeNull();
+  });
+
   describe('a janela da troca do e-mail de acesso (Conta RN04; cause email_change)', () => {
     const pendingByEmailChange = (overrides: Record<string, unknown>) => ({
       id: 'pk-2',

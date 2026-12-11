@@ -1,10 +1,15 @@
 import { Button, EmptyState, PageHeader, Spinner, useToast } from '@kore-io/design';
 import { Link2Off } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { paths } from '../../../app/paths';
-import { usePayoutDataControllerConfirmPixKeyV1 } from '../../../shared/api/generated/referral/referral';
+import {
+  getPayoutDataControllerListPixKeysV1QueryKey,
+  payoutDataControllerListPixKeysV1,
+  usePayoutDataControllerConfirmPixKeyV1,
+} from '../../../shared/api/generated/referral/referral';
 import { apiErrorCode } from '../../../shared/api/http-client';
 import { DEFAULT_TIMEZONE, dayMonthTimeIn } from '../../../shared/date-texts';
 import { usePayoutDataRefresh } from './use-payout-data-refresh';
@@ -34,6 +39,7 @@ export function PixKeyConfirmPage() {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const refresh = usePayoutDataRefresh();
+  const queryClient = useQueryClient();
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
   const confirm = useOneRequest(usePayoutDataControllerConfirmPixKeyV1());
@@ -48,21 +54,40 @@ export function PixKeyConfirmPage() {
     confirm.mutate(
       { data: { token } },
       {
-        onSuccess: (confirmed) => {
+        onSuccess: async (confirmed) => {
           refresh();
-          showToast({
-            tone: 'success',
-            message:
-              confirmed.status === 'active'
-                ? t('payoutData.confirmLink.first')
-                : t('payoutData.confirmLink.change', {
-                    date: dayMonthTimeIn({
-                      at: confirmed.activeFrom,
-                      timezone: DEFAULT_TIMEZONE,
-                      now: new Date(),
-                    }),
-                  }),
-          });
+          const date = (at: string) =>
+            dayMonthTimeIn({ at, timezone: DEFAULT_TIMEZONE, now: new Date() });
+          let message =
+            confirmed.status === 'active'
+              ? t('payoutData.confirmLink.first')
+              : t('payoutData.confirmLink.change', { date: date(confirmed.activeFrom) });
+          if (confirmed.status !== 'active') {
+            // Na janela da troca do e-mail (Conta RN04), o texto é o da data do Cancelar; a
+            // chave que o pedido trocou e a anterior vêm da lista, já com o pedido confirmado.
+            try {
+              const { items } = await queryClient.fetchQuery({
+                queryKey: getPayoutDataControllerListPixKeysV1QueryKey(),
+                queryFn: () => payoutDataControllerListPixKeysV1(),
+              });
+              if (items.find((item) => item.id === confirmed.id)?.cause === 'email_change') {
+                const hasPrevious = items.some((item) => item.status === 'active');
+                message = confirmed.activeFrom
+                  ? t(
+                      hasPrevious
+                        ? 'payoutData.emailChange.text'
+                        : 'payoutData.emailChange.textFirst',
+                      {
+                        dateTime: date(confirmed.activeFrom),
+                      },
+                    )
+                  : t('payoutData.emailChange.noDate');
+              }
+            } catch {
+              // Sem a lista, vale o texto da troca comum.
+            }
+          }
+          showToast({ tone: 'success', message });
           void navigate(paths.plannerPayoutData, { replace: true });
         },
         onError: (error) => {
@@ -77,7 +102,7 @@ export function PixKeyConfirmPage() {
         },
       },
     );
-  }, [token, confirm, refresh, showToast, t, navigate]);
+  }, [token, confirm, refresh, showToast, t, navigate, queryClient]);
 
   if (!failure) {
     return (

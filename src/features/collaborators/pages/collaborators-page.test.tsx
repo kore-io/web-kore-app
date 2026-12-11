@@ -392,6 +392,37 @@ describe('Colaboradores › Convidar cerimonialista do casal (Convites de acesso
     ]);
   });
 
+  it('na janela da troca do e-mail, cancelar o convite (a pessoa convidada) não é travado (Conta, A2)', async () => {
+    const user = userEvent.setup();
+    const calls = api({
+      me: {
+        ...coupleMe,
+        user: {
+          ...coupleMe.user,
+          emailChange: { availableAt: null, cancelableUntil: '2099-03-05T17:00:00.000Z' },
+        },
+      },
+      meId: 'm1',
+      withPlanner: false,
+      pendingInvitations: [
+        {
+          id: 'i9',
+          kind: 'planner',
+          email: 'juliana@prado.com.br',
+          expiresAt: '2026-12-16T15:00:00Z',
+        },
+      ],
+    });
+    renderRoute({ url: '/app/colaboradores' });
+    const planners = await screen.findByRole('region', { name: 'Cerimonialista' });
+    const cancel = await within(planners).findByRole('button', { name: 'Cancelar convite' });
+    expect(cancel).toBeEnabled();
+    await user.click(cancel);
+    expect(await screen.findByText('Convite cancelado.')).toBeInTheDocument();
+    expect(screen.queryByText(/48 horas/)).toBeNull();
+    expect(calls).toEqual([{ method: 'DELETE', path: '/v1/weddings/w1/access-invitations/i9' }]);
+  });
+
   it('o "vale até" com o ano quando não é o atual, e o vencido (decisão 277)', async () => {
     api({
       me: coupleMe,

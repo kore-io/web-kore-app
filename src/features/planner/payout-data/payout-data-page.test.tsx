@@ -86,18 +86,21 @@ function api({
       { status: 201 },
     ),
   remove = () => new Response(null, { status: 204 }),
+  emailChange = null,
 }: {
   initial?: object;
   keys?: object[];
   put?: Handler;
   post?: Handler;
   remove?: Handler;
+  /** O `user.emailChange` do /me (a janela da troca do e-mail, Conta RN04). */
+  emailChange?: object | null;
 } = {}) {
   const sent: { method: string; path: string; body: unknown }[] = [];
   let current = initial;
   let items = keys;
   mockApi(({ method, path, body }) => {
-    if (path === '/v1/me') return Response.json(me);
+    if (path === '/v1/me') return Response.json({ ...me, user: { ...me.user, emailChange } });
     if (method === 'GET' && path === '/v1/me/referrer') return Response.json(current);
     if (method === 'GET' && path === '/v1/me/referrer/pix-keys') return Response.json({ items });
     if (method === 'GET') return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
@@ -443,6 +446,24 @@ describe('Dados para receber: a chave cadastrada (Penpot 15)', () => {
     expect(screen.queryByText(MISSING)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Salvar dados' })).toBeNull();
     await expectNoA11yViolations({ container });
+  });
+
+  it('Trocar chave na janela da troca do e-mail: o Dialog com a data do Cancelar, sem as 48 h (Conta RN04)', async () => {
+    const user = userEvent.setup();
+    api({
+      initial: referrer(COMPLETE),
+      keys: [key()],
+      emailChange: { availableAt: null, cancelableUntil: '2099-03-05T17:00:00.000Z' },
+    });
+    renderRoute({ url: URL });
+    await user.click(await screen.findByRole('button', { name: 'Trocar chave' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Trocar chave Pix' });
+    expect(
+      within(dialog).getByText(
+        /^Seu e-\u2060mail foi trocado há pouco\. Por segurança, a chave nova vale a partir de 5 de mar\. de 2099 às 14h\. Até lá, vale a anterior\.$/,
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText(/48 horas/)).toBeNull();
   });
 
   it('Trocar chave: o Dialog com o aviso das 48 h, o POST e "Confirmar a troca pelo e-mail"', async () => {

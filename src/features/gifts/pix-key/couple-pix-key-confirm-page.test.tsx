@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -207,6 +207,87 @@ describe('CouplePixKeyConfirmPage (/chave-pix/confirmar)', () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it.each([
+    {
+      name: 'com chave atual',
+      current: true,
+      kind: 'change',
+      activeFrom: '2026-09-29T17:00:00Z',
+      toast:
+        'Um e-\u2060mail de acesso foi trocado há pouco. Por segurança, a chave nova vale a partir de 29 de set. às 14h. Até lá, o site usa a chave atual.',
+    },
+    {
+      name: 'primeira chave, sem chave atual',
+      current: false,
+      kind: 'first',
+      activeFrom: '2026-09-29T17:00:00Z',
+      toast:
+        'Um e-\u2060mail de acesso foi trocado há pouco. Por segurança, a chave vale a partir de 29 de set. às 14h. Até lá, o site fica sem chave Pix.',
+    },
+    {
+      name: 'sem activeFrom',
+      current: true,
+      kind: 'change',
+      activeFrom: null,
+      toast:
+        'Um e-\u2060mail de acesso foi trocado há pouco. Mesmo depois de confirmada, a chave pode demorar alguns dias para valer.',
+    },
+  ])(
+    'na janela da troca do e-mail ($name): o Toast tem a data do Cancelar, sem as 48 h (Conta RN04)',
+    async ({ current, kind, activeFrom, toast }) => {
+      const user = userEvent.setup();
+      mockApi((req) => {
+        if (req.method === 'GET' && req.path === '/v1/me') return Response.json(coupleMe());
+        if (req.method === 'GET' && req.path.startsWith('/v1/me/notifications/unread-count')) {
+          return Response.json({ unreadCount: 0 });
+        }
+        if (req.method === 'GET' && req.path === '/v1/weddings/w1/site') {
+          return Response.json(siteStub);
+        }
+        if (req.method === 'GET' && req.path === '/v1/weddings/w1/pix-key') {
+          return Response.json({
+            restricted: false,
+            current: current
+              ? {
+                  id: 'pk-0',
+                  keyType: 'email',
+                  keyMasked: 'ana***@gmail.com',
+                  holderName: 'Ana Moreira',
+                  city: 'Campinas',
+                  activeFrom: '2026-09-01T14:00:00Z',
+                }
+              : null,
+            pending: {
+              ...pendingFirst,
+              id: 'pk-2',
+              kind,
+              cause: 'email_change',
+              activeFrom: null,
+              keyType: 'phone',
+              keyMasked: '(19) 9****-3310',
+            },
+            changeInProgressUntil: null,
+            history: [],
+            recentAccessChangeUntil: null,
+            recentAccessChangeCause: null,
+          });
+        }
+        if (req.method === 'POST' && req.path === '/v1/weddings/w1/pix-key/confirm') {
+          return Response.json({ id: 'pk-2', status: 'pending_activation', activeFrom });
+        }
+        return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+      });
+      renderRoute({ url: '/chave-pix/confirmar#w=w1&t=tok-window' });
+      await user.click(
+        await screen.findByRole('button', { name: /Confirmar (a troca|chave Pix)/ }),
+      );
+      // O Toast fica na região de avisos; a tela da chave repete o texto no aviso da pendente.
+      const region = await screen.findByRole('region', { name: /^Avisos/ });
+      expect(await within(region).findByText(toast)).toBeInTheDocument();
+      expect(screen.queryByText(/Troca confirmada\./)).toBeNull();
+    },
+  );
 
   it('confirma mudança de nome ou cidade com Toast próprio (RN08)', async () => {
     const user = userEvent.setup();

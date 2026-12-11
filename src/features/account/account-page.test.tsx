@@ -43,8 +43,9 @@ function api({
   confirm?: () => Response;
 } = {}) {
   const calls: Call[] = [];
+  const state = { meBody };
   mockApi((req) => {
-    if (req.path === '/v1/me') return Response.json(meBody);
+    if (req.path === '/v1/me') return Response.json(state.meBody);
     if (req.method === 'POST' && req.path === '/v1/me/email-change') {
       calls.push(req);
       return request();
@@ -55,7 +56,7 @@ function api({
     }
     return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
   });
-  return calls;
+  return Object.assign(calls, { state });
 }
 
 async function openCodeStep(user: ReturnType<typeof userEvent.setup>) {
@@ -187,6 +188,53 @@ describe('Minha conta › Trocar o e-mail (Conta RN01; /conta)', () => {
       path: '/conta',
       profile: 'seller',
     });
+  });
+
+  it('no código, EMAIL_CHANGE_NOT_ALLOWED (a corrida com o Admin) mostra o aviso próprio', async () => {
+    const user = userEvent.setup();
+    api({ confirm: () => apiError({ status: 403, body: { error: 'EMAIL_CHANGE_NOT_ALLOWED' } }) });
+    renderRoute({ url: '/conta' });
+    await openCodeStep(user);
+    await typeCode(user);
+    await user.click(screen.getByRole('button', { name: 'Trocar e-\u2060mail' }));
+    expect(
+      await screen.findByText(em('Esta conta não troca o e-mail por aqui. Peça a um Admin.')),
+    ).toBeInTheDocument();
+  });
+
+  it('no código, EMAIL_CHANGE_TOO_SOON relê o /me e volta ao formulário com o limite', async () => {
+    const user = userEvent.setup();
+    const calls = api({
+      confirm: () =>
+        apiError({
+          status: 409,
+          body: { error: 'EMAIL_CHANGE_TOO_SOON', availableAt: '2099-03-05T15:00:00Z' },
+        }),
+    });
+    renderRoute({ url: '/conta' });
+    await openCodeStep(user);
+    calls.state.meBody = me({
+      emailChange: { availableAt: '2099-03-05T15:00:00Z', cancelableUntil: null },
+    });
+    await typeCode(user);
+    await user.click(screen.getByRole('button', { name: 'Trocar e-\u2060mail' }));
+    expect(await screen.findByLabelText('E-\u2060mail novo')).toBeInTheDocument();
+    expect(await screen.findByText(/Disponível a partir de .*2099/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Receber código' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
+  it('um erro de rede usa o texto genérico já aprovado do Entrar', async () => {
+    const user = userEvent.setup();
+    api({ request: () => apiError({ status: 500, body: { error: 'INTERNAL' } }) });
+    renderRoute({ url: '/conta' });
+    await user.type(await screen.findByLabelText('E-\u2060mail novo'), 'novo@kore.com.br');
+    await user.click(screen.getByRole('button', { name: 'Receber código' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Não foi possível continuar');
+    expect(alert).toHaveTextContent('Confira sua conexão e tente de novo.');
   });
 
   it('EMAIL_CHANGE_NOT_ALLOWED (a corrida com o Admin) avisa e deixa o formulário', async () => {

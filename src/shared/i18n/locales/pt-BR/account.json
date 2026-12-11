@@ -14,7 +14,6 @@
     "tooSoon": "Dá para trocar o e-mail uma vez a cada 7 dias. Disponível a partir de {{dateTime}}.",
     "reauth": "Por segurança, entre de novo para trocar o e-mail.",
     "notAllowed": "Esta conta não troca o e-mail por aqui. Peça a um Admin.",
-    "generic": "Não foi possível continuar. Confira sua conexão e tente de novo.",
     "code": {
       "title": "Confirmar o e-mail novo",
       "description": "Digite o código de 6 números que enviamos para {{email}}. Ele vale por 15 minutos. Até lá, nada muda.",
@@ -68,7 +67,7 @@
     },
     "unavailable": {
       "title": "Não foi possível cancelar a troca",
-      "description": "O e-mail antigo está em uso em outra conta, por isso nada mudou. Escreva para <privacy>privacidade@kore.com.br</privacy>."
+      "description": "O e-mail antigo está em uso em outra conta, por isso nada mudou. Escreva para <privacy>privacidade@kore.com.br</privacy>. Este link continua valendo até o fim dos 7 dias."
     },
     "rateLimited": "Muitas tentativas seguidas. Espere um pouco e tente de novo.",
     "network": "Não foi possível cancelar. Confira sua conexão e tente de novo."

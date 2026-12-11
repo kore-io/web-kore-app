@@ -134,18 +134,36 @@ export function CouplePixKeyConfirmPage() {
           void queryClient.invalidateQueries({
             queryKey: getPixKeyControllerReadV1QueryKey(linkParams.weddingId),
           });
+          const hasCurrent = Boolean(pixKey.data?.current);
+          // Na janela da troca do e-mail (Conta RN04), o texto é o da data do Cancelar, sem
+          // "até lá, o site usa a chave atual" quando não há chave atual (Pena W1).
           const message =
-            confirmed.status === 'pending_activation'
-              ? t('pixKey.confirmLink.changeDone', {
-                  date: dayMonthTimeIn({
-                    at: confirmed.activeFrom,
-                    timezone,
-                    now: new Date(),
-                  }),
-                })
-              : requestKind === 'holder'
-                ? t('pixKey.confirmLink.holderDone')
-                : t('pixKey.confirmLink.firstDone');
+            confirmed.status === 'pending_activation' && pending?.cause === 'email_change'
+              ? confirmed.activeFrom
+                ? t(
+                    hasCurrent
+                      ? 'pixKey.emailChange.text.couple'
+                      : 'pixKey.emailChange.text.coupleFirst',
+                    {
+                      dateTime: dayMonthTimeIn({
+                        at: confirmed.activeFrom,
+                        timezone,
+                        now: new Date(),
+                      }),
+                    },
+                  )
+                : t('pixKey.emailChange.noDate.couple')
+              : confirmed.status === 'pending_activation'
+                ? t('pixKey.confirmLink.changeDone', {
+                    date: dayMonthTimeIn({
+                      at: confirmed.activeFrom,
+                      timezone,
+                      now: new Date(),
+                    }),
+                  })
+                : requestKind === 'holder'
+                  ? t('pixKey.confirmLink.holderDone')
+                  : t('pixKey.confirmLink.firstDone');
           showToast({ tone: 'success', message });
           void goToPixKeyScreen();
         },
