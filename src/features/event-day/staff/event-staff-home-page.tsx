@@ -155,7 +155,7 @@ export function EventStaffHomePage() {
                       now,
                     }),
                   })
-                : t('profiles.dateToBeDefined');
+                : t('eventStaffSession.upcomingNoDate');
               return (
                 <li key={access.weddingId} className="kore-event-staff-session__upcoming-card">
                   <div className="kore-event-staff-session__upcoming-header">

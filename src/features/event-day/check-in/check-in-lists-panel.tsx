@@ -88,6 +88,11 @@ export function CheckInListsPanel({
   const arrivedItems = arrivedQuery.data?.pages.flatMap((page) => page.data) ?? [];
   const missingItems = missingQuery.data?.pages.flatMap((page) => page.data) ?? [];
 
+  // Lista congelada vazia sob um título que já passou de zero: o vazio de sempre contradiria o
+  // número, então ela aponta o "Atualizar" (decisão 482).
+  const emptyText = ({ total, fallback }: { total: number; fallback: string }) =>
+    listChanged && total > 0 ? t('checkIn.lists.emptyOutdated') : fallback;
+
   const initialPending = arrivedQuery.isPending && missingQuery.isPending;
 
   if (initialPending) {
@@ -135,7 +140,9 @@ export function CheckInListsPanel({
               <Spinner label={t('checkIn.lists.loading')} />
             </div>
           ) : arrivedItems.length === 0 ? (
-            <p className="kore-check-in__list-empty">{t('checkIn.lists.emptyArrived')}</p>
+            <p className="kore-check-in__list-empty">
+              {emptyText({ total: arrivedTotal, fallback: t('checkIn.lists.emptyArrived') })}
+            </p>
           ) : (
             <>
               <ul className="kore-check-in__search-list">
@@ -204,7 +211,9 @@ export function CheckInListsPanel({
               <Spinner label={t('checkIn.lists.loading')} />
             </div>
           ) : missingItems.length === 0 ? (
-            <p className="kore-check-in__list-empty">{t('checkIn.lists.emptyMissing')}</p>
+            <p className="kore-check-in__list-empty">
+              {emptyText({ total: missingTotal, fallback: t('checkIn.lists.emptyMissing') })}
+            </p>
           ) : (
             <>
               <ul className="kore-check-in__search-list">

@@ -166,7 +166,7 @@ describe('Sessão e roteamento da equipe do evento (W3; EE RN05, RN07, RN12; dec
     await expectNoA11yViolations({ container });
   });
 
-  it('só-equipe com 1 upcoming sem data mostra Data a definir sem inventar janela', async () => {
+  it('só-equipe com 1 upcoming sem data diz que o acesso ainda não tem data (decisão 482)', async () => {
     setupMe(
       baseStaffMe({
         eventStaffAccesses: [
@@ -187,13 +187,46 @@ describe('Sessão e roteamento da equipe do evento (W3; EE RN05, RN07, RN12; dec
     );
     renderRoute({ url: '/equipe' });
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Data a definir' }),
+      await screen.findByRole('heading', { level: 1, name: 'Seu acesso ainda não tem data' }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Casamento de Ana e Marcos · Campinas (SP). O acesso da equipe só vale com a data do casamento.',
+        'O casamento de Ana e Marcos ainda não tem data, e o acesso da equipe só vale com ela. Fale com quem convidou você.',
       ),
     ).toBeInTheDocument();
+  });
+
+  it('com mais de um por vir mostra Próximos casamentos e a linha do que não tem data (decisão 482)', async () => {
+    vi.setSystemTime(new Date('2026-11-10T12:00:00Z'));
+    setupMe(
+      baseStaffMe({
+        eventStaffAccesses: [
+          accessOf({ weddingId: 'w1', state: 'upcoming' }),
+          accessOf({
+            weddingId: 'w2',
+            state: 'upcoming',
+            windowStart: null,
+            windowEnd: null,
+            wedding: {
+              names: 'Fernanda & João',
+              eventDate: null,
+              timezone: 'America/Sao_Paulo',
+              city: null,
+              state: null,
+            },
+          }),
+        ],
+      }),
+    );
+    renderRoute({ url: '/equipe' });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Próximos casamentos' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Seu acesso começa em 13 de nov., às 0h')).toBeInTheDocument();
+    expect(screen.getByText('Seu acesso começa quando o casamento tiver data')).toBeInTheDocument();
+    // "Data a definir" fica só na linha de data e cidade.
+    expect(screen.getAllByText('Data a definir')).toHaveLength(1);
   });
 
   it('só-equipe com 1 upcoming fora de São Paulo formata "Seu acesso começa em…" no fuso do casamento (America/Manaus → 0h; decisão 468)', async () => {

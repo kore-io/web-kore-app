@@ -319,9 +319,11 @@
       "oneOfOne": "1 de 1 confirmado chegou",
       "all": "Os {{total}} confirmados chegaram",
       "partial": "{{arrived}} de {{total}} confirmados chegaram",
-      "emptyConfirmed": "Ninguém chegou ainda.",
+      "emptyConfirmed": "Ninguém confirmou presença",
       "unconfirmed_one": "Mais 1 chegou sem confirmar",
-      "unconfirmed_other": "Mais {{count}} chegaram sem confirmar"
+      "unconfirmed_other": "Mais {{count}} chegaram sem confirmar",
+      "unconfirmedOnly_one": "1 pessoa chegou sem confirmar",
+      "unconfirmedOnly_other": "{{count}} pessoas chegaram sem confirmar"
     },
     "lists": {
       "loading": "Carregando as listas",
@@ -329,6 +331,7 @@
       "missingTitle": "Faltam ({{count}})",
       "emptyArrived": "Ninguém chegou ainda.",
       "emptyMissing": "Todo mundo que confirmou já chegou.",
+      "emptyOutdated": "A lista nova aparece depois de atualizar.",
       "changed": "A lista mudou.",
       "refresh": "Atualizar",
       "loadMore": "Carregar mais"

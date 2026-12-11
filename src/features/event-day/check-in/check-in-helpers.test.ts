@@ -66,7 +66,7 @@ describe('check-in-helpers (W4; CI RN02, RN03, RN09, RN10, RN12; Pena 66, 69, 72
       '40 de 96 confirmados chegaram',
     );
     expect(formatScoreboardHeadline({ t, confirmedArrived: 0, confirmedTotal: 0 })).toBe(
-      'Ninguém chegou ainda.',
+      'Ninguém confirmou presença',
     );
   });
 
