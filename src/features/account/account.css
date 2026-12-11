@@ -15,11 +15,11 @@
 }
 
 .kore-account__text {
-  @apply type-body-md m-0 text-ink-muted;
+  @apply type-body-md m-0 text-gray-700;
 }
 
 .kore-account__hint {
-  @apply type-caption m-0 text-ink-muted;
+  @apply type-caption m-0 text-gray-700;
 }
 
 .kore-account__current {
@@ -27,7 +27,7 @@
 }
 
 .kore-account__label {
-  @apply type-label text-ink-muted;
+  @apply type-label text-gray-700;
 }
 
 .kore-account__value {
@@ -47,5 +47,5 @@
 }
 
 .kore-account__link {
-  @apply type-label min-h-11 cursor-pointer border-0 bg-transparent p-0 text-primary underline disabled:cursor-default disabled:text-ink-muted disabled:no-underline;
+  @apply type-label min-h-11 cursor-pointer border-0 bg-transparent p-0 text-primary underline disabled:cursor-default disabled:text-gray-700 disabled:no-underline;
 }
