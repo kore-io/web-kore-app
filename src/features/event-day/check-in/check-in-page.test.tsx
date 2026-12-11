@@ -1226,4 +1226,132 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
     expect(await screen.findByRole('button', { name: 'Chegou: Célia Moreira' })).toBeEnabled();
     expect(screen.queryByText('Indisponível enquanto o site está bloqueado.')).toBeNull();
   });
+
+  it('Marcar todos os confirmados exclui vaga sem nome e trava quando só há vaga sem nome (480(1))', async () => {
+    const user = userEvent.setup();
+    const batchBodies: unknown[] = [];
+    const mixedParty = baseParty({
+      guests: [
+        {
+          guestId: 'g-named',
+          name: 'Célia Moreira',
+          isPlusOne: false,
+          rsvpStatus: 'confirmed',
+          table: { id: 't1', name: 'Mesa 7' },
+          checkedInAt: null,
+          checkedInBy: null,
+        },
+        {
+          guestId: 'g-slot',
+          name: null,
+          isPlusOne: true,
+          rsvpStatus: 'confirmed',
+          table: { id: 't1', name: 'Mesa 7' },
+          checkedInAt: null,
+          checkedInBy: null,
+        },
+      ],
+    });
+    const slotOnlyParty = baseParty({
+      partyId: 'p2',
+      partyName: 'Só Acompanhante',
+      guests: [
+        {
+          guestId: 'g-slot-only',
+          name: null,
+          isPlusOne: true,
+          rsvpStatus: 'confirmed',
+          table: null,
+          checkedInAt: null,
+          checkedInBy: null,
+        },
+      ],
+    });
+
+    mockApi(({ method, path, body }) => {
+      if (path === '/v1/me') return Response.json(baseMe());
+      if (path === '/v1/weddings/w1/site') return Response.json({ timezone: 'America/Sao_Paulo' });
+      if (path === '/v1/weddings/w1/check-in') return Response.json(baseBoard({ mode: 'live' }));
+      if (path.startsWith('/v1/weddings/w1/check-in/search')) {
+        return Response.json({
+          data: [
+            {
+              guestId: 'g-named',
+              partyId: 'p1',
+              name: 'Célia Moreira',
+              partyName: 'Família Moreira',
+              rsvpStatus: 'confirmed',
+              tableName: 'Mesa 7',
+              checkedInAt: null,
+            },
+            {
+              guestId: 'g-slot-only',
+              partyId: 'p2',
+              name: null,
+              partyName: 'Só Acompanhante',
+              rsvpStatus: 'confirmed',
+              tableName: null,
+              checkedInAt: null,
+            },
+          ],
+        });
+      }
+      if (path === '/v1/weddings/w1/check-in/parties/p1') return Response.json(mixedParty);
+      if (path === '/v1/weddings/w1/check-in/parties/p2') return Response.json(slotOnlyParty);
+      if (method === 'POST' && path === '/v1/weddings/w1/check-in/arrivals') {
+        batchBodies.push(body);
+        return Response.json({ marked: ['g-named'], skipped: [] });
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+
+    renderCheckIn();
+    const search = await screen.findByPlaceholderText('Buscar convidado ou grupo');
+    await user.type(search, 'celia');
+    await user.click(await screen.findByRole('button', { name: /Célia Moreira/ }));
+    await user.click(await screen.findByRole('button', { name: 'Marcar todos os confirmados' }));
+    await waitFor(() => expect(batchBodies).toHaveLength(1));
+    expect(batchBodies[0]).toEqual({ guestIds: ['g-named'], via: 'search' });
+
+    // Grupo onde só a vaga sem nome está confirmada: lote desabilitado, com o motivo (Pena 67).
+    await user.click(await screen.findByRole('button', { name: /Só Acompanhante/ }));
+    expect(await screen.findByRole('heading', { name: 'Só Acompanhante' })).toBeInTheDocument();
+    const batchButton = screen.getByRole('button', { name: 'Marcar todos os confirmados' });
+    expect(batchButton).toBeDisabled();
+    expect(batchButton).toHaveAccessibleDescription(
+      'Ninguém deste grupo confirmou. Marquem as pessoas uma a uma.',
+    );
+  });
+
+  it.each([
+    [
+      'before_window',
+      { start: '2026-11-13T03:00:00Z', end: '2026-11-15T15:00:00Z' },
+      'O check-in grava de 13 de nov., 0h a 15 de nov., 12h.',
+    ],
+    [
+      'after_window',
+      { start: '2026-11-13T03:00:00Z', end: '2026-11-15T15:00:00Z' },
+      'O check-in terminou em 15 de nov., às 12h.',
+    ],
+    ['draft', null, 'O site ainda não está no ar.'],
+    ['expired', null, 'O site está fora do ar.'],
+  ] as const)(
+    'faixa do modo de teste exibe o texto exato da Pena 72 para motivo %s (RN02 e RN03)',
+    async (reason, window, expectedText) => {
+      mockApi(({ path }) => {
+        if (path === '/v1/me') return Response.json(baseMe());
+        if (path === '/v1/weddings/w1/site')
+          return Response.json({ timezone: 'America/Sao_Paulo' });
+        if (path === '/v1/weddings/w1/check-in') {
+          return Response.json(baseBoard({ mode: 'test', reason, window }));
+        }
+        return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+      });
+
+      renderCheckIn();
+      expect(await screen.findByText('Modo de teste: nada é gravado.')).toBeInTheDocument();
+      expect(screen.getByText(expectedText)).toBeInTheDocument();
+    },
+  );
 });

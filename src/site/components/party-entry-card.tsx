@@ -1,3 +1,4 @@
+import { Alert } from '@kore-io/design';
 import { QrCode } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -104,11 +105,7 @@ export function PartyEntryCard({ site }: { site: PublicSiteResponse }) {
       }
     >
       <div className="kore-site-entry__inner">
-        {previewHiddenNote && (
-          <p className="kore-site-entry__preview-note" role="status">
-            {previewHiddenNote}
-          </p>
-        )}
+        {previewHiddenNote && <Alert tone="info">{previewHiddenNote}</Alert>}
 
         <div className="kore-site-entry__card">
           {hasTogether && (
@@ -153,9 +150,7 @@ export function PartyEntryCard({ site }: { site: PublicSiteResponse }) {
           )}
 
           {hasQrPreview && (
-            <p className="kore-site-entry__qr-preview" role="status">
-              {t('entryCard.previewQrPlaceholder')}
-            </p>
+            <p className="kore-site-entry__qr-preview">{t('entryCard.previewQrPlaceholder')}</p>
           )}
         </div>
       </div>

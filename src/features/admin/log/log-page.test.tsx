@@ -507,8 +507,8 @@ describe('o Log da aplicação (RN11)', () => {
           'event_staff.revoked',
           { reason: 'collaborator_left' },
           {
-            actorKind: 'system',
-            actor: null,
+            actorKind: 'user',
+            actor: { name: 'Ana Beatriz', role: 'owner' },
           },
         ),
         f9(
@@ -516,8 +516,8 @@ describe('o Log da aplicação (RN11)', () => {
           'event_staff.revoked',
           { reason: 'became_member' },
           {
-            actorKind: 'system',
-            actor: null,
+            actorKind: 'user',
+            actor: { name: 'Carla Dias', role: 'collaborator' },
           },
         ),
         f9(
@@ -525,8 +525,8 @@ describe('o Log da aplicação (RN11)', () => {
           'event_staff.revoked',
           { reason: 'replaced_by_new_invite' },
           {
-            actorKind: 'system',
-            actor: null,
+            actorKind: 'user',
+            actor: { name: 'Carla Dias', role: 'event_staff' },
           },
         ),
       ],
@@ -550,9 +550,13 @@ describe('o Log da aplicação (RN11)', () => {
       ['Carla Dias / Equipe do evento', 'Aceitar convite da equipe do evento', '—'],
       ['Renata Lima / Admin', 'Remover da equipe do evento', 'Convite cancelado'],
       ['Renata Lima / Admin', 'Remover da equipe do evento', '—'],
-      ['Kore / Automático', 'Acesso da equipe encerrado', 'Quem convidou saiu do casamento'],
-      ['Kore / Automático', 'Acesso da equipe encerrado', 'Passou a colaborar no casamento'],
-      ['Kore / Automático', 'Acesso da equipe encerrado', '—'],
+      ['Ana Beatriz / Casal', 'Acesso da equipe encerrado', 'Quem convidou saiu do casamento'],
+      [
+        'Carla Dias / Cerimonialista (colaboração)',
+        'Acesso da equipe encerrado',
+        'Passou a colaborar no casamento',
+      ],
+      ['Carla Dias / Equipe do evento', 'Acesso da equipe encerrado', '—'],
     ]);
 
     // Linha expandida de quem é Equipe do evento mostra Papel = Equipe do evento e Motivo = Pelo QR.

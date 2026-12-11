@@ -116,6 +116,7 @@ const baseEventStaff = (
       name: 'Carla Dias',
       status: 'accepted',
       invitedBy: 'Ana Beatriz',
+      invitedByMembershipId: 'm1',
       expiresAt: null,
       acceptedAt: '2026-11-06T12:00:00Z',
     },
@@ -125,6 +126,7 @@ const baseEventStaff = (
       name: null,
       status: 'pending',
       invitedBy: 'Juliana Prado',
+      invitedByMembershipId: 'm2',
       expiresAt: '2026-11-14T23:59:00Z',
       acceptedAt: null,
     },
@@ -134,6 +136,7 @@ const baseEventStaff = (
       name: null,
       status: 'expired',
       invitedBy: 'Ana Beatriz',
+      invitedByMembershipId: 'm1',
       expiresAt: '2026-10-01T12:00:00Z',
       acceptedAt: null,
     },
@@ -513,7 +516,7 @@ describe('Colaboradores › Equipe do evento (W2; EE RN01–RN03, RN09–RN11; d
       ),
     ).toBeInTheDocument();
 
-    // Sem equipe ativa/pendente convidada por Juliana, a frase de queda não entra.
+    // Mesmo nome ("Juliana Prado"), mas invitedByMembershipId de outro vínculo (480(5)): sem frase de queda.
     cleanup();
     setupApi({
       eventStaff: baseEventStaff({
@@ -523,7 +526,8 @@ describe('Colaboradores › Equipe do evento (W2; EE RN01–RN03, RN09–RN11; d
             email: 'carla@exemplo.com',
             name: 'Carla Dias',
             status: 'accepted',
-            invitedBy: 'Ana Beatriz',
+            invitedBy: 'Juliana Prado',
+            invitedByMembershipId: 'm-outro-vinculo',
             expiresAt: null,
             acceptedAt: '2026-11-06T12:00:00Z',
           },
@@ -552,6 +556,7 @@ describe('Colaboradores › Equipe do evento (W2; EE RN01–RN03, RN09–RN11; d
             name: 'Carla Dias',
             status: 'accepted',
             invitedBy: 'Ana Beatriz',
+            invitedByMembershipId: 'm1',
             expiresAt: null,
             acceptedAt: '2026-11-06T12:00:00Z',
           },

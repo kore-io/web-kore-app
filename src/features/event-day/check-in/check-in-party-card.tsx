@@ -31,6 +31,7 @@ import {
   CHECK_IN_RETRY_DELAYS_MS,
   formatBatchArrivalsToast,
   isCheckInNetworkError,
+  isNamedConfirmedGuest,
   sortPartyGuestsConfirmedFirst,
   type CheckInWriteState,
 } from './check-in-helpers';
@@ -268,13 +269,13 @@ export function CheckInPartyCard({
     ],
   );
 
-  const confirmedGuests = party.guests.filter((guest) => guest.rsvpStatus === 'confirmed');
+  const confirmedGuests = party.guests.filter((guest) => isNamedConfirmedGuest(guest));
   const hasConfirmed = confirmedGuests.length > 0;
 
   const runMarkAllConfirmed = useCallback(() => {
     void batchLock.hold(async () => {
       const guestIds = partyRef.current.guests
-        .filter((guest) => guest.rsvpStatus === 'confirmed')
+        .filter((guest) => isNamedConfirmedGuest(guest))
         .map((guest) => guest.guestId);
       if (guestIds.length === 0) return;
       setOfflineRetry(null);

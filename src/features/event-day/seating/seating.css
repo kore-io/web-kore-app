@@ -95,6 +95,10 @@
   @apply flex flex-wrap items-center gap-3 py-1;
 }
 
+.kore-seating__attention-btn {
+  @apply min-h-11;
+}
+
 /* Busca e troca de abas no celular */
 .kore-seating__search-row {
   @apply flex flex-col gap-3 md:flex-row md:items-center md:justify-between;

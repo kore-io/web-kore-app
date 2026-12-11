@@ -21,6 +21,16 @@ export function isCheckInNetworkError(error: unknown): boolean {
 }
 
 /**
+ * Diz se a pessoa conta como confirmada no Check-in (CI RN09 e RN10; decisões 407(4) e 480(1)):
+ * vaga sem nome (`name === null`) nunca é tratada como confirmada no placar nem no lote.
+ */
+export function isNamedConfirmedGuest(
+  guest: Pick<CheckInGuestResponse, 'rsvpStatus' | 'name'>,
+): boolean {
+  return guest.rsvpStatus === 'confirmed' && guest.name !== null;
+}
+
+/**
  * Ordena as pessoas do cartão do grupo com confirmados primeiro (CI Telas: "confirmados primeiro"),
  * preservando a ordem relativa vinda da API dentro de cada faixa.
  */
@@ -28,8 +38,8 @@ export function sortPartyGuestsConfirmedFirst(
   guests: readonly CheckInGuestResponse[],
 ): CheckInGuestResponse[] {
   return [
-    ...guests.filter((guest) => guest.rsvpStatus === 'confirmed'),
-    ...guests.filter((guest) => guest.rsvpStatus !== 'confirmed'),
+    ...guests.filter((guest) => isNamedConfirmedGuest(guest)),
+    ...guests.filter((guest) => !isNamedConfirmedGuest(guest)),
   ];
 }
 

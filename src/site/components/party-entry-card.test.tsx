@@ -200,6 +200,33 @@ describe('Mesa e QR do grupo no site (W6; MQ RN01–RN11; Pena 23–30; decisõe
     expect(screen.getByRole('heading', { name: 'Mesas do grupo' })).toBeInTheDocument();
     expect(screen.getByText('Luiz · Mesa 7')).toBeInTheDocument();
     expect(screen.getByText('Pedro · Crianças')).toBeInTheDocument();
+
+    // RN11: grupo dividido COM QR mantém título "Mesas do grupo" e nunca exibe "Entrada na festa".
+    rerender(
+      <PartyEntryCard
+        site={baseSite({
+          viewer: {
+            kind: 'party',
+            party: {
+              name: 'Família Moreira',
+              table: {
+                guests: [
+                  { name: 'Luiz', table: 'Mesa 7' },
+                  { name: 'Pedro', table: 'Crianças' },
+                ],
+              },
+              entryQr: { svg: SAMPLE_SVG },
+              entryQrPreview: false,
+              tableHiddenReason: null,
+            },
+            preview: null,
+          },
+        })}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'Mesas do grupo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mostrar o QR da entrada' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Entrada na festa' })).toBeNull();
   });
 
   it('só QR mostra Entrada na festa (410(1)) e abre o Dialog em tela cheia via Blob URL compatível com a CSP (RN06; Pena 25–28)', async () => {
@@ -259,8 +286,8 @@ describe('Mesa e QR do grupo no site (W6; MQ RN01–RN11; Pena 23–30; decisõe
     expect(document.activeElement).toBe(trigger);
   });
 
-  it('prévia como grupo mostra notas da Pena 29 e bloco "Na prévia, o QR não é gerado." sem token nem img (RN08)', () => {
-    const { rerender } = render(
+  it('prévia como grupo mostra nota em Alert de Informação (Pena 29; 480(7)) e bloco "Na prévia, o QR não é gerado." sem token nem img (RN08)', async () => {
+    const { container, rerender } = render(
       <PartyEntryCard
         site={baseSite({
           viewer: {
@@ -278,14 +305,19 @@ describe('Mesa e QR do grupo no site (W6; MQ RN01–RN11; Pena 23–30; decisõe
       />,
     );
 
-    expect(
-      screen.getByText(
+    const hiddenAlert = screen
+      .getByText(
         'Os convidados ainda não veem esta mesa: a chave “Mostrar a mesa no site” está desligada.',
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Na prévia, o QR não é gerado.')).toBeInTheDocument();
+      )
+      .closest('.kore-alert--info');
+    expect(hiddenAlert).not.toBeNull();
+    const qrPlaceholder = screen.getByText('Na prévia, o QR não é gerado.');
+    expect(qrPlaceholder).toBeInTheDocument();
+    expect(qrPlaceholder).not.toHaveAttribute('role', 'status');
+    expect(qrPlaceholder).toHaveClass('kore-site-entry__qr-preview');
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Mostrar o QR da entrada' })).toBeNull();
+    await expectNoA11yViolations({ container });
 
     rerender(
       <PartyEntryCard
@@ -305,10 +337,12 @@ describe('Mesa e QR do grupo no site (W6; MQ RN01–RN11; Pena 23–30; decisõe
       />,
     );
     expect(
-      screen.getByText(
-        'Os convidados não veem mais esta mesa: ela some às 12h do dia seguinte ao casamento.',
-      ),
-    ).toBeInTheDocument();
+      screen
+        .getByText(
+          'Os convidados não veem mais esta mesa: ela some às 12h do dia seguinte ao casamento.',
+        )
+        .closest('.kore-alert--info'),
+    ).not.toBeNull();
     expect(screen.queryByText('Na prévia, o QR não é gerado.')).toBeNull();
   });
 

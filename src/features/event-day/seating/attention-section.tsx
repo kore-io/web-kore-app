@@ -65,6 +65,7 @@ export function AttentionSection({
                     type="button"
                     variant="secondary"
                     size="sm"
+                    className="kore-seating__attention-btn"
                     aria-label={t('seating.attention.changeTableAria', { name })}
                     disabled={busy}
                     onClick={() => onChangeTable(item)}
@@ -77,6 +78,7 @@ export function AttentionSection({
                   type="button"
                   variant="secondary"
                   size="sm"
+                  className="kore-seating__attention-btn"
                   aria-label={t('seating.attention.removeFromTableAria', { name })}
                   disabled={busy}
                   onClick={() => onRemoveFromTable(item)}
@@ -89,6 +91,7 @@ export function AttentionSection({
                     type="button"
                     variant="ghost"
                     size="sm"
+                    className="kore-seating__attention-btn"
                     aria-label={t('seating.attention.okAria', { name })}
                     disabled={busy}
                     onClick={() => onAcknowledge(item)}
