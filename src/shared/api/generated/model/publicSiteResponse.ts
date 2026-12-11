@@ -9,11 +9,19 @@ import type { PublicContactResponse } from './publicContactResponse';
 import type { PublicCoverResponse } from './publicCoverResponse';
 import type { PublicPlannerCreditResponse } from './publicPlannerCreditResponse';
 import type { PublicSectionResponse } from './publicSectionResponse';
+import type { PublicSiteResponsePhase } from './publicSiteResponsePhase';
 import type { PublicViewerResponse } from './publicViewerResponse';
 
 export interface PublicSiteResponse {
   /** @nullable */
   eventDate: string | null;
+  /** `after` ("depois da festa") das 12:00 do dia seguinte em diante; sem data, `before`. */
+  phase: PublicSiteResponsePhase;
+  /**
+   * Só em `after`; nulo antes e quando vale o texto padrão do Kore.
+   * @nullable
+   */
+  thankYouMessage: string | null;
   appearance: PublicAppearanceResponse;
   /** @nullable */
   cover: PublicCoverResponse | null;
@@ -36,4 +44,6 @@ export interface PublicSiteResponse {
   city: string;
   state: string;
   timezone: string;
+  /** Da véspera às 00:00 ao dia seguinte às 12:00, pelo relógio do servidor. */
+  inEventWindow: boolean;
 }

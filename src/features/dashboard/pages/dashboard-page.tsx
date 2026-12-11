@@ -28,6 +28,7 @@ import {
   rateDetail,
 } from '../dashboard-texts';
 import { GiftsCard } from './gifts-card';
+import { ThankYouCard } from './thank-you-card';
 import { guestsByRespondedAt } from '../../guests/hooks/use-party-filters';
 import { useArea, useAreaPaths, type AreaPaths } from '../../../app/area';
 import { formatRsvpPercent } from '../../../shared/rsvp-percent';
@@ -216,6 +217,9 @@ function Dashboard({ weddingId, audience }: { weddingId: string; audience: Audie
         <Alert tone="info">{t('header.collaborator')}</Alert>
       )}
       <div className="kore-dashboard__grid">
+        {data.site.status === 'post_event' && (
+          <ThankYouCard weddingId={weddingId} audience={audience} lockReasonId={CLOSED_REASON_ID} />
+        )}
         {empty ? (
           <EmptyState
             className="kore-dashboard__empty"

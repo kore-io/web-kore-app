@@ -106,12 +106,15 @@ export function TextWithCounter({
   value,
   max,
   placeholder,
+  helpId,
   onChange,
 }: {
   label: string;
   value: string;
   max: number;
   placeholder?: string;
+  /** O texto de ajuda fora do campo, que o leitor de tela lê junto do contador. */
+  helpId?: string;
   onChange: (value: string) => void;
 }) {
   const { t } = useTranslation('site');
@@ -137,7 +140,7 @@ export function TextWithCounter({
         <>
           <Textarea
             id={id}
-            aria-describedby={describedBy}
+            aria-describedby={[describedBy, helpId].filter(Boolean).join(' ') || undefined}
             invalid={invalid}
             rows={6}
             maxLength={max}

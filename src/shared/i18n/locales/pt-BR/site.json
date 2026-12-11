@@ -27,7 +27,8 @@
       "dress_code": "Dress code",
       "faq": "FAQ",
       "song_question": "Pergunta de música",
-      "gifts": "Presentes"
+      "gifts": "Presentes",
+      "thankYou": "Agradecimento"
     },
     "state": {
       "on": "ligada",
@@ -317,6 +318,25 @@
     "noSlug": {
       "couple": "Escolham o endereço do site em Dados básicos para ver a prévia.",
       "planner": "Escolha o endereço do site em Dados básicos para ver a prévia."
+    }
+  },
+  "thankYou": {
+    "intro": {
+      "couple": "Este texto aparece no topo do site depois da festa. Os nomes de vocês assinam embaixo.",
+      "planner": "Este texto aparece no topo do site depois da festa. Os nomes do casal assinam embaixo."
+    },
+    "label": "Mensagem de agradecimento",
+    "empty": {
+      "couple": "Se deixarem em branco, o site mostra este texto:",
+      "planner": "Se ficar em branco, o site mostra este texto:"
+    },
+    "pixHelp": {
+      "couple": "Os presentes ficam na seção Presentes; não escrevam a chave Pix aqui.",
+      "planner": "Os presentes ficam na seção Presentes; não escreva a chave Pix aqui."
+    },
+    "noDate": {
+      "couple": "O agradecimento só aparece com a data do casamento. Preencham em Dados básicos.",
+      "planner": "O agradecimento só aparece com a data do casamento. Preencha em Dados básicos."
     }
   }
 }

@@ -7,7 +7,7 @@ import type { PublicSiteResponse } from '../../shared/api/generated/model';
 import { siteCsp } from '../edge/csp';
 import { SiteApp } from '../site-app';
 import { applySiteTheme } from '../theme';
-import { isInEventDayWindow, PartyEntryCard } from './party-entry-card';
+import { PartyEntryCard } from './party-entry-card';
 
 vi.mock('../fonts', () => ({ loadSiteFonts: vi.fn(async () => undefined) }));
 
@@ -19,6 +19,9 @@ const baseSite = (overrides: Partial<PublicSiteResponse> = {}): PublicSiteRespon
     slug: 'ana-e-marcos',
     names: 'Ana & Marcos',
     eventDate: '2026-11-14',
+    phase: 'before',
+    inEventWindow: false,
+    thankYouMessage: null,
     city: 'Campinas',
     state: 'SP',
     timezone: 'America/Sao_Paulo',
@@ -52,72 +55,6 @@ afterEach(() => {
   document.documentElement.removeAttribute('data-site-fonts');
   document.documentElement.removeAttribute('data-site-background');
   document.documentElement.removeAttribute('style');
-});
-
-describe('isInEventDayWindow (MQ RN04, RN05 e RN11)', () => {
-  it('respeita exatamente véspera 00h até dia seguinte 12h em São Paulo, Manaus e fuso nulo', () => {
-    // São Paulo (UTC-3): 13/11 00:00 = 03:00Z .. 15/11 12:00 = 15:00Z
-    expect(
-      isInEventDayWindow({
-        eventDate: '2026-11-14',
-        timezone: 'America/Sao_Paulo',
-        now: new Date('2026-11-13T02:59:59Z'),
-      }),
-    ).toBe(false);
-    expect(
-      isInEventDayWindow({
-        eventDate: '2026-11-14',
-        timezone: 'America/Sao_Paulo',
-        now: new Date('2026-11-13T03:00:00Z'),
-      }),
-    ).toBe(true);
-    expect(
-      isInEventDayWindow({
-        eventDate: '2026-11-14',
-        timezone: 'America/Sao_Paulo',
-        now: new Date('2026-11-15T14:59:59Z'),
-      }),
-    ).toBe(true);
-    expect(
-      isInEventDayWindow({
-        eventDate: '2026-11-14',
-        timezone: 'America/Sao_Paulo',
-        now: new Date('2026-11-15T15:00:00Z'),
-      }),
-    ).toBe(false);
-
-    // Manaus (UTC-4): 13/11 00:00 = 04:00Z .. 15/11 12:00 = 16:00Z
-    expect(
-      isInEventDayWindow({
-        eventDate: '2026-11-14',
-        timezone: 'America/Manaus',
-        now: new Date('2026-11-13T03:30:00Z'),
-      }),
-    ).toBe(false);
-    expect(
-      isInEventDayWindow({
-        eventDate: '2026-11-14',
-        timezone: 'America/Manaus',
-        now: new Date('2026-11-15T15:30:00Z'),
-      }),
-    ).toBe(true);
-
-    // Fuso nulo vale America/Sao_Paulo; sem data nunca está na janela.
-    expect(
-      isInEventDayWindow({
-        eventDate: '2026-11-14',
-        timezone: null,
-        now: new Date('2026-11-13T03:00:00Z'),
-      }),
-    ).toBe(true);
-    expect(
-      isInEventDayWindow({
-        eventDate: null,
-        timezone: 'America/Sao_Paulo',
-        now: new Date('2026-11-14T15:00:00Z'),
-      }),
-    ).toBe(false);
-  });
 });
 
 describe('Mesa e QR do grupo no site (W6; MQ RN01–RN11; Pena 23–30; decisões 406(10), 410(1), 459(9))', () => {
@@ -299,7 +236,7 @@ describe('Mesa e QR do grupo no site (W6; MQ RN01–RN11; Pena 23–30; decisõe
               entryQrPreview: true,
               tableHiddenReason: 'setting_off',
             },
-            preview: { as: 'party', audience: 'couple', published: true },
+            preview: { as: 'party', audience: 'couple', published: true, phase: 'before' },
           },
         })}
       />,
@@ -331,7 +268,7 @@ describe('Mesa e QR do grupo no site (W6; MQ RN01–RN11; Pena 23–30; decisõe
               entryQrPreview: false,
               tableHiddenReason: 'after_window',
             },
-            preview: { as: 'party', audience: 'couple', published: true },
+            preview: { as: 'party', audience: 'couple', published: true, phase: 'before' },
           },
         })}
       />,
@@ -346,28 +283,59 @@ describe('Mesa e QR do grupo no site (W6; MQ RN01–RN11; Pena 23–30; decisõe
     expect(screen.queryByText('Na prévia, o QR não é gerado.')).toBeNull();
   });
 
-  it('posiciona o cartão no topo do Início dentro da janela e abaixo do Hero fora dela (MQ RN11)', async () => {
+  it('a posição do cartão segue a janela do servidor, e não o relógio do aparelho (MQ RN11; 477)', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
+    let inEventWindow = true;
     mockApi(({ path }) => {
-      if (path === '/v1/sites/ana-e-marcos') return Response.json(baseSite());
+      if (path === '/v1/sites/ana-e-marcos') return Response.json(baseSite({ inEventWindow }));
       return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
     });
 
-    // Dentro da janela (14/11 às 15h): cartão ANTES do Hero.
-    vi.setSystemTime(new Date('2026-11-14T18:00:00Z'));
+    // Dentro da janela, com o aparelho em outra data: cartão ANTES do Hero.
+    vi.setSystemTime(new Date('2026-11-05T18:00:00Z'));
     const { unmount } = render(<SiteApp pathname="/ana-e-marcos" />);
     const cardIn = await screen.findByRole('region', { name: 'Sua mesa: Mesa 7' });
     const heroIn = screen.getByRole('heading', { level: 1, name: 'Ana & Marcos' });
     expect(cardIn.compareDocumentPosition(heroIn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     unmount();
 
-    // Fora da janela (05/11): cartão DEPOIS do Hero.
-    vi.setSystemTime(new Date('2026-11-05T18:00:00Z'));
+    // Fora da janela, com o aparelho no dia do casamento: cartão DEPOIS do Hero.
+    inEventWindow = false;
+    vi.setSystemTime(new Date('2026-11-14T18:00:00Z'));
     render(<SiteApp pathname="/ana-e-marcos" />);
     const cardOut = await screen.findByRole('region', { name: 'Sua mesa: Mesa 7' });
     const heroOut = screen.getByRole('heading', { level: 1, name: 'Ana & Marcos' });
     expect(
       heroOut.compareDocumentPosition(cardOut) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  // A API manda `entryQrPreview` até o fim da janela, e o web só obedece (479; 484(13)).
+  it.each([
+    ['antes da janela', { phase: 'before', inEventWindow: false }, true],
+    ['dentro da janela', { phase: 'before', inEventWindow: true }, true],
+    ['depois da janela', { phase: 'after', inEventWindow: false }, false],
+    ['na prévia forçada em Depois', { phase: 'after', inEventWindow: false }, false],
+    ['na prévia forçada em Antes', { phase: 'before', inEventWindow: false }, true],
+  ] as const)('prévia como grupo %s: a nota do QR segue a API', (_, moment, shows) => {
+    render(
+      <PartyEntryCard
+        site={baseSite({
+          ...moment,
+          viewer: {
+            kind: 'preview',
+            party: {
+              name: 'Família Moreira',
+              table: { together: 'Mesa 7' },
+              entryQr: null,
+              entryQrPreview: shows,
+              tableHiddenReason: null,
+            },
+            preview: { as: 'party', audience: 'couple', published: true, phase: moment.phase },
+          },
+        })}
+      />,
+    );
+    expect(screen.queryByText('Na prévia, o QR não é gerado.') !== null).toBe(shows);
   });
 });

@@ -73,6 +73,7 @@ function site(overrides: Partial<SiteEditorResponse> = {}): SiteEditorResponse {
       { type: 'dress_code', title: 'Dress code', content: {}, enabled: true, empty: false },
       { type: 'faq', title: 'Perguntas frequentes', content: {}, enabled: true, empty: false },
     ],
+    thankYouMessage: null,
     editable: { names: true, eventDate: true, state: true, slug: false },
     status: 'published',
     publication: { endDateMin: '2027-01-01', endDateMax: '2027-12-31' },
@@ -122,6 +123,7 @@ describe('Site › Editor (Dados básicos RN01, RN10, RN11; decisão 214)', () =
       'FAQligada',
       'Presentesligada',
       'Pergunta de músicadesligada',
+      'Agradecimentoligada',
     ]);
     expect(within(list).getByRole('link', { name: /Dados básicos/ })).toHaveAttribute(
       'aria-current',
@@ -322,5 +324,123 @@ describe('Site › Editor no casamento bloqueado (Bloqueado RN02 a RN04)', () =>
     const region = await screen.findByRole('region', { name: /^Avisos/ });
     expect(await within(region).findByText(LOCKED)).toBeInTheDocument();
     expect(within(region).queryByText(/^Não foi possível continuar/)).toBeNull();
+  });
+});
+
+describe('Site › Editor › Agradecimento (Agradecimento RN01, RN06, RN07 e RN10; 484(12))', () => {
+  const DEFAULT_TEXT =
+    'Foi muito especial ter você por perto neste momento. Cada abraço, cada mensagem e cada presença vão ficar na nossa memória.';
+  const PIX_HELP = 'Os presentes ficam na seção Presentes; não escrevam a chave Pix aqui.';
+
+  function mockThankYou({
+    data = site(),
+    patch,
+  }: { data?: SiteEditorResponse; patch?: () => Response } = {}) {
+    const bodies: unknown[] = [];
+    let current = data;
+    mockApi(({ method, path, body }) => {
+      if (path === '/v1/me') return Response.json(me);
+      if (path === '/v1/weddings/w1/site' && method === 'PATCH') {
+        bodies.push(body);
+        if (patch) return patch();
+        current = { ...current, ...(body as { thankYouMessage: string | null }) };
+        return Response.json(current);
+      }
+      if (path === '/v1/weddings/w1/site') return Response.json(current);
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+    return bodies;
+  }
+
+  const field = () => screen.findByRole('textbox', { name: 'Mensagem de agradecimento' });
+  const save = () => screen.getByRole('button', { name: 'Salvar' });
+
+  it('vazio: a introdução, o contador, a ajuda da chave Pix e o texto do Kore à vista, sem liga/desliga', async () => {
+    mockThankYou();
+    const { container } = renderRoute({ url: '/app/site/agradecimento' });
+    const input = await field();
+    expect(
+      screen.getByText(
+        'Este texto aparece no topo do site depois da festa. Os nomes de vocês assinam embaixo.',
+      ),
+    ).toBeInTheDocument();
+    expect(input).toHaveAttribute('maxlength', '600');
+    expect(input).toHaveAccessibleDescription(`0/600 ${PIX_HELP}`);
+    expect(
+      screen.getByText('Se deixarem em branco, o site mostra este texto:'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(DEFAULT_TEXT)).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.queryByText(/só aparece com a data/)).not.toBeInTheDocument();
+    expect(save()).toBeDisabled();
+    await expectNoA11yViolations({ container });
+  });
+
+  it('escrever e salvar manda o texto sem as sobras das pontas; o texto do Kore sai da tela', async () => {
+    const user = userEvent.setup();
+    const bodies = mockThankYou();
+    renderRoute({ url: '/app/site/agradecimento' });
+    await user.type(await field(), '  Obrigada por vir!  ');
+    expect(screen.queryByText(DEFAULT_TEXT)).not.toBeInTheDocument();
+    await user.click(save());
+    await waitFor(() => expect(save()).toBeDisabled());
+    expect(bodies).toEqual([{ thankYouMessage: 'Obrigada por vir!' }]);
+    expect(await field()).toHaveValue('Obrigada por vir!');
+  });
+
+  it('dois toques no Salvar, um envio (430)', async () => {
+    const user = userEvent.setup();
+    const bodies = mockThankYou();
+    renderRoute({ url: '/app/site/agradecimento' });
+    await user.type(await field(), 'Oi');
+    await user.dblClick(save());
+    await waitFor(() => expect(save()).toBeDisabled());
+    expect(bodies).toHaveLength(1);
+  });
+
+  it('apagar o texto volta ao do Kore: vai null (RN07)', async () => {
+    const user = userEvent.setup();
+    const bodies = mockThankYou({ data: site({ thankYouMessage: 'Foi lindo.' }) });
+    renderRoute({ url: '/app/site/agradecimento' });
+    const input = await field();
+    expect(input).toHaveValue('Foi lindo.');
+    await user.clear(input);
+    await user.click(save());
+    await waitFor(() => expect(bodies).toEqual([{ thankYouMessage: null }]));
+    expect(await screen.findByText(DEFAULT_TEXT)).toBeInTheDocument();
+  });
+
+  it('o limite de 600: o 601º caractere não entra (RN01)', async () => {
+    const user = userEvent.setup();
+    mockThankYou({ data: site({ thankYouMessage: 'a'.repeat(600) }) });
+    renderRoute({ url: '/app/site/agradecimento' });
+    const input = await field();
+    await user.type(input, 'b');
+    expect(input).toHaveValue('a'.repeat(600));
+    expect(input).toHaveAccessibleDescription(`600/600 ${PIX_HELP}`);
+  });
+
+  it('sem data, o aviso de que o agradecimento não aparece; dá para escrever (RN10)', async () => {
+    mockThankYou({ data: site({ eventDate: null }) });
+    renderRoute({ url: '/app/site/agradecimento' });
+    expect(await field()).toBeEnabled();
+    expect(
+      screen.getByText(
+        'O agradecimento só aparece com a data do casamento. Preencham em Dados básicos.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('a recusa por bloqueio em corrida: o Toast com o motivo, e o texto fica', async () => {
+    const user = userEvent.setup();
+    mockThankYou({ patch: () => Response.json({ error: 'WEDDING_BLOCKED' }, { status: 403 }) });
+    renderRoute({ url: '/app/site/agradecimento' });
+    await user.type(await field(), 'Oi');
+    await user.click(save());
+    const region = await screen.findByRole('region', { name: /^Avisos/ });
+    expect(
+      await within(region).findByText('Indisponível enquanto o site está bloqueado.'),
+    ).toBeInTheDocument();
+    expect(await field()).toHaveValue('Oi');
   });
 });

@@ -9,6 +9,7 @@ export interface AcceptEventStaffInvitationBody {
   /**
    * Só quando a conta ainda não tem nome.
    * @maxLength 120
+   * @pattern ^\P{Cc}*$
    */
   name?: string;
   /**

@@ -47,4 +47,11 @@ export interface UpdateSiteBody {
    * mesmo sem colaboradora; só o dono muda (o valor igual ao atual não é erro).
    */
   showPlannerCredit?: boolean;
+  /**
+   * O agradecimento do Pós-evento, texto simples, até 600 caracteres; vazio ou
+   * null volta ao texto do Kore (Agradecimento RN01 e RN07).
+   * @maxLength 600
+   * @nullable
+   */
+  thankYouMessage?: string | null;
 }

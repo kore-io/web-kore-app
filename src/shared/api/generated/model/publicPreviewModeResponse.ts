@@ -6,11 +6,14 @@
  */
 import type { PublicPreviewModeResponseAs } from './publicPreviewModeResponseAs';
 import type { PublicPreviewModeResponseAudience } from './publicPreviewModeResponseAudience';
+import type { PublicPreviewModeResponsePhase } from './publicPreviewModeResponsePhase';
 
 export interface PublicPreviewModeResponse {
   as: PublicPreviewModeResponseAs;
   /** A voz da barra pelo papel de quem gerou a prévia: dono → couple, colaborador → planner (RN06). */
   audience: PublicPreviewModeResponseAudience;
+  /** Antes · Depois: a escolhida na barra ou, sem escolha, a real (Agradecimento RN06). */
+  phase: PublicPreviewModeResponsePhase;
   /** O site já foi publicado: "Prévia do site." em vez de "O site ainda não foi publicado." (RN06). */
   published: boolean;
 }
