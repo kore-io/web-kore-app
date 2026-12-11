@@ -9,6 +9,7 @@ import type { Audience } from '../../guests/hooks/use-active-wedding';
 import { ImageField, type ImageValue } from '../../site-images/image-field';
 import { FIRST_SECTION_SLUG } from '../sections';
 import { useSiteSection, type SectionErrors } from './use-site-section';
+import { PixWarning, type PixWarningState } from '../pix-warning/use-pix-warning';
 import { useAreaPaths } from '../../../app/area';
 import { useSectionTemplateActions } from './template-actions';
 
@@ -53,7 +54,10 @@ export function SectionFrame({
   action,
   children,
 }: {
-  state: Pick<Section, 'draft' | 'errors' | 'setEnabled' | 'setTitle' | 'clearError'>;
+  state: Pick<
+    Section,
+    'draft' | 'errors' | 'setEnabled' | 'setTitle' | 'clearError' | 'pix' | 'saveAnyway'
+  >;
   audience: Audience;
   empty: boolean;
   /** O aviso fixo da seção, embaixo do título (Penpot 1.4). */
@@ -65,6 +69,7 @@ export function SectionFrame({
   const { t } = useTranslation('site');
   return (
     <div className="kore-site-section">
+      <PixWarning state={state.pix} audience={audience} onSaveAnyway={state.saveAnyway} />
       {action}
       {state.draft.enabled && empty && <Alert tone="warning">{t('section.empty')}</Alert>}
       <Switch
@@ -83,7 +88,7 @@ export function SectionFrame({
         {({ id, describedBy, invalid }) => (
           <Input
             id={id}
-            aria-describedby={describedBy}
+            {...state.pix.fieldProps('title', describedBy)}
             invalid={invalid}
             maxLength={TITLE_MAX}
             value={state.draft.title}
@@ -107,6 +112,7 @@ export function TextWithCounter({
   max,
   placeholder,
   helpId,
+  pix,
   onChange,
 }: {
   label: string;
@@ -115,6 +121,8 @@ export function TextWithCounter({
   placeholder?: string;
   /** O texto de ajuda fora do campo, que o leitor de tela lê junto do contador. */
   helpId?: string;
+  /** Liga o campo ao aviso de chave Pix (RN11): onde o foco volta e o que o descreve. */
+  pix?: { state: PixWarningState; key: string };
   onChange: (value: string) => void;
 }) {
   const { t } = useTranslation('site');
@@ -140,7 +148,11 @@ export function TextWithCounter({
         <>
           <Textarea
             id={id}
-            aria-describedby={[describedBy, helpId].filter(Boolean).join(' ') || undefined}
+            {...(pix
+              ? pix.state.fieldProps(pix.key, [describedBy, helpId].filter(Boolean).join(' '))
+              : {
+                  'aria-describedby': [describedBy, helpId].filter(Boolean).join(' ') || undefined,
+                })}
             invalid={invalid}
             rows={6}
             maxLength={max}
@@ -226,6 +238,7 @@ export function LodgingSection({ weddingId, site, section, audience }: SectionPr
     toBody: (content) => ({ text: content.text }),
     validate: () => ({}),
     blocked: (content) => content.text.length > LODGING_MAX,
+    pixTexts: (content) => [{ key: 'text', label: t('section.text'), value: content.text }],
   });
   return (
     <SectionFrame
@@ -246,6 +259,7 @@ export function LodgingSection({ weddingId, site, section, audience }: SectionPr
         label={t('section.text')}
         value={state.draft.content.text}
         max={LODGING_MAX}
+        pix={{ state: state.pix, key: 'text' }}
         placeholder={t('section.lodging.placeholder')}
         onChange={(value) => state.setContent(() => ({ text: value }))}
       />
@@ -270,6 +284,7 @@ export function DressCodeSection({ weddingId, site, section, audience }: Section
     toBody: (content) => ({ text: content.text, imageId: content.image?.id ?? null }),
     validate: () => ({}),
     blocked: (content) => content.text.length > DRESS_MAX,
+    pixTexts: (content) => [{ key: 'text', label: t('section.text'), value: content.text }],
   });
   const { content } = state.draft;
   return (
@@ -291,6 +306,7 @@ export function DressCodeSection({ weddingId, site, section, audience }: Section
         label={t('section.text')}
         value={content.text}
         max={DRESS_MAX}
+        pix={{ state: state.pix, key: 'text' }}
         onChange={(value) => state.setContent((current) => ({ ...current, text: value }))}
       />
       <ImageField
@@ -340,6 +356,15 @@ export function FaqSection({ weddingId, section, audience }: SectionProps) {
       });
       return errors;
     },
+    pixTexts: (items) =>
+      items.flatMap((item, index) => {
+        const n = index + 1;
+        return (['question', 'answer'] as const).map((field) => ({
+          key: `content.items.${index}.${field}`,
+          label: `${t(`section.faq.${field}`)} (${t('section.faq.item', { n })})`,
+          value: item[field],
+        }));
+      }),
   });
   const items = state.draft.content;
   const full = items.length >= FAQ_MAX;
@@ -412,7 +437,7 @@ export function FaqSection({ weddingId, section, audience }: SectionProps) {
                 {({ id, describedBy, invalid }) => (
                   <Input
                     id={id}
-                    aria-describedby={describedBy}
+                    {...state.pix.fieldProps(`content.items.${index}.question`, describedBy)}
                     invalid={invalid}
                     maxLength={QUESTION_MAX}
                     value={item.question}
@@ -424,7 +449,7 @@ export function FaqSection({ weddingId, section, audience }: SectionProps) {
                 {({ id, describedBy, invalid }) => (
                   <Textarea
                     id={id}
-                    aria-describedby={describedBy}
+                    {...state.pix.fieldProps(`content.items.${index}.answer`, describedBy)}
                     invalid={invalid}
                     rows={3}
                     maxLength={ANSWER_MAX}
@@ -518,6 +543,14 @@ export function CeremonySection({ weddingId, site, section, audience }: SectionP
       });
       return errors;
     },
+    pixTexts: (venues) =>
+      venues.flatMap((venue, index) =>
+        (['title', 'placeName', 'address'] as const).map((field) => ({
+          key: `content.venues.${index}.${field}`,
+          label: `${t(`section.ceremony.${field}`)} (${t('section.ceremony.item', { n: index + 1 })})`,
+          value: venue[field],
+        })),
+      ),
   });
   const venues = state.draft.content;
   const full = venues.length >= VENUES_MAX;
@@ -566,7 +599,7 @@ export function CeremonySection({ weddingId, site, section, audience }: SectionP
               {({ id, describedBy, invalid }) => (
                 <Input
                   id={id}
-                  aria-describedby={describedBy}
+                  {...state.pix.fieldProps(path(field), describedBy)}
                   invalid={invalid}
                   maxLength={max}
                   value={venue[field]}
@@ -640,7 +673,7 @@ export function CeremonySection({ weddingId, site, section, audience }: SectionP
                 {({ id, describedBy, invalid }) => (
                   <Input
                     id={id}
-                    aria-describedby={describedBy}
+                    {...state.pix.fieldProps(path('address'), describedBy)}
                     invalid={invalid}
                     maxLength={ADDRESS_MAX}
                     value={venue.address}

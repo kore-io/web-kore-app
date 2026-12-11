@@ -402,3 +402,24 @@
 .kore-site-editor__fieldset:disabled .kore-field-box {
   @apply bg-gray-100 opacity-60;
 }
+
+/* O aviso de chave Pix no texto (Agradecimento RN11): a região fica montada, vazia, até abrir. */
+.kore-pix-warning {
+  @apply flex flex-col gap-3;
+}
+
+.kore-pix-warning:empty {
+  @apply hidden;
+}
+
+.kore-pix-warning__message {
+  @apply flex flex-col gap-1;
+}
+
+.kore-pix-warning__message > p {
+  @apply m-0;
+}
+
+.kore-pix-warning__actions {
+  @apply mt-3 flex flex-wrap gap-2;
+}

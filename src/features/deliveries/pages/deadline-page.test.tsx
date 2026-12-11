@@ -129,6 +129,22 @@ describe('Envios › Prazo de resposta (Prazo e respostas RN01 a RN03; Penpot A7
     );
   });
 
+  it('vindo do aviso do prazo apagado (data nova, B10), o campo vem em destaque e com o foco', async () => {
+    mockDeadline({ deadline: null });
+    renderRoute({ url: '/app/envios/prazo', state: { highlightDeadline: true } });
+    const field = await screen.findByLabelText('Prazo de resposta');
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(field.closest('.kore-deadline__field--highlight')).not.toBeNull();
+  });
+
+  it('sem o aviso, o campo não vem em destaque', async () => {
+    mockDeadline({ deadline: null });
+    renderRoute({ url: '/app/envios/prazo' });
+    const field = await screen.findByLabelText('Prazo de resposta');
+    expect(field.closest('.kore-deadline__field--highlight')).toBeNull();
+    expect(field).not.toHaveFocus();
+  });
+
   it('falta 1 dia, o dia do prazo e o singular dos pendentes', async () => {
     const tomorrow = dayFromToday(1);
     mockDeadline({ deadline: tomorrow, queue: { parties: 1, guests: 1, notReminded: 0 } });

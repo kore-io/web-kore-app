@@ -1,8 +1,8 @@
 import { Alert, Button, DateField, Spinner, StatCard, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import type { DashboardResponse } from '../../../shared/api/generated/model';
 import {
   getDashboardControllerGetV1QueryKey,
@@ -90,6 +90,13 @@ function DeadlineForm({
   const [sending, setSending] = useState(false);
   // Um toque, um envio (430).
   const sendLock = useRequestLock();
+  // Vindo do aviso "O prazo de confirmação foi apagado" (data nova, B10), o campo vem em destaque.
+  const highlight =
+    (useLocation().state as { highlightDeadline?: boolean } | null)?.highlightDeadline === true;
+  const fieldRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (highlight) fieldRef.current?.querySelector('input')?.focus();
+  }, [highlight]);
   const state = deadlineState({ deadline: saved, timezone, now });
   const date = (day: string) => shortDayMonth({ day, now });
 
@@ -150,24 +157,26 @@ function DeadlineForm({
           {t('deadline.endedText')}
         </Alert>
       )}
-      <FormField
-        label={t('deadline.label')}
-        hint={hint ?? undefined}
-        hintTone={error ? 'danger' : 'neutral'}
-      >
-        {({ id, describedBy, invalid }) => (
-          <DateField
-            id={id}
-            aria-describedby={describedBy}
-            invalid={invalid}
-            value={value}
-            onChange={(event) => {
-              setValue(event.target.value);
-              setError(null);
-            }}
-          />
-        )}
-      </FormField>
+      <div ref={fieldRef} className={highlight ? 'kore-deadline__field--highlight' : undefined}>
+        <FormField
+          label={t('deadline.label')}
+          hint={hint ?? undefined}
+          hintTone={error ? 'danger' : 'neutral'}
+        >
+          {({ id, describedBy, invalid }) => (
+            <DateField
+              id={id}
+              aria-describedby={describedBy}
+              invalid={invalid}
+              value={value}
+              onChange={(event) => {
+                setValue(event.target.value);
+                setError(null);
+              }}
+            />
+          )}
+        </FormField>
+      </div>
       {state.kind !== 'ended' && (
         <Alert tone="info" title={t(`deadline.notice.${audience}`)}>
           {t('deadline.noticeText')}

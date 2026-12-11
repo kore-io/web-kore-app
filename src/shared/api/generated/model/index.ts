@@ -1110,6 +1110,7 @@ export * from './siteAppearanceResponse';
 export * from './siteAppearanceResponseBackgroundMode';
 export * from './siteAppearanceResponseFontPairKey';
 export * from './siteAppearanceResponseStarterPaletteKey';
+export * from './siteBasicsResponse';
 export * from './siteDraftErrorBody';
 export * from './siteDraftErrorBodyError';
 export * from './siteDraftErrorBodyStatusCode';

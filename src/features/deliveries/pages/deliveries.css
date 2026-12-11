@@ -21,6 +21,10 @@
   @apply flex max-w-140 flex-col gap-4 rounded-lg border border-gray-300 bg-white p-5;
 }
 
+.kore-deadline__field--highlight {
+  @apply rounded-md p-3 ring-2 ring-primary-dark;
+}
+
 .kore-deadline__loading {
   @apply flex justify-center py-12;
 }
