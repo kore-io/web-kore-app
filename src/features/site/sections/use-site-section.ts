@@ -74,6 +74,7 @@ export function useSiteSection<C>({
   const hasTitle = section.type !== 'countdown';
   const pix = usePixWarning({
     weddingId,
+    help: pixTexts !== undefined,
     texts: [
       ...(hasTitle ? [{ key: 'title', label: t('section.title'), value: draft.title }] : []),
       ...(pixTexts?.(draft.content) ?? []),

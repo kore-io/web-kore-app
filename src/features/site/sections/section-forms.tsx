@@ -100,6 +100,11 @@ export function SectionFrame({
         )}
       </FormField>
       {notice}
+      {state.pix.help && (
+        <p id={state.pix.helpId} className="kore-site-section__help">
+          {t(`thankYou.pixHelp.${audience}`)}
+        </p>
+      )}
       {children}
     </div>
   );

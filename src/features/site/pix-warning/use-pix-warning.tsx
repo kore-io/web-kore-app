@@ -44,13 +44,17 @@ export function recentAccessChangeAt({ error }: { error: unknown }): string | nu
 export function usePixWarning({
   weddingId,
   texts,
+  help = false,
 }: {
   weddingId: string;
+  /** Mostra a ajuda fixa da seção (RN11), um parágrafo antes dos campos. */
+  help?: boolean;
   /** Os campos de texto como estão agora (a cada render). */
   texts: PixTextField[];
 }) {
   const queryClient = useQueryClient();
   const messageId = useId();
+  const helpId = useId();
   const [open, setOpen] = useState(false);
   const [othersWarned, setOthersWarned] = useState(false);
   const [blockedUntil, setBlockedUntil] = useState<string | null>(null);
@@ -99,6 +103,8 @@ export function usePixWarning({
     othersWarned,
     blockedUntil,
     messageId,
+    help,
+    helpId,
     guard,
     dismiss,
     focusFirstField,

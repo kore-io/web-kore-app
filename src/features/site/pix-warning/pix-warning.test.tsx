@@ -2,8 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
-import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
-import { meFor } from '../../../../tests/profile';
+import { apiError, mockApi, renderAreaScreen, renderRoute } from '../../../../tests/render-route';
+import { meFor, profileUnderTest } from '../../../../tests/profile';
 import {
   baseSections,
   me,
@@ -249,6 +249,40 @@ describe('Site › Aviso de chave Pix no texto (Agradecimento RN11; decisão 484
     await user.click(save());
     await warning();
     await expectNoA11yViolations({ container });
+  });
+});
+
+describe('Site › Ajuda fixa da chave Pix nas seções de texto (RN11)', () => {
+  const HELP = 'Os presentes ficam na seção Presentes; não escrevam a chave Pix aqui.';
+
+  it.each([
+    'nossa-historia',
+    'hospedagem-e-transporte',
+    'dress-code',
+    'faq',
+    'cerimonia-e-recepcao',
+  ])('%s: a ajuda fixa aparece', async (slug) => {
+    mockSite({ site: siteWith({ sections: baseSections }), members: TWO_OWNERS });
+    renderRoute({ url: `/app/site/${slug}` });
+    expect(await screen.findByText(HELP)).toBeInTheDocument();
+  });
+
+  it('a ajuda da cerimonialista usa a segunda pessoa do singular', async () => {
+    profileUnderTest.current = 'planner';
+    mockSite({ site: lodging(), members: TWO_OWNERS });
+    renderAreaScreen({ url: '/app/site/hospedagem-e-transporte' });
+    expect(
+      await screen.findByText(
+        'Os presentes ficam na seção Presentes; não escreva a chave Pix aqui.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('Contagem regressiva não tem texto livre, então não tem a ajuda', async () => {
+    mockSite({ site: siteWith({ sections: baseSections }), members: TWO_OWNERS });
+    renderRoute({ url: '/app/site/contagem-regressiva' });
+    await screen.findByRole('switch', { name: 'Mostrar a contagem no site' });
+    expect(screen.queryByText(HELP)).not.toBeInTheDocument();
   });
 });
 
