@@ -175,5 +175,34 @@
     "reason": "Indisponível porque sua conta será excluída em {{date}}.",
     "cancel": "Cancelar a exclusão",
     "toast": "Sua conta será excluída em {{date}}. Cancele a exclusão para continuar."
+  },
+  "export": {
+    "title": "Exportar meus dados",
+    "description": "Um arquivo com os dados da sua conta e os casamentos em que você participa. Enviamos o link por e-mail.",
+    "button": "Receber o link",
+    "reauth": "Por segurança, entre de novo para exportar seus dados.",
+    "sent": {
+      "title": "Confira seu e-mail",
+      "description": "Enviamos o link para {{email}}. Ele vale por 24 horas."
+    },
+    "tooMany": "Você já pediu o arquivo 3 vezes hoje. Tente de novo amanhã.",
+    "recentEmailChange": "Seu e-mail foi trocado há pouco. Por segurança, você poderá exportar os dados a partir de {{dateTime}}."
+  },
+  "download": {
+    "title": "Baixar meus dados",
+    "description": "O arquivo tem seus dados pessoais. Guarde num lugar seguro.",
+    "button": "Baixar arquivo",
+    "done": "Arquivo baixado.",
+    "expired": {
+      "title": "Este link venceu",
+      "description": "Ele vale por 24 horas. Peça outro em Minha conta.",
+      "account": "Ir para Minha conta"
+    },
+    "notFound": {
+      "title": "Este link não vale para esta conta",
+      "description": "Entre com a conta que fez o pedido ou peça outro link em Minha conta.",
+      "otherAccount": "Entrar com outra conta"
+    },
+    "network": "Não foi possível baixar. Confira sua conexão e tente de novo."
   }
 }

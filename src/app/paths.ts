@@ -68,6 +68,7 @@ export const paths = {
   accountDeletion: '/conta/excluir',
   /** O cancelamento da troca do e-mail pelo link do e-mail antigo, sem login (Conta RN03). */
   emailChangeCancel: '/cancelar-troca-email',
+  myData: '/meus-dados',
   /** Notificações da cerimonialista, pelo sino (D9; decisão 254(2)). */
   plannerNotifications: '/cerimonialista/notificacoes',
   /** Meu perfil (Cadastro e perfil RN09). */

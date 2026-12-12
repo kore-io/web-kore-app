@@ -60,6 +60,11 @@
   @apply m-0 type-body-md text-site-foreground;
 }
 
+.kore-site__data-link {
+  /* Altura de verdade: uma área invisível cobriria os links de cima e de baixo. */
+  @apply inline-flex min-h-11 items-center;
+}
+
 .kore-site__footer-links {
   @apply m-0 flex flex-wrap items-center justify-center gap-x-3 type-caption text-site-muted-foreground;
 }

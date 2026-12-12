@@ -40,6 +40,7 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       account: '/conta',
       accountDeletion: '/conta/excluir',
       emailChangeCancel: '/cancelar-troca-email',
+      myData: '/meus-dados',
       plannerNotifications: '/cerimonialista/notificacoes',
       plannerProfile: '/cerimonialista/perfil',
       plannerSettings: '/cerimonialista/configuracoes',
