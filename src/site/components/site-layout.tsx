@@ -5,7 +5,7 @@ import type { PublicSiteResponse } from '../../shared/api/generated/model';
 import { formatPhone } from '../../features/guests/party-form';
 import { LONG_DATE } from '../../features/site/site-texts';
 import { EDITOR_SECTIONS } from '../../features/site/sections';
-import { companyLine, madeWithKoreHref, PRIVACY_URL, TERMS_URL } from '../links';
+import { companyLine, madeWithKoreHref, PRIVACY_EMAIL, PRIVACY_URL, TERMS_URL } from '../links';
 
 /** A âncora de cada seção no Início, pelo caminho do Editor (ex.: `#nossa-historia`). */
 export function sectionAnchor(type: string): string {
@@ -110,6 +110,7 @@ export function SiteLayout({
             {t('footer.plannerCredit', { name: site.plannerCredit.name })}
           </p>
         )}
+        <DataRequests />
         <p className="kore-site__footer-links">
           <a className="kore-site__made-with" href={madeWithKoreHref()}>
             {t('footer.madeWith')}
@@ -120,6 +121,21 @@ export function SiteLayout({
         {company && <p className="kore-site__company">{company}</p>}
       </footer>
     </div>
+  );
+}
+
+/** Onde o convidado pede o que é dele (decisão 472(3)): fala com o Kore, não com o casal. */
+function DataRequests() {
+  const { t } = useTranslation('publicSite');
+  const [before, after] = t('footer.dataRequests', { email: '{{link}}' }).split('{{link}}');
+  return (
+    <p className="kore-site__footer-line">
+      {before}
+      <a className="kore-site__contact" href={`mailto:${PRIVACY_EMAIL}`}>
+        {PRIVACY_EMAIL}
+      </a>
+      {after}
+    </p>
   );
 }
 

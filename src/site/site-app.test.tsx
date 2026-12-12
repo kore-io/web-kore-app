@@ -226,6 +226,15 @@ describe('Site do casal › layout (Site público RN10, RN11)', () => {
     );
   });
 
+  it('o rodapé diz onde pedir o que é seu, com o e-mail em link (decisão 472(3))', async () => {
+    mockSite(() => Response.json(site));
+    render(<SiteApp pathname="/ana-e-marcos" />);
+    const footer = await screen.findByRole('contentinfo');
+    const link = within(footer).getByRole('link', { name: 'privacidade@kore.com.br' });
+    expect(link).toHaveAttribute('href', 'mailto:privacidade@kore.com.br');
+    expect(link.closest('p')).toHaveTextContent('Sobre seus dados: privacidade@kore.com.br');
+  });
+
   it('a assinatura da assessoria no rodapé, acima do Feito com Kore, em texto simples (Assinatura RN01)', async () => {
     mockSite(() => Response.json({ ...site, plannerCredit: { name: '<b>Prado</b> Assessoria' } }));
     render(<SiteApp pathname="/ana-e-marcos" />);
