@@ -34,13 +34,13 @@ export function ClosingPanel({
   const { state, reason, balanceCents, since, stalledSince } = closing;
   const situation =
     state === 'checking'
-      ? reason && t(`referrer.closing.checking.${reason}`)
+      ? t(`referrer.closing.checking.${reason ?? 'unknown'}`)
       : t(`referrer.closing.${state}`);
   return (
     <Panel title={t('referrer.closing.title')}>
       {/* Depois do cadastro, o botão some: o foco fica aqui. */}
       <div ref={area} tabIndex={-1} className="kore-admin-referrer__closing">
-        {situation && <p>{situation}</p>}
+        <p>{situation}</p>
         <ValueList>
           <ValueRow
             label={t('referrer.closing.balance')}

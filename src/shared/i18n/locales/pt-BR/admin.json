@@ -1291,6 +1291,7 @@
       "balance": "Saldo",
       "waiting_commissions": "Esperando as comissões serem liberadas",
       "checking": {
+        "unknown": "Encerramento em conferência",
         "open_payout": "Em conferência: há um repasse aberto. Resolva o repasse para o encerramento seguir.",
         "recent_pix_key": "Em conferência: a chave Pix foi cadastrada perto de uma troca de e-mail ou do pedido de exclusão. Confirme a chave com a pessoa.",
         "rejected_payout": "Em conferência: o repasse foi recusado. Confirme a chave Pix com a pessoa e cadastre uma nova para o encerramento seguir."

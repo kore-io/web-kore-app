@@ -50,6 +50,9 @@ export function AdminPayoutsPage() {
   );
   useRefetchFailureToast(list);
   const data = list.data;
+  // A conferência não é de uma aba: a última lista fica enquanto a outra carrega.
+  const [checks, setChecks] = useState(data?.closingChecks);
+  if (data && data.closingChecks !== checks) setChecks(data.closingChecks);
   useLastPage({
     data: data ?? { total: 0, pageSize: 1 },
     page,
@@ -71,7 +74,7 @@ export function AdminPayoutsPage() {
         {data && data.total > 0 ? t('payoutQueue.count', { count: data.total }) : ''}
       </p>
       <AreaTabs current="payouts" />
-      {data && <ClosingChecks checks={data.closingChecks} />}
+      {checks && <ClosingChecks checks={checks} />}
       <Tabs aria-label={t('payoutQueue.tabs.label')} className="kore-admin-payouts__tabs">
         {TABS.map((item) => (
           <Tab key={item} asChild current={item === tab}>

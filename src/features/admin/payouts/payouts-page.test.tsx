@@ -83,8 +83,11 @@ function api({
   act = () => Response.json({ status: 'processing' }),
   tabDetail,
   closingChecks = [],
+  stalled,
 }: {
   closingChecks?: object[];
+  /** A aba que não responde. */
+  stalled?: string;
   role?: 'admin' | 'support';
   items?: AdminPayoutResponse[];
   total?: number;
@@ -106,6 +109,7 @@ function api({
     }
     if (pathname === '/v1/admin/payouts') {
       reads.push(search);
+      if (stalled && search.includes(stalled)) return new Promise<Response>(() => {});
       return Response.json({
         items,
         page: Number(searchParams.get('page') ?? 1),
@@ -772,5 +776,29 @@ describe('o repasse de encerramento na fila (Conta RN15; decisões 493 e 494)', 
       'href',
       '/admin/cerimonialistas/r4',
     );
+  });
+});
+
+describe('a lista de conferência ao trocar de aba (Conta RN15)', () => {
+  it('a última fica enquanto a outra aba carrega', async () => {
+    api({
+      stalled: 'history',
+      closingChecks: [
+        {
+          referrerId: 'r1',
+          name: 'Juliana Prado',
+          accountDeleted: false,
+          state: 'no_pix_key',
+          reason: null,
+          since: '2026-09-20T12:00:00.000Z',
+          balanceCents: 6742,
+        },
+      ],
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole('link', { name: 'Histórico' }));
+    await waitFor(() => expect(screen.queryByRole('table', { name: 'Repasses' })).toBeNull());
+    expect(screen.getByRole('table', { name: 'Encerramento em conferência' })).toBeInTheDocument();
   });
 });

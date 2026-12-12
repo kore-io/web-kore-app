@@ -651,3 +651,15 @@ describe('os alertas do encerramento (Conta RN15 e RN16)', () => {
     expect(rows()[0]).toEqual([label, 'Juliana Prado', detail]);
   });
 });
+
+describe('o alerta do encerramento com dados incompletos (Conta RN15)', () => {
+  it.each([
+    ['closing_adjustment_written_off', {}],
+    ['closing_payout_check', { balanceCents: 6742, reason: 'outro' }],
+    ['closing_payout_stalled', { balanceCents: 6742 }],
+  ])('%s: o traço no lugar do detalhe', async (type, data) => {
+    api({ items: [loose({ type: type as AdminAlertResponse['type'], data })] });
+    await open();
+    expect(rows()[0]?.[2]).toBe('—');
+  });
+});

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act as domAct, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -54,7 +54,7 @@ function api({
   referrer?: AdminReferrerHeaderResponse;
   entries?: AdminReferrerStatementEntryResponse[];
   weddings?: ReturnType<typeof weddingRow>[];
-  act?: () => Response;
+  act?: () => Response | Promise<Response>;
   missing?: boolean;
   /** A aba que responde com falha. */
   failing?: string;
@@ -667,7 +667,7 @@ describe('o Repasse de encerramento na ficha (Conta RN15; decisões 493 e 494)',
   const start = async ({
     state = closing(),
     act,
-  }: { state?: ReturnType<typeof closing>; act?: () => Response } = {}) => {
+  }: { state?: ReturnType<typeof closing>; act?: () => Response | Promise<Response> } = {}) => {
     const sent = api({
       referrer: referrerHeader({ closing: state }),
       ...(act && { act }),
@@ -694,6 +694,7 @@ describe('o Repasse de encerramento na ficha (Conta RN15; decisões 493 e 494)',
     ['checking', 'open_payout', 'Resolva o repasse para o encerramento seguir.', false],
     ['checking', 'recent_pix_key', 'foi cadastrada perto de uma troca de e-', true],
     ['checking', 'rejected_payout', 'o repasse foi recusado.', true],
+    ['checking', null, 'Encerramento em conferência', true],
     ['no_pix_key', null, 'Sem chave Pix. Cadastre a chave informada pela pessoa.', true],
     ['created', null, 'Repasse criado. Pague em Repasses.', false],
     ['paid', null, 'Pago', false],
@@ -776,15 +777,208 @@ describe('o Repasse de encerramento na ficha (Conta RN15; decisões 493 e 494)',
     await user.click(inDialog('Cadastrar chave'));
     expect(await within(dialog()).findByText(text)).toBeInTheDocument();
   });
+});
 
-  it('a chave inválida para o tipo não é enviada', async () => {
+describe('as travas do Cadastrar chave Pix do encerramento (Crivo no W4)', () => {
+  const BUTTON = 'Cadastrar chave Pix';
+  const CONFIRM = 'Cadastrar chave';
+  const GENERIC = 'Não foi possível continuar. Confira sua conexão e tente de novo.';
+  const INVALID_EMAIL = 'Este e-\u2060mail não é válido. Confira o endereço.';
+  const MISMATCH = /O CPF ou CNPJ não confere/;
+  const closing = {
+    state: 'no_pix_key' as const,
+    reason: null,
+    since: '2026-09-20T12:00:00.000Z',
+    stalledSince: null,
+    balanceCents: 6742,
+  };
+  const failed = (status: number, error: string) => () => apiError({ status, body: { error } });
+  const created = () => Response.json({ pixKeyMasked: 'j***@exemplo.com' }, { status: 201 });
+  const pending = () => new Promise<Response>(() => {});
+
+  const key = () => within(dialog()).getByRole('textbox', { name: 'Chave' });
+  const taxId = () => within(dialog()).getByLabelText('CPF ou CNPJ');
+
+  const start = async ({
+    act = created,
+    after,
+  }: {
+    act?: () => Response | Promise<Response>;
+    /** O cabeçalho depois do cadastro. */
+    after?: AdminReferrerHeaderResponse;
+  } = {}) => {
+    const before = referrerHeader({ closing });
+    let sent = false;
+    const mock = api({
+      header: () => (sent && after ? after : before),
+      act: () => {
+        sent = true;
+        return act();
+      },
+    });
+    const user = userEvent.setup();
+    const view = await open();
+    await user.click(await screen.findByRole('button', { name: BUTTON }));
+    return { ...mock, ...view, user };
+  };
+  const fill = async (
+    user: ReturnType<typeof userEvent.setup>,
+    { why = 'Chave informada por telefone.' } = {},
+  ) => {
+    await user.selectOptions(
+      within(dialog()).getByRole('combobox', { name: 'Tipo de chave' }),
+      'E-\u2060mail',
+    );
+    await user.type(key(), 'ju@exemplo.com');
+    await user.type(taxId(), '52998224725');
+    await user.type(reason(), why);
+  };
+  const send = (user: ReturnType<typeof userEvent.setup>) => user.click(inDialog(CONFIRM));
+
+  it.each([
+    ['sem a chave', { chave: '', documento: '52998224725', motivo: 'Chave informada.' }],
+    ['sem o documento', { chave: 'ju@exemplo.com', documento: '', motivo: 'Chave informada.' }],
+    [
+      'com o motivo curto, sem contar os espaços das pontas',
+      { chave: 'ju@exemplo.com', documento: '52998224725', motivo: '  123456789  ' },
+    ],
+  ])('%s o botão fica desligado', async (_, { chave, documento, motivo }) => {
+    const { user } = await start();
+    if (chave) await user.type(key(), chave);
+    if (documento) await user.type(taxId(), documento);
+    await user.type(reason(), motivo);
+    expect(inDialog(CONFIRM)).toBeDisabled();
+  });
+
+  it('a chave inválida para o tipo mostra o erro, não é enviada, e o erro some ao digitar', async () => {
     const { user, writes } = await start();
-    await user.click(button(BUTTON));
-    await user.type(within(dialog()).getByRole('textbox', { name: 'Chave' }), '123');
-    await user.type(within(dialog()).getByLabelText('CPF ou CNPJ'), '52998224725');
+    const invalid = 'Esta chave não é um CPF válido. Confira os números.';
+    await user.type(key(), '123');
+    await user.type(taxId(), '52998224725');
     await user.type(reason(), 'Chave informada por telefone.');
-    await user.click(inDialog('Cadastrar chave'));
+    await send(user);
+    expect(within(dialog()).getByText(invalid)).toBeInTheDocument();
     expect(writes).toEqual([]);
-    expect(dialog()).toHaveTextContent(/CPF/);
+    await user.type(key(), '4');
+    expect(within(dialog()).queryByText(invalid)).toBeNull();
+  });
+
+  it('dois envios seguidos viram um pedido (430)', async () => {
+    const { user, writes } = await start({ act: pending });
+    await fill(user);
+    const form = dialog().querySelector('form');
+    if (!form) throw new Error('O Dialog sem formulário.');
+    // Sem redesenho entre os dois, o botão ainda não desligou.
+    domAct(() => {
+      fireEvent.submit(form);
+      fireEvent.submit(form);
+    });
+    await waitFor(() => expect(writes).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(writes).toHaveLength(1);
+  });
+
+  it('enviando, o Dialog não fecha e o Cancelar fica travado', async () => {
+    const { user, writes } = await start({ act: pending });
+    await fill(user);
+    await send(user);
+    await waitFor(() => expect(writes).toHaveLength(1));
+    await waitFor(() => expect(inDialog('Cancelar')).toBeDisabled());
+    await user.keyboard('{Escape}');
+    expect(dialog()).toBeInTheDocument();
+  });
+
+  it('a recusa solta a trava, some ao reenviar e ao corrigir o documento', async () => {
+    let answer: () => Response | Promise<Response> = failed(409, 'CHECKS_FAILED');
+    const { user, writes, reads } = await start({ act: () => answer() });
+    await fill(user);
+    const before = reads.length;
+    await send(user);
+    expect(await within(dialog()).findByText(MISMATCH)).toBeInTheDocument();
+    expect(reads).toHaveLength(before);
+    await user.type(taxId(), '{Backspace}5');
+    expect(within(dialog()).queryByText(MISMATCH)).toBeNull();
+
+    await send(user);
+    await waitFor(() => expect(writes).toHaveLength(2));
+    expect(await within(dialog()).findByText(MISMATCH)).toBeInTheDocument();
+    answer = pending;
+    await waitFor(() => expect(inDialog(CONFIRM)).toBeEnabled());
+    await send(user);
+    await waitFor(() => expect(writes).toHaveLength(3));
+    expect(within(dialog()).queryByText(MISMATCH)).toBeNull();
+  });
+
+  it.each(['NOT_CLOSING', 'PAYOUT_OPEN'])('%s: recarrega a ficha', async (error) => {
+    const { user, reads } = await start({ act: failed(409, error) });
+    await fill(user);
+    const before = reads.length;
+    await send(user);
+    await waitFor(() => expect(reads.length).toBeGreaterThan(before));
+  });
+
+  it.each([400, 422])(
+    '%i: a chave que a API não aceita, no campo, sem o aviso genérico',
+    async (status) => {
+      const { user } = await start({ act: failed(status, 'Bad Request') });
+      await fill(user);
+      await send(user);
+      expect(await within(dialog()).findByText(INVALID_EMAIL)).toBeInTheDocument();
+      expect(screen.queryByText(GENERIC)).toBeNull();
+    },
+  );
+
+  it('a falha sem texto próprio: o aviso genérico', async () => {
+    const { user } = await start({ act: failed(500, 'INTERNAL') });
+    await fill(user);
+    await send(user);
+    expect(await screen.findByText(GENERIC)).toBeInTheDocument();
+  });
+
+  it('sem a sessão recente: o Entrar do Backoffice', async () => {
+    const { user, router } = await start({ act: reauth });
+    await fill(user);
+    await send(user);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/entrar'));
+  });
+
+  it('o motivo vai sem os espaços; depois, a ficha recarrega e o documento sai da memória', async () => {
+    const { user, writes, reads, queryClient } = await start();
+    await fill(user, { why: '  Chave informada por telefone.  ' });
+    const before = reads.length;
+    await send(user);
+    expect(await screen.findByText('Chave Pix cadastrada.')).toBeInTheDocument();
+    expect(writes[0]?.body).toMatchObject({ reason: 'Chave informada por telefone.' });
+    await waitFor(() => expect(reads.length).toBeGreaterThan(before));
+    await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]));
+  });
+
+  it('quando o botão some, o foco fica no painel', async () => {
+    const after = referrerHeader({ closing: { ...closing, state: 'created' } });
+    const { user } = await start({ after });
+    await fill(user);
+    await send(user);
+    const panel = screen.getByRole('region', { name: 'Repasse de encerramento' });
+    await waitFor(() => expect(within(panel).queryByRole('button', { name: BUTTON })).toBeNull());
+    expect(panel.querySelector('.kore-admin-referrer__closing')).toHaveFocus();
+  });
+});
+
+describe('o Repasse de encerramento pago (Conta RN15)', () => {
+  it('sem a linha de desde quando', async () => {
+    api({
+      referrer: referrerHeader({
+        closing: {
+          state: 'paid',
+          reason: null,
+          since: '2026-09-20T12:00:00.000Z',
+          stalledSince: null,
+          balanceCents: 6742,
+        },
+      }),
+    });
+    await open();
+    const panel = await screen.findByRole('region', { name: 'Repasse de encerramento' });
+    expect(panel).not.toHaveTextContent(/desde/i);
   });
 });

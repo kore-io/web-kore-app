@@ -329,8 +329,23 @@ describe('o saldo do vendedor na Minha conta (Conta RN08; 484(7))', () => {
     );
   });
 
+  it('saldo negativo: como sem saldo', async () => {
+    await start(seller(-100));
+    expect(screen.getByRole('region', { name: HEADING })).toHaveTextContent(
+      'Você não tem saldo de comissões.',
+    );
+  });
+
   it.each([
     ['a cerimonialista', { kind: 'planner', referralCode: 'X', balanceCents: null }],
+    [
+      'a cerimonialista, mesmo com saldo',
+      { kind: 'planner', referralCode: 'X', balanceCents: 500 },
+    ],
+    [
+      'o vendedor sem o saldo na resposta',
+      { kind: 'seller', referralCode: 'X', balanceCents: null },
+    ],
     ['quem não indica', null],
   ])('%s não vê o bloco', async (_, referrer) => {
     await start(referrer);
