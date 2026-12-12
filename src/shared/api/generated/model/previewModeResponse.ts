@@ -5,10 +5,13 @@
  * OpenAPI spec version: 1
  */
 import type { PreviewModeResponseMode } from './previewModeResponseMode';
+import type { PreviewModeResponsePhase } from './previewModeResponsePhase';
 import type { PreviewPartyResponse } from './previewPartyResponse';
 
 export interface PreviewModeResponse {
   mode: PreviewModeResponseMode;
   /** @nullable */
   party: PreviewPartyResponse | null;
+  /** A fase que a prévia passa a mostrar. */
+  phase: PreviewModeResponsePhase;
 }

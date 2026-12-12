@@ -610,9 +610,57 @@ describe('Site › Dados básicos (RN02 a RN08, RN10)', () => {
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
     await waitFor(() =>
       expect(date).toHaveAccessibleDescription(
-        'A data do casamento precisa ser antes de 14 de fev. de 2027, quando o site sai do ar.',
+        'A data do casamento precisa ser antes de 14 de fev. de 2027, quando o site sai do ar. Mudar a data de saída do ar',
       ),
     );
+    // D14: o caminho direto para a data de saída do ar.
+    expect(screen.getByRole('link', { name: 'Mudar a data de saída do ar' })).toHaveAttribute(
+      'href',
+      '/app/cobranca/data-de-saida',
+    );
+  });
+
+  it('data nova que apagou o prazo do RSVP: o aviso com a data e o caminho ao prazo; relê o site (B10; D13)', async () => {
+    const user = userEvent.setup();
+    const data = site({ eventDate: '2026-12-01' });
+    mockBasics({
+      data,
+      patch: (body) =>
+        Response.json({
+          ...data,
+          ...(body as object),
+          siteUpdatedAt: '2026-11-11T14:00:00Z',
+          rsvpDeadlineCleared: '2026-11-20',
+        }),
+    });
+    renderRoute({ url: '/app/site/dados-basicos' });
+    const date = await screen.findByLabelText('Data do casamento');
+    const before = gets.count;
+    await user.clear(date);
+    await user.type(date, '2027-03-10');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    const alert = await screen.findByText('O prazo de confirmação foi apagado');
+    const notice = alert.closest('[role="status"]');
+    expect(notice).toHaveTextContent(
+      'O prazo era 20 de nov. de 2026 e já tinha passado. Com a data nova, os convidados voltam a responder. Escolham um prazo novo.',
+    );
+    expect(
+      within(notice as HTMLElement).getByRole('link', { name: 'Escolher prazo' }),
+    ).toHaveAttribute('href', '/app/envios/prazo');
+    // Dashboard, /me e o site relidos: o site de depois da festa pode ter voltado ao ar.
+    await waitFor(() => expect(gets.count).toBeGreaterThan(before));
+  });
+
+  it('sem prazo apagado, nenhum aviso (B10)', async () => {
+    const user = userEvent.setup();
+    mockBasics({ data: site({ eventDate: '2026-12-01' }) });
+    renderRoute({ url: '/app/site/dados-basicos' });
+    const date = await screen.findByLabelText('Data do casamento');
+    await user.clear(date);
+    await user.type(date, '2027-03-10');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    expect(await screen.findByText('Alterações salvas.')).toBeInTheDocument();
+    expect(screen.queryByText('O prazo de confirmação foi apagado')).not.toBeInTheDocument();
   });
 
   it('é acessível', async () => {

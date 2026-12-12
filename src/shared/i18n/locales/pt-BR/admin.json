@@ -560,10 +560,14 @@
       "purge_notice_sent": "Aviso de exclusão enviado",
       "purged": "Casamento apagado",
       "referrer_reassigned": "Reatribuir indicador",
-      "unblocked": "Desbloquear casamento"
+      "unblocked": "Desbloquear casamento",
+      "reopened": "Site reaberto por data nova"
     },
     "wedding_stats": {
       "recomputed": "Números do casamento recalculados"
+    },
+    "site": {
+      "pix_like_text_confirmed": "Salvar texto que parece chave Pix"
     }
   },
   "log": {

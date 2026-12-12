@@ -8,6 +8,7 @@ import type { EventStaffPersonResponseStatus } from './eventStaffPersonResponseS
 
 export interface EventStaffPersonResponse {
   id: string;
+  /** Mascarado no Ver como o casal (RN15; decisão 481(2)). */
   email: string;
   /**
    * Nulo até o aceite.

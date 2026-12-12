@@ -12,12 +12,13 @@ export interface AcceptAccessInvitationBody {
   partnerIndex?: AcceptAccessInvitationBodyPartnerIndex;
   /** No do casal, e no do parceiro quando o noivo ainda não tem título (decisão 172). */
   myTitle?: AcceptAccessInvitationBodyMyTitle;
-  /** A pessoa confirmou a tela Outra conta (RN07). */
-  confirmOtherAccount?: boolean;
   /**
    * Só no do cerimonialista, quando a conta ainda não tem nome (decisão 168).
    * @minLength 1
    * @maxLength 80
+   * @pattern ^\P{Cc}*$
    */
   name?: string;
+  /** A pessoa confirmou a tela Outra conta (RN07). */
+  confirmOtherAccount?: boolean;
 }

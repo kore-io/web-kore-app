@@ -7,7 +7,9 @@ import { daysUntil, LONG_DATE } from '../../features/site/site-texts';
  * nomes, a data e a cidade com a UF, e a contagem regressiva no fuso do casamento (Seções
  * RN06), quando ligada. Com capa (alt com os nomes, Imagens RN09), os textos em branco sobre
  * a foto escurecida; sem capa,
- * o fundo do site com um filete no destaque.
+ * o fundo do site com um filete no destaque. Depois da festa (`phase`), saem o "Vamos nos
+ * casar" e a contagem; o "É hoje" só vale dentro da janela do evento que o servidor devolve
+ * (Agradecimento RN03 e RN04).
  */
 export function SiteHero({
   site,
@@ -28,12 +30,13 @@ export function SiteHero({
   const pix = site.sections.some(
     (section) => section.type === 'gifts' && section.content?.state === 'available',
   );
-  const showCountdown = site.sections.some((section) => section.type === 'countdown');
+  const after = site.phase === 'after';
+  const showCountdown = !after && site.sections.some((section) => section.type === 'countdown');
   const days = showCountdown
     ? daysUntil({ eventDate: site.eventDate, timezone: site.timezone, now })
     : null;
   const countdown =
-    days === null || days < 0
+    days === null || days < 0 || (days === 0 && !site.inEventWindow)
       ? null
       : days === 0
         ? t('hero.today')
@@ -52,7 +55,7 @@ export function SiteHero({
         </>
       )}
       <div className="kore-site-hero__content">
-        <p className="kore-site-hero__overline">{t('hero.overline')}</p>
+        {!after && <p className="kore-site-hero__overline">{t('hero.overline')}</p>}
         <h1 id="kore-site-hero-names" className="kore-site-hero__names">
           {site.names}
         </h1>

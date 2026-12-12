@@ -33,8 +33,8 @@ import type {
   PartySessionInvalidErrorBody,
   PartySessionResponse,
   PixKeyUnavailableErrorBody,
+  PreviewChangeBody,
   PreviewInvalidErrorBody,
-  PreviewModeBody,
   PreviewModeResponse,
   PreviewPartiesResponse,
   PreviewReadOnlyErrorBody,
@@ -885,11 +885,12 @@ export const getPublicSiteControllerChangePreviewV1Url = (slug: string) => {
 };
 
 /**
- * @summary Troca o modo da prévia pela barra, sem estender os 30 minutos (Pré-visualização RN06).
+ * @summary Troca o modo ou Antes · Depois pela barra, sem estender os 30 minutos
+(Pré-visualização RN06; Agradecimento RN06).
  */
 export const publicSiteControllerChangePreviewV1 = async (
   slug: string,
-  previewModeBody: PreviewModeBody,
+  previewChangeBody: PreviewChangeBody,
   options?: Parameters<typeof httpClient>[1],
 ): Promise<PreviewModeResponse> => {
   const getHeaders = (
@@ -915,7 +916,7 @@ export const publicSiteControllerChangePreviewV1 = async (
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(previewModeBody),
+    body: JSON.stringify(previewChangeBody),
   });
 };
 
@@ -967,7 +968,7 @@ export const getPublicSiteControllerChangePreviewV1MutationOptions = <
 export type PublicSiteControllerChangePreviewV1MutationResult = NonNullable<
   Awaited<ReturnType<typeof publicSiteControllerChangePreviewV1>>
 >;
-export type PublicSiteControllerChangePreviewV1MutationBody = PreviewModeBody;
+export type PublicSiteControllerChangePreviewV1MutationBody = PreviewChangeBody;
 export type PublicSiteControllerChangePreviewV1MutationError = ErrorType<
   | ValidationErrorBody
   | PreviewRequiredErrorBody
@@ -977,11 +978,12 @@ export type PublicSiteControllerChangePreviewV1MutationError = ErrorType<
 >;
 export type PublicSiteControllerChangePreviewV1MutationVariables = {
   slug: string;
-  data: PreviewModeBody;
+  data: PreviewChangeBody;
 };
 
 /**
- * @summary Troca o modo da prévia pela barra, sem estender os 30 minutos (Pré-visualização RN06).
+ * @summary Troca o modo ou Antes · Depois pela barra, sem estender os 30 minutos
+(Pré-visualização RN06; Agradecimento RN06).
  */
 export const usePublicSiteControllerChangePreviewV1 = <
   TError = ErrorType<

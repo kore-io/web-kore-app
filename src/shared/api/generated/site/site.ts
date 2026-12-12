@@ -27,8 +27,10 @@ import type {
   OriginNotAllowedErrorBody,
   PreviewModeBody,
   RateLimitedErrorBody,
+  RecentAccessChangeErrorBody,
   SessionExpiredErrorBody,
   SiteAppearanceResponse,
+  SiteBasicsResponse,
   SiteEditorResponse,
   SiteFieldNotAllowedErrorBody,
   SiteImageNotFoundErrorBody,
@@ -274,6 +276,7 @@ export const getSiteControllerSectionV1MutationOptions = <
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
     | SiteImageNotFoundErrorBody
+    | RecentAccessChangeErrorBody
     | WeddingDeletionScheduledErrorBody
     | RateLimitedErrorBody
   >,
@@ -325,6 +328,7 @@ export type SiteControllerSectionV1MutationError = ErrorType<
   | WeddingBlockedErrorBody
   | WeddingNotFoundErrorBody
   | SiteImageNotFoundErrorBody
+  | RecentAccessChangeErrorBody
   | WeddingDeletionScheduledErrorBody
   | RateLimitedErrorBody
 >;
@@ -348,6 +352,7 @@ export const useSiteControllerSectionV1 = <
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
     | SiteImageNotFoundErrorBody
+    | RecentAccessChangeErrorBody
     | WeddingDeletionScheduledErrorBody
     | RateLimitedErrorBody
   >,
@@ -703,7 +708,7 @@ export const siteControllerPatchV1 = async (
   weddingId: string,
   updateSiteBody: UpdateSiteBody,
   options?: Parameters<typeof httpClient>[1],
-): Promise<SiteEditorResponse> => {
+): Promise<SiteBasicsResponse> => {
   const getHeaders = (
     h?: NonNullable<RequestInit['headers']>,
   ): Record<string, string | readonly string[]> => {
@@ -723,7 +728,7 @@ export const siteControllerPatchV1 = async (
     }
     return headers;
   };
-  return httpClient<SiteEditorResponse>(getSiteControllerPatchV1Url(weddingId), {
+  return httpClient<SiteBasicsResponse>(getSiteControllerPatchV1Url(weddingId), {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
@@ -748,6 +753,7 @@ export const getSiteControllerPatchV1MutationOptions = <
     | SiteSlugLockedErrorBody
     | SitePaymentPendingErrorBody
     | SiteSlugUnavailableErrorBody
+    | RecentAccessChangeErrorBody
     | WeddingDeletionScheduledErrorBody
     | EndDateOutOfRangeErrorBody
     | RateLimitedErrorBody
@@ -804,6 +810,7 @@ export type SiteControllerPatchV1MutationError = ErrorType<
   | SiteSlugLockedErrorBody
   | SitePaymentPendingErrorBody
   | SiteSlugUnavailableErrorBody
+  | RecentAccessChangeErrorBody
   | WeddingDeletionScheduledErrorBody
   | EndDateOutOfRangeErrorBody
   | RateLimitedErrorBody
@@ -828,6 +835,7 @@ export const useSiteControllerPatchV1 = <
     | SiteSlugLockedErrorBody
     | SitePaymentPendingErrorBody
     | SiteSlugUnavailableErrorBody
+    | RecentAccessChangeErrorBody
     | WeddingDeletionScheduledErrorBody
     | EndDateOutOfRangeErrorBody
     | RateLimitedErrorBody
