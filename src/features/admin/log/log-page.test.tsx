@@ -644,7 +644,7 @@ describe('o Log da aplicação (RN11)', () => {
 });
 
 describe('o Log com conta excluída (Conta RN11; W3)', () => {
-  const gone = { name: null, role: 'couple_owner' as const, accountDeleted: true };
+  const gone = { name: null, role: 'owner' as const, accountDeleted: true };
 
   it('na linha, "Conta excluída" no lugar do nome', async () => {
     api({ items: [entry({ actorKind: 'user', actor: gone })] });
