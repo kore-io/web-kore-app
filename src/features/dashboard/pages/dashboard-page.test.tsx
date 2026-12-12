@@ -953,6 +953,25 @@ describe('Dashboard › o agradecimento do site (Agradecimento RN08; 484(12))', 
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/site/agradecimento'));
   });
 
+  it('a cerimonialista lê a versão dela (Voz, 186) e leva ao Editor do casamento', async () => {
+    const user = userEvent.setup();
+    profileUnderTest.current = 'planner';
+    mockThankYou();
+    const { router } = renderAreaScreen({ url: '/app' });
+    const heading = await screen.findByRole('heading', { name: TITLE, level: 2 });
+    const section = heading.closest('section') as HTMLElement;
+    expect(
+      within(section).getByText(
+        'Depois da festa, o site mostra este texto. Escreva com o casal um texto com as palavras do casal.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(section).queryByText(/Querem escrever com as palavras de vocês/),
+    ).not.toBeInTheDocument();
+    await user.click(within(section).getByRole('button', { name: 'Escrever agradecimento' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/site/agradecimento'));
+  });
+
   it('com o texto do casal salvo, o cartão some', async () => {
     const calls = mockThankYou({ thankYouMessage: 'Foi lindo.' });
     renderRoute({ url: '/app' });
