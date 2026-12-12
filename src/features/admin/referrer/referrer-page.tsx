@@ -1,3 +1,4 @@
+import { shownName } from '../deleted-account';
 import { Alert, Button, EmptyState, PageHeader, Spinner } from '@kore-io/design';
 import { ArrowLeft, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -33,7 +34,7 @@ export function AdminReferrerPage() {
   const admin = me.data?.user.platformRole === 'admin';
   const tab = readTab({ value: search.get('tab'), admin });
   const { query: detail, referrer } = useReferrerDetail({ referrerId: id, tab });
-  useAdminTitle(referrer?.name ?? t('nav.planners'));
+  useAdminTitle(referrer ? shownName(referrer) : t('nav.planners'));
 
   if (!referrer) {
     return (
@@ -96,7 +97,7 @@ function Header({ referrer, admin }: { referrer: AdminReferrerHeaderResponse; ad
   return (
     <>
       <PageHeader
-        title={referrer.name}
+        title={shownName(referrer)}
         description={
           <span className="kore-admin-referrer__summary">
             {about && <span>{about}</span>}
@@ -119,7 +120,7 @@ function Header({ referrer, admin }: { referrer: AdminReferrerHeaderResponse; ad
       {asking && (
         <ReferrerBlockDialog
           referrerId={referrer.id}
-          name={referrer.name}
+          name={shownName(referrer)}
           blocked={asking.blocked}
           returnFocusRef={blockButton}
           onClose={() => setAsking(null)}
@@ -128,7 +129,7 @@ function Header({ referrer, admin }: { referrer: AdminReferrerHeaderResponse; ad
       {adjusting && (
         <AdjustmentDialog
           referrerId={referrer.id}
-          name={referrer.name}
+          name={shownName(referrer)}
           returnFocusRef={adjustButton}
           onClose={() => setAdjusting(false)}
         />

@@ -571,3 +571,20 @@ describe('o Ver pagamento dos alertas de dinheiro (RN11; decisão 420(8))', () =
     );
   });
 });
+
+describe('Alertas de conta excluída (Conta RN11; W3)', () => {
+  it('o alerta sem casamento diz "Conta excluída", e não o dado antigo', async () => {
+    api({
+      items: [
+        loose({
+          userId: 'u9',
+          user: { name: null, email: null, accountDeleted: true },
+          data: { emailMasked: 'ana***@exemplo.com' },
+        }),
+      ],
+    });
+    await open();
+    expect(screen.getAllByText('Conta excluída').length).toBeGreaterThan(0);
+    expect(screen.queryByText('ana***@exemplo.com')).toBeNull();
+  });
+});

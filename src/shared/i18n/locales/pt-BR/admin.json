@@ -542,7 +542,9 @@
       "email_changed": "Trocar o próprio e-mail",
       "email_change_canceled": "Cancelar a troca de e-mail",
       "deletion_requested": "Pedir a exclusão da conta",
-      "deletion_canceled": "Cancelar a exclusão da conta"
+      "deletion_canceled": "Cancelar a exclusão da conta",
+      "access_removed": "Acesso da conta encerrado",
+      "deleted": "Conta excluída"
     },
     "wedding": {
       "awaiting_couple_reverted": "Voltar para Rascunho",

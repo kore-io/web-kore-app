@@ -1,3 +1,4 @@
+import { shownName } from '../deleted-account';
 import { Button } from '@kore-io/design';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +26,7 @@ export function ReferrerProfile({
   return (
     <Panel title={t('referrer.profile.title')}>
       <ValueList>
-        <ValueRow label={t('referrer.profile.email')} value={referrer.email} />
+        <ValueRow label={t('referrer.profile.email')} value={referrer.email ?? NO_DATA} />
         {referrer.creditName && (
           <ValueRow label={t('referrer.profile.creditName')} value={referrer.creditName} />
         )}
@@ -53,7 +54,7 @@ export function ReferrerProfile({
       {correcting && (
         <TaxIdDialog
           referrerId={referrer.id}
-          name={referrer.name}
+          name={shownName(referrer)}
           returnFocusRef={button}
           onClose={() => setCorrecting(false)}
         />

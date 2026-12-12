@@ -1,3 +1,4 @@
+import { shownName } from '../deleted-account';
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { Badge, IconButton, Input, Spinner } from '@kore-io/design';
 import { Search, X } from 'lucide-react';
@@ -132,7 +133,7 @@ function Results({
                   onClick={onChoose}
                 >
                   <span className="kore-admin-search__name">
-                    {planner.name}
+                    {shownName(planner)}
                     {planner.status !== 'active' && (
                       <Badge tone={planner.status === 'blocked' ? 'danger' : 'neutral'}>
                         {t(`shell.search.status.${planner.status}`)}

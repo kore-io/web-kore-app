@@ -617,3 +617,13 @@ describe('uma leitura por visita a cada aba (435(2))', () => {
     expect(screen.queryByRole('button', { name: 'Bloquear' })).not.toBeInTheDocument();
   });
 });
+
+describe('o indicador com a conta excluída (Conta RN11; W3)', () => {
+  it('o título e o nome dizem "Conta excluída"', async () => {
+    api({ referrer: referrerHeader({ accountDeleted: true, name: '', email: null }) });
+    renderRoute({ url });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Conta excluída' }),
+    ).toBeInTheDocument();
+  });
+});

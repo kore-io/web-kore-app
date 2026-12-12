@@ -56,7 +56,9 @@ function api({
   list,
   actorsTotal = 1,
   weddingsFound = 1,
+  actors = [{ userId: USER, name: 'Bruno Tavares', email: 'bruno@kore.com.br' }],
 }: {
+  actors?: object[];
   role?: 'admin' | 'support';
   items?: AdminLogRowResponse[];
   total?: number;
@@ -81,7 +83,7 @@ function api({
     if (url.pathname === '/v1/admin/logs/actors') {
       searches.push(path);
       return Response.json({
-        items: [{ userId: USER, name: 'Bruno Tavares', email: 'bruno@kore.com.br' }],
+        items: actors,
         total: actorsTotal,
       });
     }
@@ -285,7 +287,7 @@ describe('o Log da aplicação (RN11)', () => {
         'Presentes',
       ]),
     );
-    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(122);
+    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(124);
     first.unmount();
     api({ role: 'support' });
     await open();
@@ -638,5 +640,25 @@ describe('o Log da aplicação (RN11)', () => {
     await open();
     const supportGroup = filter('Ação').querySelector('optgroup[label="Dia do evento"]');
     expect(supportGroup?.querySelectorAll('option')).toHaveLength(13);
+  });
+});
+
+describe('o Log com conta excluída (Conta RN11; W3)', () => {
+  const gone = { name: null, role: 'couple_owner' as const, accountDeleted: true };
+
+  it('na linha, "Conta excluída" no lugar do nome', async () => {
+    api({ items: [entry({ actorKind: 'user', actor: gone })] });
+    await open();
+    expect(rows()[0]?.[1]).toMatch(/^Conta excluída/);
+  });
+
+  it('no filtro, mais de uma conta excluída é numerada; uma só, sem número', async () => {
+    const actor = (userId: string) => ({ userId, name: null, email: null, accountDeleted: true });
+    api({ actors: [actor('u1'), actor('u2')], actorsTotal: 2 });
+    const user = userEvent.setup();
+    await open();
+    await user.type(filter('Usuário'), 'exc');
+    expect(await screen.findByRole('option', { name: 'Conta excluída · 1' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Conta excluída · 2' })).toBeInTheDocument();
   });
 });

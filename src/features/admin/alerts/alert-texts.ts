@@ -1,3 +1,4 @@
+import { deletedAccountText } from '../deleted-account';
 import type { TFunction } from 'i18next';
 import type { AdminAlertResponse } from '../../../shared/api/generated/model';
 import { formatCents } from '../../../shared/money';
@@ -227,6 +228,7 @@ export function alertSubject({
   if (alert.coupleNames) return alert.coupleNames;
   if (alert.weddingId) return t('log.purged');
   const data: Data = alert.data ?? {};
+  if (alert.user?.accountDeleted) return deletedAccountText();
   const person =
     alert.user?.name ??
     alert.user?.email ??
