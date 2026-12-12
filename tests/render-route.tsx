@@ -31,7 +31,7 @@ export function renderRoute({
     </QueryClientProvider>
   );
   const view = render(strict ? <StrictMode>{app}</StrictMode> : app);
-  return { ...view, router };
+  return { ...view, router, queryClient };
 }
 
 /**

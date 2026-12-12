@@ -595,22 +595,80 @@ describe('Faixa global da exclusão (Conta RN08; Pena W2a)', () => {
     await expectNoA11yViolations({ container });
   });
 
-  it('em uma moldura (Área do Casal), abaixo do cabeçalho e antes do conteúdo', async () => {
-    api({
-      meBody: me({
-        user: { deletion: scheduled() },
-        memberships: [membership()],
-        profile: 'couple',
-      }),
-    });
-    renderRoute({ url: '/app' });
-    const region = await screen.findByRole('region', { name: 'Exclusão da conta' });
-    const header = screen.getByRole('banner');
-    expect(header.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(
-      region.compareDocumentPosition(screen.getByRole('main')) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
+  const frames = [
+    {
+      name: 'Área do Casal',
+      url: '/app',
+      profile: 'couple',
+      memberships: () => [membership()],
+    },
+    {
+      name: 'Área da cerimonialista',
+      url: '/cerimonialista',
+      profile: 'planner',
+      memberships: () => [],
+    },
+    {
+      name: 'casamento na Área da cerimonialista',
+      url: '/cerimonialista/casamentos/w1',
+      profile: 'planner',
+      memberships: () => [membership({ role: 'collaborator' })],
+    },
+  ];
+
+  it.each(frames)(
+    'em cada moldura ($name): abaixo do cabeçalho e antes do conteúdo',
+    async ({ url, profile, memberships }) => {
+      api({
+        meBody: me({
+          user: { deletion: scheduled() },
+          memberships: memberships(),
+          profile,
+        }),
+      });
+      renderRoute({ url });
+      const region = await screen.findByRole('region', { name: 'Exclusão da conta' });
+      const header = screen.getByRole('banner');
+      expect(
+        header.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        region.compareDocumentPosition(screen.getByRole('main')) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    },
+  );
+
+  it.each(frames)(
+    'ordem do Tab ($name): depois do cabeçalho, o primeiro foco é o Cancelar da faixa, antes do conteúdo',
+    async ({ url, profile, memberships }) => {
+      const user = userEvent.setup();
+      api({
+        meBody: me({
+          user: { deletion: scheduled() },
+          memberships: memberships(),
+          profile,
+        }),
+      });
+      renderRoute({ url });
+      const region = await screen.findByRole('region', { name: 'Exclusão da conta' });
+      const cancel = within(region).getByRole('button', { name: 'Cancelar a exclusão' });
+      const main = screen.getByRole('main');
+      const header = screen.getByRole('banner');
+      let seenHeader = false;
+      for (let step = 0; step < 40 && document.activeElement !== cancel; step += 1) {
+        await user.tab();
+        const focused = document.activeElement;
+        if (focused && header.contains(focused)) seenHeader = true;
+        // Nada do conteúdo recebe foco antes do Cancelar da faixa.
+        if (focused !== cancel) expect(main.contains(focused)).toBe(false);
+      }
+      expect(document.activeElement).toBe(cancel);
+      expect(seenHeader).toBe(true);
+      // O próximo foco já é o do conteúdo (a faixa só tem o botão).
+      await user.tab();
+      expect(region.contains(document.activeElement)).toBe(false);
+    },
+  );
 
   it('sem exclusão agendada, não há faixa', async () => {
     api();
@@ -626,7 +684,9 @@ describe('Faixa global da exclusão (Conta RN08; Pena W2a)', () => {
         ? Response.json(asked ? bannerMe() : me())
         : apiError({ status: 404, body: { error: 'NOT_FOUND' } }),
     );
-    renderRoute({ url: '/conta' });
+    const { queryClient } = renderRoute({ url: '/conta' });
+    // Como no app (query-client.ts): sem reler ao focar, salvo a opção da faixa.
+    queryClient.setDefaultOptions({ queries: { retry: false, refetchOnWindowFocus: false } });
     await screen.findByRole('heading', { level: 1, name: 'Minha conta' });
     expect(screen.queryByRole('region', { name: 'Exclusão da conta' })).toBeNull();
     asked = true;
