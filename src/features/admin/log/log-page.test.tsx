@@ -287,7 +287,7 @@ describe('o Log da aplicação (RN11)', () => {
         'Presentes',
       ]),
     );
-    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(132);
+    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(137);
     first.unmount();
     api({ role: 'support' });
     await open();

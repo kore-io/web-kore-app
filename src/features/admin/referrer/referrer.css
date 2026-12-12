@@ -115,3 +115,7 @@
 .kore-admin-referrer__signs {
   @apply flex flex-wrap gap-4;
 }
+
+.kore-admin-referrer__closing {
+  @apply flex flex-col items-start gap-3;
+}

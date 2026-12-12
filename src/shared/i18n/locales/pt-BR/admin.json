@@ -492,7 +492,8 @@
       "rejected": "Recusar repasse",
       "released": "Liberar repasse",
       "requested": "Pedir repasse",
-      "retried": "Tentar o Pix de novo"
+      "retried": "Tentar o Pix de novo",
+      "closing_created": "Repasse de encerramento criado"
     },
     "pix_key": {
       "canceled": "Pedido de chave Pix cancelado",
@@ -512,7 +513,11 @@
       "blocked": "Bloquear indicador",
       "tax_id_corrected": "Corrigir CPF ou CNPJ",
       "tax_id_set": "Cadastrar CPF ou CNPJ",
-      "unblocked": "Desbloquear indicador"
+      "unblocked": "Desbloquear indicador",
+      "closing_adjustment_written_off": "Saldo negativo baixado",
+      "closing_pix_key_set": "Cadastrar chave Pix no encerramento",
+      "closing_pix_key_checks_failed": "Conferência da chave Pix no encerramento falhou",
+      "pix_key_canceled_by_deletion": "Troca de chave Pix cancelada pela exclusão da conta"
     },
     "seating_table": {
       "created": "Criar mesa",
@@ -759,7 +764,11 @@
       "data_subject_deadline": "Prazo do pedido do titular",
       "data_subject_request_by_admin": "Exclusão aberta pelo Admin",
       "data_subject_email_failed": "E-⁠mail do pedido não foi enviado",
-      "organization_without_owner": "Assessoria sem responsável"
+      "organization_without_owner": "Assessoria sem responsável",
+      "referrer_possible_return": "Possível retorno de indicador",
+      "closing_adjustment_written_off": "Saldo negativo baixado",
+      "closing_payout_check": "Encerramento em conferência",
+      "closing_payout_stalled": "Encerramento parado"
     },
     "detail": {
       "orphan_payment": "{{code}} estornado automaticamente",
@@ -811,7 +820,11 @@
       "data_subject_request_by_admin": "por {{name}}",
       "data_subject_email_failed": "O pedido segue sem resposta",
       "organization_without_owner_one": "A conta responsável foi excluída · {{count, number}} pessoa pode ser indicada",
-      "organization_without_owner_other": "A conta responsável foi excluída · {{count, number}} pessoas podem ser indicadas"
+      "organization_without_owner_other": "A conta responsável foi excluída · {{count, number}} pessoas podem ser indicadas",
+      "referrer_possible_return": "Mesmo CPF ou CNPJ de uma conta excluída",
+      "closing_adjustment_written_off": "{{value}}, no encerramento da conta",
+      "closing_payout_check": "{{reason}} · {{value}}",
+      "closing_payout_stalled": "{{value}}, parado desde {{date}}"
     },
     "openPayment": "Ver pagamento",
     "alreadyResolved": "Este alerta já foi resolvido.",
@@ -1272,6 +1285,37 @@
       "pixKey": "Chave Pix",
       "pixKeyHint": "Somente leitura. A chave Pix só pode ser trocada na conta de quem indica.",
       "history": "Histórico de trocas"
+    },
+    "closing": {
+      "title": "Repasse de encerramento",
+      "balance": "Saldo",
+      "waiting_commissions": "Esperando as comissões serem liberadas",
+      "checking": {
+        "unknown": "Encerramento em conferência",
+        "open_payout": "Em conferência: há um repasse aberto. Resolva o repasse para o encerramento seguir.",
+        "recent_pix_key": "Em conferência: a chave Pix foi cadastrada perto de uma troca de e-mail ou do pedido de exclusão. Confirme a chave com a pessoa.",
+        "rejected_payout": "Em conferência: o repasse foi recusado. Confirme a chave Pix com a pessoa e cadastre uma nova para o encerramento seguir."
+      },
+      "no_pix_key": "Sem chave Pix. Cadastre a chave informada pela pessoa.",
+      "created": "Repasse criado. Pague em Repasses.",
+      "paid": "Pago",
+      "since": "Desde {{date}}",
+      "stalled": "Parado desde {{date}}",
+      "pixKey": {
+        "button": "Cadastrar chave Pix",
+        "title": "Cadastrar a chave Pix de {{name}}",
+        "description": "Use só a chave que a própria pessoa informou. O CPF ou CNPJ precisa conferir com o cadastro.",
+        "key": "Chave",
+        "taxId": "CPF ou CNPJ",
+        "confirm": "Cadastrar chave",
+        "done": "Chave Pix cadastrada.",
+        "errors": {
+          "CHECKS_REQUIRED": "Esta conta não tem CPF ou CNPJ cadastrado, então não dá para conferir. Encaminhe para privacidade@kore.com.br.",
+          "CHECKS_FAILED": "O CPF ou CNPJ não confere. Confira com a pessoa e tente de novo.",
+          "NOT_CLOSING": "Esta conta não está em encerramento. Atualize a tela.",
+          "PAYOUT_OPEN": "Há um repasse aberto. Resolva o repasse antes de cadastrar a chave."
+        }
+      }
     }
   },
   "payoutQueue": {
@@ -1378,6 +1422,17 @@
       "description": "As comissões voltam a Disponível e este pedido não conta para o limite de 30 dias.",
       "hint": "Quem pediu o repasse vê este motivo em Repasses. Por exemplo: o titular da chave não confere com o cadastro.",
       "done": "Repasse recusado. As comissões voltaram a Disponível."
+    },
+    "closing": {
+      "badge": "Encerramento",
+      "badgeHelp": "Saldo de uma conta excluída, pago de uma vez, sem mínimo."
+    },
+    "closingChecks": {
+      "title": "Encerramento em conferência",
+      "description": "Contas excluídas com saldo que ainda não virou repasse.",
+      "balance": "Saldo",
+      "since": "Parado desde",
+      "noPixKey": "Sem chave Pix"
     }
   },
   "dataRequests": {
@@ -1469,5 +1524,10 @@
       "NOT_AN_ORGANIZATION_MEMBER": "Esta pessoa saiu da assessoria ou está sem acesso. Escolha outra.",
       "ORGANIZATION_NOT_FOUND": "Esta assessoria não existe mais. Atualize a tela."
     }
+  },
+  "closingReasons": {
+    "open_payout": "Há um repasse aberto",
+    "recent_pix_key": "Chave Pix cadastrada há pouco tempo",
+    "rejected_payout": "Repasse recusado"
   }
 }

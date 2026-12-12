@@ -13,6 +13,7 @@ import { useAdminTitle } from '../layout/use-admin-title';
 import { ReferrerBadge } from '../referrers/referrer-badge';
 import { fullDay } from '../wedding/wedding-texts';
 import { AdjustmentDialog } from './adjustment-dialog';
+import { ClosingPanel } from './closing-panel';
 import { CommissionsTab } from './commissions-tab';
 import { PayoutsTab } from './payouts-tab';
 import { ReferrerBlockDialog } from './referrer-block-dialog';
@@ -63,6 +64,7 @@ export function AdminReferrerPage() {
       <Header referrer={referrer} admin={admin} />
       {referrer.block && <BlockNotice block={referrer.block} />}
       <ReferrerProfile referrer={referrer} admin={admin} />
+      {admin && referrer.closing && <ClosingPanel referrer={referrer} closing={referrer.closing} />}
       <ReferrerTabs current={tab} admin={admin} />
       <ReferrerDetailContext value={detail}>
         {tab === 'weddings' && <WeddingsTab />}

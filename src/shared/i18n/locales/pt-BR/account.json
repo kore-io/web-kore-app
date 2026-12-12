@@ -204,5 +204,10 @@
       "otherAccount": "Entrar com outra conta"
     },
     "network": "Não foi possível baixar. Confira sua conexão e tente de novo."
+  },
+  "referrerBalance": {
+    "title": "Seu saldo de comissões",
+    "text": "Você tem {{value}}. Se excluir a conta, o saldo fica guardado. Para receber, escreva para privacidade@kore.com.br.",
+    "zero": "Você não tem saldo de comissões."
   }
 }

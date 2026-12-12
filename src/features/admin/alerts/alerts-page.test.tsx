@@ -613,3 +613,53 @@ describe('os alertas do indicador com conta excluída (Conta RN11)', () => {
     },
   );
 });
+
+describe('os alertas do encerramento (Conta RN15 e RN16)', () => {
+  const name = { referrerName: 'Juliana Prado', referrerNameAccountDeleted: false };
+
+  it.each([
+    [
+      'referrer_possible_return',
+      // O documento nunca aparece no alerta.
+      { taxId: '529.982.247-25' },
+      'Possível retorno de indicador',
+      'Mesmo CPF ou CNPJ de uma conta excluída',
+    ],
+    [
+      'closing_adjustment_written_off',
+      { amountCents: 1500 },
+      'Saldo negativo baixado',
+      'R$ 15,00, no encerramento da conta',
+    ],
+    [
+      'closing_payout_check',
+      { reason: 'rejected_payout', balanceCents: 6742 },
+      'Encerramento em conferência',
+      'Repasse recusado · R$ 67,42',
+    ],
+    [
+      'closing_payout_stalled',
+      { since: '2026-10-01T12:00:00.000Z', balanceCents: 6742 },
+      'Encerramento parado',
+      'R$ 67,42, parado desde 01/10/2026',
+    ],
+  ])('%s: o tipo e o detalhe', async (type, data, label, detail) => {
+    api({
+      items: [loose({ type: type as AdminAlertResponse['type'], data: { ...name, ...data } })],
+    });
+    await open();
+    expect(rows()[0]).toEqual([label, 'Juliana Prado', detail]);
+  });
+});
+
+describe('o alerta do encerramento com dados incompletos (Conta RN15)', () => {
+  it.each([
+    ['closing_adjustment_written_off', {}],
+    ['closing_payout_check', { balanceCents: 6742, reason: 'outro' }],
+    ['closing_payout_stalled', { balanceCents: 6742 }],
+  ])('%s: o traço no lugar do detalhe', async (type, data) => {
+    api({ items: [loose({ type: type as AdminAlertResponse['type'], data })] });
+    await open();
+    expect(rows()[0]?.[2]).toBe('—');
+  });
+});

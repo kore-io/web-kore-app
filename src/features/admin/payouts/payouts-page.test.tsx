@@ -82,7 +82,12 @@ function api({
   total = items.length,
   act = () => Response.json({ status: 'processing' }),
   tabDetail,
+  closingChecks = [],
+  stalled,
 }: {
+  closingChecks?: object[];
+  /** A aba que não responde. */
+  stalled?: string;
   role?: 'admin' | 'support';
   items?: AdminPayoutResponse[];
   total?: number;
@@ -104,11 +109,13 @@ function api({
     }
     if (pathname === '/v1/admin/payouts') {
       reads.push(search);
+      if (stalled && search.includes(stalled)) return new Promise<Response>(() => {});
       return Response.json({
         items,
         page: Number(searchParams.get('page') ?? 1),
         pageSize: 50,
         total,
+        closingChecks,
       });
     }
     if (pathname === `/v1/admin/referrers/${REFERRER_ID}`) {
@@ -715,5 +722,83 @@ describe('a fila com conta excluída (Conta RN11)', () => {
     expect(
       screen.getByRole('dialog', { name: 'Liberar o repasse de Conta excluída?' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('o repasse de encerramento na fila (Conta RN15; decisões 493 e 494)', () => {
+  const check = (referrerId: string, overrides: object = {}) => ({
+    referrerId,
+    name: 'Juliana Prado',
+    accountDeleted: false,
+    state: 'checking',
+    reason: 'open_payout',
+    since: '2026-09-20T12:00:00.000Z',
+    balanceCents: 6742,
+    ...overrides,
+  });
+
+  it('a linha do encerramento com o selo e a ajuda; a comum, sem', async () => {
+    api({ items: [payout({ closing: true })] });
+    await open();
+    expect(row()).toHaveTextContent('Encerramento');
+    expect(row()).toHaveTextContent('Saldo de uma conta excluída, pago de uma vez, sem mínimo.');
+    expect(screen.queryByRole('table', { name: 'Encerramento em conferência' })).toBeNull();
+  });
+
+  it('a linha comum não tem o selo', async () => {
+    api();
+    await open();
+    expect(row()).not.toHaveTextContent('Encerramento');
+  });
+
+  it('em conferência: o indicador, o motivo, o saldo e desde quando, em qualquer aba', async () => {
+    api({
+      items: [],
+      closingChecks: [
+        check('r1'),
+        check('r2', { reason: 'recent_pix_key' }),
+        check('r3', { reason: 'rejected_payout' }),
+        check('r4', { state: 'no_pix_key', reason: null, name: null, accountDeleted: true }),
+      ],
+    });
+    renderRoute({ url: `${url}?tab=history` });
+    const table = await screen.findByRole('table', { name: 'Encerramento em conferência' });
+    const lines = within(table).getAllByRole('row').slice(1).map(plain);
+    expect(lines).toHaveLength(4);
+    expect(lines[0]).toContain('Juliana Prado');
+    expect(lines[0]).toContain('Há um repasse aberto');
+    expect(lines[0]).toContain('R$ 67,42');
+    expect(lines[0]).toContain('20/09/2026');
+    expect(lines[1]).toContain('Chave Pix cadastrada há pouco tempo');
+    expect(lines[2]).toContain('Repasse recusado');
+    expect(lines[3]).toContain('Sem chave Pix');
+    expect(within(table).getByRole('link', { name: 'Conta excluída' })).toHaveAttribute(
+      'href',
+      '/admin/cerimonialistas/r4',
+    );
+  });
+});
+
+describe('a lista de conferência ao trocar de aba (Conta RN15)', () => {
+  it('a última fica enquanto a outra aba carrega', async () => {
+    api({
+      stalled: 'history',
+      closingChecks: [
+        {
+          referrerId: 'r1',
+          name: 'Juliana Prado',
+          accountDeleted: false,
+          state: 'no_pix_key',
+          reason: null,
+          since: '2026-09-20T12:00:00.000Z',
+          balanceCents: 6742,
+        },
+      ],
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole('link', { name: 'Histórico' }));
+    await waitFor(() => expect(screen.queryByRole('table', { name: 'Repasses' })).toBeNull());
+    expect(screen.getByRole('table', { name: 'Encerramento em conferência' })).toBeInTheDocument();
   });
 });
