@@ -7,6 +7,7 @@ import { Panel } from '../../../shared/components/panel';
 import { ValueList, ValueRow } from '../../../shared/components/value-list';
 import { DeleteAccountAction } from '../data-requests/delete-account-action';
 import { fullDay, NO_DATA } from '../wedding/wedding-texts';
+import { ReferrerAccessEmail } from './referrer-access-email';
 import { TaxIdDialog } from './tax-id-dialog';
 import { useRefreshReferrer } from './use-refresh-referrer';
 
@@ -55,6 +56,7 @@ export function ReferrerProfile({
           {t('referrer.taxId.button')}
         </Button>
       )}
+      <ReferrerAccessEmail referrer={referrer} admin={admin} />
       <div ref={area} tabIndex={-1} className="kore-admin-referrer__deletion">
         <DeleteAccountAction
           admin={admin}

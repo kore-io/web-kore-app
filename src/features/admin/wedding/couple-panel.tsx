@@ -69,6 +69,7 @@ function ChecksLock({
   const admin = useIsAdmin();
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const refresh = useRefreshAccessEmail({ weddingId: wedding.id });
   const locked = Boolean(wedding.accessEmailChange?.lockedUntil);
   return (
     <>
@@ -86,9 +87,10 @@ function ChecksLock({
       )}
       {open && (
         <UnlockAccessEmailDialog
-          weddingId={wedding.id}
+          owner={{ kind: 'wedding', id: wedding.id }}
           openerRef={button}
           fallbackRef={fallbackRef}
+          refresh={refresh}
           onClose={() => setOpen(false)}
         />
       )}
