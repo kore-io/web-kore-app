@@ -1,4 +1,4 @@
-import { shownName } from '../deleted-account';
+import { shownName } from '../../../shared/deleted-account';
 import { Alert, Button, EmptyState, PageHeader, Spinner } from '@kore-io/design';
 import { ArrowLeft, Users } from 'lucide-react';
 import { useRef, useState } from 'react';

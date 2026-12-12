@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import { Button, EmptyState } from '@kore-io/design';
 import { CreditCard } from 'lucide-react';
 import { useCallback, useId, useRef, useState } from 'react';
@@ -226,7 +227,10 @@ function Commission({ payment }: { payment: AdminWeddingPaymentResponse }) {
   const status = COMMISSION_STATUSES.find((item) => item === commission.status);
   return t('wedding.billing.commission', {
     value: formatCents({ cents: commission.amountCents }),
-    name: commission.referrerName,
+    name: shownName({
+      name: commission.referrerName,
+      accountDeleted: commission.referrerNameAccountDeleted,
+    }),
     status: status ? t(`billing.commissionStatus.${status}`) : NO_DATA,
   });
 }

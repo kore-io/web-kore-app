@@ -1,4 +1,4 @@
-import { shownName } from '../deleted-account';
+import { shownName } from '../../../shared/deleted-account';
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { Badge, IconButton, Input, Spinner } from '@kore-io/design';
 import { Search, X } from 'lucide-react';

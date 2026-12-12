@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import publicSite from '../../shared/i18n/locales/pt-BR/public-site.json';
+import publicSite from './i18n/locales/pt-BR/public-site.json';
 import { shownName } from './deleted-account';
 
 describe('o texto de conta excluída (Conta RN11)', () => {

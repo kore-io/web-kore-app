@@ -42,7 +42,12 @@ const payment = (
   refundOrigin: null,
   createdAt: '2026-08-10T13:00:00.000Z',
   paidAt: '2026-08-10T13:01:00.000Z',
-  commission: { amountCents: 6742, status: 'available', referrerName: 'Juliana Prado' },
+  commission: {
+    amountCents: 6742,
+    status: 'available',
+    referrerName: 'Juliana Prado',
+    referrerNameAccountDeleted: false,
+  },
   refundBlock: null,
   amountCents: 33710,
   status: 'paid',

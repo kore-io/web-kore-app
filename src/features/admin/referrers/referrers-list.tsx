@@ -1,4 +1,4 @@
-import { shownName } from '../deleted-account';
+import { shownName } from '../../../shared/deleted-account';
 import { Badge } from '@kore-io/design';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';

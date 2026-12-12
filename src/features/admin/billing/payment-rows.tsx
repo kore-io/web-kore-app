@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -112,7 +113,7 @@ export function PaymentRows({ payment }: { payment: AdminPaymentDetailResponse }
           ? t('billing.detail.payer', { last4: payment.payerTaxIdLast4 })
           : NO_DATA,
       )}
-      {row('referrer', referrer ? referrer.name : t('billing.detail.noReferrer'))}
+      {row('referrer', referrer ? shownName(referrer) : t('billing.detail.noReferrer'))}
       {row(
         'commission',
         commission

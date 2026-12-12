@@ -1,4 +1,4 @@
-import { shownName } from '../deleted-account';
+import { shownName } from '../../../shared/deleted-account';
 import { useTranslation } from 'react-i18next';
 import { useAdminReferrersReadControllerListV1 } from '../../../shared/api/generated/admin/admin';
 import { SearchFilter, type ChosenOption } from '../filters/search-filter';

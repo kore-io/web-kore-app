@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import { useFrozenAction, useFrozenError } from '../../account/freeze/use-account-freeze';
 import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Avatar, Button, Dialog, Input, useToast } from '@kore-io/design';
@@ -206,22 +207,26 @@ export function EventStaffSection({
           ) : (
             <ul className="kore-collaborators__list">
               {data.data.map((person) => {
+                const invitedBy = shownName({
+                  name: person.invitedBy,
+                  accountDeleted: person.invitedByAccountDeleted,
+                });
                 const displayName =
                   person.status === 'accepted' ? (person.name ?? person.email) : person.email;
                 const statusText =
                   person.status === 'accepted'
                     ? t('eventStaff.accepted')
                     : person.status === 'expired'
-                      ? t(person.invitedBy ? 'eventStaff.expiredBeforeSep' : 'eventStaff.expired')
+                      ? t(invitedBy ? 'eventStaff.expiredBeforeSep' : 'eventStaff.expired')
                       : t('eventStaff.pending', {
                           date: person.expiresAt
                             ? cardDate({ at: person.expiresAt, timezone, now })
                             : '',
                         });
-                const meta = person.invitedBy
+                const meta = invitedBy
                   ? t('eventStaff.metaJoin', {
                       status: statusText,
-                      invitedBy: t('eventStaff.invitedBy', { name: person.invitedBy }),
+                      invitedBy: t('eventStaff.invitedBy', { name: invitedBy }),
                     })
                   : statusText;
                 const isBusy = busyId === person.id;

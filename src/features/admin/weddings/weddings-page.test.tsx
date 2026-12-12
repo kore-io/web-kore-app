@@ -475,7 +475,12 @@ describe('o filtro Indicador (388(1) e 393)', () => {
             : weddingsPage({
                 items: [
                   weddingRow({
-                    referrer: { id: juliana.id, kind: 'planner', name: 'Juliana Prado' },
+                    referrer: {
+                      id: juliana.id,
+                      kind: 'planner',
+                      name: 'Juliana Prado',
+                      accountDeleted: false,
+                    },
                   }),
                 ],
               }),

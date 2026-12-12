@@ -3,7 +3,7 @@ import type {
   AdminLogActorResponse,
   AdminWeddingLogEntryResponseActorKind,
 } from '../../../shared/api/generated/model';
-import { shownName } from '../deleted-account';
+import { shownName } from '../../../shared/deleted-account';
 
 /**
  * Quem agiu num registro do Log (Backoffice - acesso RN11; decisões 320, 337 e 338(8)): o nome

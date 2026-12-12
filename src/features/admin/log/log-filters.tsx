@@ -1,4 +1,4 @@
-import { deletedAccountText } from '../deleted-account';
+import { deletedAccountText } from '../../../shared/deleted-account';
 import { DateField, Select } from '@kore-io/design';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';

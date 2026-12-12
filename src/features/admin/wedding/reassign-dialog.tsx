@@ -1,4 +1,4 @@
-import { shownName } from '../deleted-account';
+import { shownName } from '../../../shared/deleted-account';
 import { Alert, Button, Dialog, Textarea, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent, type RefObject } from 'react';

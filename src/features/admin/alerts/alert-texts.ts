@@ -1,4 +1,4 @@
-import { deletedAccountText } from '../deleted-account';
+import { deletedAccountText } from '../../../shared/deleted-account';
 import type { TFunction } from 'i18next';
 import type { AdminAlertResponse } from '../../../shared/api/generated/model';
 import { formatCents } from '../../../shared/money';
@@ -33,6 +33,10 @@ const WEBHOOK_REASONS = [
   'charge_not_found',
   'charge_without_payment',
 ] as const;
+
+/** O indicador do `data`: com a conta excluída, o texto dela (o nome vem nulo). */
+const referrerOf = (data: Data) =>
+  data.referrerNameAccountDeleted === true ? deletedAccountText() : text(data, 'referrerName');
 
 /** O nome do tipo; um que o app ainda não conhece é "Alerta do sistema", nunca a chave (426(4)). */
 export function alertType({
@@ -100,13 +104,13 @@ export function alertDetail({
       return t('alerts.detail.wedding_contact_missing');
     case 'payout_failed': {
       const amount = count(data, 'amountCents');
-      const name = text(data, 'referrerName');
+      const name = referrerOf(data);
       if (amount === null || !name) return null;
       return t('alerts.detail.payout_failed', { value: formatCents({ cents: amount }), name });
     }
     case 'manual_adjustment': {
       const amount = count(data, 'amountCents');
-      const name = text(data, 'referrerName');
+      const name = referrerOf(data);
       if (amount === null || !name) return null;
       const values = { value: formatCents({ cents: Math.abs(amount) }), name };
       const admin = text(data, 'adminName');
@@ -232,10 +236,7 @@ export function alertSubject({
   const data: Data = alert.data ?? {};
   if (alert.user?.accountDeleted) return deletedAccountText();
   const person =
-    alert.user?.name ??
-    alert.user?.email ??
-    text(data, 'referrerName') ??
-    text(data, 'emailMasked');
+    alert.user?.name ?? alert.user?.email ?? referrerOf(data) ?? text(data, 'emailMasked');
   if (person) return person;
   const ip = text(data, 'ipHashShort');
   return ip && t('alerts.ip', { hash: ip });

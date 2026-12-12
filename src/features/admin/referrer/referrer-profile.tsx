@@ -1,4 +1,4 @@
-import { shownName } from '../deleted-account';
+import { shownName } from '../../../shared/deleted-account';
 import { Button } from '@kore-io/design';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';

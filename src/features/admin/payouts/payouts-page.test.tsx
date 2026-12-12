@@ -35,7 +35,7 @@ const me = (platformRole: 'admin' | 'support') => ({
 const payout = (overrides: Partial<AdminPayoutResponse> = {}): AdminPayoutResponse => ({
   id: 'po1',
   status: 'requested',
-  referrer: { id: REFERRER_ID, kind: 'planner', name: 'Fabiana Soares' },
+  referrer: { id: REFERRER_ID, kind: 'planner', name: 'Fabiana Soares', accountDeleted: false },
   pixKeyType: 'email',
   pixKeyMasked: 'fab***@soarescerimonial.com.br',
   receiptUrl: null,

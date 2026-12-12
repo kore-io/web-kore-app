@@ -1,4 +1,4 @@
-import { deletedAccountText } from '../deleted-account';
+import { deletedAccountText } from '../../../shared/deleted-account';
 import { Button, EmptyState, PageHeader, Spinner } from '@kore-io/design';
 import { keepPreviousData } from '@tanstack/react-query';
 import { FileText } from 'lucide-react';

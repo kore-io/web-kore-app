@@ -11,4 +11,6 @@ export interface CheckInByResponse {
    * @nullable
    */
   name: string | null;
+  /** A conta de quem marcou foi excluída (Conta RN11): o nome vem nulo. */
+  accountDeleted: boolean;
 }

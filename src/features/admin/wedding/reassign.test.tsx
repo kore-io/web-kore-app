@@ -149,7 +149,15 @@ describe('Reatribuir o indicador (RN07)', () => {
     ['Juliana Prado', 'Reatribuído em 26/09/2026 · antes: Juliana Prado'],
     [null, 'Reatribuído em 26/09/2026 · antes: Sem indicador'],
   ])('a última reatribuição (antes: %s)', async (previousName, line) => {
-    api({ wedding: { reassignment: { at: '2026-09-26T13:00:00.000Z', previousName } } });
+    api({
+      wedding: {
+        reassignment: {
+          at: '2026-09-26T13:00:00.000Z',
+          previousName,
+          previousNameAccountDeleted: false,
+        },
+      },
+    });
     await open();
     expect(panel()).toHaveTextContent(line);
   });
@@ -161,9 +169,18 @@ describe('Reatribuir o indicador (RN07)', () => {
       wedding: () =>
         reassigned
           ? {
-              referrer: { id: fabiana.id, kind: 'planner', name: fabiana.name },
+              referrer: {
+                id: fabiana.id,
+                kind: 'planner',
+                name: fabiana.name,
+                accountDeleted: false,
+              },
               referralSource: 'admin_reassigned',
-              reassignment: { at: '2026-09-26T13:00:00.000Z', previousName: 'Juliana Prado' },
+              reassignment: {
+                at: '2026-09-26T13:00:00.000Z',
+                previousName: 'Juliana Prado',
+                previousNameAccountDeleted: false,
+              },
             }
           : {},
       act: () => {
