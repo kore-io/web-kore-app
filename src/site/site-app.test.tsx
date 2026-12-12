@@ -24,6 +24,9 @@ const site: PublicSiteResponse = {
   slug: 'ana-e-marcos',
   names: 'Ana & Marcos',
   eventDate: '2026-11-14',
+  phase: 'before',
+  inEventWindow: false,
+  thankYouMessage: null,
   city: 'Campinas',
   state: 'SP',
   timezone: 'America/Sao_Paulo',
@@ -160,14 +163,21 @@ describe('Site do casal › layout (Site público RN10, RN11)', () => {
 
   // A contagem conta no fuso do casamento (Seções RN06), com o relógio fixo.
   it.each([
-    ['11/11 às 23h30 em Brasília (02h30 UTC do dia 12)', '2026-11-12T02:30:00Z', 'Faltam 3 dias'],
-    ['no dia do casamento', '2026-11-14T15:00:00Z', 'É hoje'],
-    ['depois do casamento', '2026-11-15T15:00:00Z', null],
-  ])('a contagem do Hero %s', async (_when, now, text) => {
+    [
+      '11/11 às 23h30 em Brasília (02h30 UTC do dia 12)',
+      '2026-11-12T02:30:00Z',
+      false,
+      'Faltam 3 dias',
+    ],
+    ['no dia do casamento', '2026-11-14T15:00:00Z', true, 'É hoje'],
+    // O aparelho acha que é o dia, e o servidor diz que não: sem o "É hoje" (477).
+    ['com o aparelho adiantado, fora da janela', '2026-11-14T15:00:00Z', false, null],
+    ['depois do casamento', '2026-11-15T15:00:00Z', true, null],
+  ])('a contagem do Hero %s', async (_when, now, inEventWindow, text) => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(now));
     try {
-      mockSite(() => Response.json(site));
+      mockSite(() => Response.json({ ...site, inEventWindow }));
       render(<SiteApp pathname="/ana-e-marcos" />);
       await screen.findByText('Vamos nos casar');
       if (text) expect(screen.getByText(text)).toBeInTheDocument();
@@ -388,6 +398,43 @@ describe('Site do casal › o link do grupo (Site público RN06)', () => {
     );
   });
 
+  it.each([
+    ['Depois', 'after', 0],
+    ['Antes', 'before', 2],
+  ] as const)(
+    'prévia como grupo em %s, com o RSVP aberto: o Confirmar presença só em Antes (RN04)',
+    async (_label, phase, links) => {
+      mockParty(
+        () => apiError({ status: 404, body: { error: 'X' } }),
+        () =>
+          Response.json({
+            ...partySite,
+            phase,
+            viewer: {
+              kind: 'preview',
+              party: { name: 'Família Moreira' },
+              preview: { as: 'party', audience: 'couple', published: true, phase },
+            },
+          }),
+        'open',
+      );
+      render(<SiteApp pathname="/ana-e-marcos" />);
+      await screen.findByText('Convite para Família Moreira');
+      // O RSVP é lido da API antes de decidir: espera a leitura, e só então confere.
+      await waitFor(() =>
+        expect(screen.queryAllByRole('link', { name: 'Confirmar presença' })).toHaveLength(links),
+      );
+      if (phase === 'after') {
+        expect(
+          await screen.findByRole('heading', { level: 2, name: 'Que bom ter você com a gente' }),
+        ).toBeInTheDocument();
+        // Dá tempo de a leitura do RSVP chegar: o botão continua ausente.
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        expect(screen.queryByRole('link', { name: 'Confirmar presença' })).toBeNull();
+      }
+    },
+  );
+
   it('/<slug>/confirmar-presenca abre a página do grupo, sem o Hero (232(1))', async () => {
     mockParty(() => apiError({ status: 404, body: { error: 'X' } }));
     render(<SiteApp pathname="/ana-e-marcos/confirmar-presenca" />);
@@ -499,10 +546,15 @@ let previewExtra: { published: boolean; audience: 'couple' | 'planner' } = {
   audience: 'couple',
 };
 
-const previewSite = (as: 'visitor' | 'party', name?: string) =>
+const previewSite = (as: 'visitor' | 'party', name?: string, phase = 'before') =>
   ({
     ...site,
-    viewer: { kind: 'preview', party: name ? { name } : null, preview: { as, ...previewExtra } },
+    phase,
+    viewer: {
+      kind: 'preview',
+      party: name ? { name } : null,
+      preview: { as, phase, ...previewExtra },
+    },
   }) as unknown as PublicSiteResponse;
 
 function mockPreview({
@@ -511,6 +563,7 @@ function mockPreview({
 }: { session?: () => Response; total?: number } = {}) {
   const calls: Call[] = [];
   let mode: { as: 'visitor' | 'party'; name?: string } = { as: 'visitor' };
+  let phase = 'before';
   const parties = [
     { id: 'p1', name: 'Família Moreira' },
     { id: 'p2', name: 'Família Rocha' },
@@ -520,10 +573,12 @@ function mockPreview({
     calls.push({ method, path, body });
     if (path.endsWith('/preview-session') && method === 'POST') return session();
     if (path.endsWith('/preview-session') && method === 'PATCH') {
-      const data = body as { mode: 'visitor' | 'party'; partyId?: string };
+      // O que não vem fica como está (o cookie da prévia).
+      const data = body as { mode?: 'visitor' | 'party'; partyId?: string; phase?: string };
       const party = parties.find((item) => item.id === data.partyId) ?? null;
-      mode = { as: data.mode, ...(party && { name: party.name }) };
-      return Response.json({ mode: data.mode, party });
+      if (data.mode) mode = { as: data.mode, ...(party && { name: party.name }) };
+      phase = data.phase ?? phase;
+      return Response.json({ mode: mode.as, party, phase });
     }
     if (path.startsWith('/v1/sites/ana-e-marcos/preview-parties')) {
       const q = new URLSearchParams(path.split('?')[1]).get('q')?.toLowerCase();
@@ -531,7 +586,7 @@ function mockPreview({
       return Response.json({ data, total });
     }
     if (path === '/v1/sites/ana-e-marcos' && method === 'GET')
-      return Response.json(previewSite(mode.as, mode.name));
+      return Response.json(previewSite(mode.as, mode.name, phase));
     return apiError({ status: 404, body: { error: 'X' } });
   });
   return calls;
@@ -618,6 +673,45 @@ describe('Site do casal › a prévia (Pré-visualização RN03 a RN06)', () => 
       partyId: 'p3',
     });
     await expectNoA11yViolations({ container });
+  });
+
+  it('Mostrar o site: Depois da festa manda só a fase, mostra o agradecimento e volta (Agradecimento RN06)', async () => {
+    const user = userEvent.setup();
+    const calls = mockPreview();
+    const { container } = render(
+      <SiteApp pathname="/ana-e-marcos" search="?previa=q3Xv8LmN2pRtY7wK1cZb4A" />,
+    );
+    const group = await screen.findByRole('radiogroup', { name: 'Mostrar o site' });
+    expect(within(group).getByRole('radio', { name: 'Antes da festa' })).toBeChecked();
+    expect(screen.getByText('Vamos nos casar')).toBeInTheDocument();
+
+    await user.click(screen.getByText('Depois da festa'));
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Que bom ter você com a gente' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Vamos nos casar')).not.toBeInTheDocument();
+    expect(calls.filter((call) => call.method === 'PATCH').at(-1)?.body).toEqual({
+      phase: 'after',
+    });
+    await expectNoA11yViolations({ container });
+
+    await user.click(screen.getByText('Antes da festa'));
+    expect(await screen.findByText('Vamos nos casar')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Que bom ter você com a gente' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('sem data, a barra não oferece Antes · Depois (RN10)', async () => {
+    mockApi(({ method, path }) => {
+      if (method === 'POST') return Response.json({ slug: 'ana-e-marcos' });
+      if (path.startsWith('/v1/sites/ana-e-marcos/preview-parties'))
+        return Response.json({ data: [], total: 0 });
+      return Response.json({ ...previewSite('visitor'), eventDate: null });
+    });
+    render(<SiteApp pathname="/ana-e-marcos" search="?previa=q3Xv8LmN2pRtY7wK1cZb4A" />);
+    await screen.findByRole('radiogroup', { name: 'Ver como' });
+    expect(screen.queryByRole('radiogroup', { name: 'Mostrar o site' })).not.toBeInTheDocument();
   });
 
   it('a prévia que não vale mais (usada, vencida ou sem vínculo)', async () => {

@@ -3,12 +3,13 @@ import { CloudOff, Clock, Globe, Link } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PublicSiteResponse } from '../shared/api/generated/model';
-import { PartyEntryCard, isInEventDayWindow } from './components/party-entry-card';
+import { PartyEntryCard } from './components/party-entry-card';
 import { PreviewBar } from './components/preview-bar';
 import { SiteHero } from './components/site-hero';
 import { SiteLayout } from './components/site-layout';
 import { SiteSections } from './components/site-sections';
 import { SystemPage } from './components/system-page';
+import { ThankYou } from './components/thank-you';
 import { loadSiteFonts } from './fonts';
 import { SiteGifts } from './gifts/site-gifts';
 import { parseSiteRoute, rsvpPath } from './route';
@@ -166,7 +167,7 @@ function BackToHome({ slug }: { slug: string }) {
 
 /**
  * A faixa do grupo (RN01): "Convite para {grupo}" e o Confirmar presença, que leva à página
- * do RSVP; no pós-evento, sem o botão (Penpot B3).
+ * do RSVP; no pós-evento (Penpot B3) e depois da festa (a prévia em Depois), sem o botão.
  */
 function PartyBanner({ site }: { site: PublicSiteResponse }) {
   const { t } = useTranslation('publicSite');
@@ -175,7 +176,7 @@ function PartyBanner({ site }: { site: PublicSiteResponse }) {
   return (
     <div className="kore-site__party">
       <p className="kore-site__party-text">{t('party.banner', { name: site.viewer.party.name })}</p>
-      {rsvp.data && rsvp.data.state !== 'post_event' && (
+      {site.phase !== 'after' && rsvp.data && rsvp.data.state !== 'post_event' && (
         <a className="kore-site__party-action" href={rsvpPath(site.slug)}>
           {t('rsvp.open')}
         </a>
@@ -188,13 +189,12 @@ function PartyBanner({ site }: { site: PublicSiteResponse }) {
 function SiteHome({ site, view }: { site: PublicSiteResponse; view: SiteView }) {
   const { appearance } = site;
   const now = new Date();
-  const inWindow = isInEventDayWindow({
-    eventDate: site.eventDate,
-    timezone: site.timezone,
-    now,
-  });
+  // A fase e a janela vêm do servidor; o relógio do aparelho não decide (473(3); 477).
+  const after = site.phase === 'after';
+  const inWindow = site.inEventWindow;
   const rsvp = useRsvp({ slug: site.slug, enabled: site.viewer.party !== null });
-  const rsvpHref = rsvp.data && rsvp.data.state !== 'post_event' ? rsvpPath(site.slug) : null;
+  const rsvpHref =
+    !after && rsvp.data && rsvp.data.state !== 'post_event' ? rsvpPath(site.slug) : null;
   useEffect(() => {
     applySiteTheme({ appearance });
     void loadSiteFonts(appearance.fontPairKey);
@@ -215,6 +215,7 @@ function SiteHome({ site, view }: { site: PublicSiteResponse; view: SiteView }) 
         <>
           {inWindow && <PartyEntryCard site={site} />}
           <SiteHero site={site} now={now} rsvpHref={rsvpHref} />
+          {after && <ThankYou site={site} />}
           {!inWindow && <PartyEntryCard site={site} />}
           <SiteSections sections={site.sections} gifts={<SiteGifts site={site} />} />
         </>

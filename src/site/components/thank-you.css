@@ -1,0 +1,23 @@
+/*
+ * O agradecimento depois da festa (Agradecimento RN01; decisão 484(1)): logo abaixo do topo,
+ * nas cores da Aparência, com a linha de cerca de 65 caracteres.
+ */
+.kore-site-thanks {
+  @apply bg-site-surface px-4 py-16 md:px-8 lg:py-24;
+}
+
+.kore-site-thanks__inner {
+  @apply mx-auto flex max-w-2xl flex-col items-center gap-6 text-center;
+}
+
+.kore-site-thanks__title {
+  @apply m-0 font-site-display type-display-md text-site-foreground;
+}
+
+.kore-site-thanks__text {
+  @apply flex w-full max-w-xl flex-col gap-4 type-body-lg break-words text-site-foreground;
+}
+
+.kore-site-thanks__names {
+  @apply m-0 font-site-display type-display-sm text-site-foreground;
+}

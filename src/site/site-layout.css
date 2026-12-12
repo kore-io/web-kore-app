@@ -164,7 +164,15 @@
 }
 
 .kore-site-preview__controls {
-  @apply flex items-center gap-2;
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.kore-site-preview__phase {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.kore-site-preview__legend {
+  @apply type-label;
 }
 
 .kore-site-preview__party {
