@@ -1,5 +1,5 @@
-import { Alert, Button, Input, PageHeader } from '@kore-io/design';
-import { useState, type FormEvent } from 'react';
+import { Alert, Button, Input, PageHeader, Select } from '@kore-io/design';
+import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 import { areaPaths } from '../../../app/area';
@@ -10,6 +10,7 @@ import {
 } from '../../../shared/api/generated/me/me';
 import type {
   AccountDeletionPreviewResponse,
+  AccountDeletionSuccessorCandidateResponse,
   MeResponse,
 } from '../../../shared/api/generated/model';
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
@@ -78,6 +79,9 @@ function DeletionGuide({
   const request = useRequestAccountDeletion();
   const [typed, setTyped] = useState('');
   const [mismatch, setMismatch] = useState(false);
+  const [successorId, setSuccessorId] = useState('');
+  // Quem saiu da lista na releitura deixa de estar escolhido.
+  const successor = preview.successorCandidates.find((item) => item.userId === successorId);
   const now = new Date();
   const email = me.user.email;
   const accountDate = shortDayMonth({ day: preview.accountDeletionDate, now });
@@ -113,7 +117,10 @@ function DeletionGuide({
       return;
     }
     setMismatch(false);
-    request.submit({ email: typed.trim() });
+    request.submit({
+      email: typed.trim(),
+      ...(successor && { successorUserId: successor.userId }),
+    });
   }
 
   const emailError =
@@ -267,6 +274,15 @@ function DeletionGuide({
       )}
 
       <form className="kore-account__form" onSubmit={submit} noValidate>
+        <SuccessorChoice
+          candidates={preview.successorCandidates}
+          value={successor?.userId ?? ''}
+          invalid={request.failure?.kind === 'invalidSuccessor'}
+          onChange={(userId) => {
+            setSuccessorId(userId);
+            request.clearFailure();
+          }}
+        />
         <FormField
           label={t('deletion.confirm.label', { email })}
           {...(emailError !== undefined && { hint: emailError, hintTone: 'danger' as const })}
@@ -328,6 +344,75 @@ function DeletionGuide({
         </div>
       </form>
     </div>
+  );
+}
+
+/**
+ * Quem passa a responder pela assessoria quando a dona sai (484(15)(B); Pena W5, B): opcional,
+ * e só aparece quando há quem indicar.
+ */
+function SuccessorChoice({
+  candidates,
+  value,
+  invalid,
+  onChange,
+}: {
+  candidates: AccountDeletionSuccessorCandidateResponse[];
+  value: string;
+  invalid: boolean;
+  onChange: (userId: string) => void;
+}) {
+  const { t } = useTranslation('account');
+  const descriptionId = useId();
+  const errorId = useId();
+  if (candidates.length === 0 && !invalid) return null;
+  // O e-mail entra no contrato com o conserto da API; sem ele, só o nome.
+  const optionText = (
+    candidate: AccountDeletionSuccessorCandidateResponse & { email?: string },
+  ) => {
+    const name = candidate.name ?? t('deletion.successor.noName');
+    return candidate.email
+      ? t('deletion.successor.option', { name, email: candidate.email })
+      : name;
+  };
+  return (
+    <section className="kore-account__section" aria-labelledby="kore-deletion-successor">
+      <h2 id="kore-deletion-successor" className="kore-account__title">
+        {t('deletion.successor.title')}
+      </h2>
+      <p id={descriptionId} className="kore-account__text">
+        {t('deletion.successor.description')}
+      </p>
+      {candidates.length > 0 && (
+        <FormField label={t('deletion.successor.label')}>
+          {({ id }) => (
+            <Select
+              id={id}
+              value={value}
+              aria-describedby={invalid ? `${descriptionId} ${errorId}` : descriptionId}
+              aria-invalid={invalid || undefined}
+              onChange={(event) => onChange(event.target.value)}
+            >
+              <option value="">{t('deletion.successor.none')}</option>
+              {candidates.map((candidate) => (
+                <option key={candidate.userId} value={candidate.userId}>
+                  {optionText(candidate)}
+                </option>
+              ))}
+            </Select>
+          )}
+        </FormField>
+      )}
+      {invalid && (
+        <p
+          id={errorId}
+          className="kore-form-field__hint kore-form-field__hint--danger"
+          role="alert"
+        >
+          {t('deletion.successor.invalid')}
+        </p>
+      )}
+    </section>
   );
 }
 

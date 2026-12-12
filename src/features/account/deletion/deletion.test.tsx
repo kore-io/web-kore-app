@@ -69,6 +69,7 @@ const preview = (overrides: Record<string, unknown> = {}) => ({
   holds: [],
   refundOffers: [],
   payout: null,
+  successorCandidates: [],
   ...overrides,
 });
 
@@ -823,5 +824,79 @@ describe('Faixa global da exclusão (Conta RN08; Pena W2a)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
     expect(router.state.location.search).toContain('next=%2Fconta');
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe('Quem responde pela assessoria (484(15)(B))', () => {
+  const candidates = [
+    { userId: 'u-bia', name: 'Bia Nunes', email: 'bia@prado.com.br' },
+    { userId: 'u-caio', name: null },
+  ];
+  const planner = () => me({ profile: 'planner' });
+  const type = async (user: ReturnType<typeof userEvent.setup>) =>
+    user.type(await screen.findByRole('textbox'), 'rafael@kore.com.br');
+  const submit = () => screen.getByRole('button', { name: 'Excluir minha conta' });
+
+  it('é opcional, lista nome e e-mail e vai no pedido quando escolhida', async () => {
+    const user = userEvent.setup();
+    const calls = api({
+      meBody: planner(),
+      previewBody: preview({ successorCandidates: candidates }),
+    });
+    const { container } = renderRoute({ url: '/conta/excluir' });
+    const select = await screen.findByLabelText('Pessoa responsável');
+    expect(select).toHaveAccessibleDescription(/Opcional\. A pessoa escolhida/);
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['Não indicar agora', 'Bia Nunes · bia@prado.com.br', 'Pessoa sem nome']);
+    await expectNoA11yViolations({ container });
+    await user.selectOptions(select, 'u-bia');
+    await type(user);
+    await user.click(submit());
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]?.body).toEqual({ email: 'rafael@kore.com.br', successorUserId: 'u-bia' });
+  });
+
+  it('sem escolha, o pedido vai sem ela', async () => {
+    const user = userEvent.setup();
+    const calls = api({
+      meBody: planner(),
+      previewBody: preview({ successorCandidates: candidates }),
+    });
+    renderRoute({ url: '/conta/excluir' });
+    await type(user);
+    await user.click(submit());
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]?.body).toEqual({ email: 'rafael@kore.com.br' });
+  });
+
+  it('quem não pode mais: o aviso no campo, e a escolha se desfaz ao mudar', async () => {
+    const user = userEvent.setup();
+    api({
+      meBody: planner(),
+      previewBody: preview({ successorCandidates: candidates }),
+      request: () => apiError({ status: 422, body: { error: 'INVALID_SUCCESSOR' } }),
+    });
+    renderRoute({ url: '/conta/excluir' });
+    const select = await screen.findByLabelText('Pessoa responsável');
+    await user.selectOptions(select, 'u-bia');
+    await type(user);
+    await user.click(submit());
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Esta pessoa não pode mais responder pela assessoria. Escolha outra ou não indique agora.',
+    );
+    await user.selectOptions(select, 'u-caio');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('sem candidatas, o bloco não aparece', async () => {
+    api({ meBody: planner() });
+    renderRoute({ url: '/conta/excluir' });
+    await screen.findByRole('textbox');
+    expect(
+      screen.queryByRole('heading', { name: 'Quem vai responder pela assessoria?' }),
+    ).not.toBeInTheDocument();
   });
 });
