@@ -5,7 +5,7 @@ import {
   frozenError,
   withDeletion,
 } from '../../../tests/account-freeze';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { expectNoA11yViolations } from '../../../tests/a11y';
@@ -107,6 +107,17 @@ describe('Minha conta › Trocar o e-mail (Conta RN01; /conta)', () => {
     await user.click(screen.getByRole('button', { name: 'Receber código' }));
     expect(screen.getByText(em('Informe um e-mail válido.'))).toBeInTheDocument();
     expect(calls).toHaveLength(0);
+  });
+
+  it.each([
+    ['sem origem', undefined],
+    ['com a origem num casamento em que não é mais da equipe', { staffWeddingId: 'w9' }],
+  ])('o Voltar, %s, leva à Seleção de perfil (502(2))', async (_, state) => {
+    api();
+    const { router } = renderRoute({ url: '/conta' });
+    await screen.findByRole('heading', { level: 1, name: 'Minha conta' });
+    await act(() => router.navigate('/conta', { state }));
+    expect(screen.getByRole('link', { name: 'Voltar' })).toHaveAttribute('href', '/perfis');
   });
 
   it('com availableAt no futuro, o botão fica aria-disabled com a data e não envia', async () => {

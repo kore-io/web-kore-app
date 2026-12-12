@@ -146,8 +146,8 @@ export function ClosingKeyDialog({
             />
           )}
         </FormField>
-        <FormField label={t('weddings.reason.label')}>
-          {({ id }) => (
+        <FormField label={t('weddings.reason.label')} hint={t('weddings.reason.privacyHint')}>
+          {({ id, describedBy }) => (
             <Textarea
               id={id}
               rows={3}
@@ -155,6 +155,7 @@ export function ClosingKeyDialog({
               value={reason}
               maxLength={REASON_MAX}
               onChange={(event) => setReason(event.target.value)}
+              {...(describedBy !== undefined && { 'aria-describedby': describedBy })}
             />
           )}
         </FormField>

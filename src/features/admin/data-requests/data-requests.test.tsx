@@ -347,6 +347,9 @@ describe('Excluir a conta pela ficha (RN18)', () => {
     await user.type(digits, '5');
     expect(submit(dialog)).toBeEnabled();
     const reason = within(dialog).getByLabelText('Motivo');
+    expect(reason).toHaveAccessibleDescription(
+      'O motivo fica no Log. Não escreva nome, e-\u2060mail nem documento.',
+    );
     await user.clear(reason);
     await user.type(reason, 'Nove 123.   ');
     expect(submit(dialog)).toBeDisabled();
@@ -716,6 +719,9 @@ describe('Indicar a pessoa responsável pela assessoria (484(15)(B))', () => {
         .map((option) => option.textContent),
     ).toEqual(['Escolha uma pessoa', 'Bia Nunes · bia@prado.com.br', 'caio@prado.com.br']);
 
+    expect(within(dialog).getByLabelText('Motivo')).toHaveAccessibleDescription(
+      'O motivo fica no Log. Não escreva nome, e-\u2060mail nem documento.',
+    );
     // Sem escolha e sem motivo, os campos dizem o que falta.
     await user.click(confirm(dialog));
     expect(within(dialog).getByText('Escolha quem vai responder pela assessoria.')).toBeVisible();

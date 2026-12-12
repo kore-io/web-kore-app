@@ -502,7 +502,7 @@ export function CheckInPartyCard({
                   time: dayAndTimeIn({ at: guest.checkedInAt, timezone }).time,
                   by: guest.checkedInBy?.accountDeleted
                     ? t('checkIn.party.deletedAccount')
-                    : (guest.checkedInBy?.name ?? t('checkIn.party.deletedAccount')),
+                    : (guest.checkedInBy?.name ?? t('checkIn.party.staff')),
                 })
               : null;
 

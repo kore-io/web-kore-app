@@ -337,9 +337,24 @@ const ACTION_OF: Partial<Record<AdminAlertResponse['type'], string>> = {
 
 const DAY_MS = 86_400_000;
 
-/** O endereço do Log para um alerta: o "De" vai 30 dias antes dele (415(11)). */
+/** O Log é guardado por 5 anos: quem volta pode ter saído em qualquer ponto deles (502(1)). */
+const LOG_YEARS = 5;
+
+/**
+ * O endereço do Log para um alerta: o "De" vai 30 dias antes dele (415(11)). O do possível
+ * retorno de indicador é o da conta anterior, desde o começo da guarda (499(4) e 502(1)).
+ */
 export function alertLogSearch(alert: AdminAlertResponse): string {
   const search = new URLSearchParams();
+  const previousUser =
+    alert.type === 'referrer_possible_return' ? text(alert.data ?? {}, 'previousUserId') : null;
+  if (previousUser) {
+    const start = new Date(alert.createdAt);
+    start.setUTCFullYear(start.getUTCFullYear() - LOG_YEARS);
+    search.set('userId', previousUser);
+    search.set('from', dayIn({ at: start.toISOString(), timezone: BRASILIA }));
+    return search.toString();
+  }
   const action = ACTION_OF[alert.type];
   if (alert.weddingId) search.set('weddingId', alert.weddingId);
   else if (action) search.set('action', action);

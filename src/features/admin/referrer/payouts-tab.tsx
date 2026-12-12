@@ -9,6 +9,7 @@ import type {
 import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
 import { ValueList, ValueRow } from '../../../shared/components/value-list';
 import { formatCents } from '../../../shared/money';
+import { ClosingBadge } from '../payouts/closing-badge';
 import { PayoutOutcome } from '../payouts/payout-outcome';
 import { PayoutStatusBadge } from '../payouts/payout-status';
 import { fullDay, NO_DATA } from '../wedding/wedding-texts';
@@ -134,7 +135,10 @@ function Payouts({ payouts }: { payouts: AdminReferrerPayoutResponse[] }) {
         const closed = payout.paidAt ?? payout.rejectedAt;
         return (
           <DataTableRow key={payout.id}>
-            <DataTableCell primary>{formatCents({ cents: payout.amountCents })}</DataTableCell>
+            <DataTableCell primary>
+              {formatCents({ cents: payout.amountCents })}
+              {payout.closing && <ClosingBadge />}
+            </DataTableCell>
             <DataTableCell label={header.requestedAt}>{fullDay(payout.requestedAt)}</DataTableCell>
             <DataTableCell label={header.closedAt}>
               {closed ? fullDay(closed) : NO_DATA}

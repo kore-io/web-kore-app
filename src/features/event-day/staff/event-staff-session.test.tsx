@@ -102,6 +102,22 @@ describe('Sessão e roteamento da equipe do evento (W3; EE RN05, RN07, RN12; dec
     await expectNoA11yViolations({ container });
   });
 
+  it('Minha conta antes do Sair, e o Voltar para o casamento de onde saiu (501(9) e 502(2))', async () => {
+    const accesses = [accessOf({ weddingId: 'w1' }), accessOf({ weddingId: 'w2' })];
+    setupMe(baseStaffMe({ eventStaffAccesses: accesses }));
+    const user = userEvent.setup();
+    const { router } = renderRoute({ url: '/equipe/w2' });
+    const account = await screen.findByRole('button', { name: 'Minha conta' });
+    const names = screen.getAllByRole('button').map((item) => item.textContent);
+    expect(names.slice(names.indexOf('Minha conta'))).toEqual(['Minha conta', 'Sair']);
+    await user.click(account);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/conta'));
+    const back = await screen.findByRole('link', { name: 'Voltar' });
+    expect(back).toHaveAttribute('href', '/equipe/w2');
+    await user.click(back);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/equipe/w2'));
+  });
+
   it('só-equipe com >1 acesso open abre "Casamentos de hoje" e Topbar traz "Trocar de casamento" (Pena 53 e 460 #9)', async () => {
     const user = userEvent.setup();
     setupMe(

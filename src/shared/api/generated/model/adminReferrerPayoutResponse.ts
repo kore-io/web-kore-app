@@ -28,4 +28,6 @@ export interface AdminReferrerPayoutResponse {
   rejectedAt: string | null;
   /** @nullable */
   rejectReason: string | null;
+  /** O repasse de encerramento, criado pela API para a conta excluída (Conta RN15). */
+  closing: boolean;
 }

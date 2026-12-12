@@ -449,6 +449,79 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
     expect(await screen.findByText('1 chegada marcada. 1 já estava marcada.')).toBeInTheDocument();
   });
 
+  it('quem marcou a chegada: o nome, "Equipe" sem nome na conta, e a conta excluída (RN17; 496(3))', async () => {
+    const user = userEvent.setup();
+    const [guest] = baseParty().guests;
+    if (!guest) throw new Error('Expected fixture guest');
+    const arrived = (guestId: string, time: string, checkedInBy: object | null) =>
+      ({
+        ...guest,
+        guestId,
+        name: `Pessoa ${guestId}`,
+        checkedInAt: `2026-11-14T${time}:00Z`,
+        checkedInBy,
+      }) as CheckInGuestResponse;
+    const party = baseParty({
+      guests: [
+        arrived('g1', '21:41', { name: 'Carla Dias', accountDeleted: false }),
+        arrived('g2', '21:42', { name: null, accountDeleted: false }),
+        arrived('g3', '21:43', { name: null, accountDeleted: true }),
+        arrived('g4', '21:44', null),
+      ],
+    });
+    stubGetUserMedia(vi.fn().mockResolvedValue(createMockMediaStream().stream));
+    mockApi(({ method, path }) => {
+      if (path === '/v1/me') {
+        return Response.json(
+          baseMe({
+            activeProfile: null,
+            memberships: [],
+            profiles: [],
+            eventStaffAccesses: [
+              {
+                weddingId: 'w1',
+                state: 'open',
+                windowStart: '2026-11-13T04:00:00Z',
+                windowEnd: '2026-11-15T16:00:00Z',
+                wedding: {
+                  names: 'Ana & Marcos',
+                  eventDate: '2026-11-14',
+                  timezone: 'America/Manaus',
+                  city: 'Manaus',
+                  state: 'AM',
+                },
+              },
+            ],
+          }),
+        );
+      }
+      if (path === '/v1/weddings/w1/check-in') return Response.json(baseBoard());
+      if (method === 'POST' && path === '/v1/weddings/w1/check-in/lookup') {
+        return Response.json({ ...party, mode: 'live', reason: null });
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+    let emitted = false;
+    renderCheckIn({
+      staffMode: true,
+      decoderFactory: async () => ({
+        decode: async () => {
+          if (emitted) return null;
+          emitted = true;
+          return `https://kore.com.br/ana-e-marcos/grupo/${VALID_TOKEN}`;
+        },
+      }),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Ligar a câmera' }));
+    await screen.findByRole('heading', { name: 'Família Moreira' });
+    expect(screen.getAllByText(/^Chegou às/).map((stamp) => stamp.textContent)).toEqual([
+      expect.stringMatching(/41 · Carla Dias$/),
+      expect.stringMatching(/42 · Equipe$/),
+      expect.stringMatching(/43 · Equipe \(conta excluída\)$/),
+      expect.stringMatching(/44 · Equipe$/),
+    ]);
+  });
+
   it('busca por nome abre grupo com via=search, permite Mudar de mesa, trata recusado (Tirar da mesa) e sem mesas (Pena 76–78)', async () => {
     const user = userEvent.setup();
     const declinedGuest: CheckInGuestResponse = {

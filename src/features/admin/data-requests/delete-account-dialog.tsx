@@ -237,7 +237,7 @@ export function DeleteAccountDialog({
             )}
           </FormField>
         )}
-        <FormField label={t('accountDeletion.reason')} hint={t('accountDeletion.reasonHint')}>
+        <FormField label={t('accountDeletion.reason')} hint={t('weddings.reason.privacyHint')}>
           {({ id, describedBy }) => (
             <Textarea
               id={id}

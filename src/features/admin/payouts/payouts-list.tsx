@@ -1,5 +1,5 @@
 import { shownName } from '../../../shared/deleted-account';
-import { Badge, Button } from '@kore-io/design';
+import { Button } from '@kore-io/design';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -13,6 +13,7 @@ import { formatCents } from '../../../shared/money';
 import { fullDay, NO_DATA } from '../wedding/wedding-texts';
 import type { PayoutAction } from './payout-dialogs';
 import { PayoutOutcome } from './payout-outcome';
+import { ClosingBadge } from './closing-badge';
 import { PayoutStatusBadge } from './payout-status';
 import { holdLines, releaseBlockText } from './payout-texts';
 
@@ -76,14 +77,7 @@ export function PayoutsList({
             >
               {shownName(payout.referrer)}
             </Link>
-            {payout.closing && (
-              <span className="kore-admin-payouts__closing">
-                <Badge tone="info">{t('payoutQueue.closing.badge')}</Badge>
-                <span className="kore-admin-payouts__meta">
-                  {t('payoutQueue.closing.badgeHelp')}
-                </span>
-              </span>
-            )}
+            {payout.closing && <ClosingBadge />}
           </DataTableCell>
           <DataTableCell label={header.profile}>
             {t(`payoutQueue.profile.${payout.referrer.kind}`)}

@@ -126,6 +126,20 @@ const cards = () =>
   );
 const filter = (name: string) => screen.getByRole('combobox', { name });
 
+const ACCOUNT_ACTIONS = [
+  ['payout.closing_created', 'Repasse de encerramento criado'],
+  ['referrer.closing_adjustment_written_off', 'Saldo negativo baixado'],
+  ['referrer.closing_pix_key_set', 'Cadastrar chave Pix no encerramento'],
+  ['referrer.closing_pix_key_checks_failed', 'Conferência da chave Pix no encerramento falhou'],
+  ['referrer.pix_key_canceled_by_deletion', 'Troca de chave Pix cancelada pela exclusão da conta'],
+  ['user.deletion_checks_failed', 'Conferência da exclusão da conta falhou'],
+  ['organization.owner_succeeded', 'Assessoria passou à pessoa indicada'],
+  ['organization.ownerless', 'Assessoria ficou sem responsável'],
+  ['organization.owner_assigned', 'Indicar responsável pela assessoria'],
+  ['user.data_export_requested', 'Pedir a exportação dos dados'],
+  ['user.data_export_downloaded', 'Baixar os dados da conta'],
+] as const;
+
 describe('o Log da aplicação (RN11)', () => {
   it('o título, o apoio, as colunas, cada linha e o texto do cartão', async () => {
     api({
@@ -288,6 +302,16 @@ describe('o Log da aplicação (RN11)', () => {
       ]),
     );
     expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(137);
+    // Os textos da Conta, um a um (Voz): a contagem não pega um rótulo errado.
+    const labels = new Map(
+      [...(filter('Ação') as HTMLSelectElement).options].map((item) => [
+        item.value,
+        item.textContent,
+      ]),
+    );
+    expect(Object.fromEntries(ACCOUNT_ACTIONS.map(([code]) => [code, labels.get(code)]))).toEqual(
+      Object.fromEntries(ACCOUNT_ACTIONS),
+    );
     first.unmount();
     api({ role: 'support' });
     await open();

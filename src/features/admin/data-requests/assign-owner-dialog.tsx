@@ -240,7 +240,7 @@ function OwnerForm({
         <FormField
           label={t('organizationOwner.reason')}
           hint={t(
-            tried && short ? 'organizationOwner.reasonTooShort' : 'organizationOwner.reasonHint',
+            tried && short ? 'organizationOwner.reasonTooShort' : 'weddings.reason.privacyHint',
           )}
           hintTone={tried && short ? 'danger' : 'neutral'}
         >
