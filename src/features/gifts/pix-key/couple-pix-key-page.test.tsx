@@ -1,3 +1,4 @@
+import { expectFrozen, withDeletion } from '../../../../tests/account-freeze';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -1410,5 +1411,26 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     const deletes = () => requests.filter((r) => r.method === 'DELETE');
     await waitFor(() => expect(deletes()).toHaveLength(1));
     expect(deletes()).toHaveLength(1);
+  });
+});
+
+describe('Chave Pix com a exclusão da conta agendada (Conta RN09)', () => {
+  it('o cadastro da primeira chave fica congelado no Testar o QR', async () => {
+    const { requests } = setupApi({ me: withDeletion(coupleMe()) });
+    renderRoute({ url: PIX_KEY_URL });
+    expectFrozen(await screen.findByRole('button', { name: 'Testar o QR' }));
+    expect(requests).toEqual([]);
+  });
+
+  it('o Trocar chave e o Mudar nome ou cidade ficam congelados, sem abrir o Dialog', async () => {
+    const { requests } = setupApi({
+      me: withDeletion(coupleMe()),
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+    });
+    renderRoute({ url: PIX_KEY_URL });
+    expectFrozen(await screen.findByRole('button', { name: 'Trocar chave' }));
+    expectFrozen(screen.getByRole('button', { name: 'Mudar nome ou cidade' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(requests).toEqual([]);
   });
 });

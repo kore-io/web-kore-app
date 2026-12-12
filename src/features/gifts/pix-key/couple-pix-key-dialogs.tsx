@@ -1,3 +1,4 @@
+import { useFrozenError } from '../../account/freeze/use-account-freeze';
 import { Alert, Button, Dialog, Input, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
@@ -228,6 +229,7 @@ export function ChangeHolderDialog({
   const requestReauth = useRequestReauth();
   const queryClient = useQueryClient();
   const mutation = useOneRequest(usePixKeyControllerRequestHolderV1());
+  const handleFrozen = useFrozenError();
   const formId = useId();
   const [holderName, setHolderName] = useState(initialHolderName);
   const [city, setCity] = useState(initialCity);
@@ -271,6 +273,10 @@ export function ChangeHolderDialog({
           close();
         },
         onError: (failure) => {
+          if (handleFrozen(failure)) {
+            close();
+            return;
+          }
           const outcome = mapCouplePixKeyError({ error: failure, t });
           if (outcome.kind === 'reauth') {
             requestReauth({ message: t('pixKey.reauth.holder') });

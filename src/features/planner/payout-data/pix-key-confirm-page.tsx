@@ -1,3 +1,6 @@
+import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
+import { useFrozenAction, useFrozenError } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Button, EmptyState, PageHeader, Spinner, useToast } from '@kore-io/design';
 import { Link2Off } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -47,9 +50,13 @@ export function PixKeyConfirmPage() {
     token ? null : 'notFound',
   );
   const sent = useRef(false);
+  const me = useMeControllerMeV1();
+  const freeze = useFrozenAction();
+  const handleFrozen = useFrozenError();
 
   useEffect(() => {
-    if (!token || sent.current) return;
+    // Com a exclusão da conta agendada, o link não é enviado; cancelada a exclusão, ele segue.
+    if (!token || sent.current || me.isPending || freeze.frozen) return;
     sent.current = true;
     confirm.mutate(
       { data: { token } },
@@ -91,6 +98,11 @@ export function PixKeyConfirmPage() {
           void navigate(paths.plannerPayoutData, { replace: true });
         },
         onError: (error) => {
+          // A exclusão pedida em outro aparelho: a tela espera o Cancelar, e o link vai de novo.
+          if (handleFrozen(error)) {
+            sent.current = false;
+            return;
+          }
           const code = apiErrorCode({ error });
           setFailure(
             code === 'PIX_KEY_LINK_EXPIRED'
@@ -102,7 +114,27 @@ export function PixKeyConfirmPage() {
         },
       },
     );
-  }, [token, confirm, refresh, showToast, t, navigate, queryClient]);
+  }, [
+    token,
+    confirm,
+    refresh,
+    showToast,
+    t,
+    navigate,
+    queryClient,
+    me.isPending,
+    freeze.frozen,
+    handleFrozen,
+  ]);
+
+  if (!failure && freeze.frozen) {
+    return (
+      <div className="kore-payout-data">
+        <PageHeader title={t('payoutData.title')} />
+        <ActionReason action={freeze} id="kore-pix-key-confirm-frozen" />
+      </div>
+    );
+  }
 
   if (!failure) {
     return (

@@ -1,3 +1,4 @@
+import { FROZEN_REASON, withDeletion } from '../../../../tests/account-freeze';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -38,13 +39,15 @@ const referrer = {
 function api({
   confirm,
   items = [],
+  meBody = me,
 }: {
+  meBody?: object;
   confirm: () => Response;
   items?: Record<string, unknown>[];
 }) {
   const posts: unknown[] = [];
   mockApi(({ method, path, body }) => {
-    if (path === '/v1/me') return Response.json(me);
+    if (path === '/v1/me') return Response.json(meBody);
     if (path === '/v1/me/referrer') return Response.json(referrer);
     if (path === '/v1/me/referrer/pix-keys') return Response.json({ items });
     if (method === 'POST' && path === '/v1/me/referrer/pix-keys/confirm') {
@@ -160,5 +163,14 @@ describe('Confirmar a chave pelo link do e-mail', () => {
     await waitFor(() =>
       expect(router.state.location.pathname).toBe('/cerimonialista/dados-para-receber'),
     );
+  });
+});
+
+describe('Confirmar a chave com a exclusão da conta agendada (Conta RN09)', () => {
+  it('o link não confirma: o motivo com a data e o atalho do Cancelar', async () => {
+    const posts = api({ meBody: withDeletion(me), confirm: () => Response.json({}) });
+    renderRoute({ url: '/cerimonialista/dados-para-receber/confirmar?token=abc' });
+    expect(await screen.findByText(FROZEN_REASON)).toBeInTheDocument();
+    expect(posts).toHaveLength(0);
   });
 });

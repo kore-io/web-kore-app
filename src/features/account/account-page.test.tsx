@@ -1,3 +1,10 @@
+import {
+  expectFrozen,
+  FROZEN_REASON,
+  FROZEN_TOAST,
+  frozenError,
+  withDeletion,
+} from '../../../tests/account-freeze';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -264,5 +271,37 @@ describe('Minha conta › Trocar o e-mail (Conta RN01; /conta)', () => {
     const { router } = renderRoute({ url: '/conta' });
     await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
     expect(router.state.location.search).toBe('?next=%2Fconta');
+  });
+});
+
+describe('Minha conta com a exclusão agendada (Conta RN09)', () => {
+  it('o Receber código fica congelado; nem o clique nem o Enter pedem o código', async () => {
+    const user = userEvent.setup();
+    const calls = api({ meBody: withDeletion(me()) });
+    const { container } = renderRoute({ url: '/conta' });
+    await user.type(await screen.findByLabelText('E-⁠mail novo'), 'novo@kore.com.br{Enter}');
+    expectFrozen(screen.getByRole('button', { name: 'Receber código' }));
+    expect(calls).toHaveLength(0);
+    await expectNoA11yViolations({ container });
+  });
+
+  it('a corrida: o 409 mostra o Toast com a data e relê o /me, que congela a tela', async () => {
+    const user = userEvent.setup();
+    const calls = api({
+      request: () => {
+        calls.state.meBody = withDeletion(me());
+        return frozenError();
+      },
+    });
+    renderRoute({ url: '/conta' });
+    await user.type(await screen.findByLabelText('E-⁠mail novo'), 'novo@kore.com.br');
+    await user.click(screen.getByRole('button', { name: 'Receber código' }));
+    expect(await screen.findByText(FROZEN_TOAST)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Receber código' })).toHaveAccessibleDescription(
+        FROZEN_REASON,
+      ),
+    );
+    expect(calls).toHaveLength(1);
   });
 });

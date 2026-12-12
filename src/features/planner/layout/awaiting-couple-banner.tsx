@@ -1,3 +1,5 @@
+import { useFrozenAction, useFrozenError } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Button, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -38,6 +40,9 @@ export function AwaitingCoupleBanner({ weddingId }: { weddingId: string }) {
   // Bloqueado RN04: reenviar e convidar outro e-mail são escrita.
   const lock = useWriteLock();
   const errorMessage = useErrorMessage();
+  const freeze = useFrozenAction({ lock });
+  const handleFrozen = useFrozenError();
+  const frozenProps = freeze.frozen ? freeze.props({ id: 'kore-awaiting-frozen' }) : {};
   if (!detail.data) return null;
   const { email, link } = coupleInvitations({ detail: detail.data });
   if (!email && !link) return null;
@@ -57,13 +62,15 @@ export function AwaitingCoupleBanner({ weddingId }: { weddingId: string }) {
             message: t('myWeddings.detail.resent', { email: address }),
           });
         },
-        onError: (error) =>
+        onError: (error) => {
+          if (handleFrozen(error)) return;
           showToast({
             tone: 'danger',
             message: isWriteLocked(error)
               ? errorMessage(error)
               : t('myWeddings.detail.resendError'),
-          }),
+          });
+        },
       },
     );
   }
@@ -86,6 +93,7 @@ export function AwaitingCoupleBanner({ weddingId }: { weddingId: string }) {
                 disabled={send.isPending}
                 onClick={() => resend(email.email ?? '')}
                 {...lockedProps({ locked: lock.locked, id: 'kore-awaiting-locked' })}
+                {...frozenProps}
               >
                 {t('myWeddings.detail.resend')}
               </Button>
@@ -95,14 +103,19 @@ export function AwaitingCoupleBanner({ weddingId }: { weddingId: string }) {
                 className="kore-planner-wedding__awaiting-link"
                 onClick={() => setInviting(true)}
                 {...lockedProps({ locked: lock.locked, id: 'kore-awaiting-locked' })}
+                {...frozenProps}
               >
                 {t('myWeddings.detail.inviteAnother')}
               </button>
             </div>
-            <WriteLockReason
-              id="kore-awaiting-locked"
-              className="kore-planner-wedding__awaiting-text"
-            />
+            {freeze.frozen ? (
+              <ActionReason action={freeze} id="kore-awaiting-frozen" />
+            ) : (
+              <WriteLockReason
+                id="kore-awaiting-locked"
+                className="kore-planner-wedding__awaiting-text"
+              />
+            )}
             <InviteAnotherDialog
               open={inviting}
               weddingId={weddingId}

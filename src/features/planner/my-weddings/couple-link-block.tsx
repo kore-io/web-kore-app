@@ -1,3 +1,5 @@
+import { useFrozenAction } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Button, Dialog, Input, useToast } from '@kore-io/design';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -32,6 +34,12 @@ export function CoupleLinkBlock({
   const expired = link.state === 'expired' || !link.url;
   const lockId = `${fieldId}-locked`;
   const locked = lockedProps({ locked: lockedReason !== null, id: lockId });
+  // Gerar novo link é um convite: congela com a exclusão da conta. Cancelar o link segue.
+  const freeze = useFrozenAction({
+    lock: { locked: lockedReason !== null, reason: lockedReason },
+  });
+  const frozenId = `${fieldId}-frozen`;
+  const regenerate = freeze.frozen ? freeze.props({ id: frozenId }) : locked;
   const reason = lockedReason && (
     <p id={lockId} className="kore-write-lock">
       {lockedReason}
@@ -63,11 +71,12 @@ export function CoupleLinkBlock({
             variant="secondary"
             disabled={busy}
             onClick={onRegenerate}
-            {...locked}
+            {...regenerate}
           >
             {t('myWeddings.detail.link.regenerate')}
           </Button>
           {reason}
+          {freeze.frozen && <ActionReason action={freeze} id={frozenId} />}
         </>
       ) : (
         <>
@@ -100,13 +109,20 @@ export function CoupleLinkBlock({
           >
             {t('myWeddings.detail.link.whatsapp')}
           </Button>
-          <Button type="button" variant="ghost" disabled={busy} onClick={onRegenerate} {...locked}>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={busy}
+            onClick={onRegenerate}
+            {...regenerate}
+          >
             {t('myWeddings.detail.link.regenerate')}
           </Button>
           <Button type="button" variant="ghost" onClick={() => setConfirming(true)} {...locked}>
             {t('myWeddings.detail.link.cancel')}
           </Button>
           {reason}
+          {freeze.frozen && <ActionReason action={freeze} id={frozenId} />}
           <Dialog
             open={confirming}
             onOpenChange={setConfirming}

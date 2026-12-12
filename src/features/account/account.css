@@ -47,7 +47,7 @@
 }
 
 .kore-account__link {
-  @apply type-label min-h-11 cursor-pointer border-0 bg-transparent p-0 text-primary underline disabled:cursor-default disabled:text-gray-700 disabled:no-underline;
+  @apply type-label min-h-11 cursor-pointer border-0 bg-transparent p-0 text-primary underline disabled:cursor-default disabled:text-gray-700 disabled:no-underline aria-disabled:cursor-not-allowed aria-disabled:text-gray-700 aria-disabled:no-underline;
 }
 
 /* A Excluir minha conta fica à parte das outras seções (Pena W2a): uma linha e mais respiro. */

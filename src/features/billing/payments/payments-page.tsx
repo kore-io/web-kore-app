@@ -103,7 +103,8 @@ function Payments({ weddingId, owner }: { weddingId: string; owner: boolean }) {
           weddingId={weddingId}
           payments={data.payments ?? []}
           timezone={timezone}
-          locked={lock.kind}
+          // O Desistir não congela com a exclusão da conta (Conta RN09).
+          locked={lock.fromAccount ? null : lock.kind}
           now={now}
         />
       )}

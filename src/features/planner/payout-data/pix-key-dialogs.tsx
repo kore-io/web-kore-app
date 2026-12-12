@@ -1,3 +1,4 @@
+import { useFrozenError } from '../../account/freeze/use-account-freeze';
 import { Alert, Button, Dialog, useToast } from '@kore-io/design';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -38,6 +39,7 @@ export function ChangePixKeyDialog({
   const refresh = usePayoutDataRefresh();
   const requestReauth = useRequestReauth();
   const request = useOneRequest(usePayoutDataControllerRequestPixKeyV1());
+  const handleFrozen = useFrozenError();
   const [values, setValues] = useState(EMPTY_PIX_KEY);
   const [error, setError] = useState<string | null>(null);
   const [blockedUntil, setBlockedUntil] = useState<string | null>(null);
@@ -64,6 +66,10 @@ export function ChangePixKeyDialog({
           close();
         },
         onError: (failure) => {
+          if (handleFrozen(failure)) {
+            close();
+            return;
+          }
           const outcome = pixKeyFailure({ error: failure, t, keyType: body.keyType });
           if (outcome.kind === 'field') setError(outcome.message);
           else if (outcome.kind === 'reauth')

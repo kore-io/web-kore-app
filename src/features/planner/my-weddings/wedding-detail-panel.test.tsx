@@ -1,3 +1,4 @@
+import { expectFrozen, withDeletion } from '../../../../tests/account-freeze';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -567,5 +568,38 @@ describe('Detalhe do casamento (Meus casamentos RN08 a RN11; decisão 260)', () 
       const panel = status.closest('.kore-wedding-detail__body') as HTMLElement;
       expect(panel.querySelector('.kore-alert')).toBeNull();
     });
+  });
+});
+
+describe('Detalhe com a exclusão da conta agendada (Conta RN09)', () => {
+  it.each([
+    { name: 'sem convite', status: 'draft', invitations: [], buttons: ['Convidar o casal'] },
+    {
+      name: 'convite por e-mail',
+      status: 'awaiting_couple',
+      invitations: [emailInvitation],
+      buttons: ['Reenviar convite', /^Convidar outro e/],
+    },
+    {
+      name: 'link ativo',
+      status: 'awaiting_couple',
+      invitations: [linkInvitation()],
+      buttons: ['Gerar novo link'],
+    },
+    {
+      name: 'link vencido',
+      status: 'awaiting_couple',
+      invitations: [linkInvitation('expired')],
+      buttons: ['Gerar novo link'],
+    },
+  ])('o convite fica congelado: $name', async ({ status, invitations, buttons }) => {
+    const writes = api({ meBody: withDeletion(me), detail: awaiting(invitations, { status }) });
+    renderRoute({ url: URL });
+    const dialog = await screen.findByRole('dialog', { name: 'Fernanda e João' });
+    for (const name of buttons) {
+      expectFrozen(await within(dialog).findByRole('button', { name }));
+    }
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(writes).toEqual([]);
   });
 });

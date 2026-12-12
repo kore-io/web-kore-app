@@ -1,3 +1,4 @@
+import { expectFrozen, withDeletion } from '../../../../tests/account-freeze';
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -695,5 +696,20 @@ describe('Colaboradores › Equipe do evento (W2; EE RN01–RN03, RN09–RN11; d
     });
     renderRoute({ url: '/app/colaboradores' });
     expect(await screen.findByRole('heading', { name: 'Equipe do evento' })).toBeInTheDocument();
+  });
+});
+
+describe('Equipe do evento com a exclusão da conta agendada (Conta RN09)', () => {
+  it('o convidar e o reenviar ficam congelados; o remover segue', async () => {
+    const calls = setupApi({ me: withDeletion(coupleMe()) });
+    renderRoute({ url: '/app/colaboradores' });
+    await screen.findByText('Carla Dias');
+    expectFrozen(screen.getByRole('button', { name: 'Convidar para o dia do evento' }));
+    for (const resend of screen.getAllByRole('button', { name: /^Reenviar/ })) expectFrozen(resend);
+    expect(screen.getByRole('button', { name: 'Remover Carla Dias' })).not.toHaveAttribute(
+      'aria-disabled',
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(calls.filter((call) => call.method !== 'GET')).toEqual([]);
   });
 });
