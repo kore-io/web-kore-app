@@ -193,6 +193,28 @@ export function alertDetail({
         })
       );
     }
+    // Os pedidos do titular (Conta RN19; Pena W4, Alertas).
+    case 'data_subject_deadline': {
+      const respondBy = text(data, 'respondBy');
+      return (
+        respondBy &&
+        t('alerts.detail.data_subject_deadline', {
+          date: deadlineDay({ value: respondBy, now }),
+        })
+      );
+    }
+    case 'data_subject_request_by_admin': {
+      const name = text(data, 'byName');
+      return name && t('alerts.detail.data_subject_request_by_admin', { name });
+    }
+    case 'data_subject_email_failed':
+      return t('alerts.detail.data_subject_email_failed');
+    case 'organization_without_owner': {
+      const members = count(data, 'memberCount');
+      return members === null
+        ? null
+        : t('alerts.detail.organization_without_owner', { count: members });
+    }
     // As fotos são do Mural, fora da F3.
     case 'photo_flood':
       return null;
@@ -227,6 +249,8 @@ export function alertSubject({
   if (alert.coupleNames) return alert.coupleNames;
   if (alert.weddingId) return t('log.purged');
   const data: Data = alert.data ?? {};
+  const organization = text(data, 'organizationName');
+  if (organization) return organization;
   const person =
     alert.user?.name ??
     alert.user?.email ??

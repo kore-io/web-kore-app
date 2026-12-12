@@ -70,6 +70,7 @@ import { WeddingSettingsPage } from '../features/billing/deletion/wedding-settin
 import { CommissionsPage } from '../features/planner/commissions/commissions-page';
 import { PaymentDialog } from '../features/admin/billing/payment-dialog';
 import { AdminPaymentsPage } from '../features/admin/billing/payments-page';
+import { AdminDataRequestsPage } from '../features/admin/data-requests/data-requests-page';
 import { AdminPayoutsPage } from '../features/admin/payouts/payouts-page';
 import { AdminAlertsPage } from '../features/admin/alerts/alerts-page';
 import { AdminGuard } from '../features/admin/access/admin-guard';
@@ -302,6 +303,15 @@ export const routes: RouteObject[] = [
             ),
           },
           { id: 'admin-planner', path: 'cerimonialistas/:id', element: <AdminReferrerPage /> },
+          {
+            id: 'admin-data-requests',
+            path: 'pedidos-do-titular',
+            element: (
+              <AdminOnly screen="dataRequests">
+                <AdminDataRequestsPage />
+              </AdminOnly>
+            ),
+          },
           { id: 'admin-log', path: 'log', element: <AdminLogPage /> },
           { id: 'admin-alerts', path: 'alertas', element: <AdminAlertsPage /> },
           {

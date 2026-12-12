@@ -46,6 +46,7 @@ const GROUP_OF: Record<Prefix, ActionGroup> = {
   membership: 'access',
   support_session: 'access',
   user: 'access',
+  organization: 'access',
   access_cleanup: 'system',
   access_ip_log: 'system',
   alert: 'system',

@@ -8,8 +8,10 @@ import type {
 } from '../../../shared/api/generated/model';
 import { Panel } from '../../../shared/components/panel';
 import { dayMonthTimeIn } from '../../../shared/date-texts';
+import { DeleteAccountAction } from '../data-requests/delete-account-action';
 import { AccessEmailDialog } from './access-email-dialog';
 import { UnlockAccessEmailDialog } from './unlock-access-email-dialog';
+import { useRefreshAccessEmail } from './use-refresh-access-email';
 import { BRASILIA, NO_DATA } from './wedding-texts';
 
 /**
@@ -116,6 +118,7 @@ function Owner({
   const nameId = useId();
   const reasonId = useId();
   const [open, setOpen] = useState(false);
+  const refresh = useRefreshAccessEmail({ weddingId: wedding.id });
   const change = wedding.accessEmailChange;
   const locked = Boolean(change?.lockedUntil);
   const adminOnly = !admin && Boolean(person.accessEmailAdminOnlyUntil);
@@ -145,6 +148,16 @@ function Owner({
           )}
         </div>
       )}
+      <DeleteAccountAction
+        admin={admin}
+        deletionState={person.deletionState}
+        userId={person.userId}
+        name={person.name ?? person.email}
+        checks={{ kind: 'couple', weddingId: wedding.id, payerCheck: change?.payerCheck ?? false }}
+        describedBy={nameId}
+        fallbackRef={fallbackRef}
+        onDone={refresh}
+      />
       {open && change && (
         <AccessEmailDialog
           weddingId={wedding.id}
