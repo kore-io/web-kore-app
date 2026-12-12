@@ -71,6 +71,15 @@
   @apply lg:col-span-3;
 }
 
+.kore-dashboard__card--full {
+  @apply md:col-span-2 lg:col-span-6;
+}
+
+/* O texto do Kore que está no ar, no cartão do agradecimento. */
+.kore-dashboard__quote {
+  @apply m-0 max-w-xl border-s-4 border-gray-300 ps-3 type-body-md text-ink;
+}
+
 .kore-dashboard__site {
   @apply order-first md:order-none;
 }

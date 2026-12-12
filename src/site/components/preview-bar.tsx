@@ -2,7 +2,7 @@ import { Input, SegmentedControl, Select } from '@kore-io/design';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PublicSiteResponse } from '../../shared/api/generated/model';
+import type { PreviewChangeBody, PublicSiteResponse } from '../../shared/api/generated/model';
 import {
   publicSiteControllerChangePreviewV1,
   publicSiteControllerPreviewPartiesV1,
@@ -14,8 +14,8 @@ const MAX_LISTED = 100;
  * A barra da prévia (Pré-visualização RN06; Penpot "Barra da prévia"): fixa no topo, nas
  * cores do Kore. O texto da prévia, o "Ver como" (Visitante · Grupo) e, como grupo, o
  * Select dos grupos com a busca sempre (decisão 229(b)); com mais de 100, a linha de apoio.
- * Trocar chama o
- * `PATCH …/preview-session` e recarrega o site.
+ * Com a data do casamento, o "Mostrar o site" (Antes · Depois da festa; Agradecimento RN06).
+ * Trocar chama o `PATCH …/preview-session` e recarrega o site.
  */
 export function PreviewBar({ site }: { site: PublicSiteResponse }) {
   const { t } = useTranslation('publicSite');
@@ -49,7 +49,7 @@ export function PreviewBar({ site }: { site: PublicSiteResponse }) {
       ? t(published ? 'preview.publishedParty' : 'preview.draftParty', { name: partyName })
       : t(published ? 'preview.published' : 'preview.draft');
 
-  async function change(body: { mode: 'visitor' | 'party'; partyId?: string }) {
+  async function change(body: PreviewChangeBody) {
     const result = await publicSiteControllerChangePreviewV1(site.slug, body);
     setChosenId(result.party?.id ?? null);
     await queryClient.invalidateQueries({ queryKey: ['public-site', site.slug] });
@@ -97,6 +97,23 @@ export function PreviewBar({ site }: { site: PublicSiteResponse }) {
                 </option>
               ))}
             </Select>
+          </div>
+        )}
+        {site.eventDate && (
+          <div className="kore-site-preview__phase">
+            {/* O nome do grupo para o leitor de tela vem do próprio controle. */}
+            <span className="kore-site-preview__legend" aria-hidden="true">
+              {t('preview.phase.label')}
+            </span>
+            <SegmentedControl
+              label={t('preview.phase.label')}
+              options={[
+                { value: 'before', label: t('preview.phase.before') },
+                { value: 'after', label: t('preview.phase.after') },
+              ]}
+              value={site.viewer.preview?.phase ?? 'before'}
+              onChange={(phase) => void change({ phase })}
+            />
           </div>
         )}
       </div>

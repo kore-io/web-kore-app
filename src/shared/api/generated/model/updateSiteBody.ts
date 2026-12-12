@@ -47,4 +47,17 @@ export interface UpdateSiteBody {
    * mesmo sem colaboradora; só o dono muda (o valor igual ao atual não é erro).
    */
   showPlannerCredit?: boolean;
+  /**
+   * O agradecimento do Pós-evento, texto simples, até 600 caracteres; vazio ou
+   * null volta ao texto do Kore (Agradecimento RN01 e RN07).
+   * @maxLength 600
+   * @nullable
+   */
+  thankYouMessage?: string | null;
+  /**
+   * A pessoa viu o aviso "este texto parece ter uma chave Pix" e escolheu
+   * "Salvar assim" (Agradecimento RN11). Vai ao log e avisa os outros donos;
+   * nas 48 h depois da troca do e-mail de acesso, 409 RECENT_ACCESS_CHANGE.
+   */
+  pixKeyWarningConfirmed?: boolean;
 }

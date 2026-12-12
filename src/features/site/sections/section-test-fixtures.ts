@@ -116,8 +116,11 @@ export function mockSite({
   preview,
   planner = null,
   templates,
+  members,
 }: {
   site?: SiteEditorResponse;
+  /** Os donos do casamento (GET …/memberships), para o aviso de chave Pix saber quem é avisado. */
+  members?: { role: 'owner' | 'collaborator'; isMe: boolean }[];
   /** O `planner` do /me: com o perfil de cerimonialista, a colaboradora vê o Aplicar modelo. */
   planner?: { organization: string; weddingsCount: number } | null;
   /** O GET /v1/me/planner-templates, pela query (`?kind=…&sectionType=…`). */
@@ -135,6 +138,17 @@ export function mockSite({
       return result instanceof Response ? result : Response.json(result);
     }
     if (path === '/v1/weddings/w1/site' && method === 'GET') return Response.json(site);
+    if (members && path === '/v1/weddings/w1/memberships' && method === 'GET') {
+      return Response.json({
+        members: members.map((member, index) => ({
+          ...member,
+          id: `m${index}`,
+          name: `Pessoa ${index + 1}`,
+          since: '2026-01-01T00:00:00Z',
+        })),
+        pendingInvitations: [],
+      });
+    }
     if (path === '/v1/weddings/w1/site-previews' && method === 'POST') {
       calls.push({ method, path, body: body as Record<string, unknown> });
       if (preview) return preview();

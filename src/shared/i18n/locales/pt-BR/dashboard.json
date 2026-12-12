@@ -135,5 +135,13 @@
       "planner": "Agora é {{email}}, porque uma pessoa do casal trocou o e-mail de acesso. Este aviso some em {{date}}."
     },
     "action": "Ver Dados básicos"
+  },
+  "thankYou": {
+    "title": "O agradecimento do site",
+    "text": {
+      "couple": "Depois da festa, o site mostra este texto. Querem escrever com as palavras de vocês?",
+      "planner": "Depois da festa, o site mostra este texto. Escreva com o casal um texto com as palavras do casal."
+    },
+    "action": "Escrever agradecimento"
   }
 }

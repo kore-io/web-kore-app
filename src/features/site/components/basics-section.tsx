@@ -2,14 +2,19 @@ import { DateField, Input, Select, Switch, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useId, useState } from 'react';
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useAreaPaths } from '../../../app/area';
 import { getMeControllerMeV1QueryKey } from '../../../shared/api/generated/me/me';
 import type { SiteEditorResponse } from '../../../shared/api/generated/model';
 import {
   getSiteControllerGetV1QueryKey,
   useSiteControllerPatchV1,
 } from '../../../shared/api/generated/site/site';
-import { dashboardControllerGetV1 } from '../../../shared/api/generated/rsvp/rsvp';
+import {
+  dashboardControllerGetV1,
+  getDashboardControllerGetV1QueryKey,
+} from '../../../shared/api/generated/rsvp/rsvp';
 import { useWeddingsControllerSlugAvailabilityV1 } from '../../../shared/api/generated/weddings/weddings';
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { BRAZIL_STATES } from '../../../shared/brazil-states';
@@ -44,12 +49,16 @@ export function BasicsSection({
   weddingId,
   site,
   audience,
+  onRsvpDeadlineCleared,
 }: {
   weddingId: string;
   site: SiteEditorResponse;
   audience: Audience;
+  /** A data nova apagou o prazo do RSVP que já tinha passado (B10): o Editor avisa (D13). */
+  onRsvpDeadlineCleared?: (deadline: string) => void;
 }) {
   const { t } = useTranslation('site');
+  const area = useAreaPaths();
   const { t: tGuests } = useTranslation('guests');
   const { showToast } = useToast();
   const errorMessage = useErrorMessage();
@@ -93,13 +102,25 @@ export function BasicsSection({
       setErrors(local);
       if (Object.keys(local).length > 0) return false;
       try {
-        const saved = await patch.mutateAsync({
+        const body = toPatchBody({ draft, original, partnerIds: site.partners.map((p) => p.id) });
+        const { rsvpDeadlineCleared, ...saved } = await patch.mutateAsync({
           weddingId,
-          data: toPatchBody({ draft, original, partnerIds: site.partners.map((p) => p.id) }),
+          data: body,
         });
         queryClient.setQueryData(getSiteControllerGetV1QueryKey(weddingId), saved);
         // Os nomes do casal aparecem na Topbar, que lê o /me.
         void queryClient.invalidateQueries({ queryKey: getMeControllerMeV1QueryKey() });
+        // A data nova pode reabrir o site de depois da festa e apagar o prazo do RSVP (B10):
+        // o Dashboard e o site relêem o que mudou.
+        if (body.eventDate !== undefined) {
+          void queryClient.invalidateQueries({
+            queryKey: getDashboardControllerGetV1QueryKey(weddingId),
+          });
+          void queryClient.invalidateQueries({
+            queryKey: getSiteControllerGetV1QueryKey(weddingId),
+          });
+        }
+        if (rsvpDeadlineCleared) onRsvpDeadlineCleared?.(rsvpDeadlineCleared);
         const next = draftFromSite(saved);
         setOriginal(next);
         setDraft(next);
@@ -211,7 +232,20 @@ export function BasicsSection({
       <FormField
         label={t('basics.eventDate')}
         {...(errorText('eventDate')
-          ? { hint: errorText('eventDate'), hintTone: 'danger' as const }
+          ? {
+              hint:
+                errors.eventDate?.code === 'EVENT_DATE_AFTER_END_DATE' ? (
+                  <>
+                    {errorText('eventDate')}{' '}
+                    <Link to={area.billingEndDate} className="kore-site-section__link">
+                      {t('basics.errors.endDateLink')}
+                    </Link>
+                  </>
+                ) : (
+                  errorText('eventDate')
+                ),
+              hintTone: 'danger' as const,
+            }
           : site.editable.eventDate
             ? { hint: t(`basics.eventDateHelp.${audience}`), hintTone: 'neutral' as const }
             : identityHint)}

@@ -54,6 +54,7 @@ const GROUP_OF: Record<Prefix, ActionGroup> = {
   notification: 'system',
   product_event: 'system',
   settings: 'system',
+  site: 'wedding',
   site_images: 'system',
   site_preview_tokens: 'system',
   wedding_stats: 'system',

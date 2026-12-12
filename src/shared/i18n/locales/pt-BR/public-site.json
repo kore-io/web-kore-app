@@ -87,6 +87,11 @@
     "more": {
       "couple": "Mostrando 100 de {{total}} grupos. Busquem pelo nome para achar os outros.",
       "planner": "Mostrando 100 de {{total}} grupos. Busque pelo nome para achar os outros."
+    },
+    "phase": {
+      "label": "Mostrar o site",
+      "before": "Antes da festa",
+      "after": "Depois da festa"
     }
   },
   "simulator": {
@@ -321,5 +326,9 @@
       "setting_off": "Os convidados ainda não veem esta mesa: a chave “Mostrar a mesa no site” está desligada.",
       "after_window": "Os convidados não veem mais esta mesa: ela some às 12h do dia seguinte ao casamento."
     }
+  },
+  "thankYou": {
+    "title": "Que bom ter você com a gente",
+    "default": "Foi muito especial ter você por perto neste momento. Cada abraço, cada mensagem e cada presença vão ficar na nossa memória."
   }
 }

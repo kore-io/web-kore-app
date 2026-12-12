@@ -10,11 +10,13 @@ export type SectionKey =
   | 'dress_code'
   | 'faq'
   | 'gifts'
-  | 'song_question';
+  | 'song_question'
+  | 'thankYou';
 
 /**
  * As seções do Editor na ordem da F2 (Dados básicos RN01) e o caminho de cada uma (214); a
- * Pergunta de música entra depois da FAQ na F4 (Música RN01).
+ * Pergunta de música entra depois da FAQ na F4 (Música RN01), e o Agradecimento, no fim
+ * (Agradecimento RN06).
  */
 export const EDITOR_SECTIONS: readonly { key: SectionKey; slug: string }[] = [
   { key: 'basics', slug: 'dados-basicos' },
@@ -27,6 +29,7 @@ export const EDITOR_SECTIONS: readonly { key: SectionKey; slug: string }[] = [
   { key: 'faq', slug: 'faq' },
   { key: 'gifts', slug: 'presentes' },
   { key: 'song_question', slug: 'pergunta-de-musica' },
+  { key: 'thankYou', slug: 'agradecimento' },
 ];
 
 /** A Pergunta de música no Editor (Música RN01 e RN03: o /app/musicas desligado leva aqui). */
