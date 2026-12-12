@@ -14,7 +14,7 @@ function useReferrerResults({ q, enabled }: { q: string; enabled: boolean }) {
       options: search.data.items.map((referrer) => ({
         id: referrer.id,
         label: referrer.name,
-        description: referrer.email,
+        description: referrer.email ?? '',
       })),
     },
     isError: search.isError,

@@ -17,6 +17,7 @@ export const referrerRow = (
   name: 'Juliana Prado',
   email: 'juliana@pradoassessoria.com.br',
   creditName: 'Prado Assessoria',
+  accountDeleted: false,
   cities: ['São Paulo', 'Campinas'],
   status: 'active',
   couplesCount: 4,

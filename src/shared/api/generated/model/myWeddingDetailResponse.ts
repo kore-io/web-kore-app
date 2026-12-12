@@ -5,7 +5,9 @@
  * OpenAPI spec version: 1
  */
 import type { CoupleInvitationResponse } from './coupleInvitationResponse';
+import type { DeletionHoldResponse } from './deletionHoldResponse';
 import type { EventDayWindowResponse } from './eventDayWindowResponse';
+import type { MyWeddingDetailResponseDeletionSource } from './myWeddingDetailResponseDeletionSource';
 import type { MyWeddingDetailResponseOrigin } from './myWeddingDetailResponseOrigin';
 import type { MyWeddingDetailResponseStatus } from './myWeddingDetailResponseStatus';
 import type { MyWeddingStatsResponse } from './myWeddingStatsResponse';
@@ -24,6 +26,16 @@ export interface MyWeddingDetailResponse {
    * @nullable
    */
   eventDayWindow: EventDayWindowResponse | null;
+  /**
+   * A exclusão agendada: a da conta da única pessoa dona (`account`) ou a do casal.
+   * @nullable
+   */
+  deletionSource: MyWeddingDetailResponseDeletionSource;
+  /**
+   * A lápide da conta espera uma trava: o motivo no lugar da data que já passou.
+   * @nullable
+   */
+  deletionHold: DeletionHoldResponse | null;
   /** @nullable */
   slug: string | null;
   stats: MyWeddingStatsResponse;

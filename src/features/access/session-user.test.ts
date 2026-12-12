@@ -6,6 +6,7 @@ const user = {
   email: 'ana.moreira@gmail.com',
   platformRole: 'none' as const,
   emailChange: null,
+  deletion: null,
 };
 
 describe('pessoa no Menu do usuário (decisão 163(3))', () => {

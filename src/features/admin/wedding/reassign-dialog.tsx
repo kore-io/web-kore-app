@@ -220,7 +220,7 @@ function ReferrerField({
             ...(found?.items ?? []).map((referrer) => ({
               id: referrer.id,
               label: referrer.name,
-              description: referrer.email,
+              description: referrer.email ?? '',
             })),
           ]}
           selectedId={chosen?.id}

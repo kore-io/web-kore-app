@@ -48,8 +48,8 @@ function useActorResults({ q, enabled }: { q: string; enabled: boolean }) {
       total: search.data.total,
       options: search.data.items.map((actor) => ({
         id: actor.userId,
-        label: actor.name ?? actor.email,
-        description: actor.email,
+        label: actor.name ?? actor.email ?? '',
+        description: actor.email ?? '',
       })),
     },
     isError: search.isError,

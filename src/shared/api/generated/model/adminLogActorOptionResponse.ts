@@ -9,5 +9,8 @@ export interface AdminLogActorOptionResponse {
   userId: string;
   /** @nullable */
   name: string | null;
-  email: string;
+  /** @nullable */
+  email: string | null;
+  /** A conta foi excluída: sem e-mail nem nome (Conta RN11). */
+  accountDeleted: boolean;
 }

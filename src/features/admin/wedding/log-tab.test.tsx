@@ -34,7 +34,7 @@ const entry = (overrides: Partial<AdminWeddingLogEntryResponse>): AdminWeddingLo
   action: 'wedding.blocked',
   actorKind: 'admin',
   actorUserId: 'u1',
-  actor: { name: 'Renata Lima', role: 'admin' },
+  actor: { name: 'Renata Lima', role: 'admin', accountDeleted: false },
   entityType: 'wedding',
   entityId: WEDDING_ID,
   data: { reason: 'Denúncia de conteúdo' },
@@ -92,7 +92,7 @@ describe('a aba Log (RN06, RN11)', () => {
         id: 'l2',
         action: 'party.link_regenerated',
         actorKind: 'user',
-        actor: { name: 'Juliana Prado', role: 'collaborator' },
+        actor: { name: 'Juliana Prado', role: 'collaborator', accountDeleted: false },
         data: null,
         ipHashShort: null,
       }),
@@ -109,7 +109,7 @@ describe('a aba Log (RN06, RN11)', () => {
       entry({
         id: 'l6',
         actorKind: 'user',
-        actor: { name: 'Ana Moreira', role: null },
+        actor: { name: 'Ana Moreira', role: null, accountDeleted: false },
         action: 'gift.reserved',
         data: {},
       }),
@@ -154,7 +154,7 @@ describe('a aba Log (RN06, RN11)', () => {
     ['seller', 'Vendedor'],
     ['event_staff', 'Equipe do evento'],
   ] as const)('o papel %s é "%s"', async (role, label) => {
-    api([entry({ actor: { name: 'Alguém', role } })]);
+    api([entry({ actor: { name: 'Alguém', role, accountDeleted: false } })]);
     renderRoute({ url });
     await screen.findByRole('table', { name: 'Log' });
     expect(rows()[0]?.[1]).toBe(`Alguém / ${label}`);

@@ -38,7 +38,7 @@ const entry = (overrides: Partial<AdminLogRowResponse> = {}): AdminLogRowRespons
   action: 'wedding.blocked',
   actorKind: 'admin',
   actorUserId: USER,
-  actor: { name: 'Renata Lima', role: 'admin' },
+  actor: { name: 'Renata Lima', role: 'admin', accountDeleted: false },
   supportSessionId: null,
   entityType: 'wedding',
   entityId: WEDDING,
@@ -481,7 +481,7 @@ describe('o Log da aplicação (RN11)', () => {
         f9('f2', 'seating_table.updated'),
         f9('f3', 'seating_table.removed'),
         f9('f4', 'guest.seated', null, {
-          actor: { name: 'Carla Dias', role: 'event_staff' },
+          actor: { name: 'Carla Dias', role: 'event_staff', accountDeleted: false },
         }),
         f9('f5', 'guest.unseated'),
         f9('f6', 'event_day.settings_updated'),
@@ -490,7 +490,7 @@ describe('o Log da aplicação (RN11)', () => {
           'guest.checked_in',
           { via: 'qr' },
           {
-            actor: { name: 'Carla Dias', role: 'event_staff' },
+            actor: { name: 'Carla Dias', role: 'event_staff', accountDeleted: false },
           },
         ),
         f9('f8', 'guest.checked_in', { via: 'search' }),
@@ -498,7 +498,7 @@ describe('o Log da aplicação (RN11)', () => {
         f9('f10', 'event_staff.invited'),
         f9('f11', 'event_staff.invite_resent'),
         f9('f12', 'event_staff.accepted', null, {
-          actor: { name: 'Carla Dias', role: 'event_staff' },
+          actor: { name: 'Carla Dias', role: 'event_staff', accountDeleted: false },
         }),
         f9('f13', 'event_staff.removed', { pending: true }),
         f9('f14', 'event_staff.removed', { pending: false }),
@@ -508,7 +508,7 @@ describe('o Log da aplicação (RN11)', () => {
           { reason: 'collaborator_left' },
           {
             actorKind: 'user',
-            actor: { name: 'Ana Beatriz', role: 'owner' },
+            actor: { name: 'Ana Beatriz', role: 'owner', accountDeleted: false },
           },
         ),
         f9(
@@ -517,7 +517,7 @@ describe('o Log da aplicação (RN11)', () => {
           { reason: 'became_member' },
           {
             actorKind: 'user',
-            actor: { name: 'Carla Dias', role: 'collaborator' },
+            actor: { name: 'Carla Dias', role: 'collaborator', accountDeleted: false },
           },
         ),
         f9(
@@ -526,7 +526,7 @@ describe('o Log da aplicação (RN11)', () => {
           { reason: 'replaced_by_new_invite' },
           {
             actorKind: 'user',
-            actor: { name: 'Carla Dias', role: 'event_staff' },
+            actor: { name: 'Carla Dias', role: 'event_staff', accountDeleted: false },
           },
         ),
       ],

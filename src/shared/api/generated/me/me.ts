@@ -21,6 +21,11 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccountDeletionBody,
+  AccountDeletionNotAllowedErrorBody,
+  AccountDeletionPreviewResponse,
+  AccountDeletionRequestedResponse,
+  AccountDeletionScheduledErrorBody,
   CancelEmailChangeBody,
   ChallengeExpiredErrorBody,
   ChallengeLockedErrorBody,
@@ -38,7 +43,9 @@ import type {
   EmailChangeRequestedResponse,
   EmailChangeTooSoonErrorBody,
   EmailChangedResponse,
+  EmailConfirmationMismatchErrorBody,
   MeResponse,
+  NoAccountDeletionErrorBody,
   OriginNotAllowedErrorBody,
   OwnerlessWeddingsLimitErrorBody,
   PlannerNotFoundErrorBody,
@@ -48,6 +55,7 @@ import type {
   ProfileNotOwnedErrorBody,
   RateLimitedErrorBody,
   ReauthRequiredErrorBody,
+  RecentAccessChangeErrorBody,
   RequestEmailChangeBody,
   SellerCannotBePlannerErrorBody,
   SessionExpiredErrorBody,
@@ -906,6 +914,7 @@ export const getMeEmailChangeControllerRequestV1MutationOptions = <
     | OriginNotAllowedErrorBody
     | ReauthRequiredErrorBody
     | EmailChangeNotAllowedErrorBody
+    | AccountDeletionScheduledErrorBody
     | EmailChangeTooSoonErrorBody
     | RateLimitedErrorBody
     | TooSoonErrorBody
@@ -955,6 +964,7 @@ export type MeEmailChangeControllerRequestV1MutationError = ErrorType<
   | OriginNotAllowedErrorBody
   | ReauthRequiredErrorBody
   | EmailChangeNotAllowedErrorBody
+  | AccountDeletionScheduledErrorBody
   | EmailChangeTooSoonErrorBody
   | RateLimitedErrorBody
   | TooSoonErrorBody
@@ -973,6 +983,7 @@ export const useMeEmailChangeControllerRequestV1 = <
     | OriginNotAllowedErrorBody
     | ReauthRequiredErrorBody
     | EmailChangeNotAllowedErrorBody
+    | AccountDeletionScheduledErrorBody
     | EmailChangeTooSoonErrorBody
     | RateLimitedErrorBody
     | TooSoonErrorBody
@@ -1045,6 +1056,7 @@ export const getMeEmailChangeControllerConfirmV1MutationOptions = <
     | SessionExpiredErrorBody
     | OriginNotAllowedErrorBody
     | EmailChangeNotAllowedErrorBody
+    | AccountDeletionScheduledErrorBody
     | EmailChangeTooSoonErrorBody
     | ChallengeExpiredErrorBody
     | ChallengeLockedErrorBody
@@ -1094,6 +1106,7 @@ export type MeEmailChangeControllerConfirmV1MutationError = ErrorType<
   | SessionExpiredErrorBody
   | OriginNotAllowedErrorBody
   | EmailChangeNotAllowedErrorBody
+  | AccountDeletionScheduledErrorBody
   | EmailChangeTooSoonErrorBody
   | ChallengeExpiredErrorBody
   | ChallengeLockedErrorBody
@@ -1111,6 +1124,7 @@ export const useMeEmailChangeControllerConfirmV1 = <
     | SessionExpiredErrorBody
     | OriginNotAllowedErrorBody
     | EmailChangeNotAllowedErrorBody
+    | AccountDeletionScheduledErrorBody
     | EmailChangeTooSoonErrorBody
     | ChallengeExpiredErrorBody
     | ChallengeLockedErrorBody
@@ -1276,4 +1290,383 @@ export const useEmailChangeCancellationsControllerCancelV1 = <
     getEmailChangeCancellationsControllerCancelV1MutationOptions(options),
     queryClient,
   );
+};
+export const getMeDeletionControllerGetPreviewV1Url = () => {
+  return `/v1/me/deletion-preview`;
+};
+
+/**
+ * @summary O que sai, o que fica e as travas, com as datas, antes de confirmar.
+ */
+export const meDeletionControllerGetPreviewV1 = async (
+  options?: Parameters<typeof httpClient>[1],
+): Promise<AccountDeletionPreviewResponse> => {
+  return httpClient<AccountDeletionPreviewResponse>(getMeDeletionControllerGetPreviewV1Url(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getMeDeletionControllerGetPreviewV1QueryKey = () => {
+  return [`/v1/me/deletion-preview`] as const;
+};
+
+export const getMeDeletionControllerGetPreviewV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+  TError = ErrorType<
+    SessionExpiredErrorBody | AccountDeletionNotAllowedErrorBody | RateLimitedErrorBody
+  >,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getMeDeletionControllerGetPreviewV1QueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>> = ({
+    signal,
+  }) => meDeletionControllerGetPreviewV1({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type MeDeletionControllerGetPreviewV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>
+>;
+export type MeDeletionControllerGetPreviewV1QueryError = ErrorType<
+  SessionExpiredErrorBody | AccountDeletionNotAllowedErrorBody | RateLimitedErrorBody
+>;
+
+export function useMeDeletionControllerGetPreviewV1<
+  TData = Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+  TError = ErrorType<
+    SessionExpiredErrorBody | AccountDeletionNotAllowedErrorBody | RateLimitedErrorBody
+  >,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+          TError,
+          Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useMeDeletionControllerGetPreviewV1<
+  TData = Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+  TError = ErrorType<
+    SessionExpiredErrorBody | AccountDeletionNotAllowedErrorBody | RateLimitedErrorBody
+  >,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+          TError,
+          Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useMeDeletionControllerGetPreviewV1<
+  TData = Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+  TError = ErrorType<
+    SessionExpiredErrorBody | AccountDeletionNotAllowedErrorBody | RateLimitedErrorBody
+  >,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary O que sai, o que fica e as travas, com as datas, antes de confirmar.
+ */
+
+export function useMeDeletionControllerGetPreviewV1<
+  TData = Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+  TError = ErrorType<
+    SessionExpiredErrorBody | AccountDeletionNotAllowedErrorBody | RateLimitedErrorBody
+  >,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMeDeletionControllerGetPreviewV1QueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getMeDeletionControllerRequestV1Url = () => {
+  return `/v1/me/deletion`;
+};
+
+/**
+ * @summary Pede a exclusão: login recente e o e-mail da conta digitado.
+ */
+export const meDeletionControllerRequestV1 = async (
+  accountDeletionBody: AccountDeletionBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<AccountDeletionRequestedResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<AccountDeletionRequestedResponse>(getMeDeletionControllerRequestV1Url(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(accountDeletionBody),
+  });
+};
+
+export const getMeDeletionControllerRequestV1MutationKey = () =>
+  ['meDeletionControllerRequestV1'] as const;
+
+export const getMeDeletionControllerRequestV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | EmailConfirmationMismatchErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | AccountDeletionNotAllowedErrorBody
+    | AccountDeletionScheduledErrorBody
+    | RecentAccessChangeErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof meDeletionControllerRequestV1>>,
+    TError,
+    MeDeletionControllerRequestV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof meDeletionControllerRequestV1>>,
+  TError,
+  MeDeletionControllerRequestV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getMeDeletionControllerRequestV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof meDeletionControllerRequestV1>>,
+    MeDeletionControllerRequestV1MutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return meDeletionControllerRequestV1(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeDeletionControllerRequestV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof meDeletionControllerRequestV1>>
+>;
+export type MeDeletionControllerRequestV1MutationBody = AccountDeletionBody;
+export type MeDeletionControllerRequestV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | EmailConfirmationMismatchErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | ReauthRequiredErrorBody
+  | AccountDeletionNotAllowedErrorBody
+  | AccountDeletionScheduledErrorBody
+  | RecentAccessChangeErrorBody
+  | RateLimitedErrorBody
+>;
+export type MeDeletionControllerRequestV1MutationVariables = { data: AccountDeletionBody };
+
+/**
+ * @summary Pede a exclusão: login recente e o e-mail da conta digitado.
+ */
+export const useMeDeletionControllerRequestV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | EmailConfirmationMismatchErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | AccountDeletionNotAllowedErrorBody
+    | AccountDeletionScheduledErrorBody
+    | RecentAccessChangeErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof meDeletionControllerRequestV1>>,
+      TError,
+      MeDeletionControllerRequestV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof meDeletionControllerRequestV1>>,
+  TError,
+  MeDeletionControllerRequestV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getMeDeletionControllerRequestV1MutationOptions(options), queryClient);
+};
+export const getMeDeletionControllerCancelV1Url = () => {
+  return `/v1/me/deletion/cancel`;
+};
+
+/**
+ * @summary Desiste: só o botão, com login recente; entrar de novo não cancela.
+ */
+export const meDeletionControllerCancelV1 = async (
+  options?: Parameters<typeof httpClient>[1],
+): Promise<void> => {
+  return httpClient<void>(getMeDeletionControllerCancelV1Url(), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getMeDeletionControllerCancelV1MutationKey = () =>
+  ['meDeletionControllerCancelV1'] as const;
+
+export const getMeDeletionControllerCancelV1MutationOptions = <
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | NoAccountDeletionErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof meDeletionControllerCancelV1>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof meDeletionControllerCancelV1>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = getMeDeletionControllerCancelV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof meDeletionControllerCancelV1>>,
+    void
+  > = () => {
+    return meDeletionControllerCancelV1(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeDeletionControllerCancelV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof meDeletionControllerCancelV1>>
+>;
+
+export type MeDeletionControllerCancelV1MutationError = ErrorType<
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | ReauthRequiredErrorBody
+  | NoAccountDeletionErrorBody
+  | RateLimitedErrorBody
+>;
+
+/**
+ * @summary Desiste: só o botão, com login recente; entrar de novo não cancela.
+ */
+export const useMeDeletionControllerCancelV1 = <
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | NoAccountDeletionErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof meDeletionControllerCancelV1>>,
+      TError,
+      void,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof meDeletionControllerCancelV1>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getMeDeletionControllerCancelV1MutationOptions(options), queryClient);
 };

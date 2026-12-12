@@ -16,4 +16,6 @@ export interface AdminLogActorResponse {
    * @nullable
    */
   role: AdminLogActorResponseRole;
+  /** A conta foi excluída: o nome vem nulo e o texto "conta excluída" sai deste campo. */
+  accountDeleted: boolean;
 }

@@ -23,6 +23,7 @@ import type {
 import type {
   AcceptEventStaffInvitationBody,
   AcceptEventStaffInvitationResponse,
+  AccountDeletionScheduledErrorBody,
   ActionNotAllowedErrorBody,
   AlreadyMemberErrorBody,
   EventStaffAlreadyInvitedErrorBody,
@@ -292,6 +293,7 @@ export const getEventStaffControllerCreateV1MutationOptions = <
     | SupportReadOnlyErrorBody
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | AlreadyMemberErrorBody
     | EventStaffAlreadyInvitedErrorBody
     | EventStaffLimitReachedErrorBody
@@ -346,6 +348,7 @@ export type EventStaffControllerCreateV1MutationError = ErrorType<
   | SupportReadOnlyErrorBody
   | WeddingBlockedErrorBody
   | WeddingNotFoundErrorBody
+  | AccountDeletionScheduledErrorBody
   | AlreadyMemberErrorBody
   | EventStaffAlreadyInvitedErrorBody
   | EventStaffLimitReachedErrorBody
@@ -371,6 +374,7 @@ export const useEventStaffControllerCreateV1 = <
     | SupportReadOnlyErrorBody
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | AlreadyMemberErrorBody
     | EventStaffAlreadyInvitedErrorBody
     | EventStaffLimitReachedErrorBody
@@ -429,6 +433,7 @@ export const getEventStaffControllerResendV1MutationOptions = <
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
     | EventStaffNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | EventStaffLimitReachedErrorBody
     | EventStaffWindowEndedErrorBody
     | WeddingDeletionScheduledErrorBody
@@ -481,6 +486,7 @@ export type EventStaffControllerResendV1MutationError = ErrorType<
   | WeddingBlockedErrorBody
   | WeddingNotFoundErrorBody
   | EventStaffNotFoundErrorBody
+  | AccountDeletionScheduledErrorBody
   | EventStaffLimitReachedErrorBody
   | EventStaffWindowEndedErrorBody
   | WeddingDeletionScheduledErrorBody
@@ -501,6 +507,7 @@ export const useEventStaffControllerResendV1 = <
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
     | EventStaffNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | EventStaffLimitReachedErrorBody
     | EventStaffWindowEndedErrorBody
     | WeddingDeletionScheduledErrorBody

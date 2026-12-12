@@ -50,7 +50,8 @@ export function alertType({
   if (type === 'email_change_canceled' && alert.data?.adminChangeReverted === true) {
     return t('alerts.types.email_change_canceled_reverted');
   }
-  return t([`alerts.types.${type}`, 'alerts.unknownType']);
+  // Os tipos novos da Conta ainda sem texto caem no genérico, até a W1/W4 trazerem os textos.
+  return t([`alerts.types.${type}` as 'alerts.types.orphan_payment', 'alerts.unknownType']);
 }
 
 export function alertDetail({

@@ -4,7 +4,9 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { DeletionHoldResponse } from './deletionHoldResponse';
 import type { EventDayWindowResponse } from './eventDayWindowResponse';
+import type { MyWeddingItemResponseDeletionSource } from './myWeddingItemResponseDeletionSource';
 import type { MyWeddingItemResponseOrigin } from './myWeddingItemResponseOrigin';
 import type { MyWeddingItemResponseStatus } from './myWeddingItemResponseStatus';
 
@@ -22,6 +24,16 @@ export interface MyWeddingItemResponse {
    * @nullable
    */
   eventDayWindow: EventDayWindowResponse | null;
+  /**
+   * A exclusão agendada: a da conta da única pessoa dona (`account`) ou a do casal.
+   * @nullable
+   */
+  deletionSource: MyWeddingItemResponseDeletionSource;
+  /**
+   * A lápide da conta espera uma trava: o motivo no lugar da data que já passou.
+   * @nullable
+   */
+  deletionHold: DeletionHoldResponse | null;
   weddingId: string;
   city: string;
   state: string;

@@ -10,4 +10,6 @@ export interface AdminAlertUserResponse {
   name: string | null;
   /** @nullable */
   email: string | null;
+  /** A conta foi excluída (Conta RN11). */
+  accountDeleted: boolean;
 }

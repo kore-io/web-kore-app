@@ -17,6 +17,10 @@ export interface AdminReferrerHeaderResponse {
   name: string;
   /** @nullable */
   creditName: string | null;
+  /** @nullable */
+  email: string | null;
+  /** A conta foi excluída: sem e-mail nem nome (Conta RN11). */
+  accountDeleted: boolean;
   cities: string[];
   status: AdminReferrerHeaderResponseStatus;
   /** Casais trazidos (sem os casamentos apagados). */
@@ -43,5 +47,4 @@ export interface AdminReferrerHeaderResponse {
   block: AdminReferrerBlockResponse | null;
   /** A cerimonialista segue sempre o padrão das Configurações. */
   rateIsDefault: boolean;
-  email: string;
 }
