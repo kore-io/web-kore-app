@@ -720,6 +720,23 @@ describe('o Repasse de encerramento na ficha (Conta RN15; decisões 493 e 494)',
     expect(screen.queryByRole('button', { name: BUTTON })).toBeNull();
   });
 
+  it('o Dialog da conta excluída diz "Conta excluída" no lugar do nome', async () => {
+    api({
+      referrer: referrerHeader({
+        accountDeleted: true,
+        name: '',
+        email: null,
+        closing: closing(),
+      }),
+    });
+    const user = userEvent.setup();
+    renderRoute({ url });
+    await user.click(await screen.findByRole('button', { name: BUTTON }));
+    expect(
+      screen.getByRole('dialog', { name: 'Cadastrar a chave Pix de Conta excluída' }),
+    ).toBeInTheDocument();
+  });
+
   it('quem não está em encerramento não tem o painel', async () => {
     api();
     await open();
