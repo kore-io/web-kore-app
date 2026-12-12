@@ -471,11 +471,25 @@ describe('Os alertas dos pedidos (RN19)', () => {
         }),
         alert({ id: 'al-3', type: 'data_subject_request_by_admin', data: { requestId: 'dsr-2' } }),
         alert({ id: 'al-4', type: 'data_subject_email_failed', data: {} }),
+        alert({
+          id: 'al-5',
+          userId: 'u-rui',
+          user: { name: 'Rui Alves', email: 'rui@exemplo.com', accountDeleted: false },
+          data: { respondBy: '2026-12-13' },
+        }),
+        alert({
+          id: 'al-6',
+          userId: 'u-x',
+          user: { name: null, email: null, accountDeleted: true },
+          data: { respondBy: '2026-12-13' },
+        }),
       ],
     });
     renderRoute({ url: '/admin/alertas' });
     await screen.findByRole('table');
-    const [deadline, byAdmin, unnamed, failed] = rows();
+    const [deadline, byAdmin, unnamed, failed, named, gone] = rows();
+    expect(named).toHaveTextContent('Rui Alves');
+    expect(gone).toHaveTextContent('Conta excluída');
     expect(deadline).toHaveTextContent('Prazo do pedido do titular');
     expect(deadline).toHaveTextContent('Responder até 13/12');
     expect(byAdmin).toHaveTextContent('Exclusão aberta pelo Admin');

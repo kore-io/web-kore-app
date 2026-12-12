@@ -57,6 +57,7 @@ describe('rotas do app (decisões 139, 146, 147 e 198)', () => {
       adminPlanners: '/admin/cerimonialistas',
       adminPlanner: '/admin/cerimonialistas/:id',
       adminPayouts: '/admin/cerimonialistas/repasses',
+      adminDataRequests: '/admin/pedidos-do-titular',
       adminLog: '/admin/log',
       adminAlerts: '/admin/alertas',
       adminSettings: '/admin/configuracoes',

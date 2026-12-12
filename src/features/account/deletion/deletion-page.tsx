@@ -366,10 +366,8 @@ function SuccessorChoice({
   const descriptionId = useId();
   const errorId = useId();
   if (candidates.length === 0 && !invalid) return null;
-  // O e-mail entra no contrato com o conserto da API; sem ele, só o nome.
-  const optionText = (
-    candidate: AccountDeletionSuccessorCandidateResponse & { email?: string },
-  ) => {
+  // O e-mail separa duas pessoas sem nome; a API antiga não o mandava.
+  const optionText = (candidate: AccountDeletionSuccessorCandidateResponse) => {
     const name = candidate.name ?? t('deletion.successor.noName');
     return candidate.email
       ? t('deletion.successor.option', { name, email: candidate.email })

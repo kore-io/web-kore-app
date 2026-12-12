@@ -243,12 +243,16 @@ export function alertSubject({
   alert,
   t,
 }: {
-  alert: Pick<AdminAlertResponse, 'weddingId' | 'coupleNames' | 'user' | 'data'>;
+  alert: Pick<AdminAlertResponse, 'type' | 'weddingId' | 'coupleNames' | 'user' | 'data'>;
   t: TFunction<'admin'>;
 }): string | null {
   if (alert.coupleNames) return alert.coupleNames;
   if (alert.weddingId) return t('log.purged');
   const data: Data = alert.data ?? {};
+  // O prazo de um pedido já concluído: a pessoa veio sem nome nem e-mail.
+  if (alert.type === 'data_subject_deadline' && alert.user?.accountDeleted) {
+    return t('dataRequests.deletedAccount');
+  }
   const organization = text(data, 'organizationName');
   if (organization) return organization;
   const person =

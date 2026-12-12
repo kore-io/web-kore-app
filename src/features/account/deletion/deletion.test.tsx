@@ -830,7 +830,7 @@ describe('Faixa global da exclusão (Conta RN08; Pena W2a)', () => {
 describe('Quem responde pela assessoria (484(15)(B))', () => {
   const candidates = [
     { userId: 'u-bia', name: 'Bia Nunes', email: 'bia@prado.com.br' },
-    { userId: 'u-caio', name: null },
+    { userId: 'u-caio', name: null, email: 'caio@prado.com.br' },
   ];
   const planner = () => me({ profile: 'planner' });
   const type = async (user: ReturnType<typeof userEvent.setup>) =>
@@ -850,7 +850,11 @@ describe('Quem responde pela assessoria (484(15)(B))', () => {
       within(select)
         .getAllByRole('option')
         .map((option) => option.textContent),
-    ).toEqual(['Não indicar agora', 'Bia Nunes · bia@prado.com.br', 'Pessoa sem nome']);
+    ).toEqual([
+      'Não indicar agora',
+      'Bia Nunes · bia@prado.com.br',
+      'Pessoa sem nome · caio@prado.com.br',
+    ]);
     await expectNoA11yViolations({ container });
     await user.selectOptions(select, 'u-bia');
     await type(user);
