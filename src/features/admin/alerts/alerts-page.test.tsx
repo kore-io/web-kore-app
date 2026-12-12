@@ -588,3 +588,14 @@ describe('Alertas de conta excluída (Conta RN11; W3)', () => {
     expect(screen.queryByText('ana***@exemplo.com')).toBeNull();
   });
 });
+
+describe('o alerta do casamento sem contato (decisão 488; W3)', () => {
+  it('diz o tipo e a causa, com o casal no assunto', async () => {
+    api({ items: [alert({ type: 'wedding_contact_missing', data: {} })] });
+    await open();
+    expect(screen.getAllByText('Casamento sem contato').length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText('Sem dono nem e-mail de contato, com pagamento em aberto').length,
+    ).toBeGreaterThan(0);
+  });
+});

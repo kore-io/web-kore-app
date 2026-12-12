@@ -96,6 +96,8 @@ export function alertDetail({
       return code && t('alerts.detail.dispute_lost', { code });
     case 'repeated_refund':
       return t('alerts.detail.repeated_refund');
+    case 'wedding_contact_missing':
+      return t('alerts.detail.wedding_contact_missing');
     case 'payout_failed': {
       const amount = count(data, 'amountCents');
       const name = text(data, 'referrerName');
