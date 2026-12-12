@@ -285,7 +285,7 @@ describe('o Log da aplicação (RN11)', () => {
         'Presentes',
       ]),
     );
-    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(116);
+    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(118);
     first.unmount();
     api({ role: 'support' });
     await open();
@@ -305,6 +305,42 @@ describe('o Log da aplicação (RN11)', () => {
         /^(payment|payments|payout|pix_key|settings|integration)\./.test(code),
       ),
     ).toEqual([]);
+  });
+
+  it('as ações do Agradecimento têm rótulo na linha e no filtro Ação, para os dois papéis (RN11 e RN12; Voz)', async () => {
+    const user = userEvent.setup();
+    for (const role of ['admin', 'support'] as const) {
+      api({
+        role,
+        items: [
+          entry({ id: 'p1', action: 'site.pix_like_text_confirmed', data: { fields: ['title'] } }),
+          entry({ id: 'p2', action: 'wedding.reopened', data: {} }),
+        ],
+      });
+      const view = await open();
+      const rows = within(screen.getByRole('table', { name: 'Log da aplicação' })).getAllByRole(
+        'row',
+      );
+      expect(rows[1]).toHaveTextContent('Salvar texto que parece chave Pix');
+      expect(rows[2]).toHaveTextContent('Site reaberto por data nova');
+      // Nada de código técnico na tabela.
+      expect(view.container.querySelector('.kore-admin-log__code')).toBeNull();
+      const codes = [...(filter('Ação') as HTMLSelectElement).options].map((o) => o.value);
+      expect(codes).toEqual(
+        expect.arrayContaining(['site.pix_like_text_confirmed', 'wedding.reopened']),
+      );
+      // Os dois ficam no grupo Casamento.
+      const group = filter('Ação').querySelector('optgroup[label="Casamento"]') as HTMLElement;
+      expect([...group.querySelectorAll('option')].map((option) => option.textContent)).toEqual(
+        expect.arrayContaining([
+          'Salvar texto que parece chave Pix',
+          'Site reaberto por data nova',
+        ]),
+      );
+      await user.selectOptions(filter('Ação'), 'site.pix_like_text_confirmed');
+      expect(filter('Ação')).toHaveValue('site.pix_like_text_confirmed');
+      view.unmount();
+    }
   });
 
   it('o Usuário: "Kore (automático)" vai como actorKind; uma pessoa, pelo userId', async () => {

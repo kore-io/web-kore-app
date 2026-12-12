@@ -278,6 +278,20 @@ describe('Site › Ajuda fixa da chave Pix nas seções de texto (RN11)', () => 
     ).toBeInTheDocument();
   });
 
+  it('o aviso da cerimonialista: a segunda pessoa do singular e o casal será avisado', async () => {
+    const user = userEvent.setup();
+    profileUnderTest.current = 'planner';
+    mockSite({ site: lodging(), members: TWO_OWNERS });
+    renderAreaScreen({ url: '/app/site/hospedagem-e-transporte' });
+    await user.type(await screen.findByRole('textbox', { name: 'Texto' }), `Pix: ${PIX}`);
+    await user.click(save());
+    const region = (await warning()).closest('[role="status"]') as HTMLElement;
+    expect(region).toHaveTextContent(
+      'Quem abrir o site vai ver. Para receber presentes, o casal usa a seção Presentes. Se salvar assim, o casal será avisado.',
+    );
+    expect(region).not.toHaveTextContent('usem a seção Presentes');
+  });
+
   it('Contagem regressiva não tem texto livre, então não tem a ajuda', async () => {
     mockSite({ site: siteWith({ sections: baseSections }), members: TWO_OWNERS });
     renderRoute({ url: '/app/site/contagem-regressiva' });
