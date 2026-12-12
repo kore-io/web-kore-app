@@ -36,6 +36,7 @@ describe('pré-renderização e artefatos por ambiente do Site Institucional (de
     expect(output).toContain(
       '<meta property="og:image" content="https://kore.com.br/og-kore.jpg" />',
     );
+    expect(output).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(output).not.toContain('noindex');
     expect(output).toContain('<div id="root"><main><h1>Olá</h1></main></div>');
   });
@@ -129,6 +130,13 @@ describe('pré-renderização e artefatos por ambiente do Site Institucional (de
       'Preencham quanto esperam receber em presentes e a taxa do outro site.',
     );
     expect(compareHtml).toContain('Como calculamos');
+    // Sem JavaScript, o comparador avisa que a conta não roda (504(4)), em Preços e em /comparar.
+    for (const html of [pricingHtml, compareHtml]) {
+      expect(html).toMatch(
+        /<noscript><p[^>]*>A conta precisa de JavaScript\. Ativem o JavaScript no navegador para comparar\.<\/p><\/noscript>/,
+      );
+    }
+    expect(faqHtml).not.toContain('<noscript>');
 
     // Para cerimonialistas: HTML pré-renderizado SEM o número da comissão nem exemplo (374(2)).
     const plannersHtml = renderInstitutionalPage({

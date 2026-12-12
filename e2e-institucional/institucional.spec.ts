@@ -415,4 +415,30 @@ test.describe('Site Institucional do Kore (card 76)', () => {
     const unexpectedErrors = consoleErrors.filter((text) => !text.includes('404'));
     expect(unexpectedErrors).toEqual([]);
   });
+
+  test('8. sem JavaScript, Preços e /comparar avisam que a conta não roda; com ele, o aviso não aparece', async ({
+    browser,
+    page,
+  }) => {
+    const notice = 'A conta precisa de JavaScript. Ativem o JavaScript no navegador para comparar.';
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    try {
+      const noScriptPage = await context.newPage();
+      for (const path of ['/precos', '/comparar']) {
+        for (const width of [390, 768, 1440]) {
+          await noScriptPage.setViewportSize({ width, height: 900 });
+          await noScriptPage.goto(path);
+          // Pela classe: o getByText do Playwright ignora o conteúdo de <noscript>.
+          const noticeBox = noScriptPage.locator('.kore-inst-calc__noscript');
+          await expect(noticeBox).toBeVisible();
+          await expect(noticeBox).toHaveText(notice);
+        }
+      }
+    } finally {
+      await context.close();
+    }
+
+    await page.goto('/comparar', { waitUntil: 'networkidle' });
+    await expect(page.locator('.kore-inst-calc__noscript')).toBeHidden();
+  });
 });

@@ -36,8 +36,8 @@ describe('redirect de indicação /i/{código} (Cadastro RN08; decisões 165(1) 
 
   it('normaliza códigos válidos para minúsculas e rejeita códigos inválidos ou open-redirect', () => {
     expect(normalizeReferralCode({ rawCode: 'Juliana-Prado-2026' })).toBe('juliana-prado-2026');
-    expect(normalizeReferralCode({ rawCode: 'a'.repeat(100) })).toBe('a'.repeat(100));
-    expect(normalizeReferralCode({ rawCode: 'a'.repeat(101) })).toBeNull();
+    expect(normalizeReferralCode({ rawCode: 'a'.repeat(64) })).toBe('a'.repeat(64));
+    expect(normalizeReferralCode({ rawCode: 'a'.repeat(65) })).toBeNull();
     expect(normalizeReferralCode({ rawCode: '' })).toBeNull();
     expect(normalizeReferralCode({ rawCode: null })).toBeNull();
     expect(normalizeReferralCode({ rawCode: 'https%3A%2F%2Fevil.com' })).toBeNull();

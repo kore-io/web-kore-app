@@ -44,6 +44,8 @@ export function buildHeadTags({
     `<meta property="og:image" content="${escapeHtml(ogImageUrl)}" />`,
     `<meta property="og:image:width" content="${OG_IMAGE_SIZE.width}" />`,
     `<meta property="og:image:height" content="${OG_IMAGE_SIZE.height}" />`,
+    // Prévia grande; título, descrição e imagem vêm das tags Open Graph (decisão 504(6)).
+    '<meta name="twitter:card" content="summary_large_image" />',
   ].join('\n    ');
 }
 

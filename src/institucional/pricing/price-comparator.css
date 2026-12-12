@@ -7,6 +7,11 @@
   @apply flex flex-col gap-6;
 }
 
+/* Aviso do <noscript>: os campos aparecem sem JavaScript, mas a conta não roda (504(4)). */
+.kore-inst-calc__noscript {
+  @apply m-0 rounded-lg border border-gray-300 bg-paper p-4 type-body-md text-ink;
+}
+
 .kore-inst-calc__grid {
   @apply grid gap-6 lg:grid-cols-2 lg:items-start;
 }

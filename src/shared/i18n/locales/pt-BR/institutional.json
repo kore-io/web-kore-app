@@ -66,11 +66,11 @@
       },
       "pixSecurity": {
         "question": "Como a chave Pix é protegida?",
-        "answer": "Só o casal cadastra e troca a chave. A troca pede novo login e confirmação por e-mail. O casal é avisado por e-mail e pode cancelar, e a nova chave só vale 48 horas depois da confirmação. No site, o convidado vê o nome de quem recebe, para conferir no banco."
+        "answer": "Só o casal cadastra e troca a chave. A troca pede novo login e confirmação por e-mail. O casal é avisado por e-mail e pode cancelar. Depois da confirmação, a nova chave leva pelo menos 48 horas para valer. No site, o convidado vê o nome de quem recebe, para conferir no banco."
       },
       "afterWedding": {
         "question": "O que acontece depois do casamento?",
-        "answer": "O site fica no ar até a data que vocês escolheram, no máximo {{maxMonths}} meses depois do casamento. Depois dessa data, ele fica mais 7 dias no ar, com avisos, e então sai do ar. Dá para adiar a data por {{monthly}} por mês a mais, mesmo depois que o site saiu do ar, até o mesmo limite de {{maxMonths}} meses."
+        "answer": "O site fica no ar até a data que vocês escolheram, no máximo {{maxMonths}} meses depois do casamento. Depois dessa data, ele fica mais 7 dias no ar, com avisos, e então sai do ar. Dá para adiar a data por {{monthly}} por mês a mais, sem passar desses {{maxMonths}} meses. Com o site já fora do ar, vocês têm até 6 meses para fazer isso, dentro do mesmo limite. Depois, o site e a lista são apagados."
       },
       "installments": {
         "question": "Dá para parcelar?",
@@ -78,11 +78,11 @@
       },
       "refund": {
         "question": "E se a gente desistir?",
-        "answer": "Vocês podem desistir em até 7 dias depois de pagar a publicação ou uma extensão, pelo app, em Pagamentos › Desistir e pedir reembolso. Devolvemos tudo, inclusive os juros do cartão, pela mesma forma de pagamento. Se desistirem da publicação, o site volta a ser rascunho."
+        "answer": "Vocês podem desistir em até 7 dias depois de pagar a publicação ou uma extensão, pelo app, em Cobrança e publicação › Desistir e pedir reembolso. Devolvemos tudo, inclusive os juros do cartão, pela mesma forma de pagamento. Se desistirem da publicação, o site volta a ser rascunho."
       },
       "guestData": {
         "question": "O que o Kore faz com os dados dos convidados?",
-        "answerBeforeEmail": "Na lista, só o nome é obrigatório para cada convidado. Telefone, e-mail, faixa etária e restrição alimentar são opcionais. Os dados servem para o convite, a confirmação de presença e a contagem para o buffet. O Kore não envia e-mail nem mensagem aos convidados. Vocês podem editar, excluir e exportar a lista. Dúvidas sobre privacidade: "
+        "answerBeforeEmail": "Na lista, só o nome é obrigatório para cada convidado. Telefone, e-mail, faixa etária e restrição alimentar são opcionais. Os dados servem para os convites e lembretes, a confirmação de presença e as informações para o buffet. Servem também para a sugestão de música, os presentes informados e as mensagens ao casal, a mesa e a chegada no dia do evento. O Kore não envia e-mail nem mensagem aos convidados. Vocês podem editar, excluir e exportar a lista. Dúvidas sobre privacidade: "
       }
     }
   },
@@ -166,6 +166,7 @@
     "comparePageSubtitle": "Vocês pagam a ativação e {{monthly}} por mês no ar, uma vez só, quando publicam.",
     "seePricingLink": "Preços",
     "emptyValue": "—",
+    "noScript": "A conta precisa de JavaScript. Ativem o JavaScript no navegador para comparar.",
     "kore": {
       "title": "No Kore",
       "defaultBadge": "Exemplo de 12 meses no ar",
@@ -233,15 +234,15 @@
     "benefits": {
       "panel": {
         "title": "Todos os seus casamentos num painel",
-        "description": "Veja quem respondeu em cada casamento sem abrir um por um."
+        "description": "Veja quanto já foi respondido em cada casamento sem abrir um por um."
       },
       "site": {
         "title": "O site e a lista dos seus clientes",
-        "description": "Monte tudo antes do casal entrar; o casal só confere e publica."
+        "description": "Monte tudo antes do casal entrar. Depois, o casal confere, cadastra a chave Pix e publica."
       },
       "commission": {
         "title": "Comissão na publicação e nas extensões",
-        "description": "Você acompanha quando cada comissão fica disponível. Peça o repasse por Pix a partir de R$\u00a050."
+        "description": "Você acompanha quando cada comissão fica disponível. Peça o repasse por Pix quando o saldo chegar ao valor mínimo."
       }
     },
     "commission": {

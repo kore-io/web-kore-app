@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { assertBuildAppUrl } from './src/institucional/build-env';
 import {
   buildReferralRedirectUrl,
   extractRawReferralSegment,
@@ -142,8 +143,9 @@ function referralRedirectPlugin(appUrl: string | undefined): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const loadedEnv = loadEnv(mode, projectRoot, '');
+  if (command === 'build') assertBuildAppUrl({ env: loadedEnv });
   const appUrl =
     process.env.APP_URL ?? process.env.VITE_APP_URL ?? loadedEnv.APP_URL ?? loadedEnv.VITE_APP_URL;
 

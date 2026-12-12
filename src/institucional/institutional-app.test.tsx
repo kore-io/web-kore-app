@@ -2,7 +2,9 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../tests/a11y';
+import { formatRulePrice } from '../shared/money';
 import { InstitutionalApp } from './institutional-app';
+import { calculatePublicationQuote, capStartsAtMonths, compareOptions } from './pricing/calculator';
 import { DEFAULT_PUBLIC_PRICING, type PublicPricing } from './pricing/public-pricing';
 
 describe('Site Institucional: moldura, Início, Como funciona e FAQ (decisões 372, 376, 377 e 378)', () => {
@@ -50,6 +52,13 @@ describe('Site Institucional: moldura, Início, Como funciona e FAQ (decisões 3
       'href',
       'http://localhost:5174/simule',
     );
+
+    // Com o Simule ligado, os dois botões de prévia levam ao simulador (378(1)).
+    const simulateLinks = screen.getAllByRole('link', { name: 'Simular nosso site' });
+    expect(simulateLinks).toHaveLength(2);
+    for (const link of simulateLinks) {
+      expect(link).toHaveAttribute('href', 'http://localhost:5174/simule');
+    }
 
     // Pedaços visuais sem casal fictício, 3 diferenciais, comparador, Como funciona e FAQ.
     expect(screen.getByText('Convite pelo WhatsApp')).toBeInTheDocument();
@@ -100,6 +109,52 @@ describe('Site Institucional: moldura, Início, Como funciona e FAQ (decisões 3
     expect(within(footer).queryByRole('link', { name: /Privacidade/i })).not.toBeInTheDocument();
 
     await expectNoA11yViolations({ container });
+  });
+
+  it('os números do exemplo do Início saem do preço padrão (504(3)), com o título da 384(3)', () => {
+    const { container } = render(
+      <InstitutionalApp pathname="/" env={baseEnv} initialPricing={DEFAULT_PUBLIC_PRICING} />,
+    );
+    const pricing = DEFAULT_PUBLIC_PRICING;
+    const quote = calculatePublicationQuote({ months: 12, hasReferral: false, pricing });
+    const giftsCents = 2_000_000;
+    const feeRateBasisPoints = 400;
+    const { otherCoupleCents, verdict } = compareOptions({
+      koreCents: quote.cardTotalCents,
+      giftsCents,
+      feeRateBasisPoints,
+      feePayer: 'couple',
+      paidPlanCents: 0,
+    });
+    if (otherCoupleCents === null || verdict?.kind !== 'kore_cheaper') {
+      throw new Error('O exemplo do Início deixou de ser mais barato no Kore.');
+    }
+    const money = (cents: number) => formatRulePrice({ cents });
+
+    // O título promete "com o preço máximo": só vale se 12 meses passarem do teto.
+    expect(quote.capped).toBe(true);
+    const section = container.querySelector<HTMLElement>('.kore-inst-compare-grid')?.parentElement;
+    if (!section) throw new Error('Início sem o exemplo do comparador.');
+    const texts = [...section.querySelectorAll('p, h3, .kore-inst-compare-card__meta span')].map(
+      (element) => element.textContent,
+    );
+    expect(
+      within(section).getByRole('heading', {
+        level: 3,
+        name: 'No Kore (12 meses, com o preço máximo)',
+      }),
+    ).toBeInTheDocument();
+    expect(texts).toEqual(
+      expect.arrayContaining([
+        `Vocês pagam a ativação e ${money(pricing.monthlyCents)} por mês no ar, uma vez só, quando publicam.`,
+        money(quote.cardTotalCents),
+        `Preço máximo de ${money(pricing.capCents)}, a partir de ${capStartsAtMonths({ pricing })} meses. No Pix, ${pricing.pixDiscountPercent}% de desconto.`,
+        `Em outro site com ${feeRateBasisPoints / 100}% de taxa (exemplo)`,
+        money(otherCoupleCents),
+        money(giftsCents),
+        `Com esses números, vocês economizam ${money(verdict.savingsCents)} no Kore.`,
+      ]),
+    );
   });
 
   it('com o Simule desligado, os botões viram Criar nosso site e levam ao cadastro (376(4) e 378)', () => {
@@ -287,10 +342,26 @@ describe('Site Institucional: moldura, Início, Como funciona e FAQ (decisões 3
     const privacyLink = screen.getByRole('link', { name: 'privacidade@kore.com.br' });
     expect(privacyLink).toHaveAttribute('href', 'mailto:privacidade@kore.com.br');
 
+    // Todas as finalidades de hoje (504(1)); o espaço final separa a resposta do link.
+    const guestDataAnswer = privacyLink.parentElement;
+    expect(guestDataAnswer).toHaveTextContent(
+      'Os dados servem para os convites e lembretes, a confirmação de presença e as informações para o buffet. Servem também para a sugestão de música, os presentes informados e as mensagens ao casal, a mesa e a chegada no dia do evento.',
+    );
+    expect(guestDataAnswer).toHaveTextContent(
+      'Dúvidas sobre privacidade: privacidade@kore.com.br.',
+    );
+    // Caminho do reembolso e prazo da chave Pix (504(1)(2)).
+    expect(
+      screen.getByText(/pelo app, em Cobrança e publicação › Desistir e pedir reembolso\./),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/a nova chave leva pelo menos 48 horas para valer\./),
+    ).toBeInTheDocument();
+
     await user.click(screen.getByText('O que acontece depois do casamento?'));
     expect(
       screen.getByText(
-        'O site fica no ar até a data que vocês escolheram, no máximo 12 meses depois do casamento. Depois dessa data, ele fica mais 7 dias no ar, com avisos, e então sai do ar. Dá para adiar a data por R$ 29 por mês a mais, mesmo depois que o site saiu do ar, até o mesmo limite de 12 meses.',
+        'O site fica no ar até a data que vocês escolheram, no máximo 12 meses depois do casamento. Depois dessa data, ele fica mais 7 dias no ar, com avisos, e então sai do ar. Dá para adiar a data por R$ 29 por mês a mais, sem passar desses 12 meses. Com o site já fora do ar, vocês têm até 6 meses para fazer isso, dentro do mesmo limite. Depois, o site e a lista são apagados.',
       ),
     ).toBeInTheDocument();
 

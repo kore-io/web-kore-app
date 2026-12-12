@@ -108,6 +108,14 @@ describe('Cadastro do cerimonialista: o Início (Cadastro e perfil RN01 a RN03)'
     expect(
       screen.getByText('Grátis para usar, sempre. Você ganha comissão pelos casais que trouxer.'),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText('Veja quanto já foi respondido em cada casamento sem abrir um por um.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Monte tudo antes do casal entrar. Depois, o casal confere, cadastra a chave Pix e publica.',
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByText('Comissão na publicação e nas extensões')).toBeInTheDocument();
     expect(
       screen.getByText('Sem os juros do cartão. As regras estão no termo de parceria.'),

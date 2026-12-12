@@ -46,12 +46,21 @@ describe('Site Institucional: /cerimonialistas (decisões 28, 339(2), 371, 373, 
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Você acompanha quando cada comissão fica disponível. Peça o repasse por Pix a partir de R$ 50.',
+        'Você acompanha quando cada comissão fica disponível. Peça o repasse por Pix quando o saldo chegar ao valor mínimo.',
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
         'A cada casal que publicar o site, você ganha comissão no pagamento da publicação e em cada extensão, sem os juros do cartão.',
+      ),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByText('Veja quanto já foi respondido em cada casamento sem abrir um por um.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Monte tudo antes do casal entrar. Depois, o casal confere, cadastra a chave Pix e publica.',
       ),
     ).toBeInTheDocument();
 

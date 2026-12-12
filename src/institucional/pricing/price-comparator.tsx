@@ -224,6 +224,11 @@ export function PriceComparator({
         </div>
       )}
 
+      {/* Sem JavaScript os campos aparecem, mas a conta não roda (decisão 504(4)). */}
+      <noscript>
+        <p className="kore-inst-calc__noscript">{t('comparator.noScript')}</p>
+      </noscript>
+
       <div className="kore-inst-calc__grid">
         <section className="kore-inst-calc__card kore-inst-calc__card--kore">
           <div className="kore-inst-calc__card-head">
