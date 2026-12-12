@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { signIn, toast } from './support/app';
+import { signIn, toast, APP } from './support/app';
 import {
   connectBackoffice,
   createUser,
@@ -10,7 +10,6 @@ import {
 } from './support/backoffice';
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
-const APP = { origin: 'http://localhost:5173' };
 
 let db: Db;
 

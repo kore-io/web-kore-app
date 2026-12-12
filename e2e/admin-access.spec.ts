@@ -62,7 +62,7 @@ test('o Admin que entra pelo código por e-mail: o Sem acesso, e a API responde 
   await expect(page.getByText(NO_ACCESS)).toBeVisible();
 });
 
-test('a moldura por papel: o Admin com 7 itens, o suporte com 5, e Sair volta ao Entrar (RN02, RN03)', async ({
+test('a moldura por papel: o Admin com 8 itens, o suporte com 5, e Sair volta ao Entrar (RN02, RN03)', async ({
   browser,
 }) => {
   const admin = await createStaff({ db, role: 'admin' });
@@ -77,6 +77,7 @@ test('a moldura por papel: o Admin com 7 itens, o suporte com 5, e Sair volta ao
         'Cobrança',
         'Log da aplicação',
         'Alertas',
+        'Pedidos do titular',
         'Configurações',
       ],
     ],

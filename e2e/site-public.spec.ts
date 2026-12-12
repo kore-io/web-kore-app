@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { SITE_ORIGIN } from '../playwright.config';
-import { signIn } from './support/app';
+import { signIn, APP } from './support/app';
 import {
   connectBackoffice,
   createUser,
@@ -109,10 +109,9 @@ test.describe('Site do casal › o bundle público na 5174 (B1; Site público RN
     const { weddingId, slug, email } = await newWedding();
     // O casal preenche as seções pelo Editor (a API), com o contato e dois locais.
     await signIn({ page, email });
-    const app = { origin: 'http://localhost:5173' };
     const put = (type: string, data: object) =>
       page.request.put(`${API_URL}/v1/weddings/${weddingId}/site/sections/${type}`, {
-        headers: app,
+        headers: APP,
         data,
       });
     expect(
@@ -181,7 +180,7 @@ test.describe('Site do casal › o bundle público na 5174 (B1; Site público RN
     expect(
       (
         await page.request.patch(`${API_URL}/v1/weddings/${weddingId}/site`, {
-          headers: app,
+          headers: APP,
           data: { contactWhatsapp: '+5519987654521' },
         })
       ).status(),
@@ -231,12 +230,11 @@ test.describe('Site do casal › o bundle público na 5174 (B1; Site público RN
   }) => {
     const { weddingId, slug, email } = await newWedding();
     await signIn({ page, email });
-    const app = { origin: 'http://localhost:5173' };
     const api = (path: string) => `${API_URL}/v1/weddings/${weddingId}${path}`;
     expect(
       (
         await page.request.put(api('/site/sections/ceremony'), {
-          headers: app,
+          headers: APP,
           data: {
             title: 'Cerimônia & Recepção',
             enabled: true,
@@ -256,13 +254,13 @@ test.describe('Site do casal › o bundle público na 5174 (B1; Site público RN
       ).status(),
     ).toBe(200);
     await page.request.patch(api('/site'), {
-      headers: app,
+      headers: APP,
       data: { contactWhatsapp: '+5519987654521' },
     });
     const newParty = async (name: string) =>
       (await (
         await page.request.post(api('/parties'), {
-          headers: app,
+          headers: APP,
           data: { name, guests: [{ name: `${name} 1` }] },
         })
       ).json()) as { id: string; link: { url: string } };
@@ -302,7 +300,7 @@ test.describe('Site do casal › o bundle público na 5174 (B1; Site público RN
     expect(
       (
         await page.request.post(api('/parties/trash'), {
-          headers: app,
+          headers: APP,
           data: { partyIds: [rocha.id] },
         })
       ).status(),

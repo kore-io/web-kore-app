@@ -8,12 +8,11 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
-import { signIn, toast } from './support/app';
+import { signIn, toast, APP } from './support/app';
 import { sheetItem } from './support/sheet';
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
 
-const APP_ORIGIN = 'http://localhost:5173';
 /** O site do convidado (o link do grupo), que a API monta pelo SITE_URL. */
 const SITE_URL = process.env.E2E_SITE_URL ?? 'http://localhost:5174';
 
@@ -27,7 +26,7 @@ async function createParty({
   body: unknown;
 }) {
   const response = await page.request.post(`${API_URL}/v1/weddings/${weddingId}/parties`, {
-    headers: { origin: APP_ORIGIN },
+    headers: APP,
     data: body,
   });
   expect(response.status(), await response.text()).toBe(201);
@@ -269,7 +268,7 @@ test.describe('Convidados › Grupos e convidados (RN13)', () => {
   }) => {
     const { weddingId } = await weddingWithParties({ db, page });
     const created = await page.request.post(`${API_URL}/v1/weddings/${weddingId}/tags`, {
-      headers: { origin: APP_ORIGIN },
+      headers: APP,
       data: { name: 'Padrinhos', color: 'champagne' },
     });
     expect(created.status(), await created.text()).toBe(201);
@@ -345,12 +344,12 @@ test.describe('Convidados › Grupos e convidados (RN13)', () => {
   }) => {
     const { weddingId } = await weddingWithParties({ db, page });
     const created = await page.request.post(`${API_URL}/v1/weddings/${weddingId}/tags`, {
-      headers: { origin: APP_ORIGIN },
+      headers: APP,
       data: { name: 'Vizinhos' },
     });
     const { id: tagId } = (await created.json()) as { id: string };
     await page.request.delete(`${API_URL}/v1/weddings/${weddingId}/tags/${tagId}`, {
-      headers: { origin: APP_ORIGIN },
+      headers: APP,
     });
     await page.goto('/app/convidados?q=helena');
     await page.getByRole('link', { name: 'Vó Helena' }).click();
@@ -522,13 +521,13 @@ test.describe('Convidados › Grupos e convidados (RN13)', () => {
 
     // Por tag, em PDF, com o telefone: uma tag com um grupo e outra vazia.
     const created = await page.request.post(`${API_URL}/v1/weddings/${weddingId}/tags`, {
-      headers: { origin: APP_ORIGIN },
+      headers: APP,
       data: { name: 'Padrinhos', color: 'champagne' },
     });
     expect(created.status(), await created.text()).toBe(201);
     const { id: tagId } = (await created.json()) as { id: string };
     const empty = await page.request.post(`${API_URL}/v1/weddings/${weddingId}/tags`, {
-      headers: { origin: APP_ORIGIN },
+      headers: APP,
       data: { name: 'Igreja', color: null },
     });
     expect(empty.status(), await empty.text()).toBe(201);
@@ -761,7 +760,7 @@ test.describe('Convidados › Grupos e convidados (RN13)', () => {
     }) => {
       const { weddingId } = await weddingWithParties({ db, page });
       const created = await page.request.post(`${API_URL}/v1/weddings/${weddingId}/tags`, {
-        headers: { origin: APP_ORIGIN },
+        headers: APP,
         data: { name: 'Padrinhos', color: 'champagne' },
       });
       expect(created.status()).toBe(201);
