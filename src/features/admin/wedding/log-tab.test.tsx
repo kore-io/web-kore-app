@@ -160,12 +160,12 @@ describe('a aba Log (RN06, RN11)', () => {
     expect(rows()[0]?.[1]).toBe(`Alguém / ${label}`);
   });
 
-  it('a tabela fechada tem as 131 ações da spec', () => {
+  it('a tabela fechada tem as 136 ações da spec', () => {
     const count = Object.values(admin.logActions).reduce(
       (sum, group) => sum + Object.keys(group).length,
       0,
     );
-    expect(count).toBe(131);
+    expect(count).toBe(136);
     expect(admin.logActions.payment.refund_requested).toBe('Reembolso pedido');
   });
 

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -652,5 +652,122 @@ describe('o Perfil do indicador sem e-mail (Conta RN11)', () => {
     renderRoute({ url });
     const profile = await screen.findByRole('region', { name: 'Perfil' });
     expect(profile).toHaveTextContent(/E-.?mail\s*—/);
+  });
+});
+
+describe('o Repasse de encerramento na ficha (Conta RN15; decisões 493 e 494)', () => {
+  const closing = (overrides: object = {}) => ({
+    state: 'no_pix_key' as const,
+    reason: null,
+    since: '2026-09-20T12:00:00.000Z',
+    stalledSince: null,
+    balanceCents: 6742,
+    ...overrides,
+  });
+  const start = async ({
+    state = closing(),
+    act,
+  }: { state?: ReturnType<typeof closing>; act?: () => Response } = {}) => {
+    const sent = api({
+      referrer: referrerHeader({ closing: state }),
+      ...(act && { act }),
+    });
+    const user = userEvent.setup();
+    await open();
+    const panel = await screen.findByRole('region', { name: 'Repasse de encerramento' });
+    return { ...sent, user, panel };
+  };
+  const BUTTON = 'Cadastrar chave Pix';
+  const fill = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(button(BUTTON));
+    await user.selectOptions(
+      within(dialog()).getByRole('combobox', { name: 'Tipo de chave' }),
+      'E-\u2060mail',
+    );
+    await user.type(within(dialog()).getByRole('textbox', { name: 'Chave' }), 'ju@exemplo.com');
+    await user.type(within(dialog()).getByLabelText('CPF ou CNPJ'), '52998224725');
+    await user.type(reason(), 'Chave informada por telefone.');
+  };
+
+  it.each([
+    ['waiting_commissions', null, 'Esperando as comissões serem liberadas', false],
+    ['checking', 'open_payout', 'Resolva o repasse para o encerramento seguir.', false],
+    ['checking', 'recent_pix_key', 'foi cadastrada perto de uma troca de e-', true],
+    ['checking', 'rejected_payout', 'o repasse foi recusado.', true],
+    ['no_pix_key', null, 'Sem chave Pix. Cadastre a chave informada pela pessoa.', true],
+    ['created', null, 'Repasse criado. Pague em Repasses.', false],
+    ['paid', null, 'Pago', false],
+  ] as const)('%s %s: o texto e o botão', async (state, why, text, hasButton) => {
+    const { panel } = await start({ state: closing({ state, reason: why }) });
+    expect(panel).toHaveTextContent(text);
+    expect(plain(panel)).toContain('R$ 67,42');
+    expect(within(panel).queryByRole('button', { name: BUTTON }) !== null).toBe(hasButton);
+  });
+
+  it('desde quando e, parado há 30 dias, o "Parado desde"', async () => {
+    const { panel } = await start();
+    expect(panel).toHaveTextContent('Desde 20/09/2026');
+    cleanup();
+    const stalled = closing({ stalledSince: '2026-08-01T12:00:00.000Z' });
+    const second = await start({ state: stalled });
+    expect(second.panel).toHaveTextContent('Parado desde 01/08/2026');
+  });
+
+  it('o suporte não vê o painel nem o botão', async () => {
+    api({ role: 'support', referrer: referrerHeader({ closing: closing() }) });
+    await open();
+    expect(screen.queryByRole('region', { name: 'Repasse de encerramento' })).toBeNull();
+    expect(screen.queryByRole('button', { name: BUTTON })).toBeNull();
+  });
+
+  it('quem não está em encerramento não tem o painel', async () => {
+    api();
+    await open();
+    expect(screen.queryByRole('region', { name: 'Repasse de encerramento' })).toBeNull();
+  });
+
+  it('cadastra uma vez, com o documento mascarado, e o Toast', async () => {
+    const { user, writes } = await start({
+      act: () => Response.json({ pixKeyMasked: 'j***@exemplo.com' }, { status: 201 }),
+    });
+    await fill(user);
+    twice('Cadastrar chave');
+    expect(await screen.findByText('Chave Pix cadastrada.')).toBeInTheDocument();
+    expect(writes).toEqual([
+      {
+        method: 'POST',
+        path: `${base}/closing-pix-key`,
+        body: {
+          keyType: 'email',
+          key: 'ju@exemplo.com',
+          taxId: '529.982.247-25',
+          reason: 'Chave informada por telefone.',
+        },
+      },
+    ]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it.each([
+    [409, 'CHECKS_REQUIRED', /não tem CPF ou CNPJ cadastrado/],
+    [409, 'CHECKS_FAILED', /O CPF ou CNPJ não confere/],
+    [409, 'NOT_CLOSING', /não está em encerramento/],
+    [409, 'PAYOUT_OPEN', /Há um repasse aberto\. Resolva o repasse antes/],
+  ])('%i %s: o texto no Dialog', async (status, error, text) => {
+    const { user } = await start({ act: () => apiError({ status, body: { error } }) });
+    await fill(user);
+    await user.click(inDialog('Cadastrar chave'));
+    expect(await within(dialog()).findByText(text)).toBeInTheDocument();
+  });
+
+  it('a chave inválida para o tipo não é enviada', async () => {
+    const { user, writes } = await start();
+    await user.click(button(BUTTON));
+    await user.type(within(dialog()).getByRole('textbox', { name: 'Chave' }), '123');
+    await user.type(within(dialog()).getByLabelText('CPF ou CNPJ'), '52998224725');
+    await user.type(reason(), 'Chave informada por telefone.');
+    await user.click(inDialog('Cadastrar chave'));
+    expect(writes).toEqual([]);
+    expect(dialog()).toHaveTextContent(/CPF/);
   });
 });

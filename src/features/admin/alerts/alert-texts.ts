@@ -2,6 +2,7 @@ import { deletedAccountText } from '../../../shared/deleted-account';
 import type { TFunction } from 'i18next';
 import type { AdminAlertResponse } from '../../../shared/api/generated/model';
 import { formatCents } from '../../../shared/money';
+import { fullDay } from '../wedding/wedding-texts';
 import { dayIn } from '../../billing/payments/payments-texts';
 import { BRASILIA, hourOf, shortDay } from '../wedding/wedding-texts';
 
@@ -33,6 +34,8 @@ const WEBHOOK_REASONS = [
   'charge_not_found',
   'charge_without_payment',
 ] as const;
+
+const CLOSING_REASONS = ['open_payout', 'recent_pix_key', 'rejected_payout'] as const;
 
 /** O indicador do `data`: com a conta excluída, o texto dela (o nome vem nulo). */
 const referrerOf = (data: Data) =>
@@ -102,6 +105,33 @@ export function alertDetail({
       return t('alerts.detail.repeated_refund');
     case 'wedding_contact_missing':
       return t('alerts.detail.wedding_contact_missing');
+    case 'referrer_possible_return':
+      return t('alerts.detail.referrer_possible_return');
+    case 'closing_adjustment_written_off': {
+      const amount = count(data, 'amountCents');
+      if (amount === null) return null;
+      return t('alerts.detail.closing_adjustment_written_off', {
+        value: formatCents({ cents: amount }),
+      });
+    }
+    case 'closing_payout_check': {
+      const balance = count(data, 'balanceCents');
+      const reason = CLOSING_REASONS.find((item) => item === data.reason);
+      if (balance === null || !reason) return null;
+      return t('alerts.detail.closing_payout_check', {
+        reason: t(`closingReasons.${reason}`),
+        value: formatCents({ cents: balance }),
+      });
+    }
+    case 'closing_payout_stalled': {
+      const balance = count(data, 'balanceCents');
+      const since = text(data, 'since');
+      if (balance === null || !since) return null;
+      return t('alerts.detail.closing_payout_stalled', {
+        value: formatCents({ cents: balance }),
+        date: fullDay(since),
+      });
+    }
     case 'payout_failed': {
       const amount = count(data, 'amountCents');
       const name = referrerOf(data);

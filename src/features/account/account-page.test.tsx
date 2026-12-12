@@ -305,3 +305,35 @@ describe('Minha conta com a exclusão agendada (Conta RN09)', () => {
     expect(calls).toHaveLength(1);
   });
 });
+
+describe('o saldo do vendedor na Minha conta (Conta RN08; 484(7))', () => {
+  const HEADING = 'Seu saldo de comissões';
+  const start = async (referrer: object | null) => {
+    api({ meBody: { ...me(), referrer } as unknown as ReturnType<typeof me> });
+    renderRoute({ url: '/conta' });
+    await screen.findByRole('heading', { level: 1 });
+  };
+  const seller = (balanceCents: number) => ({ kind: 'seller', referralCode: 'X', balanceCents });
+
+  it('com saldo: o valor e o caminho do privacidade@', async () => {
+    await start(seller(12340));
+    expect(screen.getByRole('region', { name: HEADING })).toHaveTextContent(
+      /Você tem R\$\s123,40\. Se excluir a conta, o saldo fica guardado\. Para receber, escreva para privacidade@kore\.com\.br\./,
+    );
+  });
+
+  it('sem saldo', async () => {
+    await start(seller(0));
+    expect(screen.getByRole('region', { name: HEADING })).toHaveTextContent(
+      'Você não tem saldo de comissões.',
+    );
+  });
+
+  it.each([
+    ['a cerimonialista', { kind: 'planner', referralCode: 'X', balanceCents: null }],
+    ['quem não indica', null],
+  ])('%s não vê o bloco', async (_, referrer) => {
+    await start(referrer);
+    expect(screen.queryByRole('region', { name: HEADING })).toBeNull();
+  });
+});

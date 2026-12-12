@@ -10,6 +10,7 @@ import { AccountDeletionBanner } from './deletion/account-deletion-banner';
 import { DeletionSection } from './deletion/deletion-section';
 import { EmailChangeSection } from './email-change-section';
 import { ExportSection } from './export/export-section';
+import { ReferrerBalanceSection } from './referrer-balance-section';
 
 /**
  * Minha conta (`/conta`; Conta RN01): a conta de quem não tem Configurações › Acesso
@@ -31,6 +32,7 @@ export function AccountPage() {
           <PageHeader title={t('title')} description={t('subtitle')} />
           <EmailChangeSection user={me.data.user} />
           <ExportSection user={me.data.user} />
+          <ReferrerBalanceSection referrer={me.data.referrer} />
           <DeletionSection user={me.data.user} />
         </div>
       ) : null}

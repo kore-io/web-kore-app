@@ -15,6 +15,7 @@ import { useAdminTitle } from '../layout/use-admin-title';
 import { useRefetchFailureToast } from '../layout/use-refetch-failure-toast';
 import { AreaTabs } from '../referrers/area-tabs';
 import { useLastPage, useTabPage } from '../wedding/use-tab-page';
+import { ClosingChecks } from './closing-checks';
 import { PayoutDialog, type PayoutAction } from './payout-dialogs';
 import { PayoutsList } from './payouts-list';
 
@@ -70,6 +71,7 @@ export function AdminPayoutsPage() {
         {data && data.total > 0 ? t('payoutQueue.count', { count: data.total }) : ''}
       </p>
       <AreaTabs current="payouts" />
+      {data && <ClosingChecks checks={data.closingChecks} />}
       <Tabs aria-label={t('payoutQueue.tabs.label')} className="kore-admin-payouts__tabs">
         {TABS.map((item) => (
           <Tab key={item} asChild current={item === tab}>
