@@ -1,13 +1,10 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  getMeControllerMeV1QueryKey,
-  useMeDataExportControllerRequestV1,
-} from '../../../shared/api/generated/me/me';
+import { useMeDataExportControllerRequestV1 } from '../../../shared/api/generated/me/me';
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { useOneRequest } from '../../../shared/hooks/use-one-request';
 import { useRequestReauth } from '../../access/hooks/use-request-reauth';
+import { useFrozenError } from '../freeze/use-account-freeze';
 
 export type DataExportFailure =
   { kind: 'tooMany' } | { kind: 'recentAccessChange'; availableAt: string } | { kind: 'generic' };
@@ -18,7 +15,7 @@ export type DataExportFailure =
  */
 export function useRequestDataExport() {
   const { t } = useTranslation('account');
-  const queryClient = useQueryClient();
+  const handleFrozen = useFrozenError();
   const requestReauth = useRequestReauth();
   const request = useOneRequest(useMeDataExportControllerRequestV1());
   const [failure, setFailure] = useState<DataExportFailure>();
@@ -42,11 +39,7 @@ export function useRequestDataExport() {
             setFailure({ kind: 'tooMany' });
           } else if (code === 'RECENT_ACCESS_CHANGE' && typeof availableAt === 'string') {
             setFailure({ kind: 'recentAccessChange', availableAt });
-          } else {
-            // A exclusão pedida em outro aparelho: o /me relido traz a faixa.
-            if (code === 'ACCOUNT_DELETION_SCHEDULED') {
-              void queryClient.invalidateQueries({ queryKey: getMeControllerMeV1QueryKey() });
-            }
+          } else if (!handleFrozen(error)) {
             setFailure({ kind: 'generic' });
           }
         },

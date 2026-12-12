@@ -2,17 +2,21 @@ import { Alert, Button } from '@kore-io/design';
 import { useTranslation } from 'react-i18next';
 import type { MeUserResponse } from '../../../shared/api/generated/model';
 import { dayMonthTimeIn } from '../../../shared/date-texts';
+import { ActionReason } from '../freeze/frozen-notice';
+import { useFrozenAction } from '../freeze/use-account-freeze';
 import { useRequestDataExport } from './use-request-data-export';
 
 /**
  * Exportar os dados (Conta RN20 e RN21; Pena W6), na Minha conta e em Configurações › Acesso: o
  * link vai ao e-mail da conta, e nada é baixado aqui. Enquanto vale o Cancelar de uma troca de
- * e-mail, o botão fica `aria-disabled` com a data (484(3)).
+ * e-mail, o botão fica `aria-disabled` com a data (484(3)); nos 7 dias da exclusão, com o motivo e
+ * o Cancelar (RN09).
  */
 export function ExportSection({ user }: { user: MeUserResponse }) {
   const { t } = useTranslation('account');
   const { t: tAccess } = useTranslation('access');
   const request = useRequestDataExport();
+  const freeze = useFrozenAction();
   const now = new Date();
   const until =
     request.failure?.kind === 'recentAccessChange'
@@ -56,9 +60,14 @@ export function ExportSection({ user }: { user: MeUserResponse }) {
             onClick={() => {
               if (lockedUntil === null) request.submit();
             }}
+            {...freeze.props({
+              id: 'kore-account-export-frozen',
+              ...(lockedUntil !== null && { describedBy: 'kore-account-export-locked' }),
+            })}
           >
             {t('export.button')}
           </Button>
+          <ActionReason action={freeze} id="kore-account-export-frozen" />
         </>
       ) : (
         <Alert tone="success" role="status" title={t('export.sent.title')}>

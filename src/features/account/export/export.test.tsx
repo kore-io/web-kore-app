@@ -7,13 +7,18 @@ import { consumeReauthReturn } from '../../access/reauth';
 
 const em = (text: string) => text.replaceAll('-mail', '-⁠mail');
 
-const me = ({ cancelableUntil = null as string | null, platformRole = 'none' } = {}) => ({
+const me = ({
+  cancelableUntil = null as string | null,
+  platformRole = 'none',
+  deletion = null as { accessEndsAt: string } | null,
+} = {}) => ({
   user: {
     id: 'u1',
     name: 'Rafael Dias',
     email: 'rafael@kore.com.br',
     platformRole,
     emailChange: { availableAt: null, cancelableUntil },
+    deletion,
   },
   activeProfile: 'seller',
   authenticatedAt: new Date().toISOString(),
@@ -100,6 +105,36 @@ describe('Minha conta › Exportar meus dados (Conta RN20 e RN21)', () => {
     expect(button).toHaveAccessibleDescription(/poderá exportar os dados a partir de/);
     await userEvent.click(button);
     expect(calls).toHaveLength(0);
+  });
+
+  it('nos 7 dias da exclusão: travado, com o motivo e o Cancelar, sem pedir (RN09)', async () => {
+    const calls = api({
+      meBody: me({ deletion: { accessEndsAt: '2099-03-10T15:00:00.000Z' } }),
+    });
+    renderRoute({ url: '/conta' });
+    const button = await askButton();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAccessibleDescription(
+      'Indisponível porque sua conta será excluída em 10 de mar. de 2099.',
+    );
+    await userEvent.click(button);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('a exclusão pedida em outro aparelho: o Toast com a data', async () => {
+    api({
+      request: () =>
+        apiError({
+          status: 409,
+          body: {
+            error: 'ACCOUNT_DELETION_SCHEDULED',
+            accessEndsAt: '2099-03-10T15:00:00.000Z',
+          },
+        }),
+    });
+    renderRoute({ url: '/conta' });
+    await userEvent.click(await askButton());
+    expect((await screen.findAllByText(/10 de mar\. de 2099/))[0]).toBeInTheDocument();
   });
 
   it('a recusa RECENT_ACCESS_CHANGE mostra a data e trava o botão', async () => {

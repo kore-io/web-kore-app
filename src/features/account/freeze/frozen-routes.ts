@@ -6,7 +6,7 @@
 export const FROZEN_ROUTES = {
   'post /v1/me/email-change': 'Minha conta: Receber código e Reenviar código',
   'post /v1/me/email-change/confirm': 'Minha conta: Trocar e-mail',
-  'post /v1/me/data-export': 'Minha conta: Exportar (a tela chega no W6)',
+  'post /v1/me/data-export': 'Minha conta: Receber o link (Exportar)',
   'post /v1/me/referrer/payouts': 'Comissões: Pedir repasse',
   'post /v1/me/referrer/pix-keys': 'Dados para receber: Salvar dados e Trocar chave',
   'post /v1/me/referrer/pix-keys/confirm': 'Dados para receber: link do e-mail',
