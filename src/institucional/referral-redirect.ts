@@ -2,8 +2,10 @@
  * Redirect de indicação `kore.com.br/i/{código}` (Cadastro RN08 e RN09; decisões 165(1) e
  * 372(4)): valida/normaliza `{código}`, preserva só UTMs permitidas e redireciona com 302
  * para `${APP_URL}/cadastro?indicacao={código}`, sem open-redirect e com cabeçalhos seguros.
+ *
+ * O código tem o mesmo limite da API: 64 caracteres (decisão 504(6)).
  */
-export const REFERRAL_CODE_PATTERN = /^[a-z0-9-]{1,100}$/;
+export const REFERRAL_CODE_PATTERN = /^[a-z0-9-]{1,64}$/;
 
 export const ALLOWED_UTM_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign'] as const;
 
@@ -38,7 +40,7 @@ export function extractRawReferralSegment({ pathname }: { pathname: string }): s
 }
 
 /**
- * Decodifica e normaliza o código de indicação (`a-z`, `0-9`, `-`, 1 a 100 caracteres).
+ * Decodifica e normaliza o código de indicação (`a-z`, `0-9`, `-`, 1 a 64 caracteres).
  * Qualquer tentativa de open-redirect, barra, caractere fora da regra ou encoding inválido
  * devolve `null`.
  */
