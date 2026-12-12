@@ -595,7 +595,7 @@ describe('o alerta do casamento sem contato (decisão 488; W3)', () => {
     await open();
     expect(screen.getAllByText('Casamento sem contato').length).toBeGreaterThan(0);
     expect(
-      screen.getAllByText('Sem dono nem e-mail de contato, com pagamento em aberto').length,
+      screen.getAllByText('Sem dono nem e-\u2060mail de contato, com pagamento em aberto').length,
     ).toBeGreaterThan(0);
   });
 });
