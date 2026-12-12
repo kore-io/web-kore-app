@@ -6,10 +6,9 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
-import { signIn, toast } from './support/app';
+import { signIn, toast, APP } from './support/app';
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
-const APP_ORIGIN = 'http://localhost:5173';
 
 let db: Db;
 
@@ -63,6 +62,7 @@ test.describe('Site › Editor (decisão 214)', () => {
       'Presentesdesligada',
       // A Pergunta de música entrou na lista na F4 (Música RN01).
       'Pergunta de músicadesligada',
+      'Agradecimentoligada',
     ]);
 
     await page
@@ -260,7 +260,7 @@ test.describe('Site › Editor (decisão 214)', () => {
 
     // E o servidor recusa a mesma combinação pela mesma conta (RN05).
     const refused = await page.request.put(`${API_URL}/v1/weddings/${weddingId}/site/appearance`, {
-      headers: { origin: APP_ORIGIN },
+      headers: APP,
       data: {
         fontPairKey: 'moderno',
         starterPaletteKey: null,
@@ -342,7 +342,7 @@ test.describe('Site › Editor (decisão 214)', () => {
     const refused = await page.request.put(
       `${API_URL}/v1/weddings/${weddingId}/site/sections/lodging`,
       {
-        headers: { origin: APP_ORIGIN },
+        headers: APP,
         data: {
           title: 'Hospedagem e transporte',
           enabled: true,
@@ -402,7 +402,7 @@ test.describe('Site › Editor (decisão 214)', () => {
     const refused = await page.request.put(
       `${API_URL}/v1/weddings/${weddingId}/site/sections/ceremony`,
       {
-        headers: { origin: APP_ORIGIN },
+        headers: APP,
         data: {
           title: 'Cerimônia & Recepção',
           enabled: true,

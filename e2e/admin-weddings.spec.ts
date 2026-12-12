@@ -13,7 +13,8 @@ import { createStaff, signInStaff, type StaffRole } from './support/staff';
 /*
  * Casamentos no Backoffice (E25 da F3; Backoffice - acesso RN05; decisão 388), contra a API
  * de verdade: os filtros, o Bloquear e o Desbloquear com o motivo, para o Admin e o suporte. Cada teste
- * cria o seu casamento numa data própria, e o filtro de data o separa dos outros.
+ * cria o que precisa: o casamento numa data própria, que o filtro de data separa dos outros, e, para
+ * as páginas, os de uma indicadora só dele. Nada depende do volume do banco.
  */
 
 const STATUSES = [
@@ -57,6 +58,16 @@ async function newWedding({ referrerId }: { referrerId?: string } = {}) {
   return { weddingId, couple: `Ana & ${name}`, day, shown: `${date}/${month}/${year}` };
 }
 
+/** Uma cerimonialista de nome próprio, para o filtro Indicador separar os casamentos dela. */
+async function newReferrer() {
+  const suffix = unique();
+  const name = `Júlia ${suffix}`;
+  const email = `e2e-${suffix}@exemplo.com`;
+  const userId = await createUser({ db, email, name });
+  const referrerId = await createPlanner({ db, userId, creditName: `Assessoria ${suffix}` });
+  return { suffix, name, email, referrerId };
+}
+
 async function openWeddings({ page, role }: { page: Page; role: StaffRole }) {
   const { email } = await createStaff({ db, role });
   await signInStaff({ page, email });
@@ -92,7 +103,7 @@ for (const role of ['admin', 'support'] as const) {
     await page.setViewportSize({ width: 1440, height: 900 });
     const wedding = await newWedding();
     await openWeddings({ page, role });
-    await expect(page.getByText(/^Mostrando 1 a 25 de /)).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Casamentos' })).toBeVisible();
 
     await page.getByLabel('Data do evento').fill(wedding.day);
     await expect(page).toHaveURL(new RegExp(`eventDate=${wedding.day}`));
@@ -131,7 +142,8 @@ for (const role of ['admin', 'support'] as const) {
     await expect(page.getByText('Casamento desbloqueado.', { exact: true })).toBeVisible();
     // Saiu do filtro: a lista de bloqueados fica vazia nesta data.
     await page.getByRole('button', { name: 'Limpar filtros' }).click();
-    await expect(page.getByText(/^Mostrando 1 a 25 de /)).toBeVisible();
+    await expect(page).not.toHaveURL(/eventDate|status/);
+    await expect(page.getByRole('table', { name: 'Casamentos' })).toBeVisible();
     expect(await blockedAt(wedding.weddingId)).toBeNull();
   });
 }
@@ -190,15 +202,11 @@ test('na tabela, cada selo de status cabe na sua coluna', async ({ page }) => {
 for (const role of ['admin', 'support'] as const) {
   test(`${role}: filtra pelo indicador, achado pelo nome sem acento (388)`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    const suffix = unique();
-    const name = `Júlia ${suffix}`;
-    const email = `e2e-${suffix}@exemplo.com`;
-    const userId = await createUser({ db, email, name });
-    const referrerId = await createPlanner({ db, userId, creditName: `Assessoria ${suffix}` });
+    const { suffix, name, email, referrerId } = await newReferrer();
     const wedding = await newWedding({ referrerId });
 
     await openWeddings({ page, role });
-    await expect(page.getByText(/^Mostrando 1 a 25 de /)).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Casamentos' })).toBeVisible();
     const field = page.getByRole('combobox', { name: 'Indicador' });
     // Sem o acento e em maiúsculas, a API acha.
     await field.fill(`JULIA ${suffix}`);
@@ -218,18 +226,26 @@ for (const role of ['admin', 'support'] as const) {
     await expect(field).toHaveValue(name);
     await field.fill('');
     await expect(page).not.toHaveURL(/referrerId/);
-    await expect(page.getByText(/^Mostrando 1 a 25 de /)).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Casamentos' })).toBeVisible();
   });
 }
 
 test('as páginas e o Ver detalhes', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  const wedding = await newWedding();
+  // 26 da mesma indicadora: uma página cheia e um na segunda.
+  const { referrerId } = await newReferrer();
+  const weddings = [];
+  for (let index = 0; index < 26; index += 1) weddings.push(await newWedding({ referrerId }));
   await openWeddings({ page, role: 'admin' });
+  await page.goto(`/admin/casamentos?referrerId=${referrerId}`);
+  await expect(page.getByText('Mostrando 1 a 25 de 26')).toBeVisible();
   await page.getByRole('button', { name: 'Próxima página' }).click();
-  await expect(page.getByText(/^Mostrando 26 a 50 de /)).toBeVisible();
+  await expect(page.getByText('Mostrando 26 a 26 de 26')).toBeVisible();
   await expect(page).toHaveURL(/page=2/);
 
+  // O filtro novo volta à primeira página.
+  const wedding = weddings[0];
+  if (!wedding) throw new Error('sem casamento');
   await page.getByLabel('Data do evento').fill(wedding.day);
   await expect(page).not.toHaveURL(/page=/);
   await page.getByRole('button', { name: `Ações de ${wedding.couple}` }).click();
