@@ -60,6 +60,11 @@
   @apply m-0 type-body-md text-site-foreground;
 }
 
+.kore-site__data-link {
+  /* Alvo de toque de 44 px sem mudar a linha. */
+  @apply relative after:absolute after:inset-x-0 after:-inset-y-3.5;
+}
+
 .kore-site__footer-links {
   @apply m-0 flex flex-wrap items-center justify-center gap-x-3 type-caption text-site-muted-foreground;
 }

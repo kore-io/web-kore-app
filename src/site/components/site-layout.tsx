@@ -131,7 +131,7 @@ function DataRequests() {
   return (
     <p className="kore-site__footer-line">
       {before}
-      <a className="kore-site__contact" href={`mailto:${PRIVACY_EMAIL}`}>
+      <a className="kore-site__contact kore-site__data-link" href={`mailto:${PRIVACY_EMAIL}`}>
         {PRIVACY_EMAIL}
       </a>
       {after}
