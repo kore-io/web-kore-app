@@ -107,6 +107,15 @@
   @apply flex flex-col items-start gap-6 py-1;
 }
 
+/* A frase da trava no lugar da data é comprida: desce de linha sem sair do bloco. */
+.kore-admin-wedding__dates .kore-value-list__label {
+  @apply flex-auto;
+}
+
+.kore-admin-wedding__dates .kore-value-list__value {
+  @apply ml-auto min-w-0 shrink wrap-anywhere;
+}
+
 .kore-admin-wedding__list {
   @apply m-0 flex list-none flex-col gap-3 p-0;
 }

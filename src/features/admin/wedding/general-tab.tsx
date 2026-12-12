@@ -82,7 +82,7 @@ function Dates({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
   const day = (value: string | null | undefined) => (value ? numericDate(value) : NO_DATA);
   return (
     <Panel title={t('wedding.dates.title')}>
-      <ValueList>
+      <ValueList className="kore-admin-wedding__dates">
         <ValueRow
           label={t('wedding.dates.published')}
           value={wedding.publishedAt ? fullDay(wedding.publishedAt) : NO_DATA}
