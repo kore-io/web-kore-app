@@ -76,6 +76,9 @@ export function DeleteAccountDialog({
   const [reason, setReason] = useState('');
   const [receivedAt, setReceivedAt] = useState('');
   const [refusal, setRefusal] = useState<Refusal | null>(null);
+  // Quem é do casal e também indica tem o documento conferido, e a ficha do casamento não diz
+  // disso: a recusa por falta de conferência mostra o campo.
+  const [askTaxId, setAskTaxId] = useState(false);
   // Hoje em Brasília, o mesmo dia que a API usa para recusar o futuro.
   const [today] = useState(() => dayIn({ at: new Date().toISOString(), timezone: BRASILIA }));
   const future = receivedAt > today;
@@ -109,6 +112,7 @@ export function DeleteAccountDialog({
         if (!code) return showError();
         const availableAt = (error as ApiError<{ availableAt?: string }>).body?.availableAt;
         setRefusal({ code, ...(availableAt && { availableAt }) });
+        if (code === 'CHECKS_REQUIRED' && checks.kind === 'couple') setAskTaxId(true);
         // A ficha estava velha: relê, e o diálogo fica com o aviso.
         if (code !== 'CHECKS_FAILED' && code !== 'LAST_ADMIN') void reread();
       },
@@ -139,6 +143,7 @@ export function DeleteAccountDialog({
                 weddingId: checks.weddingId,
                 checks: { eventDateAndCity: dateAndCity, partnerName },
                 ...(checks.payerCheck && { payerLast4: digits }),
+                ...(taxId.trim() && { taxId: taxId.trim() }),
               }
             : checks.taxId && { taxId: taxId.trim() }),
           ...(receivedAt && { receivedAt }),
@@ -212,12 +217,12 @@ export function DeleteAccountDialog({
             )}
           </>
         )}
-        {checks.kind === 'referrer' && checks.taxId && (
+        {(askTaxId || (checks.kind === 'referrer' && checks.taxId)) && (
           <FormField label={t('accountDeletion.taxId')}>
             {({ id }) => (
               <Input
                 id={id}
-                required
+                required={!askTaxId}
                 autoComplete="off"
                 maxLength={TAX_ID_MAX}
                 value={taxId}

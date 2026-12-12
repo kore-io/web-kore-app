@@ -370,6 +370,32 @@ describe('Excluir a conta pela ficha (RN18)', () => {
     else expect(submit(dialog)).toBeDisabled();
   });
 
+  it('quem também indica: a falta de conferência mostra o CPF ou CNPJ, que vai junto', async () => {
+    let attempts = 0;
+    const { writes } = api({
+      act: () =>
+        ++attempts === 1
+          ? apiError({ status: 422, body: { error: 'CHECKS_REQUIRED' } })
+          : Response.json(
+              { requestId: 'dsr-9', accessEndsAt: '2026-12-19T03:00:00.000Z' },
+              { status: 201 },
+            ),
+    });
+    await openWedding();
+    const user = userEvent.setup();
+    const dialog = await fillCouple(user);
+    expect(within(dialog).queryByLabelText(/CPF ou CNPJ/)).not.toBeInTheDocument();
+    await user.click(submit(dialog));
+    await user.type(
+      await within(dialog).findByLabelText('CPF ou CNPJ informado pela pessoa'),
+      '52998224725',
+    );
+    await user.click(submit(dialog));
+    await waitFor(() => expect(writes).toHaveLength(2));
+    expect(writes[1]?.body).toMatchObject({ weddingId: WEDDING_ID, taxId: '529.982.247-25' });
+    expect(writes[0]?.body).not.toHaveProperty('taxId');
+  });
+
   it('a janela do Cancelar diz a partir de quando', async () => {
     api({
       act: () =>
