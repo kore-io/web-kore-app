@@ -112,9 +112,16 @@ function Header({ referrer, admin }: { referrer: AdminReferrerHeaderResponse; ad
               <Button ref={adjustButton} variant="secondary" onClick={() => setAdjusting(true)}>
                 {t('referrer.adjust.button')}
               </Button>
-              <Button ref={blockButton} variant="secondary" onClick={() => setAsking({ blocked })}>
-                {t(blocked ? 'weddings.menu.unblock' : 'weddings.menu.block')}
-              </Button>
+              {/* A API recusa na conta excluída (499(5)). */}
+              {!referrer.accountDeleted && (
+                <Button
+                  ref={blockButton}
+                  variant="secondary"
+                  onClick={() => setAsking({ blocked })}
+                >
+                  {t(blocked ? 'weddings.menu.unblock' : 'weddings.menu.block')}
+                </Button>
+              )}
             </div>
           ),
         })}

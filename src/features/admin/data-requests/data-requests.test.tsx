@@ -347,6 +347,9 @@ describe('Excluir a conta pela ficha (RN18)', () => {
     await user.type(digits, '5');
     expect(submit(dialog)).toBeEnabled();
     const reason = within(dialog).getByLabelText('Motivo');
+    expect(reason).toHaveAccessibleDescription(
+      'O motivo fica no Log. Não escreva nome, e-\u2060mail nem documento.',
+    );
     await user.clear(reason);
     await user.type(reason, 'Nove 123.   ');
     expect(submit(dialog)).toBeDisabled();
@@ -689,7 +692,11 @@ function ownerApi({
 }
 
 async function openOwnerDialog(user: ReturnType<typeof userEvent.setup>) {
-  renderRoute({ url: '/admin/alertas' });
+  return (await openOwnerAlert(user)).dialog;
+}
+
+async function openOwnerAlert(user: ReturnType<typeof userEvent.setup>) {
+  const view = renderRoute({ url: '/admin/alertas' });
   const button = await screen.findByRole('button', { name: 'Indicar responsável' });
   expect(rows()[0]).toHaveTextContent('Assessoria sem responsável');
   expect(rows()[0]).toHaveTextContent('Prado Assessoria');
@@ -697,7 +704,7 @@ async function openOwnerDialog(user: ReturnType<typeof userEvent.setup>) {
     'A conta responsável foi excluída · 2 pessoas podem ser indicadas',
   );
   await user.click(button);
-  return screen.findByRole('dialog');
+  return { view, dialog: await screen.findByRole('dialog') };
 }
 
 const confirm = (dialog: HTMLElement) =>
@@ -716,6 +723,9 @@ describe('Indicar a pessoa responsável pela assessoria (484(15)(B))', () => {
         .map((option) => option.textContent),
     ).toEqual(['Escolha uma pessoa', 'Bia Nunes · bia@prado.com.br', 'caio@prado.com.br']);
 
+    expect(within(dialog).getByLabelText('Motivo')).toHaveAccessibleDescription(
+      'O motivo fica no Log. Não escreva nome, e-\u2060mail nem documento.',
+    );
     // Sem escolha e sem motivo, os campos dizem o que falta.
     await user.click(confirm(dialog));
     expect(within(dialog).getByText('Escolha quem vai responder pela assessoria.')).toBeVisible();
@@ -771,6 +781,16 @@ describe('Indicar a pessoa responsável pela assessoria (484(15)(B))', () => {
     await settle();
     expect(writes).toHaveLength(1);
     expect(confirm(dialog)).toBeDisabled();
+  });
+
+  it('sem a sessão recente, volta ao Entrar do Backoffice (501(1))', async () => {
+    ownerApi({ assign: () => apiError({ status: 403, body: { error: 'REAUTH_REQUIRED' } }) });
+    const user = userEvent.setup();
+    const { view, dialog } = await openOwnerAlert(user);
+    await user.selectOptions(await within(dialog).findByLabelText('Pessoa responsável'), 'u-bia');
+    await user.type(within(dialog).getByLabelText('Motivo'), 'A equipe confirmou o nome.');
+    await user.click(confirm(dialog));
+    await waitFor(() => expect(view.router.state.location.pathname).toBe('/admin/entrar'));
   });
 
   it.each([

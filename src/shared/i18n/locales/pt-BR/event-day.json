@@ -248,6 +248,7 @@
       "arrivedButton": "Chegou",
       "arrivedAria": "Chegou: {{name}}",
       "arrivedStamp": "Chegou às {{time}} · {{by}}",
+      "staff": "Equipe",
       "deletedAccount": "Equipe (conta excluída)",
       "announcedArrived": "{{name}}: chegou às {{time}}.",
       "announcedUndone": "{{name}}: chegada desfeita.",

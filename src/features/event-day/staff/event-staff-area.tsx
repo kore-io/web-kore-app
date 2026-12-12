@@ -46,6 +46,7 @@ function isStaffAccessLostError(error: unknown): boolean {
 export function EventStaffArea() {
   const { weddingId = '' } = useParams();
   const { t } = useTranslation('access');
+  const { t: tLayout } = useTranslation('layout');
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -224,6 +225,15 @@ export function EventStaffArea() {
               {t('eventStaffSession.switchWedding')}
             </Button>
           )}
+          {/* Quem é só equipe não tem Configurações › Acesso (Conta RN01; 501(9) e 502(2)). */}
+          <Button
+            type="button"
+            variant="ghost"
+            className="kore-event-staff-area__action"
+            onClick={() => void navigate(paths.account, { state: { staffWeddingId: weddingId } })}
+          >
+            {tLayout('myAccount')}
+          </Button>
           <Button
             type="button"
             variant="ghost"

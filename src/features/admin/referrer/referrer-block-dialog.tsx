@@ -47,8 +47,8 @@ export function ReferrerBlockDialog({
     onError: (error: unknown) => {
       lock.release();
       showError();
-      // Alguém chegou antes (409) ou o cadastro sumiu (404): a tela relê.
-      if (error instanceof ApiError && (error.status === 409 || error.status === 404)) finish();
+      // Alguém chegou antes (409), a conta foi excluída (403) ou o cadastro sumiu (404).
+      if (error instanceof ApiError && [403, 404, 409].includes(error.status)) finish();
     },
   };
   const block = useAdminReferrersControllerBlockV1({ mutation });

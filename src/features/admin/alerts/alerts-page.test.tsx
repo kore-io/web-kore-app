@@ -403,6 +403,30 @@ describe('os Alertas (RN12)', () => {
     expect(await screen.findByRole('combobox', { name: 'Casamento' })).toHaveValue('Ana & Marcos');
   });
 
+  it('o possível retorno leva ao Log da conta anterior, desde 5 anos antes (499(4) e 502(1))', async () => {
+    const previousUserId = '3f0c9a5d-7b2e-4c3d-8a6f-1e9b4d7c2a10';
+    const type = 'referrer_possible_return' as const;
+    api({
+      items: [
+        loose({ id: 'a1', type, data: { previousUserId, previousReferrerId: 'r0' } }),
+        loose({ id: 'a2', type, data: {} }),
+        // O id da conta anterior só vale neste tipo.
+        loose({ id: 'a3', type: 'closing_payout_check', data: { previousUserId } }),
+      ],
+    });
+    const user = userEvent.setup();
+    const { router } = await open();
+    const links = screen.getAllByRole('link', { name: 'Abrir no log' });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      `/admin/log?userId=${previousUserId}&from=2021-11-12`,
+      '/admin/log?from=2026-10-13',
+      '/admin/log?from=2026-10-13',
+    ]);
+    await user.click(links[0] as HTMLElement);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/log'));
+    expect(router.state.location.search).toContain(`userId=${previousUserId}`);
+  });
+
   it('Resolver, sem motivo: o aviso, a lista relida e o foco nela', async () => {
     const { reads, posts } = api();
     const user = userEvent.setup();

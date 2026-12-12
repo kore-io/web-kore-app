@@ -619,6 +619,7 @@ describe('a aba Repasses do detalhe (424)', () => {
           paidAt: '2026-09-03T12:00:00.000Z',
           rejectedAt: null,
           rejectReason: null,
+          closing: false,
         },
       ],
       page: 1,
@@ -641,6 +642,21 @@ describe('a aba Repasses do detalhe (424)', () => {
     ],
   };
   const address = `/admin/cerimonialistas/${REFERRER_ID}?tab=payouts`;
+
+  it('o selo Encerramento só no repasse de encerramento (496(4))', async () => {
+    const [common] = tabDetail.payouts.items;
+    const items = [
+      { ...common, id: 'po2', amountCents: 6742, closing: true },
+      { ...common, closing: false },
+    ];
+    api({ tabDetail: { ...tabDetail, payouts: { ...tabDetail.payouts, items, total: 2 } } });
+    renderRoute({ url: address });
+    const table = await screen.findByRole('table', { name: 'Repasses' });
+    const [closing, other] = [...table.querySelectorAll('[role="row"]')].slice(1);
+    expect(closing).toHaveTextContent('Encerramento');
+    expect(closing).toHaveTextContent('Saldo de uma conta excluída, pago de uma vez, sem mínimo.');
+    expect(other).not.toHaveTextContent('Encerramento');
+  });
 
   it('a chave, o histórico e os repasses, só para ler', async () => {
     api({ tabDetail });

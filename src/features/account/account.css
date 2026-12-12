@@ -6,6 +6,14 @@
   @apply flex max-w-160 flex-col gap-6;
 }
 
+.kore-account__back {
+  @apply type-label inline-flex min-h-11 items-center gap-2 self-start text-primary-dark;
+}
+
+.kore-account__back > svg {
+  @apply size-4;
+}
+
 .kore-account__section {
   @apply flex flex-col gap-3;
 }

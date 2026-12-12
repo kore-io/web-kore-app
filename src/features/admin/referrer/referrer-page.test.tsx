@@ -631,18 +631,56 @@ describe('o indicador com a conta excluída (Conta RN11; W3)', () => {
 describe('o nome nas ações do indicador com a conta excluída (Conta RN11)', () => {
   const gone = () => referrerHeader({ accountDeleted: true, name: '', email: null });
 
-  it.each([
-    ['Bloquear', 'Bloquear Conta excluída?'],
-    ['Ajustar comissão', 'Ajustar a comissão de Conta excluída'],
-    ['Corrigir CPF ou CNPJ', 'Corrigir o CPF ou CNPJ de Conta excluída'],
-  ])('%s: o título do Dialog e o da aba', async (action, title) => {
-    api({ referrer: gone() });
-    const user = userEvent.setup();
+  it.each([['Ajustar comissão', 'Ajustar a comissão de Conta excluída']])(
+    '%s: o título do Dialog e o da aba',
+    async (action, title) => {
+      api({ referrer: gone() });
+      const user = userEvent.setup();
+      renderRoute({ url });
+      await screen.findByRole('heading', { level: 1, name: 'Conta excluída' });
+      expect(document.title).toContain('Conta excluída');
+      await user.click(button(action));
+      expect(screen.getByRole('dialog', { name: title })).toBeInTheDocument();
+    },
+  );
+});
+
+describe('a conta excluída sem o Bloquear e o Corrigir (499(5))', () => {
+  const GENERIC = 'Não foi possível continuar. Confira sua conexão e tente de novo.';
+  const gone = () => referrerHeader({ accountDeleted: true, name: '', email: null });
+  const actions = ['Bloquear', 'Desbloquear', 'Corrigir CPF ou CNPJ'];
+
+  it.each(['inactive', 'blocked'] as const)('%s: os dois somem; o Ajustar fica', async (status) => {
+    api({ referrer: { ...gone(), status } });
     renderRoute({ url });
+    expect(await screen.findByRole('button', { name: 'Ajustar comissão' })).toBeEnabled();
+    for (const name of actions) expect(screen.queryByRole('button', { name })).toBeNull();
+  });
+
+  it.each([
+    ['Bloquear', 'Bloquear'],
+    ['Corrigir CPF ou CNPJ', 'Salvar'],
+  ])('%s na corrida: o aviso genérico, fecha, e a ficha relida', async (action, confirm) => {
+    let deleted = false;
+    api({
+      header: () => (deleted ? gone() : referrerHeader()),
+      act: () => {
+        deleted = true;
+        return apiError({ status: 403, body: { error: 'ACTION_NOT_ALLOWED' } });
+      },
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(await screen.findByRole('button', { name: action }));
+    if (confirm === 'Salvar') {
+      await user.type(within(dialog()).getByLabelText('CPF ou CNPJ'), '52998224725');
+    }
+    await user.type(reason(), 'Motivo com dez letras.');
+    await user.click(inDialog(confirm));
+    expect(await screen.findByText(GENERIC)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await screen.findByRole('heading', { level: 1, name: 'Conta excluída' });
-    expect(document.title).toContain('Conta excluída');
-    await user.click(button(action));
-    expect(screen.getByRole('dialog', { name: title })).toBeInTheDocument();
+    for (const name of actions) expect(screen.queryByRole('button', { name })).toBeNull();
   });
 });
 
@@ -848,6 +886,13 @@ describe('as travas do Cadastrar chave Pix do encerramento (Crivo no W4)', () =>
     if (documento) await user.type(taxId(), documento);
     await user.type(reason(), motivo);
     expect(inDialog(CONFIRM)).toBeDisabled();
+  });
+
+  it('a ajuda do motivo, ligada ao campo (501(3))', async () => {
+    await start();
+    expect(reason()).toHaveAccessibleDescription(
+      'O motivo fica no Log. Não escreva nome, e-\u2060mail nem documento.',
+    );
   });
 
   it('a chave inválida para o tipo mostra o erro, não é enviada, e o erro some ao digitar', async () => {

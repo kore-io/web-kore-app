@@ -60,7 +60,8 @@ export function TaxIdDialog({
         // O documento que a API não aceita vem como falha de validação do campo.
         if (isTaxIdRefused(failure)) return setError('invalid');
         showError();
-        if (failure instanceof ApiError && failure.status === 404) {
+        // A conta foi excluída (403) ou o cadastro sumiu (404): a tela relê.
+        if (failure instanceof ApiError && (failure.status === 403 || failure.status === 404)) {
           refresh();
           onClose();
         }

@@ -204,6 +204,7 @@
     "reason": {
       "label": "Motivo",
       "hint": "Fica no log da aplicação.",
+      "privacyHint": "O motivo fica no Log. Não escreva nome, e-mail nem documento.",
       "cancel": "Cancelar"
     },
     "referrer": {
@@ -1490,7 +1491,6 @@
     "title": "Excluir a conta de {{name}}?",
     "description": "A pessoa perde o acesso em 7 dias e é avisada por e-⁠mail. Nesse prazo, ela pode cancelar.",
     "reason": "Motivo",
-    "reasonHint": "Registre por onde o pedido chegou e de qual e-⁠mail.",
     "receivedAt": "Recebido em",
     "optional": "(opcional)",
     "receivedAtHint": "O prazo de 15 dias conta desta data.",
@@ -1523,7 +1523,6 @@
     "memberOption": "{{name}} · {{email}}",
     "memberRequired": "Escolha quem vai responder pela assessoria.",
     "reason": "Motivo",
-    "reasonHint": "Fica no log da aplicação. Por exemplo: a equipe confirmou o nome por e-⁠mail.",
     "reasonTooShort": "Escreva o motivo com pelo menos 10 caracteres.",
     "confirm": "Indicar responsável",
     "cancel": "Cancelar",

@@ -46,7 +46,8 @@ export function ReferrerProfile({
           value={referrer.rateIsDefault ? t('referrer.profile.defaultRate', { rate }) : rate}
         />
       </ValueList>
-      {admin && (
+      {/* Na conta excluída, o documento é a conferência da chave do encerramento (499(5)). */}
+      {admin && !referrer.accountDeleted && (
         <Button
           ref={button}
           variant="secondary"

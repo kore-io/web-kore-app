@@ -542,6 +542,23 @@ describe('Site do casal › o link do grupo (Site público RN06)', () => {
     );
   });
 
+  it('sem WhatsApp e sem e-mail, o rodapé não fala de contato (Conta RN12)', async () => {
+    mockParty(
+      () => Response.json({ slug: 'ana-e-marcos', party: { name: 'Família Moreira' } }),
+      () => Response.json({ ...partySite, contact: { whatsapp: null, email: null } }),
+    );
+    render(<SiteApp pathname="/ana-e-marcos/grupo/q3Xv8LmN2pRtY7wK1cZb4A" />);
+    const footer = await screen.findByRole('contentinfo');
+    await screen.findByRole('heading', { level: 3, name: 'Capela Nossa Senhora das Graças' });
+    expect(footer).not.toHaveTextContent(/Dúvidas\?|WhatsApp|Escreva/);
+    // O único endereço que fica é o da privacidade do Kore.
+    expect(
+      [...footer.querySelectorAll('a[href^="mailto:"], a[href*="wa.me"]')].map((link) =>
+        link.getAttribute('href'),
+      ),
+    ).toEqual(['mailto:privacidade@kore.com.br']);
+  });
+
   it('é acessível com o grupo', async () => {
     mockParty(() => Response.json({ slug: 'ana-e-marcos', party: { name: 'Família Moreira' } }));
     const { container } = render(<SiteApp pathname="/ana-e-marcos/grupo/q3Xv8LmN2pRtY7wK1cZb4A" />);
