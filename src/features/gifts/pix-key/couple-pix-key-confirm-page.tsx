@@ -1,3 +1,5 @@
+import { useFrozenAction, useFrozenError } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Button, Spinner, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -65,6 +67,8 @@ export function CouplePixKeyConfirmPage() {
   });
 
   const [failure, setFailure] = useState<ConfirmFailure | null>(null);
+  const freeze = useFrozenAction();
+  const handleFrozen = useFrozenError();
 
   // Limpa o `#fragmento` da barra de endereços e do location imediatamente após a leitura.
   useEffect(() => {
@@ -168,6 +172,7 @@ export function CouplePixKeyConfirmPage() {
           void goToPixKeyScreen();
         },
         onError: (error) => {
+          if (handleFrozen(error)) return;
           const code = apiErrorCode({ error });
           if (
             code === 'PIX_KEY_LINK_EXPIRED' ||
@@ -306,9 +311,11 @@ export function CouplePixKeyConfirmPage() {
           disabled={confirmMutation.isPending}
           aria-busy={confirmMutation.isPending || undefined}
           onClick={() => handleConfirm(pending)}
+          {...freeze.props({ id: 'kore-couple-pix-confirm-frozen' })}
         >
           {t(`pixKey.confirmLink.button.${kind}`)}
         </Button>
+        <ActionReason action={freeze} id="kore-couple-pix-confirm-frozen" />
       </div>
     );
   }

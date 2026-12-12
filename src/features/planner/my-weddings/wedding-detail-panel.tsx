@@ -1,3 +1,5 @@
+import { useFrozenAction, useFrozenError } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Button, Dialog, Input, Spinner, useToast } from '@kore-io/design';
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { useQueryClient } from '@tanstack/react-query';
@@ -140,6 +142,12 @@ function DetailContent({
       tone: 'danger',
       message: errorMessage(error),
     });
+  // Os convites congelam com a exclusão da conta (Conta RN09).
+  const freeze = useFrozenAction({ lock: { locked: detail.blocked, reason: lockReason } });
+  const handleFrozen = useFrozenError();
+  const frozenProps = freeze.frozen ? freeze.props({ id: 'kore-detail-frozen' }) : {};
+  const invites =
+    (!detail.hasOwner && withoutInvitation) || Boolean(email?.email && !detail.hasOwner);
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: getMyWeddingsControllerDetailV1QueryKey(weddingId) });
   /** Depois de Sair ou Excluir: a lista e o Resumo relidos, o painel fecha e o Toast. */
@@ -161,13 +169,15 @@ function DetailContent({
             message: t('myWeddings.detail.resent', { email: address }),
           });
         },
-        onError: (error) =>
+        onError: (error) => {
+          if (handleFrozen(error)) return;
           showToast({
             tone: 'danger',
             message: isWriteLocked(error)
               ? errorMessage(error)
               : t('myWeddings.detail.resendError'),
-          }),
+          });
+        },
       },
     );
   }
@@ -339,6 +349,7 @@ function DetailContent({
                   )
                 }
                 {...lockedProps({ locked: detail.blocked, id: 'kore-detail-locked' })}
+                {...frozenProps}
               >
                 {t('myWeddings.detail.inviteCouple')}
               </Button>
@@ -354,6 +365,7 @@ function DetailContent({
               disabled={send.isPending}
               onClick={() => resend(email.email ?? '')}
               {...lockedProps({ locked: detail.blocked, id: 'kore-detail-locked' })}
+              {...frozenProps}
             >
               {t('myWeddings.detail.resend')}
             </Button>
@@ -362,6 +374,7 @@ function DetailContent({
               variant="ghost"
               onClick={() => setDialog('invite')}
               {...lockedProps({ locked: detail.blocked, id: 'kore-detail-locked' })}
+              {...frozenProps}
             >
               {t('myWeddings.detail.inviteAnother')}
             </Button>
@@ -372,6 +385,7 @@ function DetailContent({
             {lockReason}
           </p>
         )}
+        {freeze.frozen && invites && <ActionReason action={freeze} id="kore-detail-frozen" />}
       </div>
 
       {(toDelete || (detail.hasOwner && membershipId)) && (
@@ -473,6 +487,7 @@ export function InviteAnotherDialog({
   // O bloqueio em corrida (Bloqueado RN04): o motivo, no lugar do genérico.
   const errorMessage = useErrorMessage();
   const send = useOneRequest(useAccessInvitationsControllerSendV1());
+  const handleFrozen = useFrozenError();
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string>();
   const formId = 'kore-invite-another';
@@ -497,6 +512,10 @@ export function InviteAnotherDialog({
           });
         },
         onError: (failure) => {
+          if (handleFrozen(failure)) {
+            onClose();
+            return;
+          }
           if (failure instanceof ApiError && failure.status === 400) {
             setError(tAccess('signIn.emailInvalid'));
             return;

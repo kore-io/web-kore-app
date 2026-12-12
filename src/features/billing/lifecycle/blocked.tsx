@@ -70,7 +70,13 @@ export type WriteLockKind = 'support' | 'blocked' | 'deletion' | null;
  * que é a causa para o staff (decisão 403(6)), e depois o do bloqueio. `reason` é o motivo dos
  * botões de escrita desabilitados, ou nulo quando a escrita está liberada.
  */
-export function useWriteLock(): { locked: boolean; kind: WriteLockKind; reason: string | null } {
+export function useWriteLock(): {
+  locked: boolean;
+  kind: WriteLockKind;
+  reason: string | null;
+  /** A exclusão do casamento veio da exclusão da conta de quem está logado (Conta RN09). */
+  fromAccount: boolean;
+} {
   const { t } = useTranslation('billing');
   const { weddingId } = useActiveWedding();
   const { support } = useArea();
@@ -85,6 +91,7 @@ export function useWriteLock(): { locked: boolean; kind: WriteLockKind; reason: 
   return {
     locked: kind !== null,
     kind,
+    fromAccount: kind === 'deletion' && membership?.lifecycle?.deletionSource === 'account',
     reason:
       kind === 'support'
         ? t('lifecycle.support.reason')

@@ -1,3 +1,5 @@
+import { useFrozenAction } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Button, DateField, PageHeader, Spinner } from '@kore-io/design';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -131,16 +133,21 @@ function PublishActions({
   reason,
   onPay,
   confirming = false,
+  freezable = true,
 }: {
   reason?: string | undefined;
   /** Sem ele, o Pagar e publicar fica desabilitado. */
   onPay?: (() => void) | undefined;
   confirming?: boolean;
+  /** Falso para a colaboradora, que não paga: fica o motivo dela. */
+  freezable?: boolean;
 }) {
   const { t } = useTranslation('billing');
   const navigate = useNavigate();
   const paths = useAreaPaths();
   const reasonId = useId();
+  const freeze = useFrozenAction({ lock: useWriteLock() });
+  const frozen = freezable && freeze.frozen;
   return (
     <div className="kore-publish__actions">
       {confirming ? (
@@ -148,6 +155,8 @@ function PublishActions({
           <Spinner label={t('publish.confirming')} />
           <span aria-hidden="true">{t('publish.confirming')}</span>
         </div>
+      ) : frozen ? (
+        <ActionReason action={freeze} id={reasonId} />
       ) : (
         reason !== undefined && (
           <p id={reasonId} className="kore-publish__reason">
@@ -164,6 +173,7 @@ function PublishActions({
           disabled={onPay === undefined}
           {...((reason !== undefined || confirming) && { 'aria-describedby': reasonId })}
           {...(onPay !== undefined && { onClick: onPay })}
+          {...(frozen && freeze.props({ id: reasonId }))}
         >
           {t('publish.pay')}
         </Button>
@@ -184,6 +194,7 @@ function PlannerPublish() {
         {/* No Ver como o casal, a causa é a leitura (decisão 403(6)). */}
         <PublishActions
           reason={lock.kind === 'support' ? (lock.reason ?? '') : t('publish.reason.planner')}
+          freezable={false}
         />
       </div>
     </div>

@@ -119,6 +119,12 @@ function api({
   };
 }
 
+/** O da faixa: a tela congelada também tem o atalho junto da ação (Conta RN09). */
+const findBannerCancel = async () =>
+  within(await screen.findByRole('region', { name: 'Exclusão da conta' })).getByRole('button', {
+    name: 'Cancelar a exclusão',
+  });
+
 describe('Minha conta › Excluir minha conta (Conta RN08; entrada)', () => {
   it('a seção fica à parte, com o botão que leva à tela guiada', async () => {
     const user = userEvent.setup();
@@ -719,7 +725,7 @@ describe('Faixa global da exclusão (Conta RN08; Pena W2a)', () => {
       return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
     });
     renderRoute({ url: '/conta' });
-    await user.dblClick(await screen.findByRole('button', { name: 'Cancelar a exclusão' }));
+    await user.dblClick(await findBannerCancel());
     expect(await screen.findByText('Exclusão cancelada. O site voltou ao ar.')).toBeVisible();
     expect(calls).toHaveLength(1);
     await waitFor(() =>
@@ -741,7 +747,7 @@ describe('Faixa global da exclusão (Conta RN08; Pena W2a)', () => {
       ]),
     });
     renderRoute({ url: '/conta' });
-    await user.click(await screen.findByRole('button', { name: 'Cancelar a exclusão' }));
+    await user.click(await findBannerCancel());
     expect(await screen.findByText('Exclusão cancelada.')).toBeVisible();
   });
 
@@ -753,7 +759,7 @@ describe('Faixa global da exclusão (Conta RN08; Pena W2a)', () => {
       ),
     });
     renderRoute({ url: '/conta' });
-    await user.click(await screen.findByRole('button', { name: 'Cancelar a exclusão' }));
+    await user.click(await findBannerCancel());
     const dialog = await screen.findByRole('alertdialog', {
       name: 'Cancelar a exclusão da conta?',
     });
@@ -766,7 +772,7 @@ describe('Faixa global da exclusão (Conta RN08; Pena W2a)', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     expect(calls).toHaveLength(0);
 
-    await user.click(screen.getByRole('button', { name: 'Cancelar a exclusão' }));
+    await user.click(await findBannerCancel());
     const again = await screen.findByRole('alertdialog');
     await user.click(within(again).getByRole('button', { name: 'Cancelar a exclusão' }));
     await waitFor(() => expect(calls).toHaveLength(1));
@@ -785,7 +791,7 @@ describe('Faixa global da exclusão (Conta RN08; Pena W2a)', () => {
       ),
     });
     renderRoute({ url: '/conta' });
-    await user.click(await screen.findByRole('button', { name: 'Cancelar a exclusão' }));
+    await user.click(await findBannerCancel());
     const dialog = await screen.findByRole('alertdialog');
     expect(
       within(dialog).getByText(
@@ -811,7 +817,7 @@ describe('Faixa global da exclusão (Conta RN08; Pena W2a)', () => {
       return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
     });
     renderRoute({ url: '/conta' });
-    await user.click(await screen.findByRole('button', { name: 'Cancelar a exclusão' }));
+    await user.click(await findBannerCancel());
     expect(await screen.findByText('Não há exclusão agendada. Atualize a tela.')).toBeVisible();
     await waitFor(() =>
       expect(screen.queryByRole('region', { name: 'Exclusão da conta' })).toBeNull(),
@@ -825,7 +831,7 @@ describe('Faixa global da exclusão (Conta RN08; Pena W2a)', () => {
       cancel: () => apiError({ status: 403, body: { error: 'REAUTH_REQUIRED' } }),
     });
     const { router } = renderRoute({ url: '/conta' });
-    await user.click(await screen.findByRole('button', { name: 'Cancelar a exclusão' }));
+    await user.click(await findBannerCancel());
     await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
     expect(router.state.location.search).toContain('next=%2Fconta');
     expect(calls).toHaveLength(1);

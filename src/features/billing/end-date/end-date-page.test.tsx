@@ -1,3 +1,4 @@
+import { expectFrozen, SCHEDULED_DELETION } from '../../../../tests/account-freeze';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -127,7 +128,10 @@ function mockEndDate({
   canExtend = true,
   purgeAt = null,
   quote = null,
+  deletion = null,
 }: {
+  /** O `user.deletion` do /me (Conta RN09). */
+  deletion?: object | null;
   quote?: ((params: URLSearchParams) => Response | null) | null;
   lifecycle?: Record<string, unknown>;
   patch?: (body: { endDate: string }) => Response;
@@ -139,7 +143,10 @@ function mockEndDate({
   const calls: Calls = { patches: [], payments: [] };
   mockApi(({ method, path, body }) => {
     const url = new URL(path, 'http://api.test');
-    if (url.pathname === '/v1/me') return Response.json(meFor(me(lifecycle)));
+    if (url.pathname === '/v1/me') {
+      const body = meFor(me(lifecycle));
+      return Response.json({ ...body, user: { ...body.user, deletion } });
+    }
     if (url.pathname === '/v1/pricing') return Response.json(pricing);
     if (url.pathname === '/v1/weddings/w1/billing/quote') {
       const custom = quote?.(url.searchParams);
@@ -582,5 +589,20 @@ describe('Pagar a extensão (Data de saída RN04; Preço RN03; 293(1)(2); Penpot
     setDate('2027-05-14');
     await screen.findByText('3 meses a mais × R$ 29');
     await expectNoA11yViolations({ container });
+  });
+});
+
+describe('Pagar a extensão com a exclusão da conta agendada (Conta RN09)', () => {
+  it('o Pagar e adiar fica congelado; nem o clique nem o Enter pagam', async () => {
+    const user = userEvent.setup();
+    const calls = mockEndDate({ deletion: SCHEDULED_DELETION });
+    renderRoute({ url: URL_END_DATE });
+    await ready();
+    setDate('2027-05-14');
+    await screen.findByRole('heading', { name: 'Resumo' });
+    await fillCardAndPayer(user);
+    await user.keyboard('{Enter}');
+    expectFrozen(screen.getByRole('button', { name: 'Pagar e adiar' }));
+    expect(calls.payments).toEqual([]);
   });
 });

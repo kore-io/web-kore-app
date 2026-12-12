@@ -298,7 +298,11 @@ function SiteEditor({
                     <AppearanceSection weddingId={weddingId} site={data} audience={audience} />
                   )}
                   {sectionKey === 'song_question' && (
-                    <SongQuestionSection weddingId={weddingId} songQuestion={data.songQuestion} />
+                    <SongQuestionSection
+                      weddingId={weddingId}
+                      songQuestion={data.songQuestion}
+                      audience={audience}
+                    />
                   )}
                   {sectionKey === 'thankYou' && (
                     <ThankYouSection weddingId={weddingId} site={data} audience={audience} />

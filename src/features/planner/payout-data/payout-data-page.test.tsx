@@ -1,3 +1,9 @@
+import {
+  expectFrozen,
+  FROZEN_TOAST,
+  frozenError,
+  SCHEDULED_DELETION,
+} from '../../../../tests/account-freeze';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -87,7 +93,10 @@ function api({
     ),
   remove = () => new Response(null, { status: 204 }),
   emailChange = null,
+  deletion = null,
 }: {
+  /** O `user.deletion` do /me (Conta RN09). */
+  deletion?: object | null;
   initial?: object;
   keys?: object[];
   put?: Handler;
@@ -100,7 +109,8 @@ function api({
   let current = initial;
   let items = keys;
   mockApi(({ method, path, body }) => {
-    if (path === '/v1/me') return Response.json({ ...me, user: { ...me.user, emailChange } });
+    if (path === '/v1/me')
+      return Response.json({ ...me, user: { ...me.user, emailChange, deletion } });
     if (method === 'GET' && path === '/v1/me/referrer') return Response.json(current);
     if (method === 'GET' && path === '/v1/me/referrer/pix-keys') return Response.json({ items });
     if (method === 'GET') return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
@@ -738,5 +748,47 @@ describe('Histórico de trocas', () => {
     await waitFor(() =>
       expect(router.state.location.pathname).toBe('/cerimonialista/dados-para-receber'),
     );
+  });
+});
+
+describe('Dados para receber com a exclusão da conta agendada (Conta RN09)', () => {
+  it('o cadastro da chave fica congelado; nem o clique nem o Enter escrevem', async () => {
+    const user = userEvent.setup();
+    const sent = api({ deletion: SCHEDULED_DELETION });
+    renderRoute({ url: URL });
+    await fillAll(user);
+    await user.keyboard('{Enter}');
+    expectFrozen(screen.getByRole('button', { name: 'Salvar dados' }));
+    expect(sent).toHaveLength(0);
+  });
+
+  it('o Trocar chave fica congelado e não abre o Dialog', async () => {
+    const sent = api({
+      deletion: SCHEDULED_DELETION,
+      initial: referrer({ ...COMPLETE, pixKeyMasked: 'jul***@pradoassessoria.com.br' }),
+      keys: [key()],
+    });
+    renderRoute({ url: URL });
+    expectFrozen(await screen.findByRole('button', { name: 'Trocar chave' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(sent).toHaveLength(0);
+  });
+});
+
+describe('O convite ou a chave com a exclusão pedida em outro aparelho (409 em corrida)', () => {
+  it('o Trocar chave fecha o Dialog e mostra o Toast', async () => {
+    const user = userEvent.setup();
+    api({ initial: referrer(COMPLETE), keys: [key()], post: frozenError });
+    renderRoute({ url: URL });
+    await user.click(await screen.findByRole('button', { name: 'Trocar chave' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Trocar chave Pix' });
+    await user.selectOptions(
+      within(dialog).getByRole('combobox', { name: 'Tipo de chave' }),
+      'Celular',
+    );
+    await user.type(within(dialog).getByRole('textbox', { name: 'Chave' }), '19988127730');
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+    expect(await screen.findByText(FROZEN_TOAST)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });

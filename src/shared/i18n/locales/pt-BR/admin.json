@@ -541,7 +541,11 @@
       "access_email_changed": "Trocar e-mail de acesso",
       "access_email_checks_failed": "Conferência do e-mail de acesso falhou",
       "platform_role_changed": "Cargo na plataforma alterado",
-      "deletion_checks_failed": "Conferência da exclusão da conta falhou"
+      "deletion_checks_failed": "Conferência da exclusão da conta falhou",
+      "email_changed": "Trocar o próprio e-mail",
+      "email_change_canceled": "Cancelar a troca de e-mail",
+      "deletion_requested": "Pedir a exclusão da conta",
+      "deletion_canceled": "Cancelar a exclusão da conta"
     },
     "wedding": {
       "awaiting_couple_reverted": "Voltar para Rascunho",

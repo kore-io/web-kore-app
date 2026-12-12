@@ -1,3 +1,4 @@
+import { expectFrozen, withDeletion } from '../../../../tests/account-freeze';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -72,6 +73,7 @@ const LINK = {
 };
 
 function api({
+  meBody = me,
   available = true,
   create = () =>
     Response.json(
@@ -84,6 +86,7 @@ function api({
   invite,
   templates,
 }: {
+  meBody?: object;
   available?: boolean;
   create?: () => Response;
   detail?: Record<string, unknown>;
@@ -97,7 +100,7 @@ function api({
   // O detalhe muda depois do envio: aguarda o casal, com o convite.
   let current = detail;
   mockApi(({ method, path, body }) => {
-    if (path === '/v1/me') return Response.json(me);
+    if (path === '/v1/me') return Response.json(meBody);
     if (templates && path === '/v1/me/planner-templates?kind=appearance') {
       return Response.json(templates);
     }
@@ -751,5 +754,20 @@ describe('Novo casamento › passos 3 e 4 (Novo casamento RN05 a RN07; D6b; deci
     const { router } = renderRoute({ url: INVITE });
     await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista'));
     expect(router.state.location.search).toBe('?casamento=w9');
+  });
+});
+
+describe('Novo casamento com a exclusão da conta agendada (Conta RN09)', () => {
+  it('o passo 3 não envia o convite, nem pelo Enter; o Convidar depois segue', async () => {
+    const user = userEvent.setup();
+    const calls = api({ meBody: withDeletion(me) });
+    renderRoute({ url: INVITE });
+    await user.type(
+      await screen.findByRole('textbox', { name: EMAIL }),
+      'casal@exemplo.com{Enter}',
+    );
+    expectFrozen(screen.getByRole('button', { name: 'Enviar convite' }));
+    expect(calls).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Convidar depois' })).toBeEnabled();
   });
 });

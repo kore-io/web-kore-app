@@ -1,3 +1,5 @@
+import { useFrozenAction } from './freeze/use-account-freeze';
+import { ActionReason } from './freeze/frozen-notice';
 import { Alert, Button, CodeInput, Input } from '@kore-io/design';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +19,7 @@ export function EmailChangeSection({ user }: { user: MeUserResponse }) {
   const { t } = useTranslation('account');
   const { t: tAccess } = useTranslation('access');
   const change = useEmailChange({ currentEmail: user.email });
+  const freeze = useFrozenAction();
   const [code, setCode] = useState('');
   const [lastResetKey, setLastResetKey] = useState(change.codeResetKey);
   if (change.codeResetKey !== lastResetKey) {
@@ -107,9 +110,11 @@ export function EmailChangeSection({ user }: { user: MeUserResponse }) {
             size="lg"
             className="kore-account__submit"
             disabled={code.length < CODE_LENGTH || change.submitting}
+            {...freeze.props({ id: 'kore-email-change-frozen' })}
           >
             {t('emailChange.code.submit')}
           </Button>
+          <ActionReason action={freeze} id="kore-email-change-frozen" />
         </form>
         <div className="kore-account__links">
           <button
@@ -117,6 +122,7 @@ export function EmailChangeSection({ user }: { user: MeUserResponse }) {
             className="kore-account__link"
             disabled={!canResend}
             onClick={change.resend}
+            {...freeze.props({ id: 'kore-email-change-frozen' })}
           >
             {canResend || change.resendSecondsLeft === null
               ? tAccess('code.resend')
@@ -176,9 +182,14 @@ export function EmailChangeSection({ user }: { user: MeUserResponse }) {
           aria-disabled={tooSoon || undefined}
           {...(tooSoon && { 'aria-describedby': 'kore-email-change-too-soon' })}
           disabled={change.submitting}
+          {...freeze.props({
+            id: 'kore-email-change-frozen',
+            ...(tooSoon && { describedBy: 'kore-email-change-too-soon' }),
+          })}
         >
           {t('emailChange.submit')}
         </Button>
+        <ActionReason action={freeze} id="kore-email-change-frozen" />
       </form>
     </section>
   );

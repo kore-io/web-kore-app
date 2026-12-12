@@ -1,0 +1,16 @@
+/*
+ * A ação congelada pela exclusão da conta (Conta RN09; 484(8)): o botão fica aria-disabled, e
+ * continua no Tab. A lib só desenha o `:disabled`, então o mesmo desenho vem daqui.
+ */
+.kore-button[aria-disabled='true'] {
+  @apply cursor-not-allowed opacity-45;
+}
+
+.kore-frozen {
+  @apply flex flex-col items-start gap-2;
+}
+
+/* O atalho Cancelar a exclusão, com o alvo de toque de 44 px. */
+.kore-frozen__cancel {
+  @apply min-h-11;
+}

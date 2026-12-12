@@ -27,13 +27,21 @@ const membership = {
 function me({
   blocked = false,
   deletionScheduledFor = null,
-}: { blocked?: boolean; deletionScheduledFor?: string | null } = {}) {
+  deletionSource = null,
+}: {
+  blocked?: boolean;
+  deletionScheduledFor?: string | null;
+  deletionSource?: 'account' | null;
+} = {}) {
   return {
     user: { id: 'u1', name: 'Ana Beatriz Moreira', email: 'ana@exemplo.com', platformRole: 'none' },
     activeProfile: 'couple',
     authenticatedAt: '2026-11-24T12:00:00Z',
     memberships: [
-      { ...membership, lifecycle: { ...membership.lifecycle, blocked, deletionScheduledFor } },
+      {
+        ...membership,
+        lifecycle: { ...membership.lifecycle, blocked, deletionScheduledFor, deletionSource },
+      },
     ],
     profiles: ['couple'],
     lastProfileOnDevice: 'couple',
@@ -107,10 +115,12 @@ function mockRefund({
     Response.json({ status: 'refund_requested', refundsPaymentIds: ['p1'] }, { status: 202 }),
   blocked = false,
   deletionScheduledFor = null,
+  deletionSource = null,
   billingFails = () => false,
 }: {
   /** A exclusão agendada (Retenção RN05). */
   deletionScheduledFor?: string | null;
+  deletionSource?: 'account' | null;
   data?: (calls: number) => Record<string, unknown>;
   /** A leitura do billing falha (a rede), pelo número da leitura. */
   billingFails?: (calls: number) => boolean;
@@ -120,7 +130,8 @@ function mockRefund({
   const calls: Call[] = [];
   let reads = 0;
   mockApi(({ method, path, body }) => {
-    if (path === '/v1/me') return Response.json(meFor(me({ blocked, deletionScheduledFor })));
+    if (path === '/v1/me')
+      return Response.json(meFor(me({ blocked, deletionScheduledFor, deletionSource })));
     if (path === '/v1/weddings/w1/site') {
       siteReads.count += 1;
       return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
@@ -364,6 +375,12 @@ describe('Desistir e pedir reembolso (Pagamentos RN02 a RN07; Penpot 21, A9; dec
     const button = await screen.findByRole('button', { name: ACTION });
     expect(button).toBeDisabled();
     expect(button).toHaveAccessibleDescription('Indisponível enquanto a exclusão está agendada.');
+  });
+
+  it('a exclusão que veio da conta não congela o Desistir (Conta RN09)', async () => {
+    mockRefund({ deletionScheduledFor: '2026-12-08', deletionSource: 'account' });
+    renderRoute({ url: URL_BILLING });
+    expect(await screen.findByRole('button', { name: ACTION })).toBeEnabled();
   });
 
   it('a contestação: a legenda, sem o Desistir (RN06)', async () => {

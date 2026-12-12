@@ -20,6 +20,7 @@
 @import '../shared/components/value-list.css' layer(components);
 @import '../shared/components/payment-option.css' layer(components);
 @import '../shared/components/combobox.css' layer(components);
+@import '../features/account/freeze/frozen.css' layer(components);
 @import '../features/billing/publish/publish.css' layer(components);
 @import '../features/billing/pix/pix.css' layer(components);
 @import '../features/billing/payments/payments.css' layer(components);

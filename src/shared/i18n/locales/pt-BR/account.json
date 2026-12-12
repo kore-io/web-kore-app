@@ -170,5 +170,10 @@
     "canceled": "Exclusão cancelada.",
     "canceledBackOnline": "Exclusão cancelada. O site voltou ao ar.",
     "noDeletion": "Não há exclusão agendada. Atualize a tela."
+  },
+  "frozen": {
+    "reason": "Indisponível porque sua conta será excluída em {{date}}.",
+    "cancel": "Cancelar a exclusão",
+    "toast": "Sua conta será excluída em {{date}}. Cancele a exclusão para continuar."
   }
 }

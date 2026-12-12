@@ -1,3 +1,4 @@
+import { useFrozenError } from './freeze/use-account-freeze';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +37,7 @@ export function useEmailChange({ currentEmail }: { currentEmail: string }) {
   const { t: tAccess } = useTranslation('access');
   const queryClient = useQueryClient();
   const requestReauth = useRequestReauth();
+  const handleFrozen = useFrozenError();
   const request = useOneRequest(useMeEmailChangeControllerRequestV1());
   const confirm = useOneRequest(useMeEmailChangeControllerConfirmV1());
   const [step, setStep] = useState<'form' | 'code' | 'done'>('form');
@@ -72,6 +74,7 @@ export function useEmailChange({ currentEmail }: { currentEmail: string }) {
           if (resend) setCodeResetKey((key) => key + 1);
         },
         onError: (error) => {
+          if (handleFrozen(error)) return;
           const code = apiErrorCode({ error });
           if (code === 'REAUTH_REQUIRED') return reauth();
           if (code === 'EMAIL_CHANGE_NOT_ALLOWED') {
@@ -129,6 +132,7 @@ export function useEmailChange({ currentEmail }: { currentEmail: string }) {
             void queryClient.invalidateQueries({ queryKey: getMeControllerMeV1QueryKey() });
           },
           onError: (error) => {
+            if (handleFrozen(error)) return;
             const errorBody = body(error);
             const code = apiErrorCode({ error });
             setCodeInvalid(false);
