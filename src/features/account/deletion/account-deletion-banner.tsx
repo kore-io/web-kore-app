@@ -1,8 +1,9 @@
-import { Alert, Button, Dialog } from '@kore-io/design';
+import { Alert, Button } from '@kore-io/design';
 import { useTranslation } from 'react-i18next';
 import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import { dayMonthIn, oneDot } from '../../../shared/date-texts';
-import { ACCESS_TIMEZONE, coupleInSentence } from './deletion-texts';
+import { ACCESS_TIMEZONE } from './deletion-texts';
+import { SoleOwnerDialog } from './sole-owner-dialog';
 import { useCancelAccountDeletion } from './use-cancel-account-deletion';
 
 /**
@@ -23,8 +24,6 @@ function ScheduledBanner({ accessEndsAt }: { accessEndsAt: string }) {
   const { t } = useTranslation('account');
   const cancel = useCancelAccountDeletion();
   const date = dayMonthIn({ at: accessEndsAt, timezone: ACCESS_TIMEZONE, now: new Date() });
-  const weddings = cancel.soleOwnerWeddings;
-  const one = weddings.length === 1 ? weddings[0]?.name : undefined;
   return (
     <div className="kore-account-banner" role="region" aria-label={t('deletionBanner.label')}>
       <Alert tone="warning" title={oneDot(t('deletionBanner.text', { date }))}>
@@ -38,34 +37,7 @@ function ScheduledBanner({ accessEndsAt }: { accessEndsAt: string }) {
         </Button>
         <p className="kore-account-banner__hint">{t('deletionBanner.reauthHint')}</p>
       </Alert>
-      <Dialog
-        open={cancel.confirming}
-        onOpenChange={(open) => !open && cancel.dismiss()}
-        title={t('deletion.soleOwner.title')}
-        description={
-          one !== undefined
-            ? t('deletion.soleOwner.text', { count: 1, couple: coupleInSentence(one) })
-            : t('deletion.soleOwner.text', { count: weddings.length })
-        }
-        actions={
-          <>
-            <Button variant="secondary" onClick={cancel.dismiss}>
-              {t('deletion.soleOwner.back')}
-            </Button>
-            <Button disabled={cancel.pending} onClick={cancel.confirm}>
-              {t('deletion.soleOwner.confirm')}
-            </Button>
-          </>
-        }
-      >
-        {one === undefined && (
-          <ul className="kore-account-banner__list">
-            {weddings.map((wedding) => (
-              <li key={wedding.weddingId}>{wedding.name}</li>
-            ))}
-          </ul>
-        )}
-      </Dialog>
+      <SoleOwnerDialog cancel={cancel} />
     </div>
   );
 }

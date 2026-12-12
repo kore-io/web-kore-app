@@ -12,5 +12,7 @@ export interface UpdateSongQuestionBody {
    * @nullable
    */
   text: string | null;
+  /** "Salvar assim" no aviso de chave Pix, como nas seções (Agradecimento RN11; 484(16)). */
+  pixKeyWarningConfirmed?: boolean;
   enabled: boolean;
 }

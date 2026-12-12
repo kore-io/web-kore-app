@@ -1,3 +1,4 @@
+import { useFrozenError } from '../../account/freeze/use-account-freeze';
 import { useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +26,7 @@ export function useCoupleLinkActions({ weddingId }: { weddingId: string }) {
     queryClient.invalidateQueries({ queryKey: getMyWeddingsControllerDetailV1QueryKey(weddingId) });
   // O bloqueio em corrida (Bloqueado RN04; 344): o motivo, no lugar do genérico.
   const errorMessage = useErrorMessage();
+  const handleFrozen = useFrozenError();
   const genericError = (error?: unknown) =>
     showToast({
       tone: 'danger',
@@ -39,7 +41,9 @@ export function useCoupleLinkActions({ weddingId }: { weddingId: string }) {
           void refresh();
           showToast({ tone: 'success', message: t('myWeddings.detail.link.regenerated') });
         },
-        onError: genericError,
+        onError: (error) => {
+          if (!handleFrozen(error)) genericError(error);
+        },
       },
     );
   }

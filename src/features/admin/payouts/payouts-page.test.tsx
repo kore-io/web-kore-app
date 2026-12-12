@@ -52,6 +52,7 @@ const payout = (overrides: Partial<AdminPayoutResponse> = {}): AdminPayoutRespon
   rejectReason: null,
   amountCents: 15804,
   canRetry: false,
+  closing: false,
   ...overrides,
 });
 

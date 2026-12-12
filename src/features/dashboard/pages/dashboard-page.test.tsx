@@ -950,9 +950,15 @@ describe('Dashboard › o agradecimento do site (Agradecimento RN08; 484(12))', 
     status = 'post_event',
     thankYouMessage = null,
     blocked = false,
-  }: { status?: string; thankYouMessage?: string | null; blocked?: boolean } = {}) {
+    contactEmailChange = null,
+  }: {
+    status?: string;
+    thankYouMessage?: string | null;
+    blocked?: boolean;
+    contactEmailChange?: DashboardResponse['contactEmailChange'];
+  } = {}) {
     const calls: string[] = [];
-    const data = dashboard();
+    const data = dashboard({ contactEmailChange });
     mockApi(({ path }) => {
       calls.push(path);
       if (path === '/v1/me') {
@@ -995,6 +1001,19 @@ describe('Dashboard › o agradecimento do site (Agradecimento RN08; 484(12))', 
     await expectNoA11yViolations({ container });
     await user.click(within(section).getByRole('button', { name: 'Escrever agradecimento' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/site/agradecimento'));
+  });
+
+  it('no pós-evento com o e-mail de contato trocado: o aviso e o cartão juntos', async () => {
+    mockThankYou({
+      contactEmailChange: {
+        email: 'novo@exemplo.com',
+        changedAt: '2026-11-12T15:00:00Z',
+        until: '2026-11-19T15:00:00Z',
+      },
+    });
+    renderRoute({ url: '/app' });
+    expect(await screen.findByRole('heading', { name: TITLE, level: 2 })).toBeVisible();
+    expect(screen.getByText('O e-\u2060mail de contato do site mudou')).toBeVisible();
   });
 
   it('a cerimonialista lê a versão dela (Voz, 186) e leva ao Editor do casamento', async () => {

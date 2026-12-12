@@ -1,3 +1,5 @@
+import { useFrozenAction, useFrozenError } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Button, Input, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type FormEvent } from 'react';
@@ -45,6 +47,8 @@ export function PayoutDataForm({ askTaxId, askPixKey }: { askTaxId: boolean; ask
   const location = useLocation();
   const refresh = usePayoutDataRefresh();
   const requestReauth = useRequestReauth();
+  const freeze = useFrozenAction();
+  const handleFrozen = useFrozenError();
   const setTaxId = useOneRequest(usePayoutDataControllerSetTaxIdV1());
   const requestPixKey = useOneRequest(usePayoutDataControllerRequestPixKeyV1());
   const [taxId, setTaxIdValue] = useState('');
@@ -68,6 +72,7 @@ export function PayoutDataForm({ askTaxId, askPixKey }: { askTaxId: boolean; ask
       {
         onSuccess: () => refresh(),
         onError: (error) => {
+          if (handleFrozen(error)) return;
           const failure = pixKeyFailure({ error, t, keyType: body.keyType });
           if (failure.kind === 'field') setPixKeyError(failure.message);
           else if (failure.kind === 'reauth')
@@ -185,7 +190,14 @@ export function PayoutDataForm({ askTaxId, askPixKey }: { askTaxId: boolean; ask
         />
       )}
       <div className="kore-payout-data__actions">
-        <Button type="submit" size="lg" disabled={busy} aria-busy={busy || undefined}>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={busy}
+          aria-busy={busy || undefined}
+          // Só o CPF ou CNPJ continua liberado: a trava é a da chave.
+          {...(askPixKey && freeze.props({ id: 'kore-payout-data-frozen' }))}
+        >
           {t('payoutData.save')}
         </Button>
         <Button
@@ -200,6 +212,7 @@ export function PayoutDataForm({ askTaxId, askPixKey }: { askTaxId: boolean; ask
           {t('payoutData.back')}
         </Button>
       </div>
+      {askPixKey && <ActionReason action={freeze} id="kore-payout-data-frozen" />}
     </form>
   );
 }

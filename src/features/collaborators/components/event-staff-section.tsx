@@ -1,3 +1,5 @@
+import { useFrozenAction, useFrozenError } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Avatar, Button, Dialog, Input, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
@@ -59,6 +61,10 @@ export function EventStaffSection({
   const lockId = useId();
   const reasonId = useId();
   const lock = useWriteLock();
+  // Convidar e reenviar congelam com a exclusão da conta; remover e cancelar seguem.
+  const freeze = useFrozenAction({ lock });
+  const handleFrozen = useFrozenError();
+  const frozenId = useId();
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getEventStaffControllerListV1QueryKey(weddingId) });
@@ -76,6 +82,7 @@ export function EventStaffSection({
           });
         },
         onError: (error) => {
+          if (handleFrozen(error)) return;
           const code = apiErrorCode({ error });
           if (code === 'RATE_LIMITED') {
             showToast({ tone: 'danger', message: t(`eventStaff.errors.dailyLimit.${audience}`) });
@@ -251,6 +258,7 @@ export function EventStaffSection({
                             {...(!lock.locked && windowEnded && { 'aria-describedby': reasonId })}
                             onClick={() => handleResend(person)}
                             {...locked}
+                            {...(freeze.frozen && freeze.props({ id: frozenId }))}
                           >
                             {t('eventStaff.resend')}
                           </Button>
@@ -285,15 +293,20 @@ export function EventStaffSection({
                 ? { 'aria-describedby': lockId }
                 : inviteBlockedReason !== null && { 'aria-describedby': reasonId })}
               onClick={() => setInviteOpen(true)}
+              {...(freeze.frozen && freeze.props({ id: frozenId }))}
             >
               {t('eventStaff.inviteButton')}
             </Button>
-            {!lock.locked && inviteBlockedReason && (
+            {!lock.locked && !freeze.frozen && inviteBlockedReason && (
               <p id={reasonId} className="kore-collaborators__help">
                 {inviteBlockedReason}
               </p>
             )}
-            <WriteLockReason id={lockId} className="kore-collaborators__help" />
+            {freeze.frozen ? (
+              <ActionReason action={freeze} id={frozenId} className="kore-collaborators__help" />
+            ) : (
+              <WriteLockReason id={lockId} className="kore-collaborators__help" />
+            )}
           </div>
 
           <p className="kore-collaborators__help">{t('eventStaff.help')}</p>
@@ -375,6 +388,7 @@ function InviteEventStaffDialog({
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const create = useOneRequest(useEventStaffControllerCreateV1());
+  const handleFrozen = useFrozenError();
 
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string>();
@@ -407,6 +421,10 @@ function InviteEventStaffDialog({
           showToast({ tone: 'success', message: t('eventStaff.toasts.sent', { email: address }) });
         },
         onError: (failure) => {
+          if (handleFrozen(failure)) {
+            close();
+            return;
+          }
           const code = apiErrorCode({ error: failure });
           if (failure instanceof ApiError && failure.status === 400) {
             setError(t('eventStaff.errors.invalidEmail'));

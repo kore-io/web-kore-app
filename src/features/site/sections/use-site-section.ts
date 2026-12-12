@@ -13,6 +13,7 @@ import {
 } from '../../../shared/api/generated/site/site';
 import { ApiError } from '../../../shared/api/http-client';
 import { useSectionForm } from '../section-form';
+import { useFrozenError } from '../../account/freeze/use-account-freeze';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
 import {
   recentAccessChangeAt,
@@ -61,6 +62,7 @@ export function useSiteSection<C>({
   const { t } = useTranslation('site');
   const { showToast } = useToast();
   const errorMessage = useErrorMessage();
+  const handleFrozen = useFrozenError();
   const queryClient = useQueryClient();
   const put = useSiteControllerSectionV1();
   const initial = (): SectionDraft<C> => ({
@@ -132,6 +134,7 @@ export function useSiteSection<C>({
       showToast({ tone: 'success', message: t('saved') });
       return true;
     } catch (error) {
+      if (handleFrozen(error)) return false;
       // As 48 h da troca do e-mail de acesso: o texto com chave não é salvo (RN11).
       const availableAt = recentAccessChangeAt({ error });
       if (confirmed && availableAt) {

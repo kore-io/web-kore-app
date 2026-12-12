@@ -1,3 +1,4 @@
+import { expectFrozen, withDeletion } from '../../../../tests/account-freeze';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -662,5 +663,32 @@ describe('CouplePixKeyConfirmPage (/chave-pix/confirmar)', () => {
     });
     await waitFor(() => expect(confirms).toHaveLength(1));
     expect(confirms).toHaveLength(1);
+  });
+});
+
+describe('Confirmar a chave com a exclusão da conta agendada (Conta RN09)', () => {
+  it('o Confirmar chave Pix fica congelado', async () => {
+    const posts: string[] = [];
+    mockApi((req) => {
+      if (req.method !== 'GET') posts.push(req.path);
+      if (req.path === '/v1/me') return Response.json(withDeletion(coupleMe()));
+      if (req.path === '/v1/weddings/w1/pix-key') {
+        return Response.json({
+          restricted: false,
+          current: null,
+          pending: pendingFirst,
+          changeInProgressUntil: null,
+          history: [],
+          recentAccessChangeUntil: null,
+          recentAccessChangeCause: null,
+        });
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+    renderRoute({ url: '/chave-pix/confirmar#w=w1&t=tok-frozen' });
+    const button = await screen.findByRole('button', { name: 'Confirmar chave Pix' });
+    await waitFor(() => expect(button).toHaveAttribute('aria-disabled', 'true'));
+    expectFrozen(button);
+    expect(posts).toEqual([]);
   });
 });

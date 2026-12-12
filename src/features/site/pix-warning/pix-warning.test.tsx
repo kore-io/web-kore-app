@@ -3,6 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
 import { apiError, mockApi, renderAreaScreen, renderRoute } from '../../../../tests/render-route';
+import {
+  expectFrozen,
+  FROZEN_REASON,
+  FROZEN_TOAST,
+  frozenError,
+  withDeletion,
+} from '../../../../tests/account-freeze';
 import { meFor, profileUnderTest } from '../../../../tests/profile';
 import {
   baseSections,
@@ -15,6 +22,7 @@ import {
 vi.mock('../site-fonts', () => ({ loadEditorFonts: vi.fn(async () => undefined) }));
 
 const PIX = '(19) 99876-4521';
+const HELP = 'Os presentes ficam na seção Presentes; não escrevam a chave Pix aqui.';
 const TWO_OWNERS = [
   { role: 'owner' as const, isMe: true },
   { role: 'owner' as const, isMe: false },
@@ -253,8 +261,6 @@ describe('Site › Aviso de chave Pix no texto (Agradecimento RN11; decisão 484
 });
 
 describe('Site › Ajuda fixa da chave Pix nas seções de texto (RN11)', () => {
-  const HELP = 'Os presentes ficam na seção Presentes; não escrevam a chave Pix aqui.';
-
   it.each([
     'nossa-historia',
     'hospedagem-e-transporte',
@@ -301,10 +307,13 @@ describe('Site › Ajuda fixa da chave Pix nas seções de texto (RN11)', () => 
 });
 
 describe('Site › Aviso de chave Pix no Agradecimento', () => {
-  function mockThankYou({ patch }: { patch?: () => Response } = {}) {
+  function mockThankYou({
+    patch,
+    meBody = () => meFor(me),
+  }: { patch?: () => Response; meBody?: () => object } = {}) {
     const bodies: unknown[] = [];
     mockApi(({ method, path, body }) => {
-      if (path === '/v1/me') return Response.json(meFor(me));
+      if (path === '/v1/me') return Response.json(meBody());
       if (path === '/v1/weddings/w1/memberships') {
         return Response.json({
           members: TWO_OWNERS.map((member, index) => ({
@@ -360,6 +369,48 @@ describe('Site › Aviso de chave Pix no Agradecimento', () => {
     expect(screen.queryByText('Este texto parece ter uma chave Pix')).not.toBeInTheDocument();
   });
 
+  it('com a exclusão da conta: o Salvar assim congela; sem a chave, o texto salva (Conta RN09)', async () => {
+    const user = userEvent.setup();
+    const bodies = mockThankYou({ meBody: () => withDeletion(meFor(me)) });
+    renderRoute({ url: '/app/site/agradecimento' });
+    const field = await screen.findByRole('textbox', { name: 'Mensagem de agradecimento' });
+    await user.type(field, `Pix: ${PIX}`);
+    await user.click(save());
+    await warning();
+    expectFrozen(screen.getByRole('button', { name: 'Salvar assim' }));
+    expect(bodies).toHaveLength(0);
+    await user.clear(field);
+    await user.type(field, 'Obrigada por vir!');
+    await user.click(save());
+    await waitFor(() => expect(bodies).toEqual([{ thankYouMessage: 'Obrigada por vir!' }]));
+  });
+
+  it('a corrida: o 409 mostra o Toast com a data e congela o Salvar assim', async () => {
+    const user = userEvent.setup();
+    let current: object = meFor(me);
+    mockThankYou({
+      meBody: () => current,
+      patch: () => {
+        current = withDeletion(meFor(me));
+        return frozenError();
+      },
+    });
+    renderRoute({ url: '/app/site/agradecimento' });
+    await user.type(
+      await screen.findByRole('textbox', { name: 'Mensagem de agradecimento' }),
+      `Pix: ${PIX}`,
+    );
+    await user.click(save());
+    await warning();
+    await user.click(screen.getByRole('button', { name: 'Salvar assim' }));
+    expect(await screen.findByText(FROZEN_TOAST)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Salvar assim' })).toHaveAccessibleDescription(
+        FROZEN_REASON,
+      ),
+    );
+  });
+
   it('409 das 48 h no Agradecimento: a mensagem própria', async () => {
     const user = userEvent.setup();
     mockThankYou({
@@ -383,6 +434,63 @@ describe('Site › Aviso de chave Pix no Agradecimento', () => {
     await warning();
     await user.click(screen.getByRole('button', { name: 'Salvar assim' }));
     expect(await screen.findByText('Não dá para salvar este texto agora')).toBeInTheDocument();
+  });
+});
+
+describe('Site › Aviso de chave Pix na Pergunta de música (decisão 484(16))', () => {
+  function mockSong({ meBody = meFor(me) }: { meBody?: object } = {}) {
+    const bodies: unknown[] = [];
+    mockApi(({ method, path, body }) => {
+      if (path === '/v1/me') return Response.json(meBody);
+      if (path === '/v1/weddings/w1/memberships') {
+        return Response.json({ members: [], pendingInvitations: [] });
+      }
+      if (path === '/v1/weddings/w1/site/song-question' && method === 'PUT') {
+        bodies.push(body);
+        return Response.json({ enabled: true, text: (body as { text: string }).text });
+      }
+      if (path === '/v1/weddings/w1/site') {
+        return Response.json({
+          ...siteWith(),
+          songQuestion: { enabled: true, text: 'Que música?' },
+        });
+      }
+      return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+    });
+    return bodies;
+  }
+
+  async function typeKey(user: ReturnType<typeof userEvent.setup>) {
+    const field = await screen.findByRole('textbox', { name: 'Texto da pergunta' });
+    await user.clear(field);
+    await user.type(field, `Pix ${PIX}`);
+    await user.click(save());
+    return field;
+  }
+
+  it('avisa antes de gravar; o Salvar assim leva pixKeyWarningConfirmed', async () => {
+    const user = userEvent.setup();
+    const bodies = mockSong();
+    renderRoute({ url: '/app/site/pergunta-de-musica' });
+    const field = await typeKey(user);
+    const region = (await warning()).closest('[role="status"]') as HTMLElement;
+    expect(region).toHaveTextContent('Confira: Texto da pergunta.');
+    expect(field).toHaveAccessibleDescription(expect.stringContaining(HELP));
+    expect(bodies).toHaveLength(0);
+    await user.click(screen.getByRole('button', { name: 'Salvar assim' }));
+    await waitFor(() =>
+      expect(bodies).toEqual([{ enabled: true, text: `Pix ${PIX}`, pixKeyWarningConfirmed: true }]),
+    );
+  });
+
+  it('com a exclusão da conta, o Salvar assim congela e nada é gravado (Conta RN09)', async () => {
+    const user = userEvent.setup();
+    const bodies = mockSong({ meBody: withDeletion(meFor(me)) });
+    renderRoute({ url: '/app/site/pergunta-de-musica' });
+    await typeKey(user);
+    await warning();
+    expectFrozen(screen.getByRole('button', { name: 'Salvar assim' }));
+    expect(bodies).toHaveLength(0);
   });
 });
 

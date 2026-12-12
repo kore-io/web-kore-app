@@ -27,6 +27,7 @@ export const ReservedSlugs = {
   entrar: 'entrar',
   conta: 'conta',
   'cancelar-troca-email': 'cancelar-troca-email',
+  'meus-dados': 'meus-dados',
   i: 'i',
   termos: 'termos',
   privacidade: 'privacidade',

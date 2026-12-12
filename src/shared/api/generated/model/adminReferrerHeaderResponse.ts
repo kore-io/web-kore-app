@@ -7,6 +7,8 @@
 import type { AdminReferrerAccessEmailChangeResponse } from './adminReferrerAccessEmailChangeResponse';
 import type { AdminReferrerBalancesResponse } from './adminReferrerBalancesResponse';
 import type { AdminReferrerBlockResponse } from './adminReferrerBlockResponse';
+import type { AdminReferrerClosingResponse } from './adminReferrerClosingResponse';
+import type { AdminReferrerHeaderResponseDeletionState } from './adminReferrerHeaderResponseDeletionState';
 import type { AdminReferrerHeaderResponseKind } from './adminReferrerHeaderResponseKind';
 import type { AdminReferrerHeaderResponseStatus } from './adminReferrerHeaderResponseStatus';
 import type { AdminReferrerHeaderResponseTaxIdType } from './adminReferrerHeaderResponseTaxIdType';
@@ -30,6 +32,11 @@ export interface AdminReferrerHeaderResponse {
   payoutRequested?: boolean;
   /** A conta da pessoa indicadora. */
   userId: string;
+  /**
+   * O estado do pedido de exclusão da conta, sem os dados do pedido (Conta RN19).
+   * @nullable
+   */
+  deletionState: AdminReferrerHeaderResponseDeletionState;
   accessEmailChange: AdminReferrerAccessEmailChangeResponse;
   createdAt: string;
   /** "20% · padrão das Configurações" (decisão 75). */
@@ -43,6 +50,11 @@ export interface AdminReferrerHeaderResponse {
    * @nullable
    */
   pixKeyMasked?: string | null;
+  /**
+   * O encerramento de quem saiu; nulo se não está em encerramento. Omitido para o suporte.
+   * @nullable
+   */
+  closing?: AdminReferrerClosingResponse | null;
   /** @nullable */
   block: AdminReferrerBlockResponse | null;
   /** A cerimonialista segue sempre o padrão das Configurações. */
