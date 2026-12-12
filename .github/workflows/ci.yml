@@ -89,4 +89,7 @@ jobs:
       - run: pnpm build
         env:
           VITE_SITE_URL: https://kore.com.br
+      # Sem VITE_APP_URL o build do Institucional falha de propósito (decisão 504(5)).
       - run: pnpm build:institucional
+        env:
+          VITE_APP_URL: https://app.kore.com.br
