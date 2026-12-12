@@ -5,6 +5,7 @@ import { useWeddingDeletionControllerCancelV1 } from '../../../shared/api/genera
 import { getMeControllerMeV1QueryKey } from '../../../shared/api/generated/me/me';
 import type { MeLifecycleResponse } from '../../../shared/api/generated/model';
 import { oneDot, shortDayMonth } from '../../../shared/date-texts';
+import { deletionHoldText } from './deletion-hold';
 import type { Audience } from '../../guests/hooks/use-active-wedding';
 import { useErrorMessage } from './blocked';
 import { useOneRequest } from '../../../shared/hooks/use-one-request';
@@ -67,20 +68,31 @@ export function DeletionBanner({
   audience,
 }: {
   weddingId: string;
-  lifecycle: Pick<MeLifecycleResponse, 'blocked' | 'deletionScheduledFor'>;
+  lifecycle: Pick<MeLifecycleResponse, 'blocked' | 'deletionScheduledFor'> &
+    Partial<Pick<MeLifecycleResponse, 'deletionSource' | 'deletionHold'>>;
   audience: Audience;
 }) {
   const { t } = useTranslation('billing');
   const { cancel, pending } = useCancelDeletion({ weddingId });
   if (lifecycle.blocked || !lifecycle.deletionScheduledFor) return null;
-  const date = shortDayMonth({ day: lifecycle.deletionScheduledFor, now: new Date() });
+  const now = new Date();
+  const date = shortDayMonth({ day: lifecycle.deletionScheduledFor, now });
+  // A exclusão da conta não se cancela pelo casamento (Conta RN09): o botão é o da faixa global.
+  // Esperando uma trava, o motivo vem no lugar da data que já passou (Conta RN11; Pena E4).
+  const ofAccount = lifecycle.deletionSource === 'account';
+  const text = lifecycle.deletionHold
+    ? deletionHoldText({ hold: lifecycle.deletionHold, now, t })
+    : oneDot(
+        t(
+          ofAccount
+            ? `lifecycle.deletion.banner.${audience === 'couple' ? 'accountOwn' : 'accountPlanner'}`
+            : `lifecycle.deletion.banner.${audience}`,
+          { date },
+        ),
+      );
   return (
-    <Alert
-      tone="warning"
-      title={oneDot(t(`lifecycle.deletion.banner.${audience}`, { date }))}
-      className="kore-lifecycle-banner"
-    >
-      {audience === 'couple' && (
+    <Alert tone="warning" title={text} className="kore-lifecycle-banner">
+      {audience === 'couple' && !ofAccount && !lifecycle.deletionHold && (
         <Button
           variant="secondary"
           className="kore-lifecycle-banner__action"

@@ -192,6 +192,32 @@ describe('Detalhe do casamento (Meus casamentos RN08 a RN11; decisão 260)', () 
     );
   });
 
+  it.each([
+    [
+      '2026-12-18T15:00:00Z',
+      'Há um reembolso em andamento. O casamento será apagado em 18 de dez. O site está fora do ar.',
+    ],
+    [
+      null,
+      'Há um reembolso em andamento. O casamento será apagado quando ele terminar. O site está fora do ar.',
+    ],
+  ])(
+    'a trava da exclusão da conta (until %s): a frase completa, sem botão (Conta RN11; Pena E4)',
+    async (until, text) => {
+      api({
+        detail: {
+          ...published,
+          deletionSource: 'account',
+          deletionHold: { kind: 'refund_in_progress', until },
+        },
+      });
+      renderRoute({ url: URL });
+      const dialog = await screen.findByRole('dialog', { name: 'Ana e Marcos' });
+      expect(within(dialog).getByText(text)).toBeInTheDocument();
+      expect(within(dialog).queryByRole('button', { name: 'Cancelar a exclusão' })).toBeNull();
+    },
+  );
+
   it('Fechar volta à lista cheia', async () => {
     const user = userEvent.setup();
     api();

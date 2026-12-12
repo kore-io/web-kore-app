@@ -71,5 +71,96 @@
     },
     "rateLimited": "Muitas tentativas seguidas. Espere um pouco e tente de novo.",
     "network": "Não foi possível cancelar. Confira sua conexão e tente de novo."
+  },
+  "deletion": {
+    "section": {
+      "title": "Excluir minha conta",
+      "description": "Você vê o que sai, e quando, antes de confirmar. Depois do pedido, tem 7 dias para desistir.",
+      "button": "Excluir minha conta"
+    },
+    "recentEmailChange": "Seu e-mail foi trocado há pouco. Por segurança, você poderá excluir a conta a partir de {{dateTime}}.",
+    "title": "Excluir minha conta",
+    "intro": "Confira o que acontece. Nada muda antes de você confirmar.",
+    "loading": "Carregando o que acontece com a sua conta",
+    "timeline": {
+      "title": "O que sai e quando",
+      "now": "Hoje: as ações com dinheiro e convites param. Você ainda entra no Kore e pode desistir.",
+      "siteNow": "Hoje: o site de {{couple}} sai do ar. Se você cancelar a exclusão, ele volta.",
+      "account": "{{date}}: você perde o acesso, e sua conta é excluída.",
+      "accountHeld": "{{date}}: você perde o acesso. Seus dados são excluídos quando o que está pendente terminar."
+    },
+    "weddings": {
+      "deleted": "O casamento de {{couple}} será excluído em {{date}}, com o site, a lista e tudo o que há nele.",
+      "deletedHeld": "O casamento de {{couple}} será excluído quando o que está pendente terminar.",
+      "kept": "O casamento de {{couple}} continua com a outra pessoa. Você sai dele em {{date}}. Seu nome continua no site, e a outra pessoa pode mudar.",
+      "keptPlanner": "O casamento de {{couple}} continua com o casal. Você sai dele em {{date}}.",
+      "otherOwnerRequested": "A outra pessoa do casal também pediu a exclusão. Se você confirmar, o casamento de {{couple}} será excluído em {{date}}, e o site sai do ar hoje."
+    },
+    "ownerless": {
+      "title": "Casamentos que você criou e o casal ainda não aceitou",
+      "item": "{{couple}} · casamento em {{eventDate}} · será excluído em {{date}}",
+      "noDate": "{{couple}} · Data a definir · será excluído em {{date}}"
+    },
+    "holds": {
+      "title": "O que precisa terminar antes",
+      "description": "Você perde o acesso em {{date}} do mesmo jeito. O restante é excluído depois.",
+      "withWedding": "{{couple}}: {{text}}",
+      "dated": {
+        "refund_window": "O prazo para desistir de um pagamento vai até {{date}}. Será excluído depois disso.",
+        "refund_in_progress": "Há um reembolso em andamento. Será excluído em {{date}}.",
+        "dispute": "Há um pagamento contestado no banco do cartão. Será excluído em {{date}}.",
+        "wedding_blocked": "O casamento está bloqueado pelo Kore. Será excluído em {{date}}.",
+        "payout_processing": "Há um repasse sendo pago. Será excluído em {{date}}."
+      },
+      "open": {
+        "refund_window": "O prazo para desistir de um pagamento ainda está aberto.",
+        "refund_in_progress": "Há um reembolso em andamento. Será excluído quando ele terminar.",
+        "dispute": "Há um pagamento contestado no banco do cartão. Será excluído depois da decisão.",
+        "wedding_blocked": "O casamento está bloqueado pelo Kore. Será excluído quando o bloqueio terminar.",
+        "payout_processing": "Há um repasse sendo pago. Será excluído quando o banco confirmar."
+      }
+    },
+    "refund": {
+      "title": "Quer o dinheiro de volta primeiro?",
+      "text": "Você ainda pode desistir do pagamento de {{couple}} até {{date}} e receber tudo de volta.",
+      "action": "Desistir e pedir reembolso"
+    },
+    "payout": {
+      "title": "Seu saldo de comissões",
+      "balance": "Você tem {{amount}} para receber. Pagamos tudo de uma vez, sem valor mínimo, depois que sua conta perder o acesso.",
+      "pending": "{{amount}} ainda aguardam liberação. O repasse está previsto para {{date}}.",
+      "noData": "Falta cadastrar CPF ou CNPJ e chave Pix. Cadastre antes de confirmar. Sem isso, o saldo fica guardado, e você pede por privacidade@kore.com.br.",
+      "register": "Cadastrar dados para receber",
+      "vendor": "Você tem {{amount}} guardados. Para receber, escreva para privacidade@kore.com.br.",
+      "pendingNoDate": "{{amount}} ainda aguardam liberação."
+    },
+    "confirm": {
+      "label": "Digite {{email}} para confirmar",
+      "mismatch": "O e-mail não confere. Digite {{email}}.",
+      "submit": "Excluir minha conta",
+      "back": "Voltar",
+      "reauth": "Por segurança, entre de novo para excluir a conta."
+    },
+    "done": "Exclusão agendada. Você tem até {{date}} para desistir.",
+    "errors": {
+      "scheduled": "A exclusão já está agendada. Atualize a tela.",
+      "notAllowed": "Esta conta não pode ser excluída por aqui. Fale com um Admin."
+    },
+    "soleOwner": {
+      "title": "Cancelar a exclusão da conta?",
+      "text_one": "A outra pessoa do casal pediu para excluir a conta. Se você cancelar a sua exclusão, o casamento de {{couple}} continua só com você.",
+      "text_other": "Nos casamentos abaixo, a outra pessoa do casal pediu para excluir a conta. Se você cancelar a sua exclusão, eles continuam só com você:",
+      "confirm": "Cancelar a exclusão",
+      "back": "Voltar"
+    }
+  },
+  "deletionBanner": {
+    "label": "Exclusão da conta",
+    "text": "Sua conta será excluída. Você perde o acesso em {{date}}.",
+    "reauthHint": "Para cancelar, você entra de novo com um código enviado ao seu e-mail.",
+    "cancel": "Cancelar a exclusão",
+    "canceled": "Exclusão cancelada.",
+    "canceledBackOnline": "Exclusão cancelada. O site voltou ao ar.",
+    "noDeletion": "Não há exclusão agendada. Atualize a tela."
   }
 }

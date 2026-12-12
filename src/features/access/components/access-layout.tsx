@@ -12,10 +12,13 @@ export function AccessLayout({
   showLegal = true,
   pitch = 'default',
   aside,
+  banner,
 }: {
   children: ReactNode;
   /** No lugar do texto do painel da marca (ex.: a prévia do site do Simule, Cadastro RN12). */
   aside?: ReactNode;
+  /** A faixa da exclusão da conta, no alto da coluna (Minha conta e Meus dados). */
+  banner?: ReactNode;
   /** A Seleção de perfil não tem a linha legal (Penpot e Voz). */
   showLegal?: boolean;
   /**
@@ -46,6 +49,7 @@ export function AccessLayout({
         <p className="kore-access__site">{t('brandPanel.site')}</p>
       </aside>
       <main className="kore-access__main">
+        {banner}
         <div className="kore-access__card">
           <div className="kore-access__top">
             <Logo label={tCommon('appName')} />

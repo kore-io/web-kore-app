@@ -6,6 +6,8 @@ import { useMeControllerMeV1 } from '../../shared/api/generated/me/me';
 import { ApiError } from '../../shared/api/http-client';
 import { LoadError } from '../../shared/components/load-error';
 import { AccessLayout } from '../access/components/access-layout';
+import { AccountDeletionBanner } from './deletion/account-deletion-banner';
+import { DeletionSection } from './deletion/deletion-section';
 import { EmailChangeSection } from './email-change-section';
 
 /**
@@ -20,13 +22,14 @@ export function AccountPage() {
     return <Navigate to={`${paths.signIn}?next=${encodeURIComponent(paths.account)}`} replace />;
   }
   return (
-    <AccessLayout showLegal={false} pitch="none">
+    <AccessLayout showLegal={false} pitch="none" banner={<AccountDeletionBanner />}>
       {me.isError ? (
         <LoadError onRetry={() => void me.refetch()} />
       ) : me.data ? (
         <div className="kore-account">
           <PageHeader title={t('title')} description={t('subtitle')} />
           <EmailChangeSection user={me.data.user} />
+          <DeletionSection user={me.data.user} />
         </div>
       ) : null}
     </AccessLayout>

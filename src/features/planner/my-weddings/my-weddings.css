@@ -274,3 +274,8 @@
 .kore-wedding-detail__secondary > button {
   @apply justify-start;
 }
+
+/* A trava da exclusão da conta, sob o nome do casal (Conta RN11; Pena E4). */
+.kore-my-weddings__hold {
+  @apply type-caption text-gray-700;
+}

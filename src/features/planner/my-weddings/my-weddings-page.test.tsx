@@ -153,6 +153,38 @@ describe('Meus casamentos (RN01 a RN07, RN12, RN13; Penpot 03, sem a F3)', () =>
     await expectNoA11yViolations({ container });
   });
 
+  it('o casamento que espera uma trava da exclusão da conta tem a linha curta, com e sem data (Pena E4)', async () => {
+    api({
+      list: {
+        summary: { active: 2, awaitingCouple: 0, awaitingPayment: 0, commissionAvailableCents: 0 },
+        alerts: { pendingResponses: [], invitationsNotSent: [] },
+        weddings: [
+          item({
+            weddingId: 'w1',
+            deletionSource: 'account',
+            deletionHold: { kind: 'refund_window', until: '2026-12-18T15:00:00Z' },
+          }),
+          item({
+            weddingId: 'w2',
+            partnerNames: ['Bia', 'Caio'],
+            deletionSource: 'account',
+            deletionHold: { kind: 'dispute', until: null },
+          }),
+          item({ weddingId: 'w3', partnerNames: ['Duda', 'Eli'] }),
+        ],
+      },
+    });
+    renderRoute({ url: URL });
+    await screen.findByRole('table');
+    const rows = within(table()).getAllByRole('row');
+    expect(rows[1]).toHaveTextContent(
+      'Ana e MarcosExclusão aguardando o prazo de desistência · prevista para 18/12',
+    );
+    expect(rows[2]).toHaveTextContent('Bia e CaioExclusão aguardando a contestação');
+    expect(rows[2]).not.toHaveTextContent('prevista para');
+    expect(rows[3]).not.toHaveTextContent('Exclusão aguardando');
+  });
+
   it('a linha inteira abre o detalhe (decisão 260(1))', async () => {
     const user = userEvent.setup();
     api();
