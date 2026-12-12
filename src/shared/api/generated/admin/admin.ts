@@ -26,18 +26,25 @@ import type {
   AccessEmailChangedResponse,
   AccessEmailLockedErrorBody,
   AccessEmailUnlockedResponse,
+  AccountDeletionNotAllowedErrorBody,
+  AccountDeletionScheduledErrorBody,
+  AccountDeletionUserNotFoundErrorBody,
   ActionNotAllowedErrorBody,
   AdjustmentBody,
   AdjustmentResponse,
   AdminAlertResolvedResponse,
   AdminAlertsResponse,
   AdminBlockStateResponse,
+  AdminDataSubjectControllerListV1Params,
   AdminInsightsControllerAlertsV1Params,
   AdminInsightsControllerLogActorsV1Params,
   AdminInsightsControllerLogsV1Params,
   AdminInsightsControllerSearchV1Params,
   AdminLogActorsResponse,
   AdminLogsResponse,
+  AdminOrganizationOwnerBody,
+  AdminOrganizationOwnerResponse,
+  AdminOrganizationResponse,
   AdminOverviewResponse,
   AdminPaymentActionResponse,
   AdminPaymentDetailResponse,
@@ -55,6 +62,8 @@ import type {
   AdminRefundResponse,
   AdminSearchResponse,
   AdminSettingsResponse,
+  AdminUserDeletionBody,
+  AdminUserDeletionResponse,
   AdminWeddingDetailResponse,
   AdminWeddingsControllerDetailV1Params,
   AdminWeddingsControllerListV1Params,
@@ -67,6 +76,9 @@ import type {
   ChangeReferrerAccessEmailBody,
   ChecksFailedErrorBody,
   ChecksRequiredErrorBody,
+  ClosingPayoutOpenErrorBody,
+  ClosingPixKeyBody,
+  ClosingPixKeyResponse,
   CommissionBlockResponse,
   CommissionNotBlockableErrorBody,
   CommissionNotFoundErrorBody,
@@ -75,6 +87,7 @@ import type {
   CorrectTaxIdResponse,
   CourtesyBody,
   CourtesyResponse,
+  DataSubjectRequestsResponse,
   EmailInUseErrorBody,
   EndDateOutOfRangeErrorBody,
   EraseGuestBody,
@@ -83,11 +96,16 @@ import type {
   IdempotencyKeyRequiredErrorBody,
   IntegrationNotConfiguredErrorBody,
   IntegrationTestResponse,
+  LastAdminErrorBody,
   ManualRefundBody,
   NoOwnerErrorBody,
+  NotAnOrganizationMemberErrorBody,
   NotBlockedErrorBody,
+  NotClosingErrorBody,
   NotLockedErrorBody,
   NotPublishedErrorBody,
+  OrganizationHasOwnerErrorBody,
+  OrganizationNotFoundErrorBody,
   OriginNotAllowedErrorBody,
   PaymentDisputedErrorBody,
   PaymentNotFoundErrorBody,
@@ -109,6 +127,7 @@ import type {
   ReassignReferrerBody,
   ReassignReferrerResponse,
   ReauthRequiredErrorBody,
+  RecentAccessChangeErrorBody,
   ReferralSettingsBody,
   ReferralSettingsOutOfRangeErrorBody,
   ReferrerBlockResponse,
@@ -2344,6 +2363,163 @@ export const useAdminReferrersControllerCorrectTaxIdV1 = <
 > => {
   return useMutation(
     getAdminReferrersControllerCorrectTaxIdV1MutationOptions(options),
+    queryClient,
+  );
+};
+export const getAdminReferrersControllerSetClosingPixKeyV1Url = (id: string) => {
+  return `/v1/admin/referrers/${id}/closing-pix-key`;
+};
+
+/**
+ * @summary Cadastrar a chave do saldo guardado de quem saiu (Conta RN15; 484(4)): o Admin confere o
+CPF ou CNPJ informado com o do cadastro; a rotina cria o repasse de encerramento.
+ */
+export const adminReferrersControllerSetClosingPixKeyV1 = async (
+  id: string,
+  closingPixKeyBody: ClosingPixKeyBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<ClosingPixKeyResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<ClosingPixKeyResponse>(getAdminReferrersControllerSetClosingPixKeyV1Url(id), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(closingPixKeyBody),
+  });
+};
+
+export const getAdminReferrersControllerSetClosingPixKeyV1MutationKey = () =>
+  ['adminReferrersControllerSetClosingPixKeyV1'] as const;
+
+export const getAdminReferrersControllerSetClosingPixKeyV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | ReferrerNotFoundErrorBody
+    | NotClosingErrorBody
+    | ClosingPayoutOpenErrorBody
+    | ChecksRequiredErrorBody
+    | ChecksFailedErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminReferrersControllerSetClosingPixKeyV1>>,
+    TError,
+    AdminReferrersControllerSetClosingPixKeyV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminReferrersControllerSetClosingPixKeyV1>>,
+  TError,
+  AdminReferrersControllerSetClosingPixKeyV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getAdminReferrersControllerSetClosingPixKeyV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminReferrersControllerSetClosingPixKeyV1>>,
+    AdminReferrersControllerSetClosingPixKeyV1MutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return adminReferrersControllerSetClosingPixKeyV1(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminReferrersControllerSetClosingPixKeyV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminReferrersControllerSetClosingPixKeyV1>>
+>;
+export type AdminReferrersControllerSetClosingPixKeyV1MutationBody = ClosingPixKeyBody;
+export type AdminReferrersControllerSetClosingPixKeyV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | StaffOnlyErrorBody
+  | ActionNotAllowedErrorBody
+  | ReauthRequiredErrorBody
+  | ReferrerNotFoundErrorBody
+  | NotClosingErrorBody
+  | ClosingPayoutOpenErrorBody
+  | ChecksRequiredErrorBody
+  | ChecksFailedErrorBody
+  | RateLimitedErrorBody
+>;
+export type AdminReferrersControllerSetClosingPixKeyV1MutationVariables = {
+  id: string;
+  data: ClosingPixKeyBody;
+};
+
+/**
+ * @summary Cadastrar a chave do saldo guardado de quem saiu (Conta RN15; 484(4)): o Admin confere o
+CPF ou CNPJ informado com o do cadastro; a rotina cria o repasse de encerramento.
+ */
+export const useAdminReferrersControllerSetClosingPixKeyV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | ReferrerNotFoundErrorBody
+    | NotClosingErrorBody
+    | ClosingPayoutOpenErrorBody
+    | ChecksRequiredErrorBody
+    | ChecksFailedErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof adminReferrersControllerSetClosingPixKeyV1>>,
+      TError,
+      AdminReferrersControllerSetClosingPixKeyV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof adminReferrersControllerSetClosingPixKeyV1>>,
+  TError,
+  AdminReferrersControllerSetClosingPixKeyV1MutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getAdminReferrersControllerSetClosingPixKeyV1MutationOptions(options),
     queryClient,
   );
 };
@@ -6740,6 +6916,704 @@ export const useAdminSettingsControllerTestIntegrationV1 = <
 > => {
   return useMutation(
     getAdminSettingsControllerTestIntegrationV1MutationOptions(options),
+    queryClient,
+  );
+};
+export const getAdminDataSubjectControllerListV1Url = (
+  params?: AdminDataSubjectControllerListV1Params,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/admin/data-subject-requests?${stringifiedParams}`
+    : `/v1/admin/data-subject-requests`;
+};
+
+/**
+ * @summary A fila: do pedido mais novo ao mais antigo, com o prazo de resposta e as travas.
+ */
+export const adminDataSubjectControllerListV1 = async (
+  params?: AdminDataSubjectControllerListV1Params,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<DataSubjectRequestsResponse> => {
+  return httpClient<DataSubjectRequestsResponse>(getAdminDataSubjectControllerListV1Url(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getAdminDataSubjectControllerListV1QueryKey = (
+  params?: AdminDataSubjectControllerListV1Params,
+) => {
+  return [`/v1/admin/data-subject-requests`, ...(params ? [params] : [])] as const;
+};
+
+export const getAdminDataSubjectControllerListV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  params?: AdminDataSubjectControllerListV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAdminDataSubjectControllerListV1QueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>> = ({
+    signal,
+  }) => adminDataSubjectControllerListV1(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AdminDataSubjectControllerListV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>
+>;
+export type AdminDataSubjectControllerListV1QueryError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | StaffOnlyErrorBody
+  | ActionNotAllowedErrorBody
+  | RateLimitedErrorBody
+>;
+
+export function useAdminDataSubjectControllerListV1<
+  TData = Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  params: undefined | AdminDataSubjectControllerListV1Params,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>,
+          TError,
+          Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAdminDataSubjectControllerListV1<
+  TData = Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  params?: AdminDataSubjectControllerListV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>,
+          TError,
+          Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAdminDataSubjectControllerListV1<
+  TData = Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  params?: AdminDataSubjectControllerListV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary A fila: do pedido mais novo ao mais antigo, com o prazo de resposta e as travas.
+ */
+
+export function useAdminDataSubjectControllerListV1<
+  TData = Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  params?: AdminDataSubjectControllerListV1Params,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof adminDataSubjectControllerListV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAdminDataSubjectControllerListV1QueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAdminDataSubjectControllerRequestDeletionV1Url = (id: string) => {
+  return `/v1/admin/users/${id}/deletion`;
+};
+
+/**
+ * @summary Abrir o pedido de exclusão de quem não consegue entrar ou escreveu pelo canal de privacidade.
+ */
+export const adminDataSubjectControllerRequestDeletionV1 = async (
+  id: string,
+  adminUserDeletionBody: AdminUserDeletionBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<AdminUserDeletionResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<AdminUserDeletionResponse>(
+    getAdminDataSubjectControllerRequestDeletionV1Url(id),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(adminUserDeletionBody),
+    },
+  );
+};
+
+export const getAdminDataSubjectControllerRequestDeletionV1MutationKey = () =>
+  ['adminDataSubjectControllerRequestDeletionV1'] as const;
+
+export const getAdminDataSubjectControllerRequestDeletionV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | AccountDeletionNotAllowedErrorBody
+    | AccountDeletionUserNotFoundErrorBody
+    | LastAdminErrorBody
+    | AccountDeletionScheduledErrorBody
+    | RecentAccessChangeErrorBody
+    | ChecksRequiredErrorBody
+    | ChecksFailedErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminDataSubjectControllerRequestDeletionV1>>,
+    TError,
+    AdminDataSubjectControllerRequestDeletionV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminDataSubjectControllerRequestDeletionV1>>,
+  TError,
+  AdminDataSubjectControllerRequestDeletionV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getAdminDataSubjectControllerRequestDeletionV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminDataSubjectControllerRequestDeletionV1>>,
+    AdminDataSubjectControllerRequestDeletionV1MutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return adminDataSubjectControllerRequestDeletionV1(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminDataSubjectControllerRequestDeletionV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminDataSubjectControllerRequestDeletionV1>>
+>;
+export type AdminDataSubjectControllerRequestDeletionV1MutationBody = AdminUserDeletionBody;
+export type AdminDataSubjectControllerRequestDeletionV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | StaffOnlyErrorBody
+  | ActionNotAllowedErrorBody
+  | AccountDeletionNotAllowedErrorBody
+  | AccountDeletionUserNotFoundErrorBody
+  | LastAdminErrorBody
+  | AccountDeletionScheduledErrorBody
+  | RecentAccessChangeErrorBody
+  | ChecksRequiredErrorBody
+  | ChecksFailedErrorBody
+  | RateLimitedErrorBody
+>;
+export type AdminDataSubjectControllerRequestDeletionV1MutationVariables = {
+  id: string;
+  data: AdminUserDeletionBody;
+};
+
+/**
+ * @summary Abrir o pedido de exclusão de quem não consegue entrar ou escreveu pelo canal de privacidade.
+ */
+export const useAdminDataSubjectControllerRequestDeletionV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | AccountDeletionNotAllowedErrorBody
+    | AccountDeletionUserNotFoundErrorBody
+    | LastAdminErrorBody
+    | AccountDeletionScheduledErrorBody
+    | RecentAccessChangeErrorBody
+    | ChecksRequiredErrorBody
+    | ChecksFailedErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof adminDataSubjectControllerRequestDeletionV1>>,
+      TError,
+      AdminDataSubjectControllerRequestDeletionV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof adminDataSubjectControllerRequestDeletionV1>>,
+  TError,
+  AdminDataSubjectControllerRequestDeletionV1MutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getAdminDataSubjectControllerRequestDeletionV1MutationOptions(options),
+    queryClient,
+  );
+};
+export const getAdminDataSubjectControllerOrganizationV1Url = (id: string) => {
+  return `/v1/admin/organizations/${id}`;
+};
+
+/**
+ * @summary A assessoria, para o Admin escolher a dona entre os membros ativos.
+ */
+export const adminDataSubjectControllerOrganizationV1 = async (
+  id: string,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<AdminOrganizationResponse> => {
+  return httpClient<AdminOrganizationResponse>(getAdminDataSubjectControllerOrganizationV1Url(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getAdminDataSubjectControllerOrganizationV1QueryKey = (id: string) => {
+  return [`/v1/admin/organizations/${id}`] as const;
+};
+
+export const getAdminDataSubjectControllerOrganizationV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | OrganizationNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getAdminDataSubjectControllerOrganizationV1QueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>
+  > = ({ signal }) => adminDataSubjectControllerOrganizationV1(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AdminDataSubjectControllerOrganizationV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>
+>;
+export type AdminDataSubjectControllerOrganizationV1QueryError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | StaffOnlyErrorBody
+  | ActionNotAllowedErrorBody
+  | OrganizationNotFoundErrorBody
+  | RateLimitedErrorBody
+>;
+
+export function useAdminDataSubjectControllerOrganizationV1<
+  TData = Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | OrganizationNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>,
+          TError,
+          Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAdminDataSubjectControllerOrganizationV1<
+  TData = Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | OrganizationNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>,
+          TError,
+          Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAdminDataSubjectControllerOrganizationV1<
+  TData = Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | OrganizationNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary A assessoria, para o Admin escolher a dona entre os membros ativos.
+ */
+
+export function useAdminDataSubjectControllerOrganizationV1<
+  TData = Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>,
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | OrganizationNotFoundErrorBody
+    | RateLimitedErrorBody
+  >,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminDataSubjectControllerOrganizationV1>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAdminDataSubjectControllerOrganizationV1QueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAdminDataSubjectControllerAssignOwnerV1Url = (id: string) => {
+  return `/v1/admin/organizations/${id}/owner`;
+};
+
+/**
+ * @summary Indicar a nova dona da assessoria que ficou sem (484(15)(B)); fecha o Alert.
+ */
+export const adminDataSubjectControllerAssignOwnerV1 = async (
+  id: string,
+  adminOrganizationOwnerBody: AdminOrganizationOwnerBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<AdminOrganizationOwnerResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<AdminOrganizationOwnerResponse>(
+    getAdminDataSubjectControllerAssignOwnerV1Url(id),
+    {
+      ...options,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(adminOrganizationOwnerBody),
+    },
+  );
+};
+
+export const getAdminDataSubjectControllerAssignOwnerV1MutationKey = () =>
+  ['adminDataSubjectControllerAssignOwnerV1'] as const;
+
+export const getAdminDataSubjectControllerAssignOwnerV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | OrganizationNotFoundErrorBody
+    | OrganizationHasOwnerErrorBody
+    | NotAnOrganizationMemberErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminDataSubjectControllerAssignOwnerV1>>,
+    TError,
+    AdminDataSubjectControllerAssignOwnerV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminDataSubjectControllerAssignOwnerV1>>,
+  TError,
+  AdminDataSubjectControllerAssignOwnerV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getAdminDataSubjectControllerAssignOwnerV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminDataSubjectControllerAssignOwnerV1>>,
+    AdminDataSubjectControllerAssignOwnerV1MutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return adminDataSubjectControllerAssignOwnerV1(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminDataSubjectControllerAssignOwnerV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminDataSubjectControllerAssignOwnerV1>>
+>;
+export type AdminDataSubjectControllerAssignOwnerV1MutationBody = AdminOrganizationOwnerBody;
+export type AdminDataSubjectControllerAssignOwnerV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | StaffOnlyErrorBody
+  | ActionNotAllowedErrorBody
+  | OrganizationNotFoundErrorBody
+  | OrganizationHasOwnerErrorBody
+  | NotAnOrganizationMemberErrorBody
+  | RateLimitedErrorBody
+>;
+export type AdminDataSubjectControllerAssignOwnerV1MutationVariables = {
+  id: string;
+  data: AdminOrganizationOwnerBody;
+};
+
+/**
+ * @summary Indicar a nova dona da assessoria que ficou sem (484(15)(B)); fecha o Alert.
+ */
+export const useAdminDataSubjectControllerAssignOwnerV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | StaffOnlyErrorBody
+    | ActionNotAllowedErrorBody
+    | OrganizationNotFoundErrorBody
+    | OrganizationHasOwnerErrorBody
+    | NotAnOrganizationMemberErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof adminDataSubjectControllerAssignOwnerV1>>,
+      TError,
+      AdminDataSubjectControllerAssignOwnerV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof adminDataSubjectControllerAssignOwnerV1>>,
+  TError,
+  AdminDataSubjectControllerAssignOwnerV1MutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getAdminDataSubjectControllerAssignOwnerV1MutationOptions(options),
     queryClient,
   );
 };

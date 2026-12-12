@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FROZEN_ROUTES } from './frozen-routes';
+import { FROZEN_FIELDS, FROZEN_ROUTES } from './frozen-routes';
 
 type Operation = { 'x-frozen-during-account-deletion'?: unknown };
 
@@ -12,10 +12,19 @@ describe('rotas congeladas durante a exclusão da conta (Conta RN09)', () => {
       paths: Record<string, Record<string, Operation>>;
     };
     const marked = Object.entries(spec.paths).flatMap(([path, operations]) =>
-      Object.entries(operations)
-        .filter(([, operation]) => operation['x-frozen-during-account-deletion'])
-        .map(([method]) => `${method} ${path}`),
+      Object.entries(operations).flatMap(([method, operation]) => {
+        const mark = operation['x-frozen-during-account-deletion'];
+        return mark ? [{ route: `${method} ${path}`, mark }] : [];
+      }),
     );
-    expect(Object.keys(FROZEN_ROUTES).sort()).toEqual(marked.sort());
+    // `true` congela a rota; `{ field }`, só o envio do campo.
+    const routes = marked.filter(({ mark }) => mark === true).map(({ route }) => route);
+    const fields = Object.fromEntries(
+      marked
+        .filter(({ mark }) => mark !== true)
+        .map(({ route, mark }) => [route, (mark as { field: string }).field]),
+    );
+    expect(routes.sort()).toEqual(Object.keys(FROZEN_ROUTES).sort());
+    expect(fields).toEqual(FROZEN_FIELDS);
   });
 });
