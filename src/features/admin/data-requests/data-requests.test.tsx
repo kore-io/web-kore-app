@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -403,8 +403,12 @@ describe('Excluir a conta pela ficha (RN18)', () => {
     await openWedding();
     const user = userEvent.setup();
     const dialog = await fillCouple(user);
-    fireEvent.click(submit(dialog));
-    fireEvent.click(submit(dialog));
+    // Os dois toques no mesmo quadro, antes de o botão se desabilitar: só a trava segura.
+    const button = submit(dialog);
+    act(() => {
+      button.click();
+      button.click();
+    });
     await settle();
     expect(writes).toHaveLength(1);
     expect(submit(dialog)).toBeDisabled();
@@ -758,8 +762,12 @@ describe('Indicar a pessoa responsável pela assessoria (484(15)(B))', () => {
     const dialog = await openOwnerDialog(user);
     await user.selectOptions(await within(dialog).findByLabelText('Pessoa responsável'), 'u-bia');
     await user.type(within(dialog).getByLabelText('Motivo'), 'A equipe confirmou o nome.');
-    fireEvent.click(confirm(dialog));
-    fireEvent.click(confirm(dialog));
+    // Os dois toques no mesmo quadro, antes de o botão se desabilitar: só a trava segura.
+    const button = confirm(dialog);
+    act(() => {
+      button.click();
+      button.click();
+    });
     await settle();
     expect(writes).toHaveLength(1);
     expect(confirm(dialog)).toBeDisabled();
