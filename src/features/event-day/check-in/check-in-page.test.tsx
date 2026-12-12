@@ -50,7 +50,8 @@ const baseParty = (overrides: Partial<CheckInPartyResponse> = {}): CheckInPartyR
       rsvpStatus: 'confirmed',
       table: { id: 't1', name: 'Mesa 7' },
       checkedInAt: '2026-11-14T21:42:00Z',
-      checkedInBy: { name: null },
+      // A marca manda, com ou sem nome (RN17).
+      checkedInBy: { name: 'Carla Dias', accountDeleted: true },
     },
     {
       guestId: 'g3',
@@ -393,7 +394,7 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
       Response.json({
         guestId: 'g1',
         checkedInAt: '2026-11-14T22:10:00Z',
-        checkedInBy: { name: 'Carla Dias' },
+        checkedInBy: { name: 'Carla Dias', accountDeleted: false },
       }),
     );
 
@@ -431,7 +432,11 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
     currentParty = baseParty({
       guests: baseParty().guests.map((g) =>
         g.guestId === 'g1'
-          ? { ...g, checkedInAt: '2026-11-14T22:15:00Z', checkedInBy: { name: 'Carla Dias' } }
+          ? {
+              ...g,
+              checkedInAt: '2026-11-14T22:15:00Z',
+              checkedInBy: { name: 'Carla Dias', accountDeleted: false },
+            }
           : g,
       ),
     });
@@ -492,7 +497,7 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
         return Response.json({
           guestId: 'g1',
           checkedInAt: '2026-11-14T21:00:00Z',
-          checkedInBy: { name: 'Ana Beatriz' },
+          checkedInBy: { name: 'Ana Beatriz', accountDeleted: false },
         });
       }
       if (method === 'PUT' && path.endsWith('/seat')) {
@@ -729,7 +734,7 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
         return Response.json({
           guestId: 'g1',
           checkedInAt: '2026-11-14T21:00:00Z',
-          checkedInBy: { name: 'Ana Beatriz' },
+          checkedInBy: { name: 'Ana Beatriz', accountDeleted: false },
         });
       }
       return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
@@ -821,7 +826,7 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
                   ? {
                       ...guest,
                       checkedInAt: '2026-11-14T21:00:00Z',
-                      checkedInBy: { name: 'Ana Beatriz' },
+                      checkedInBy: { name: 'Ana Beatriz', accountDeleted: false },
                     }
                   : guest,
               ),
@@ -914,7 +919,7 @@ describe('Check-in (W4; CI RN01–RN09, RN11–RN13, RN15–RN17; decisões 405�
               table: { id: 't1', name: 'Mesa 7' },
               // 21:42Z = 17h42 em America/Manaus (UTC-4), não 18h42 (SP).
               checkedInAt: '2026-11-14T21:42:00Z',
-              checkedInBy: { name: 'Carla Dias' },
+              checkedInBy: { name: 'Carla Dias', accountDeleted: false },
             },
             {
               guestId: 'g-conf-2',

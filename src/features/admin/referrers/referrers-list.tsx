@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import { Badge } from '@kore-io/design';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
@@ -50,7 +51,7 @@ export function ReferrersList({ referrers }: { referrers: AdminReferrerRowRespon
                 // A busca vai junto, para o Voltar a Cerimonialistas manter os filtros.
                 state={{ list: search }}
               >
-                {referrer.name}
+                {shownName(referrer)}
               </Link>
               {referrer.payoutRequested && (
                 <Badge tone="warning">{t('referrers.payoutRequested')}</Badge>

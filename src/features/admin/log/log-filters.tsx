@@ -1,3 +1,4 @@
+import { deletedAccountText } from '../../../shared/deleted-account';
 import { DateField, Select } from '@kore-io/design';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -43,12 +44,20 @@ function useWeddingResults({ q, enabled }: { q: string; enabled: boolean }) {
 /** Quem agiu nas linhas que o papel vê (415(3)). */
 function useActorResults({ q, enabled }: { q: string; enabled: boolean }) {
   const search = useAdminInsightsControllerLogActorsV1({ q }, { query: { enabled } });
+  const items = search.data?.items ?? [];
+  const deleted = items.filter((actor) => actor.accountDeleted);
+  /** Sem nome nem e-mail, as contas excluídas se distinguem pelo número (Conta RN11). */
+  const label = (actor: (typeof items)[number]) => {
+    if (!actor.accountDeleted) return actor.name ?? actor.email ?? '';
+    if (deleted.length === 1) return deletedAccountText();
+    return `${deletedAccountText()} · ${deleted.indexOf(actor) + 1}`;
+  };
   return {
     results: search.data && {
       total: search.data.total,
-      options: search.data.items.map((actor) => ({
+      options: items.map((actor) => ({
         id: actor.userId,
-        label: actor.name ?? actor.email ?? '',
+        label: label(actor),
         description: actor.email ?? '',
       })),
     },

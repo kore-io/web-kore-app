@@ -41,7 +41,14 @@ const preview: NonNullable<AdminPaymentDetailResponse['refundPreview']> = {
   items: [
     { code: 'P-0402', kind: 'publication', method: 'card', monthsCovered: 9, amountCents: 33710 },
   ],
-  commissions: [{ referrerName: 'Juliana Prado', totalCents: 6742, paidCents: 0 }],
+  commissions: [
+    {
+      referrerName: 'Juliana Prado',
+      referrerNameAccountDeleted: false,
+      totalCents: 6742,
+      paidCents: 0,
+    },
+  ],
   endDateAfter: null,
 };
 

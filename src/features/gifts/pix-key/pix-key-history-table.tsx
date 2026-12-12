@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import { Badge, type BadgeTone } from '@kore-io/design';
 import { useTranslation } from 'react-i18next';
 import type { WeddingPixKeyHistoryItem } from '../../../shared/api/generated/model';
@@ -58,7 +59,12 @@ export function PixKeyHistoryTable({
           <DataTableCell primary>
             {dayAndTimeIn({ at: item.requestedAt, timezone }).date}
           </DataTableCell>
-          <DataTableCell label={header.requestedBy}>{item.requestedByName ?? '—'}</DataTableCell>
+          <DataTableCell label={header.requestedBy}>
+            {shownName({
+              name: item.requestedByName,
+              accountDeleted: item.requestedByNameAccountDeleted,
+            }) ?? '—'}
+          </DataTableCell>
           <DataTableCell label={header.old}>{item.previousKeyMasked ?? '—'}</DataTableCell>
           <DataTableCell label={header.newKey}>
             {item.kind === 'holder' ? (

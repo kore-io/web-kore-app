@@ -35,7 +35,7 @@ const me = (platformRole: 'admin' | 'support') => ({
 const payout = (overrides: Partial<AdminPayoutResponse> = {}): AdminPayoutResponse => ({
   id: 'po1',
   status: 'requested',
-  referrer: { id: REFERRER_ID, kind: 'planner', name: 'Fabiana Soares' },
+  referrer: { id: REFERRER_ID, kind: 'planner', name: 'Fabiana Soares', accountDeleted: false },
   pixKeyType: 'email',
   pixKeyMasked: 'fab***@soarescerimonial.com.br',
   receiptUrl: null,
@@ -686,5 +686,34 @@ describe('a aba Repasses do detalhe (424)', () => {
     renderRoute({ url: address });
     expect(await screen.findByText('Nenhum casamento ainda.')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Repasses' })).not.toBeInTheDocument();
+  });
+});
+
+describe('a fila com conta excluída (Conta RN11)', () => {
+  const referrer = { id: REFERRER_ID, kind: 'planner' as const, name: '', accountDeleted: true };
+
+  it('a linha e o que o leitor de tela ouve nos botões', async () => {
+    api({ items: [payout({ referrer })] });
+    await open();
+    expect(within(row()).getByRole('link', { name: 'Conta excluída' })).toBeInTheDocument();
+    expect(button('Pagar').getAttribute('aria-description')).toMatch(/^Conta excluída, /);
+  });
+
+  it('o Dialog do Pagar', async () => {
+    api({ items: [payout({ referrer })] });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Pagar'));
+    expect(plain(dialog())).toContain('Conta excluída');
+  });
+
+  it('o título do Liberar', async () => {
+    api({ items: [held({ referrer })] });
+    const user = userEvent.setup();
+    await open(`${url}?tab=held`);
+    await user.click(button('Liberar'));
+    expect(
+      screen.getByRole('dialog', { name: 'Liberar o repasse de Conta excluída?' }),
+    ).toBeInTheDocument();
   });
 });

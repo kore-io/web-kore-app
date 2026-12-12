@@ -4,5 +4,6 @@
     "label": "Avisos",
     "dismiss": "Fechar"
   },
-  "retry": "Tentar de novo"
+  "retry": "Tentar de novo",
+  "deletedAccount": "Conta excluída"
 }

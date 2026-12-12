@@ -636,6 +636,16 @@ function PendingConfirmationAlert({ pending }: { pending: WeddingPixKeyPending }
   const email = pending.requestedBy.emailMasked ?? '';
   const requesterName = pending.requestedBy.firstName ?? '';
 
+  // Quem pediu excluiu a conta: a API não manda o e-mail, e não há texto para a frase sem ele.
+  if (pending.requestedBy.accountDeleted) {
+    const titles = {
+      first: t('pixKey.pending.firstTitle'),
+      holder: t('pixKey.pending.holderTitle'),
+      change: t('pixKey.pending.changeTitle'),
+    };
+    return <Alert tone="info" className="kore-pix-key__notice" title={titles[pending.kind]} />;
+  }
+
   if (pending.kind === 'first') {
     return (
       <Alert tone="info" className="kore-pix-key__notice" title={t('pixKey.pending.firstTitle')}>

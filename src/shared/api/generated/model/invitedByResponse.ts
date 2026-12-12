@@ -8,5 +8,7 @@ import type { InvitedByResponseRole } from './invitedByResponseRole';
 
 export interface InvitedByResponse {
   role: InvitedByResponseRole;
+  /** A conta de quem convidou foi excluída (Conta RN11): o nome vem vazio. */
+  accountDeleted: boolean;
   name: string;
 }

@@ -14,6 +14,8 @@ export interface AdminClosingCheckResponse {
    * @nullable
    */
   name: string | null;
+  /** A conta foi excluída (Conta RN11). */
+  accountDeleted: boolean;
   state: AdminClosingCheckResponseState;
   /** @nullable */
   reason: AdminClosingCheckResponseReason;

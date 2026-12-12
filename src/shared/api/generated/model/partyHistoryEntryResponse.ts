@@ -26,6 +26,8 @@ export interface PartyHistoryEntryResponse {
    * @nullable
    */
   actorName?: string | null;
+  /** Nas respostas: a conta de quem alterou foi excluída (Conta RN11). */
+  actorNameAccountDeleted?: boolean;
   confirmed?: number;
   declined?: number;
   /**

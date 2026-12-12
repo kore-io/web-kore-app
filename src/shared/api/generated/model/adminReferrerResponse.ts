@@ -9,5 +9,7 @@ import type { AdminReferrerResponseKind } from './adminReferrerResponseKind';
 export interface AdminReferrerResponse {
   id: string;
   kind: AdminReferrerResponseKind;
+  /** A conta foi excluída (Conta RN11). */
+  accountDeleted: boolean;
   name: string;
 }
