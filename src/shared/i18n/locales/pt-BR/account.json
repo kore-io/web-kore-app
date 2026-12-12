@@ -158,7 +158,6 @@
       "description": "Opcional. A pessoa escolhida passa a responder pela assessoria quando você perder o acesso, e a equipe é avisada por e-⁠mail. Sem escolha, a assessoria fica sem responsável até o Kore indicar alguém.",
       "label": "Pessoa responsável",
       "none": "Não indicar agora",
-      "noName": "Pessoa sem nome",
       "option": "{{name}} · {{email}}",
       "invalid": "Esta pessoa não pode mais responder pela assessoria. Escolha outra ou não indique agora."
     }

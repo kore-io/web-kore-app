@@ -850,11 +850,7 @@ describe('Quem responde pela assessoria (484(15)(B))', () => {
       within(select)
         .getAllByRole('option')
         .map((option) => option.textContent),
-    ).toEqual([
-      'Não indicar agora',
-      'Bia Nunes · bia@prado.com.br',
-      'Pessoa sem nome · caio@prado.com.br',
-    ]);
+    ).toEqual(['Não indicar agora', 'Bia Nunes · bia@prado.com.br', 'caio@prado.com.br']);
     await expectNoA11yViolations({ container });
     await user.selectOptions(select, 'u-bia');
     await type(user);

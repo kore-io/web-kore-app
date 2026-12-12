@@ -366,9 +366,9 @@ function SuccessorChoice({
   const descriptionId = useId();
   const errorId = useId();
   if (candidates.length === 0 && !invalid) return null;
-  // O e-mail separa duas pessoas sem nome.
+  // Como na escolha do Admin: nome e e-mail; sem nome, só o e-mail.
   const optionText = ({ name, email }: AccountDeletionSuccessorCandidateResponse) =>
-    t('deletion.successor.option', { name: name ?? t('deletion.successor.noName'), email });
+    name ? t('deletion.successor.option', { name, email }) : email;
   return (
     <section className="kore-account__section" aria-labelledby="kore-deletion-successor">
       <h2 id="kore-deletion-successor" className="kore-account__title">
