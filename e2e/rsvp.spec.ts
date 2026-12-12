@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { SITE_ORIGIN } from '../playwright.config';
-import { signIn } from './support/app';
+import { signIn, APP } from './support/app';
 import {
   connectBackoffice,
   createUser,
@@ -11,7 +11,6 @@ import {
 import { TODAY_SQL } from './support/today';
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
-const APP = { origin: 'http://localhost:5173' };
 
 let db: Db;
 

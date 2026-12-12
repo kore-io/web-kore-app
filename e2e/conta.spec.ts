@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { SITE_ORIGIN } from '../playwright.config';
 import { codeFrom, latestEmail, newEmail, pixKeyLinkFrom } from './mailpit';
-import { toast } from './support/app';
+import { toast, appOrigin } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -40,7 +40,6 @@ test.afterAll(async () => {
 });
 
 const letters = () => unique().replace(/\d/g, (digit) => 'abcdefghij'[Number(digit)] ?? '');
-const appOrigin = () => new URL(test.info().project.use.baseURL ?? '').origin;
 
 /** Uma pessoa noutro navegador, com o mesmo endereço do app. */
 async function otherPage({ browser }: { browser: Browser }) {

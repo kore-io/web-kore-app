@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { codeFrom, confirmLinkFrom, latestEmail, newEmail } from './mailpit';
+import { APP } from './support/app';
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
 
@@ -107,7 +108,7 @@ test.describe('Login sem senha (Login sem senha e sessão)', () => {
     const userId = await expectSignedIn({ page, email });
     // Quando a pessoa sai (a escrita leva a origem do app, como no navegador)
     const logout = await page.request.post(`${API_URL}/v1/auth/logout`, {
-      headers: { origin: 'http://localhost:5173' },
+      headers: APP,
     });
     expect(logout.status()).toBe(204);
     expect((await page.request.get(`${API_URL}/v1/me`)).status()).toBe(401);

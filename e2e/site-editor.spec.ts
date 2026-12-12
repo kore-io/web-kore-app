@@ -7,10 +7,9 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
-import { signIn, toast } from './support/app';
+import { signIn, toast, APP } from './support/app';
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
-const APP_ORIGIN = 'http://localhost:5173';
 
 let db: Db;
 
@@ -71,9 +70,7 @@ async function signInForApi({ page, email }: { page: Page; email: string }) {
   await page.getByLabel('E-mail').fill(email);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect
-    .poll(async () =>
-      (await page.request.get(`${API_URL}/v1/me`, { headers: { origin: APP_ORIGIN } })).status(),
-    )
+    .poll(async () => (await page.request.get(`${API_URL}/v1/me`, { headers: APP })).status())
     .toBe(200);
 }
 
@@ -257,7 +254,7 @@ test.describe('Site › o Editor inteiro (A9; decisão 214)', () => {
     const planner = await plannerContext.newPage();
     await signInForApi({ page: planner, email: plannerEmail });
     const api = (path: string) => `${API_URL}/v1/weddings/${weddingId}${path}`;
-    const headers = { origin: APP_ORIGIN };
+    const headers = APP;
 
     // Ela lê o Editor: a data, a UF e o endereço não são dela.
     const site = await planner.request.get(api('/site'), { headers });
