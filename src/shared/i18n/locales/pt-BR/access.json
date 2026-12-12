@@ -228,11 +228,11 @@
     "benefits": {
       "panel": {
         "title": "Todos os seus casamentos num painel",
-        "description": "Veja quem respondeu em cada casamento sem abrir um por um."
+        "description": "Veja quanto já foi respondido em cada casamento sem abrir um por um."
       },
       "site": {
         "title": "O site e a lista dos seus clientes",
-        "description": "Monte tudo antes do casal entrar; o casal só confere e publica."
+        "description": "Monte tudo antes do casal entrar. Depois, o casal confere, cadastra a chave Pix e publica."
       },
       "commission": {
         "title": "Comissão na publicação e nas extensões",
