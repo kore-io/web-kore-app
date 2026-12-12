@@ -96,9 +96,11 @@ function api({
   cancel?: () => Response;
 } = {}) {
   const calls: Call[] = [];
+  const previews: string[] = [];
   mockApi((req) => {
     if (req.path === '/v1/me') return Response.json(meBody);
     if (req.path === '/v1/me/deletion-preview') {
+      previews.push(req.path);
       return previewResponse ? previewResponse() : Response.json(previewBody);
     }
     if (req.method === 'POST' && req.path === '/v1/me/deletion') {
@@ -111,7 +113,10 @@ function api({
     }
     return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
   });
-  return calls;
+  // Fora da enumeração: os testes comparam a lista de pedidos inteira.
+  return Object.defineProperty(calls, 'previews', { value: previews }) as Call[] & {
+    previews: string[];
+  };
 }
 
 describe('Minha conta › Excluir minha conta (Conta RN08; entrada)', () => {
@@ -874,7 +879,7 @@ describe('Quem responde pela assessoria (484(15)(B))', () => {
 
   it('quem não pode mais: o aviso no campo, e a escolha se desfaz ao mudar', async () => {
     const user = userEvent.setup();
-    api({
+    const calls = api({
       meBody: planner(),
       previewBody: preview({ successorCandidates: candidates }),
       request: () => apiError({ status: 422, body: { error: 'INVALID_SUCCESSOR' } }),
@@ -883,10 +888,13 @@ describe('Quem responde pela assessoria (484(15)(B))', () => {
     const select = await screen.findByLabelText('Pessoa responsável');
     await user.selectOptions(select, 'u-bia');
     await type(user);
+    const before = calls.previews.length;
     await user.click(submit());
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Esta pessoa não pode mais responder pela assessoria. Escolha outra ou não indique agora.',
     );
+    // A lista estava velha: a prévia é relida.
+    await waitFor(() => expect(calls.previews.length).toBeGreaterThan(before));
     await user.selectOptions(select, 'u-caio');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });

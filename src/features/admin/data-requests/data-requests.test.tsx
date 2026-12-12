@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
 import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
+import { getAdminDataSubjectControllerListV1QueryKey } from '../../../shared/api/generated/admin/admin';
 import type {
   AdminAlertResponse,
   AdminPersonResponse,
@@ -136,6 +137,8 @@ function api({
 }
 
 const queueUrl = '/admin/pedidos-do-titular';
+/** Tempo para um segundo pedido, se a trava deixasse, chegar à API. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 const rows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1);
 
 describe('A fila de pedidos do titular (RN19)', () => {
@@ -184,9 +187,38 @@ describe('A fila de pedidos do titular (RN19)', () => {
     expect(second).toHaveTextContent('Acesso encerrado, aguardando reembolso e contestação');
     expect(second).toHaveTextContent('Sem resposta');
     expect(third).toHaveTextContent('Concluído');
-    expect(fourth).toHaveTextContent('Acesso encerrado');
-    expect(fourth).not.toHaveTextContent('Exclusão pedida');
+    // O texto inteiro: sem trava, nada de "aguardando".
+    expect(within(fourth as HTMLElement).getByText('Acesso encerrado')).toBeVisible();
+    expect(fourth).not.toHaveTextContent('aguardando');
     await expectNoA11yViolations({ container });
+  });
+
+  it('sem nome, o e-mail aparece uma vez; travas de mesmo nome não se repetem', async () => {
+    api({
+      pages: {
+        '': {
+          items: [
+            request({
+              name: null,
+              email: 'sem.nome@exemplo.com',
+              state: 'waiting_hold',
+              holds: [
+                { kind: 'dispute', until: null },
+                { kind: 'dispute', until: null },
+              ],
+            }),
+          ],
+          nextCursor: null,
+        },
+      },
+    });
+    renderRoute({ url: queueUrl });
+    await screen.findByRole('table');
+    const [row] = rows();
+    expect(within(row as HTMLElement).getAllByText('sem.nome@exemplo.com')).toHaveLength(1);
+    expect(
+      within(row as HTMLElement).getByText('Acesso encerrado, aguardando contestação'),
+    ).toBeVisible();
   });
 
   it('a continuação pelo cursor soma as páginas', async () => {
@@ -296,6 +328,76 @@ describe('Excluir a conta pela ficha (RN18)', () => {
     expect(details.length).toBeGreaterThan(before);
   });
 
+  it('cada conferência e o motivo seguram o envio', async () => {
+    api();
+    await openWedding();
+    const user = userEvent.setup();
+    const dialog = await fillCouple(user);
+    expect(submit(dialog)).toBeEnabled();
+    for (const name of ['Data e cidade do casamento', 'Nome da outra pessoa do casal']) {
+      const box = within(dialog).getByRole('checkbox', { name });
+      await user.click(box);
+      expect(submit(dialog)).toBeDisabled();
+      await user.click(box);
+      expect(submit(dialog)).toBeEnabled();
+    }
+    const digits = within(dialog).getByLabelText(/Últimos 4 dígitos/);
+    await user.type(digits, '{Backspace}');
+    expect(submit(dialog)).toBeDisabled();
+    await user.type(digits, '5');
+    expect(submit(dialog)).toBeEnabled();
+    const reason = within(dialog).getByLabelText('Motivo');
+    await user.clear(reason);
+    await user.type(reason, 'Nove 123.   ');
+    expect(submit(dialog)).toBeDisabled();
+    await user.type(reason, '4');
+    expect(submit(dialog)).toBeEnabled();
+  });
+
+  it('depois do pedido, a fila guardada fica velha', async () => {
+    api();
+    const { queryClient } = await openWedding();
+    const queue = getAdminDataSubjectControllerListV1QueryKey();
+    queryClient.setQueryData(queue, { pages: [], pageParams: [] });
+    const user = userEvent.setup();
+    await user.click(submit(await fillCouple(user)));
+    await waitFor(() => expect(queryClient.getQueryState(queue)?.isInvalidated).toBe(true));
+  });
+
+  it('a janela do Cancelar sem a data: o aviso genérico, sem um aviso vazio', async () => {
+    api({ act: () => apiError({ status: 409, body: { error: 'RECENT_ACCESS_CHANGE' } }) });
+    await openWedding();
+    const user = userEvent.setup();
+    const dialog = await fillCouple(user);
+    await user.click(submit(dialog));
+    expect(
+      (
+        await screen.findAllByText(
+          `Não foi possível continuar. Confira sua conexão e tente de novo.`,
+        )
+      )[0],
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('pela ficha do indicador, quem também tem casamento é mandado para lá (489)', async () => {
+    api({ act: () => apiError({ status: 422, body: { error: 'CHECKS_REQUIRED' } }) });
+    renderRoute({ url: `/admin/cerimonialistas/${REFERRER_ID}` });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Excluir a conta' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Motivo'), 'Pedido por e-mail antigo.');
+    await user.type(
+      within(dialog).getByLabelText('CPF ou CNPJ informado pela pessoa'),
+      '52998224725',
+    );
+    await user.click(submit(dialog));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Esta pessoa também tem um casamento no Kore. Abra o casamento em Casamentos e exclua a conta por lá.',
+    );
+    expect(submit(dialog)).toBeDisabled();
+  });
+
   it('dois toques seguidos mandam um pedido só (430)', async () => {
     const { writes } = api({ act: () => new Promise<Response>(() => undefined) });
     await openWedding();
@@ -303,7 +405,8 @@ describe('Excluir a conta pela ficha (RN18)', () => {
     const dialog = await fillCouple(user);
     fireEvent.click(submit(dialog));
     fireEvent.click(submit(dialog));
-    await waitFor(() => expect(writes).toHaveLength(1));
+    await settle();
+    expect(writes).toHaveLength(1);
     expect(submit(dialog)).toBeDisabled();
   });
 
@@ -617,8 +720,23 @@ describe('Indicar a pessoa responsável pela assessoria (484(15)(B))', () => {
     ).toBeVisible();
     expect(writes).toEqual([]);
 
+    // Só o motivo: falta a pessoa. Só a pessoa, com o motivo curto: falta o motivo.
+    const reason = within(dialog).getByLabelText('Motivo');
+    await user.type(reason, 'A equipe confirmou o nome.');
+    await user.click(confirm(dialog));
+    expect(within(dialog).getByText('Escolha quem vai responder pela assessoria.')).toBeVisible();
+    expect(writes).toEqual([]);
     await user.selectOptions(select, 'u-bia');
-    await user.type(within(dialog).getByLabelText('Motivo'), 'A equipe confirmou o nome.');
+    await user.clear(reason);
+    await user.type(reason, 'Curto');
+    await user.click(confirm(dialog));
+    expect(
+      within(dialog).getByText('Escreva o motivo com pelo menos 10 caracteres.'),
+    ).toBeVisible();
+    expect(writes).toEqual([]);
+
+    await user.clear(reason);
+    await user.type(reason, 'A equipe confirmou o nome.');
     await expectNoA11yViolations({ container: dialog });
     const before = reads.length;
     await user.click(confirm(dialog));
@@ -642,7 +760,8 @@ describe('Indicar a pessoa responsável pela assessoria (484(15)(B))', () => {
     await user.type(within(dialog).getByLabelText('Motivo'), 'A equipe confirmou o nome.');
     fireEvent.click(confirm(dialog));
     fireEvent.click(confirm(dialog));
-    await waitFor(() => expect(writes).toHaveLength(1));
+    await settle();
+    expect(writes).toHaveLength(1);
     expect(confirm(dialog)).toBeDisabled();
   });
 
@@ -655,6 +774,7 @@ describe('Indicar a pessoa responsável pela assessoria (484(15)(B))', () => {
     ],
     [404, 'ORGANIZATION_NOT_FOUND', 'Esta assessoria não existe mais. Atualize a tela.'],
   ])('%i %s fica no diálogo', async (status, error, message) => {
+    const closes = error !== 'NOT_AN_ORGANIZATION_MEMBER';
     ownerApi({ assign: () => apiError({ status, body: { error } }) });
     const user = userEvent.setup();
     const dialog = await openOwnerDialog(user);
@@ -662,6 +782,21 @@ describe('Indicar a pessoa responsável pela assessoria (484(15)(B))', () => {
     await user.type(within(dialog).getByLabelText('Motivo'), 'A equipe confirmou o nome.');
     await user.click(confirm(dialog));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(message);
+    if (closes) await waitFor(() => expect(confirm(dialog)).toBeDisabled());
+    else await waitFor(() => expect(confirm(dialog)).toBeEnabled());
+  });
+
+  it('já com responsável ao abrir: o aviso, e nada se envia', async () => {
+    const { writes } = ownerApi({
+      view: () => Response.json(organization({ hasOwner: true })),
+    });
+    const user = userEvent.setup();
+    const dialog = await openOwnerDialog(user);
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Esta assessoria já tem responsável. Atualize a tela.',
+    );
+    expect(confirm(dialog)).toBeDisabled();
+    expect(writes).toEqual([]);
   });
 
   it('sem membro para indicar, só o Fechar', async () => {

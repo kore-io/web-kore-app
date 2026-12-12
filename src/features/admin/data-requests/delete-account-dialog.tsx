@@ -111,6 +111,8 @@ export function DeleteAccountDialog({
         const code = REFUSALS.find((item) => item === apiErrorCode({ error }));
         if (!code) return showError();
         const availableAt = (error as ApiError<{ availableAt?: string }>).body?.availableAt;
+        // Sem a data não há o que dizer da janela do Cancelar: o aviso genérico.
+        if (code === 'RECENT_ACCESS_CHANGE' && !availableAt) return showError();
         setRefusal({ code, ...(availableAt && { availableAt }) });
         if (code === 'CHECKS_REQUIRED' && checks.kind === 'couple') setAskTaxId(true);
         // A ficha estava velha: relê, e o diálogo fica com o aviso.
@@ -119,9 +121,13 @@ export function DeleteAccountDialog({
     },
   });
 
+  // Pela ficha do indicador, faltar conferência quer dizer que a pessoa também tem um casamento,
+  // e as conferências dele só existem na ficha do casamento (decisão 489).
+  const elsewhere = checks.kind === 'referrer' && refusal?.code === 'CHECKS_REQUIRED';
   // O que não muda com outra tentativa fecha o envio.
   const blocked =
-    refusal !== null && refusal.code !== 'CHECKS_FAILED' && refusal.code !== 'CHECKS_REQUIRED';
+    elsewhere ||
+    (refusal !== null && refusal.code !== 'CHECKS_FAILED' && refusal.code !== 'CHECKS_REQUIRED');
   const checked =
     checks.kind === 'couple'
       ? dateAndCity && partnerName && (!checks.payerCheck || digits.length === DIGITS)
@@ -264,9 +270,8 @@ export function DeleteAccountDialog({
         </FormField>
         {refusal && (
           <Alert tone={refusal.code === 'RECENT_ACCESS_CHANGE' ? 'warning' : 'danger'} role="alert">
-            {refusal.code === 'RECENT_ACCESS_CHANGE'
-              ? refusal.availableAt &&
-                oneDot(
+            {refusal.code === 'RECENT_ACCESS_CHANGE' && refusal.availableAt
+              ? oneDot(
                   t('accountDeletion.error.RECENT_ACCESS_CHANGE', {
                     dateTime: dayMonthTimeIn({
                       at: refusal.availableAt,
@@ -275,7 +280,11 @@ export function DeleteAccountDialog({
                     }),
                   }),
                 )
-              : t(`accountDeletion.error.${refusal.code}`)}
+              : t(
+                  elsewhere
+                    ? 'accountDeletion.error.CHECKS_REQUIRED_REFERRER'
+                    : `accountDeletion.error.${refusal.code}`,
+                )}
           </Alert>
         )}
       </form>
