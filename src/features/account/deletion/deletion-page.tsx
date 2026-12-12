@@ -366,13 +366,9 @@ function SuccessorChoice({
   const descriptionId = useId();
   const errorId = useId();
   if (candidates.length === 0 && !invalid) return null;
-  // O e-mail separa duas pessoas sem nome; a API antiga não o mandava.
-  const optionText = (candidate: AccountDeletionSuccessorCandidateResponse) => {
-    const name = candidate.name ?? t('deletion.successor.noName');
-    return candidate.email
-      ? t('deletion.successor.option', { name, email: candidate.email })
-      : name;
-  };
+  // O e-mail separa duas pessoas sem nome.
+  const optionText = ({ name, email }: AccountDeletionSuccessorCandidateResponse) =>
+    t('deletion.successor.option', { name: name ?? t('deletion.successor.noName'), email });
   return (
     <section className="kore-account__section" aria-labelledby="kore-deletion-successor">
       <h2 id="kore-deletion-successor" className="kore-account__title">

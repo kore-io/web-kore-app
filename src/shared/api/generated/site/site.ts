@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccountDeletionScheduledErrorBody,
   ActionNotAllowedErrorBody,
   ContrastTooLowErrorBody,
   EndDateOutOfRangeErrorBody,
@@ -126,6 +127,8 @@ export const getSiteControllerSongQuestionV1MutationOptions = <
     | SupportReadOnlyErrorBody
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
+    | RecentAccessChangeErrorBody
     | WeddingDeletionScheduledErrorBody
     | RateLimitedErrorBody
   >,
@@ -176,6 +179,8 @@ export type SiteControllerSongQuestionV1MutationError = ErrorType<
   | SupportReadOnlyErrorBody
   | WeddingBlockedErrorBody
   | WeddingNotFoundErrorBody
+  | AccountDeletionScheduledErrorBody
+  | RecentAccessChangeErrorBody
   | WeddingDeletionScheduledErrorBody
   | RateLimitedErrorBody
 >;
@@ -197,6 +202,8 @@ export const useSiteControllerSongQuestionV1 = <
     | SupportReadOnlyErrorBody
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
+    | RecentAccessChangeErrorBody
     | WeddingDeletionScheduledErrorBody
     | RateLimitedErrorBody
   >,
@@ -276,6 +283,7 @@ export const getSiteControllerSectionV1MutationOptions = <
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
     | SiteImageNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | RecentAccessChangeErrorBody
     | WeddingDeletionScheduledErrorBody
     | RateLimitedErrorBody
@@ -328,6 +336,7 @@ export type SiteControllerSectionV1MutationError = ErrorType<
   | WeddingBlockedErrorBody
   | WeddingNotFoundErrorBody
   | SiteImageNotFoundErrorBody
+  | AccountDeletionScheduledErrorBody
   | RecentAccessChangeErrorBody
   | WeddingDeletionScheduledErrorBody
   | RateLimitedErrorBody
@@ -352,6 +361,7 @@ export const useSiteControllerSectionV1 = <
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
     | SiteImageNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | RecentAccessChangeErrorBody
     | WeddingDeletionScheduledErrorBody
     | RateLimitedErrorBody
@@ -750,6 +760,7 @@ export const getSiteControllerPatchV1MutationOptions = <
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
     | SiteImageNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | SiteSlugLockedErrorBody
     | SitePaymentPendingErrorBody
     | SiteSlugUnavailableErrorBody
@@ -807,6 +818,7 @@ export type SiteControllerPatchV1MutationError = ErrorType<
   | WeddingBlockedErrorBody
   | WeddingNotFoundErrorBody
   | SiteImageNotFoundErrorBody
+  | AccountDeletionScheduledErrorBody
   | SiteSlugLockedErrorBody
   | SitePaymentPendingErrorBody
   | SiteSlugUnavailableErrorBody
@@ -832,6 +844,7 @@ export const useSiteControllerPatchV1 = <
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
     | SiteImageNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | SiteSlugLockedErrorBody
     | SitePaymentPendingErrorBody
     | SiteSlugUnavailableErrorBody
