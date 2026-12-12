@@ -49,3 +49,41 @@
 .kore-account__link {
   @apply type-label min-h-11 cursor-pointer border-0 bg-transparent p-0 text-primary underline disabled:cursor-default disabled:text-gray-700 disabled:no-underline;
 }
+
+/* A Excluir minha conta fica à parte das outras seções (Pena W2a): uma linha e mais respiro. */
+.kore-account__section--apart {
+  @apply mt-4 border-t border-gray-300 pt-6;
+}
+
+/*
+ * A faixa global da exclusão da conta (Conta RN08): abaixo do cabeçalho, com o mesmo respiro do
+ * conteúdo (16, 24 e 32 px). Na Minha conta, ela abre a coluna.
+ */
+.kore-account-banner {
+  @apply px-4 pt-4 md:px-6 md:pt-6 lg:px-8 lg:pt-8;
+}
+
+.kore-account-banner__action {
+  @apply mt-2 min-h-11;
+}
+
+.kore-account-banner__hint {
+  @apply type-caption m-0 mt-2 text-gray-700;
+}
+
+.kore-account-banner__list {
+  @apply type-body-md m-0 list-disc pl-6 text-ink;
+}
+
+/* A tela guiada: listas de frases e a oferta do Desistir. */
+.kore-account-deletion__list {
+  @apply type-body-md m-0 flex list-none flex-col gap-2 p-0 text-ink;
+}
+
+.kore-account-deletion__offer {
+  @apply flex flex-col items-start gap-3;
+}
+
+.kore-account-deletion__actions {
+  @apply flex flex-col gap-3 md:flex-row-reverse md:justify-start;
+}

@@ -22,6 +22,7 @@ import { CoupleAccessSettingsPage } from '../features/access/pages/couple-access
 import { DeclaredGiftsPage } from '../features/gifts/declared/declared-gifts-page';
 import { CancelPixKeyLinkPage } from '../features/gifts/pix-key/cancel-pix-key-link-page';
 import { AccountPage } from '../features/account/account-page';
+import { AccountDeletionPage } from '../features/account/deletion/deletion-page';
 import { CancelEmailChangePage } from '../features/access/pages/cancel-email-change-page';
 import { CouplePixKeyConfirmPage } from '../features/gifts/pix-key/couple-pix-key-confirm-page';
 import { CouplePixKeyHistoryPage } from '../features/gifts/pix-key/couple-pix-key-history-page';
@@ -343,6 +344,7 @@ export const routes: RouteObject[] = [
         element: <CouplePixKeyConfirmPage />,
       },
       { id: 'account', path: paths.account, element: <AccountPage /> },
+      { id: 'account-deletion', path: paths.accountDeletion, element: <AccountDeletionPage /> },
       {
         id: 'email-change-cancel',
         path: paths.emailChangeCancel,

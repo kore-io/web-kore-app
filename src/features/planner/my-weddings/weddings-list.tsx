@@ -8,6 +8,7 @@ import { formatRsvpPercent } from '../../../shared/rsvp-percent';
 import { numericDate } from '../../../shared/date-texts';
 import { relativeEventDayLabel } from '../../event-day/staff/event-staff-routing';
 import { coupleName, displayStatus } from './my-weddings-filters';
+import { deletionHoldShortText } from '../../billing/lifecycle/deletion-hold';
 import { WeddingStatusBadge } from './wedding-status-badge';
 
 /**
@@ -92,6 +93,7 @@ export function WeddingsList({
                       {coupleName(wedding)}
                     </Link>
                     {eventDay}
+                    <DeletionHoldLine hold={wedding.deletionHold} />
                   </div>
                 </th>
                 <td>{date(wedding)}</td>
@@ -118,6 +120,7 @@ export function WeddingsList({
                 <span className="kore-my-weddings__card-meta">
                   {date(wedding)} · {wedding.city} ({wedding.state})
                 </span>
+                <DeletionHoldLine hold={wedding.deletionHold} />
                 <span className="kore-my-weddings__card-status">
                   <WeddingStatusBadge status={displayStatus(wedding)} />
                   {wedding.guestsTotal > 0 && (
@@ -159,4 +162,14 @@ export function WeddingsList({
       </ul>
     </>
   );
+}
+
+/**
+ * Por que o casamento ainda não saiu (Conta RN11; Pena E4): a linha curta, sem ponto, de quem
+ * espera uma trava da exclusão da conta. Sem trava, nada.
+ */
+function DeletionHoldLine({ hold }: { hold: MyWeddingItemResponse['deletionHold'] }) {
+  const { t } = useTranslation('billing');
+  if (!hold) return null;
+  return <span className="kore-my-weddings__hold">{deletionHoldShortText({ hold, t })}</span>;
 }

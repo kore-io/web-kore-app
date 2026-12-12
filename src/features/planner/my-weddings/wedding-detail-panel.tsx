@@ -30,6 +30,7 @@ import { useCoupleLinkActions } from './use-couple-link-actions';
 import { WeddingStatusBadge } from './wedding-status-badge';
 import { coupleInvitations, deleteCase, longWeddingDate, sentDay } from './wedding-detail-texts';
 import { isWriteLocked, lockedProps, useErrorMessage } from '../../billing/lifecycle/blocked';
+import { deletionHoldText } from '../../billing/lifecycle/deletion-hold';
 import { lifecycleView } from '../../billing/lifecycle/lifecycle';
 import { lifecycleText } from '../../billing/lifecycle/lifecycle-banner';
 import { useOneRequest } from '../../../shared/hooks/use-one-request';
@@ -288,6 +289,7 @@ function DetailContent({
       {detail.status === 'awaiting_couple' && (
         <Alert tone="info">{t('myWeddings.detail.awaitingCouple')}</Alert>
       )}
+      <DeletionHoldNotice hold={detail.deletionHold} />
       <LifecycleNotice detail={detail} />
       {withoutInvitation && <Alert tone="info">{t('myWeddings.detail.noInvitation')}</Alert>}
 
@@ -576,4 +578,15 @@ function LifecycleNotice({ detail }: { detail: MyWeddingDetailResponse }) {
     t,
   });
   return text ? <Alert tone="warning">{text}</Alert> : null;
+}
+
+/**
+ * A trava que segura a exclusão da conta (Conta RN11; Pena E4): a frase completa no lugar do
+ * "será apagado em {data}", que já passou. A cerimonialista vê o motivo por `kind`, inclusive
+ * os de pagamento. Sem botão: não há o que fazer por aqui.
+ */
+function DeletionHoldNotice({ hold }: { hold: MyWeddingDetailResponse['deletionHold'] }) {
+  const { t } = useTranslation('billing');
+  if (!hold) return null;
+  return <Alert tone="warning">{deletionHoldText({ hold, now: new Date(), t })}</Alert>;
 }

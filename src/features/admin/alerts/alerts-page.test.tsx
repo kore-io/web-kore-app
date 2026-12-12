@@ -176,7 +176,7 @@ describe('os Alertas (RN12)', () => {
         loose({
           type: 'login_abuse',
           userId: 'u9',
-          user: { name: 'Bruno Tavares', email: 'bruno@kore.com.br' },
+          user: { name: 'Bruno Tavares', email: 'bruno@kore.com.br', accountDeleted: false },
           data: { failures: 11 },
         }),
         loose({ type: 'login_abuse', data: { emailMasked: 'b***@kore.com.br', failures: 1 } }),

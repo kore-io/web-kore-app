@@ -24,6 +24,7 @@ import type {
   AcceptAccessInvitationBody,
   AcceptAccessInvitationResponse,
   AccessInvitationResponse,
+  AccountDeletionScheduledErrorBody,
   ActionNotAllowedErrorBody,
   AlreadyMemberErrorBody,
   AlreadyOwnerErrorBody,
@@ -127,6 +128,7 @@ export const getAccessInvitationsControllerSendV1MutationOptions = <
     | SupportReadOnlyErrorBody
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | OwnersFullErrorBody
     | PlannerAlreadyErrorBody
     | CoupleInvitationsFullErrorBody
@@ -181,6 +183,7 @@ export type AccessInvitationsControllerSendV1MutationError = ErrorType<
   | SupportReadOnlyErrorBody
   | WeddingBlockedErrorBody
   | WeddingNotFoundErrorBody
+  | AccountDeletionScheduledErrorBody
   | OwnersFullErrorBody
   | PlannerAlreadyErrorBody
   | CoupleInvitationsFullErrorBody
@@ -206,6 +209,7 @@ export const useAccessInvitationsControllerSendV1 = <
     | SupportReadOnlyErrorBody
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | OwnersFullErrorBody
     | PlannerAlreadyErrorBody
     | CoupleInvitationsFullErrorBody

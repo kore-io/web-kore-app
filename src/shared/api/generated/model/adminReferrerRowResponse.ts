@@ -14,6 +14,10 @@ export interface AdminReferrerRowResponse {
   name: string;
   /** @nullable */
   creditName: string | null;
+  /** @nullable */
+  email: string | null;
+  /** A conta foi excluída: sem e-mail nem nome (Conta RN11). */
+  accountDeleted: boolean;
   cities: string[];
   status: AdminReferrerRowResponseStatus;
   /** Casais trazidos (sem os casamentos apagados). */
@@ -21,5 +25,4 @@ export interface AdminReferrerRowResponse {
   balances: AdminReferrerBalancesResponse;
   /** A tag "Repasse pedido"; o servidor omite para o suporte (decisão 69). */
   payoutRequested?: boolean;
-  email: string;
 }

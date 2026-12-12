@@ -64,6 +64,8 @@ export const paths = {
   pixKeyCancel: '/cancelar-troca-pix',
   /** Minha conta, para quem não tem Configurações › Acesso (Conta RN01; decisão 484). */
   account: '/conta',
+  /** A tela guiada de Excluir minha conta (Conta RN08; decisão 484). */
+  accountDeletion: '/conta/excluir',
   /** O cancelamento da troca do e-mail pelo link do e-mail antigo, sem login (Conta RN03). */
   emailChangeCancel: '/cancelar-troca-email',
   /** Notificações da cerimonialista, pelo sino (D9; decisão 254(2)). */

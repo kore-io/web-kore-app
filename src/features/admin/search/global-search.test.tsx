@@ -30,6 +30,7 @@ const referrer = (
   status: 'active',
   name: 'Carla Nunes',
   email: 'carla@exemplo.com',
+  accountDeleted: false,
   referralCode: 'CARLA',
   ...overrides,
 });

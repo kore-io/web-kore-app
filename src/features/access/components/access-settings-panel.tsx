@@ -6,6 +6,7 @@ import {
   MeIdentityResponseProvider,
   type MeIdentityResponse,
 } from '../../../shared/api/generated/model';
+import { DeletionSection } from '../../account/deletion/deletion-section';
 import { EmailChangeSection } from '../../account/email-change-section';
 import { useSignOutEverywhere } from '../hooks/use-sign-out';
 
@@ -56,6 +57,7 @@ export function AccessSettingsPanel() {
         </section>
       )}
       {me.data && <EmailChangeSection user={me.data.user} />}
+      {me.data && <DeletionSection user={me.data.user} />}
       <Button
         ref={openButton}
         type="button"

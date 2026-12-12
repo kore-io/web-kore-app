@@ -4,6 +4,8 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { DeletionHoldResponse } from './deletionHoldResponse';
+import type { MeLifecycleResponseDeletionSource } from './meLifecycleResponseDeletionSource';
 import type { MeLifecycleResponseStatus } from './meLifecycleResponseStatus';
 
 export interface MeLifecycleResponse {
@@ -28,6 +30,16 @@ export interface MeLifecycleResponse {
   paidThrough: string | null;
   /** @nullable */
   deletionScheduledFor: string | null;
+  /**
+   * Quem pediu a exclusão: a conta da única pessoa dona ou o casal (Conta RN09).
+   * @nullable
+   */
+  deletionSource: MeLifecycleResponseDeletionSource;
+  /**
+   * A lápide da conta espera uma trava: o motivo no lugar da data que já passou (Conta RN11).
+   * @nullable
+   */
+  deletionHold: DeletionHoldResponse | null;
   /** Bloqueado pelo suporte (Casamento bloqueado RN07): a faixa substitui as outras. */
   blocked: boolean;
 }
