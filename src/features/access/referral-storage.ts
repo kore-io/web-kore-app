@@ -6,7 +6,8 @@
 export const REFERRAL_STORAGE_KEY = 'kore.referral';
 
 const VALID_FOR_MS = 30 * 24 * 60 * 60 * 1000;
-const CODE_PATTERN = /^[a-z0-9-]{1,100}$/;
+/** Mesmo limite da API: 64 caracteres (decisão 504(6)). */
+const CODE_PATTERN = /^[a-z0-9-]{1,64}$/;
 
 interface StoredReferral {
   code: string;

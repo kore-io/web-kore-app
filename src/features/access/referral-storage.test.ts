@@ -35,6 +35,17 @@ describe('código de indicação no aparelho (RN08, decisão 165)', () => {
     expect(storedReferralCode()).toBeUndefined();
   });
 
+  it('aceita até 64 caracteres, como a API; o maior não ocupa a vaga do primeiro link (504(6))', () => {
+    const tooLong = 'a'.repeat(65);
+    saveReferralCode({ code: tooLong });
+    expect(storedReferralCode()).toBeUndefined();
+    expect(currentReferralCode({ urlCode: tooLong })).toBeUndefined();
+
+    const longest = 'b'.repeat(64);
+    saveReferralCode({ code: longest });
+    expect(storedReferralCode()).toBe(longest);
+  });
+
   it('o código que vale: o guardado ou, sem ele, o do link aberto agora', () => {
     expect(currentReferralCode({ urlCode: 'Lucas-Andrade' })).toBe('lucas-andrade');
     expect(currentReferralCode({ urlCode: null })).toBeUndefined();
