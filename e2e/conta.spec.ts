@@ -3,10 +3,6 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { SITE_ORIGIN } from '../playwright.config';
 import { codeFrom, latestEmail, newEmail, pixKeyLinkFrom } from './mailpit';
 import { toast } from './support/app';
-
-/** O Toast cujo texto tem uma data: por expressão. */
-const notice = ({ page, text }: { page: Page; text: RegExp }) =>
-  page.getByRole('region', { name: /^Avisos/ }).getByText(text);
 import {
   connectBackoffice,
   createPlanner,
@@ -18,6 +14,10 @@ import {
 import { createStaff, signInStaff } from './support/staff';
 import { randomCpf } from './support/tax-id';
 import { TODAY_SQL } from './support/today';
+
+/** O Toast cujo texto tem uma data: por expressão. */
+const notice = ({ page, text }: { page: Page; text: RegExp }) =>
+  page.getByRole('region', { name: /^Avisos/ }).getByText(text);
 
 /*
  * A Conta de ponta a ponta (#82; Conta RN01, RN04, RN08 a RN10, RN18 a RN22): a troca do e-mail
@@ -58,7 +58,11 @@ async function google({ page, email }: { page: Page; email: string }) {
   await page.getByRole('button', { name: 'Continuar com Google' }).click();
   await page.getByLabel('E-mail').fill(email);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page).not.toHaveURL(/\/entrar|:3120/, { timeout: 20_000 });
+  // Fora do Entrar e do provedor dev, que é servido pela API.
+  await expect(page).not.toHaveURL(
+    (url) => url.origin === new URL(API_URL).origin || url.pathname.startsWith('/entrar'),
+    { timeout: 20_000 },
+  );
   await page.waitForLoadState('networkidle');
 }
 
@@ -270,13 +274,15 @@ test('a exclusão: a faixa, o congelamento com o Cancelar, o site fora do ar e o
   await expect(guest.getByRole('heading', { level: 1 })).toHaveText(
     'Este site não está mais disponível.',
   );
+  await expect(footer.getByRole('link', { name: 'privacidade@kore.com.br' })).toHaveCount(0);
 
   await banner(page).getByRole('button', { name: 'Cancelar a exclusão' }).click();
   await expect(toast({ page, text: 'Exclusão cancelada. O site voltou ao ar.' })).toBeVisible();
   await expect(banner(page)).toHaveCount(0);
   await expect(invite).not.toHaveAttribute('aria-disabled', 'true');
+  // A tela de fora do ar também tem rodapé: só o site no ar tem o contato de privacidade.
   await guest.reload();
-  await expect(guest.getByRole('contentinfo')).toBeVisible();
+  await expect(footer.getByRole('link', { name: 'privacidade@kore.com.br' })).toBeVisible();
   await guest.context().close();
 });
 
@@ -361,8 +367,9 @@ test('o Admin exclui pela ficha, e o pedido entra na fila como aberto por ele (R
   await expect(notice({ page, text: /^Exclusão agendada para / })).toBeVisible();
   await expect(page.getByText('Exclusão pedida: em 7 dias')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Excluir a conta' })).toHaveCount(0);
-  // A pessoa é avisada no e-mail da conta.
-  await latestEmail({ request: page.request, to: couple.email });
+  // A pessoa recebe no e-mail da conta a resposta do pedido aberto pelo Admin.
+  const answer = await latestEmail({ request: page.request, to: couple.email });
+  expect(answer.Text).toContain('Registramos o seu pedido para excluir a conta do Kore.');
 
   await page.goto('/admin/pedidos-do-titular');
   const line = await queueLine({ page, email: couple.email });
