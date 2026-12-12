@@ -1,4 +1,9 @@
-import { expectFrozen, withDeletion } from '../../../../tests/account-freeze';
+import {
+  expectFrozen,
+  FROZEN_TOAST,
+  frozenError,
+  withDeletion,
+} from '../../../../tests/account-freeze';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -601,5 +606,24 @@ describe('Detalhe com a exclusão da conta agendada (Conta RN09)', () => {
     }
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(writes).toEqual([]);
+  });
+});
+
+describe('O convite ou a chave com a exclusão pedida em outro aparelho (409 em corrida)', () => {
+  it('o Convidar outro e-mail fecha o Dialog e mostra o Toast', async () => {
+    const user = userEvent.setup();
+    api({ detail: awaiting([emailInvitation]), write: frozenError });
+    renderRoute({ url: URL });
+    const panelDialog = await screen.findByRole('dialog', { name: 'Fernanda e João' });
+    await user.click(
+      within(panelDialog).getByRole('button', { name: 'Convidar outro e-\u2060mail' }),
+    );
+    const invite = await screen.findByRole('dialog', { name: /^Convidar outro e/ });
+    await user.type(within(invite).getByRole('textbox'), 'fe.alves@gmail.com');
+    await user.click(within(invite).getByRole('button', { name: 'Enviar convite' }));
+    expect(await screen.findByText(FROZEN_TOAST)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: /^Convidar outro e/ })).toBeNull(),
+    );
   });
 });

@@ -1,4 +1,9 @@
-import { expectFrozen, withDeletion } from '../../../../tests/account-freeze';
+import {
+  expectFrozen,
+  FROZEN_TOAST,
+  frozenError,
+  withDeletion,
+} from '../../../../tests/account-freeze';
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -711,5 +716,23 @@ describe('Equipe do evento com a exclusão da conta agendada (Conta RN09)', () =
     );
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(calls.filter((call) => call.method !== 'GET')).toEqual([]);
+  });
+});
+
+describe('O convite ou a chave com a exclusão pedida em outro aparelho (409 em corrida)', () => {
+  it('o convite da equipe fecha o Dialog e mostra o Toast', async () => {
+    const user = userEvent.setup();
+    setupApi({
+      onRequest: ({ method, path }) =>
+        method === 'POST' && path === '/v1/weddings/w1/event-staff' ? frozenError() : undefined,
+    });
+    renderRoute({ url: '/app/colaboradores' });
+    await screen.findByText('Carla Dias');
+    await user.click(screen.getByRole('button', { name: 'Convidar para o dia do evento' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Convidar para o dia do evento' });
+    await user.click(within(dialog).getByRole('button', { name: 'rec@exemplo.com' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Enviar convite' }));
+    expect(await screen.findByText(FROZEN_TOAST)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });

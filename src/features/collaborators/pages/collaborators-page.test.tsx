@@ -1,4 +1,9 @@
-import { expectFrozen, withDeletion } from '../../../../tests/account-freeze';
+import {
+  expectFrozen,
+  FROZEN_TOAST,
+  frozenError,
+  withDeletion,
+} from '../../../../tests/account-freeze';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -715,5 +720,19 @@ describe('Colaboradores com a exclusão da conta agendada (Conta RN09)', () => {
       'aria-disabled',
     );
     expect(calls).toEqual([]);
+  });
+});
+
+describe('O convite ou a chave com a exclusão pedida em outro aparelho (409 em corrida)', () => {
+  it('o convite do reserva ao casal fecha o Dialog e mostra o Toast', async () => {
+    const user = userEvent.setup();
+    api({ me: coupleMe, meId: 'm1', withSecondOwner: false, send: frozenError });
+    renderRoute({ url: '/app/colaboradores' });
+    await user.click(await screen.findByRole('button', { name: 'Convidar a outra pessoa' }));
+    const dialog = screen.getByRole('dialog', { name: 'Convidar a outra pessoa do casal' });
+    await user.type(within(dialog).getByRole('textbox'), 'marcos@exemplo.com');
+    await user.click(within(dialog).getByRole('button', { name: 'Enviar convite' }));
+    expect(await screen.findByText(FROZEN_TOAST)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });

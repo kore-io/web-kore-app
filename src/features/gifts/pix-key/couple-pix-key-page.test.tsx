@@ -1,4 +1,9 @@
-import { expectFrozen, withDeletion } from '../../../../tests/account-freeze';
+import {
+  expectFrozen,
+  FROZEN_TOAST,
+  frozenError,
+  withDeletion,
+} from '../../../../tests/account-freeze';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -1432,5 +1437,23 @@ describe('Chave Pix com a exclusão da conta agendada (Conta RN09)', () => {
     expectFrozen(screen.getByRole('button', { name: 'Mudar nome ou cidade' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(requests).toEqual([]);
+  });
+});
+
+describe('O convite ou a chave com a exclusão pedida em outro aparelho (409 em corrida)', () => {
+  it('o Mudar nome ou cidade fecha o Dialog e mostra o Toast', async () => {
+    const user = userEvent.setup();
+    setupApi({
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+      requestHolder: frozenError,
+    });
+    renderRoute({ url: PIX_KEY_URL });
+    await user.click(await screen.findByRole('button', { name: 'Mudar nome ou cidade' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Mudar o nome ou a cidade' });
+    await user.clear(within(dialog).getByLabelText('Cidade'));
+    await user.type(within(dialog).getByLabelText('Cidade'), 'Campinas');
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+    expect(await screen.findByText(FROZEN_TOAST)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });
