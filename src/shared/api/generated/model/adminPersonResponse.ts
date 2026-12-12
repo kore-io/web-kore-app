@@ -4,6 +4,7 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { AdminPersonResponseDeletionState } from './adminPersonResponseDeletionState';
 import type { AdminPersonResponseRole } from './adminPersonResponseRole';
 
 export interface AdminPersonResponse {
@@ -11,6 +12,11 @@ export interface AdminPersonResponse {
   /** @nullable */
   name: string | null;
   role: AdminPersonResponseRole;
+  /**
+   * O estado do pedido de exclusão da conta, sem os dados do pedido (Conta RN19).
+   * @nullable
+   */
+  deletionState: AdminPersonResponseDeletionState;
   /**
    * A troca do e-mail pelo staff trava chave Pix e remoção de membros até aqui (decisão 253(2)).
    * @nullable

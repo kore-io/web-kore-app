@@ -35,6 +35,11 @@ import type {
   CreatePlannerProfileResponse,
   CreatePlannerWeddingBody,
   CreatePlannerWeddingResponse,
+  DataExportDownloadBody,
+  DataExportExpiredErrorBody,
+  DataExportFileResponse,
+  DataExportNotFoundErrorBody,
+  DataExportRequestedResponse,
   EmailChangeCancelUnavailableErrorBody,
   EmailChangeCanceledResponse,
   EmailChangeLinkExpiredErrorBody,
@@ -44,6 +49,7 @@ import type {
   EmailChangeTooSoonErrorBody,
   EmailChangedResponse,
   EmailConfirmationMismatchErrorBody,
+  InvalidSuccessorErrorBody,
   MeResponse,
   NoAccountDeletionErrorBody,
   OriginNotAllowedErrorBody,
@@ -64,6 +70,7 @@ import type {
   SlugUnavailableErrorBody,
   TermsVersionOutdatedErrorBody,
   TooManyCodeRequestsErrorBody,
+  TooManyDataExportsErrorBody,
   TooSoonErrorBody,
   UpdatePlannerProfileBody,
   ValidationErrorBody,
@@ -1291,6 +1298,244 @@ export const useEmailChangeCancellationsControllerCancelV1 = <
     queryClient,
   );
 };
+export const getMeDataExportControllerRequestV1Url = () => {
+  return `/v1/me/data-export`;
+};
+
+/**
+ * @summary Pede os dados: login recente; o link de 24 horas vai ao e-mail da conta, nada baixa na tela.
+ */
+export const meDataExportControllerRequestV1 = async (
+  options?: Parameters<typeof httpClient>[1],
+): Promise<DataExportRequestedResponse> => {
+  return httpClient<DataExportRequestedResponse>(getMeDataExportControllerRequestV1Url(), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getMeDataExportControllerRequestV1MutationKey = () =>
+  ['meDataExportControllerRequestV1'] as const;
+
+export const getMeDataExportControllerRequestV1MutationOptions = <
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | AccountDeletionScheduledErrorBody
+    | RecentAccessChangeErrorBody
+    | RateLimitedErrorBody
+    | TooManyDataExportsErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof meDataExportControllerRequestV1>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof meDataExportControllerRequestV1>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = getMeDataExportControllerRequestV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof meDataExportControllerRequestV1>>,
+    void
+  > = () => {
+    return meDataExportControllerRequestV1(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeDataExportControllerRequestV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof meDataExportControllerRequestV1>>
+>;
+
+export type MeDataExportControllerRequestV1MutationError = ErrorType<
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | ReauthRequiredErrorBody
+  | AccountDeletionScheduledErrorBody
+  | RecentAccessChangeErrorBody
+  | RateLimitedErrorBody
+  | TooManyDataExportsErrorBody
+>;
+
+/**
+ * @summary Pede os dados: login recente; o link de 24 horas vai ao e-mail da conta, nada baixa na tela.
+ */
+export const useMeDataExportControllerRequestV1 = <
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | AccountDeletionScheduledErrorBody
+    | RecentAccessChangeErrorBody
+    | RateLimitedErrorBody
+    | TooManyDataExportsErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof meDataExportControllerRequestV1>>,
+      TError,
+      void,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof meDataExportControllerRequestV1>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getMeDataExportControllerRequestV1MutationOptions(options), queryClient);
+};
+export const getMeDataExportControllerDownloadV1Url = () => {
+  return `/v1/me/data-export/download`;
+};
+
+/**
+ * @summary Abre o link, com a sessão da mesma conta: o JSON sai na hora, sem cache.
+ */
+export const meDataExportControllerDownloadV1 = async (
+  dataExportDownloadBody: DataExportDownloadBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<DataExportFileResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<DataExportFileResponse>(getMeDataExportControllerDownloadV1Url(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(dataExportDownloadBody),
+  });
+};
+
+export const getMeDataExportControllerDownloadV1MutationKey = () =>
+  ['meDataExportControllerDownloadV1'] as const;
+
+export const getMeDataExportControllerDownloadV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | DataExportNotFoundErrorBody
+    | DataExportExpiredErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof meDataExportControllerDownloadV1>>,
+    TError,
+    MeDataExportControllerDownloadV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof meDataExportControllerDownloadV1>>,
+  TError,
+  MeDataExportControllerDownloadV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getMeDataExportControllerDownloadV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof meDataExportControllerDownloadV1>>,
+    MeDataExportControllerDownloadV1MutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return meDataExportControllerDownloadV1(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeDataExportControllerDownloadV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof meDataExportControllerDownloadV1>>
+>;
+export type MeDataExportControllerDownloadV1MutationBody = DataExportDownloadBody;
+export type MeDataExportControllerDownloadV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | DataExportNotFoundErrorBody
+  | DataExportExpiredErrorBody
+  | RateLimitedErrorBody
+>;
+export type MeDataExportControllerDownloadV1MutationVariables = { data: DataExportDownloadBody };
+
+/**
+ * @summary Abre o link, com a sessão da mesma conta: o JSON sai na hora, sem cache.
+ */
+export const useMeDataExportControllerDownloadV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | DataExportNotFoundErrorBody
+    | DataExportExpiredErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof meDataExportControllerDownloadV1>>,
+      TError,
+      MeDataExportControllerDownloadV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof meDataExportControllerDownloadV1>>,
+  TError,
+  MeDataExportControllerDownloadV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getMeDataExportControllerDownloadV1MutationOptions(options), queryClient);
+};
 export const getMeDeletionControllerGetPreviewV1Url = () => {
   return `/v1/me/deletion-preview`;
 };
@@ -1480,6 +1725,7 @@ export const getMeDeletionControllerRequestV1MutationOptions = <
     | AccountDeletionNotAllowedErrorBody
     | AccountDeletionScheduledErrorBody
     | RecentAccessChangeErrorBody
+    | InvalidSuccessorErrorBody
     | RateLimitedErrorBody
   >,
   TContext = unknown,
@@ -1529,6 +1775,7 @@ export type MeDeletionControllerRequestV1MutationError = ErrorType<
   | AccountDeletionNotAllowedErrorBody
   | AccountDeletionScheduledErrorBody
   | RecentAccessChangeErrorBody
+  | InvalidSuccessorErrorBody
   | RateLimitedErrorBody
 >;
 export type MeDeletionControllerRequestV1MutationVariables = { data: AccountDeletionBody };
@@ -1546,6 +1793,7 @@ export const useMeDeletionControllerRequestV1 = <
     | AccountDeletionNotAllowedErrorBody
     | AccountDeletionScheduledErrorBody
     | RecentAccessChangeErrorBody
+    | InvalidSuccessorErrorBody
     | RateLimitedErrorBody
   >,
   TContext = unknown,

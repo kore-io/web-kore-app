@@ -32,6 +32,7 @@ export const weddingGeneral = (
       since: '2026-08-05T12:00:00.000Z',
       accessChangeLockedUntil: null,
       accessEmailAdminOnlyUntil: null,
+      deletionState: null,
     },
     {
       userId: 'u-marcos',
@@ -42,6 +43,7 @@ export const weddingGeneral = (
       since: '2026-01-01T02:00:00.000Z',
       accessChangeLockedUntil: null,
       accessEmailAdminOnlyUntil: null,
+      deletionState: null,
     },
     {
       userId: 'u-juliana',
@@ -51,6 +53,7 @@ export const weddingGeneral = (
       since: '2026-08-05T12:00:00.000Z',
       accessChangeLockedUntil: null,
       accessEmailAdminOnlyUntil: null,
+      deletionState: null,
     },
   ],
   accessEmailChange: { payerCheck: true, lockedUntil: null },

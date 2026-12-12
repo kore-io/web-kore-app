@@ -8,6 +8,7 @@ import type { AccountDeletionHoldResponse } from './accountDeletionHoldResponse'
 import type { AccountDeletionPayoutResponse } from './accountDeletionPayoutResponse';
 import type { AccountDeletionPreviewWeddingResponse } from './accountDeletionPreviewWeddingResponse';
 import type { AccountDeletionRefundOfferResponse } from './accountDeletionRefundOfferResponse';
+import type { AccountDeletionSuccessorCandidateResponse } from './accountDeletionSuccessorCandidateResponse';
 
 export interface AccountDeletionPreviewResponse {
   /** AAAA-MM-DD: o dia em que o acesso sai. */
@@ -17,4 +18,6 @@ export interface AccountDeletionPreviewResponse {
   refundOffers: AccountDeletionRefundOfferResponse[];
   /** @nullable */
   payout: AccountDeletionPayoutResponse | null;
+  /** Os membros ativos da assessoria da dona, a quem ela pode deixar a assessoria. */
+  successorCandidates: AccountDeletionSuccessorCandidateResponse[];
 }

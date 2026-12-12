@@ -3118,6 +3118,184 @@
         ]
       }
     },
+    "/v1/me/data-export": {
+      "post": {
+        "operationId": "MeDataExportController_request_v1",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataExportRequestedResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReauthRequiredErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AccountDeletionScheduledErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RecentAccessChangeErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TooManyDataExportsErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Pede os dados: login recente; o link de 24 horas vai ao e-mail da conta, nada baixa na tela.",
+        "tags": [
+          "me"
+        ],
+        "x-frozen-during-account-deletion": true,
+        "x-not-in-support-session": true
+      }
+    },
+    "/v1/me/data-export/download": {
+      "post": {
+        "operationId": "MeDataExportController_download_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataExportDownloadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataExportFileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataExportNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataExportExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Abre o link, com a sessão da mesma conta: o JSON sai na hora, sem cache.",
+        "tags": [
+          "me"
+        ],
+        "x-not-in-support-session": true
+      }
+    },
     "/v1/me/referrer/tax-id": {
       "put": {
         "operationId": "PayoutDataController_setTaxId_v1",
@@ -16354,6 +16532,16 @@
             },
             "description": ""
           },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidSuccessorErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
           "429": {
             "content": {
               "application/json": {
@@ -18023,6 +18211,144 @@
           }
         },
         "summary": "Corrigir CPF ou CNPJ (decisão 74): sessão recente; 409 TAX_ID_IN_USE.",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/referrers/{id}/closing-pix-key": {
+      "post": {
+        "operationId": "AdminReferrersController_setClosingPixKey_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClosingPixKeyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosingPixKeyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StaffOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReauthRequiredErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferrerNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotClosingErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ClosingPayoutOpenErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ChecksRequiredErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ChecksFailedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Cadastrar a chave do saldo guardado de quem saiu (Conta RN15; 484(4)): o Admin confere o\nCPF ou CNPJ informado com o do cadastro; a rotina cria o repasse de encerramento.",
         "tags": [
           "admin"
         ]
@@ -21211,6 +21537,450 @@
           "admin"
         ]
       }
+    },
+    "/v1/admin/data-subject-requests": {
+      "get": {
+        "operationId": "AdminDataSubjectController_list_v1",
+        "parameters": [
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "description": "Só os pedidos neste estado; sem ele, todos (o cancelado nunca entra).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cooling_off",
+                "waiting_hold",
+                "completed"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "O `nextCursor` da página anterior.",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSubjectRequestsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/StaffOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "A fila: do pedido mais novo ao mais antigo, com o prazo de resposta e as travas.",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/users/{id}/deletion": {
+      "post": {
+        "operationId": "AdminDataSubjectController_requestDeletion_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUserDeletionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserDeletionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StaffOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AccountDeletionNotAllowedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionUserNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/LastAdminErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AccountDeletionScheduledErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RecentAccessChangeErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ChecksRequiredErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ChecksFailedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Abrir o pedido de exclusão de quem não consegue entrar ou escreveu pelo canal de privacidade.",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/organizations/{id}": {
+      "get": {
+        "operationId": "AdminDataSubjectController_organization_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrganizationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/StaffOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "A assessoria, para o Admin escolher a dona entre os membros ativos.",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/organizations/{id}/owner": {
+      "put": {
+        "operationId": "AdminDataSubjectController_assignOwner_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminOrganizationOwnerBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrganizationOwnerResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExpiredErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OriginNotAllowedErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StaffOnlyErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActionNotAllowedErrorBody"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationNotFoundErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationHasOwnerErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAnOrganizationMemberErrorBody"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedErrorBody"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Indicar a nova dona da assessoria que ficou sem (484(15)(B)); fecha o Alert.",
+        "tags": [
+          "admin"
+        ]
+      }
     }
   },
   "info": {
@@ -21881,12 +22651,18 @@
             ],
             "type": "string"
           },
+          "balanceCents": {
+            "type": "number",
+            "nullable": true,
+            "description": "O saldo guardado (disponível + aguardando + ajustes), em centavos, só no vendedor: a tela de\nexcluir a conta mostra o valor e o caminho do privacidade@ (Conta RN08; 484(7))."
+          },
           "referralCode": {
             "type": "string"
           }
         },
         "required": [
           "kind",
+          "balanceCents",
           "referralCode"
         ]
       },
@@ -24805,6 +25581,169 @@
         "required": [
           "deletionCanceled",
           "pixKeyCanceled"
+        ]
+      },
+      "TooManyDataExportsErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              429
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "TOO_MANY_DATA_EXPORTS"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "availableAt": {
+            "type": "string",
+            "description": "Quando o próximo pedido volta a valer.",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message",
+          "availableAt"
+        ]
+      },
+      "DataExportRequestedResponse": {
+        "type": "object",
+        "properties": {
+          "emailMasked": {
+            "type": "string",
+            "description": "O e-mail da conta, mascarado: o link foi para lá."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "O link vale 24 horas.",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "emailMasked",
+          "expiresAt"
+        ]
+      },
+      "DataExportNotFoundErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              404
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "DATA_EXPORT_NOT_FOUND"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "DataExportExpiredErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              410
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "DATA_EXPORT_EXPIRED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "DataExportDownloadBody": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "O token do fragmento do link do e-mail.",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "DataExportFileResponse": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "account": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "loginMethods": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "weddings": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "eventStaff": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "referrer": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "organizations": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "generatedAt",
+          "account",
+          "loginMethods",
+          "weddings",
+          "eventStaff",
+          "referrer",
+          "organizations"
         ]
       },
       "TaxIdLockedErrorBody": {
@@ -36843,6 +37782,23 @@
           "hasPixKey"
         ]
       },
+      "AccountDeletionSuccessorCandidateResponse": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "userId",
+          "name"
+        ]
+      },
       "AccountDeletionPreviewResponse": {
         "type": "object",
         "properties": {
@@ -36877,6 +37833,13 @@
                 "$ref": "#/components/schemas/AccountDeletionPayoutResponse"
               }
             ]
+          },
+          "successorCandidates": {
+            "description": "Os membros ativos da assessoria da dona, a quem ela pode deixar a assessoria.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountDeletionSuccessorCandidateResponse"
+            }
           }
         },
         "required": [
@@ -36884,7 +37847,8 @@
           "weddings",
           "holds",
           "refundOffers",
-          "payout"
+          "payout",
+          "successorCandidates"
         ]
       },
       "EmailConfirmationMismatchErrorBody": {
@@ -36912,6 +37876,31 @@
           "message"
         ]
       },
+      "InvalidSuccessorErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              422
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "INVALID_SUCCESSOR"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
       "AccountDeletionBody": {
         "type": "object",
         "properties": {
@@ -36919,6 +37908,11 @@
             "type": "string",
             "description": "O e-mail da conta, digitado (Conta RN08; 475, A6).",
             "maxLength": 254
+          },
+          "successorUserId": {
+            "type": "string",
+            "description": "Quem fica à frente da assessoria quando o acesso da dona sai (484(15)(B)): um membro ativo\ndela, de `successorCandidates` da prévia. Opcional; sem ela, a assessoria fica sem dona e o\nAdmin indica.",
+            "format": "uuid"
           }
         },
         "required": [
@@ -38260,6 +39254,106 @@
           "taxIdMasked"
         ]
       },
+      "NotClosingErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              409
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "NOT_CLOSING"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "ClosingPayoutOpenErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              409
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "PAYOUT_OPEN"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "ClosingPixKeyBody": {
+        "type": "object",
+        "properties": {
+          "keyType": {
+            "enum": [
+              "cpf",
+              "cnpj",
+              "email",
+              "phone",
+              "random"
+            ],
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "juliana@pradoassessoria.com.br"
+          },
+          "taxId": {
+            "type": "string",
+            "maxLength": 20,
+            "example": "529.982.247-25",
+            "description": "Conferido com o documento do cadastro."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "keyType",
+          "key",
+          "taxId",
+          "reason"
+        ]
+      },
+      "ClosingPixKeyResponse": {
+        "type": "object",
+        "properties": {
+          "pixKeyMasked": {
+            "type": "string",
+            "description": "\"jul***@pradoassessoria.com.br\"",
+            "example": "jul***@pradoassessoria.com.br"
+          }
+        },
+        "required": [
+          "pixKeyMasked"
+        ]
+      },
       "AdjustmentBody": {
         "type": "object",
         "properties": {
@@ -38585,6 +39679,10 @@
             "type": "string",
             "nullable": true
           },
+          "closing": {
+            "type": "boolean",
+            "description": "O repasse de encerramento, criado pela API para a conta excluída (Conta RN15; C17)."
+          },
           "amountCents": {
             "type": "number"
           },
@@ -38613,9 +39711,55 @@
           "paidAt",
           "rejectedAt",
           "rejectReason",
+          "closing",
           "amountCents",
           "pixKeyMasked",
           "canRetry"
+        ]
+      },
+      "AdminClosingCheckResponse": {
+        "type": "object",
+        "properties": {
+          "referrerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nulo na conta excluída."
+          },
+          "state": {
+            "enum": [
+              "checking",
+              "no_pix_key"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "nullable": true,
+            "enum": [
+              "open_payout",
+              "recent_pix_key",
+              "rejected_payout"
+            ],
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "balanceCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "referrerId",
+          "name",
+          "state",
+          "reason",
+          "since",
+          "balanceCents"
         ]
       },
       "AdminPayoutsResponse": {
@@ -38625,6 +39769,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AdminPayoutResponse"
+            }
+          },
+          "closingChecks": {
+            "description": "\"Encerramento em conferência\": quem saiu e espera o Admin, em qualquer aba.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminClosingCheckResponse"
             }
           },
           "page": {
@@ -38639,6 +39790,7 @@
         },
         "required": [
           "items",
+          "closingChecks",
           "page",
           "pageSize",
           "total"
@@ -39134,6 +40286,16 @@
             ],
             "type": "string"
           },
+          "deletionState": {
+            "nullable": true,
+            "description": "O estado do pedido de exclusão da conta, sem os dados do pedido (Conta RN19).",
+            "enum": [
+              "cooling_off",
+              "waiting_hold",
+              "completed"
+            ],
+            "type": "string"
+          },
           "accessChangeLockedUntil": {
             "type": "string",
             "nullable": true,
@@ -39159,6 +40321,7 @@
           "userId",
           "name",
           "role",
+          "deletionState",
           "accessChangeLockedUntil",
           "since",
           "accessEmailAdminOnlyUntil",
@@ -40675,6 +41838,14 @@
               "pix_key_shared",
               "pix_code_flood",
               "pix_key_notice_stuck",
+              "referrer_possible_return",
+              "closing_adjustment_written_off",
+              "closing_payout_check",
+              "closing_payout_stalled",
+              "data_subject_deadline",
+              "data_subject_request_by_admin",
+              "data_subject_email_failed",
+              "organization_without_owner",
               "login_abuse",
               "photo_flood",
               "purge_failed",
@@ -41103,6 +42274,52 @@
           "taxIdCheck"
         ]
       },
+      "AdminReferrerClosingResponse": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "enum": [
+              "waiting_commissions",
+              "checking",
+              "no_pix_key",
+              "created",
+              "paid"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "nullable": true,
+            "description": "Em `checking`: outro repasse aberto ou a chave pedida na janela de uma troca de e-mail.",
+            "enum": [
+              "open_payout",
+              "recent_pix_key",
+              "rejected_payout"
+            ],
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "stalledSince": {
+            "type": "string",
+            "nullable": true,
+            "description": "Parado há 30 dias: desde quando.",
+            "format": "date-time"
+          },
+          "balanceCents": {
+            "type": "number",
+            "description": "O saldo guardado, em centavos."
+          }
+        },
+        "required": [
+          "state",
+          "reason",
+          "since",
+          "stalledSince",
+          "balanceCents"
+        ]
+      },
       "AdminReferrerBlockedByResponse": {
         "type": "object",
         "properties": {
@@ -41212,6 +42429,16 @@
             "description": "A conta da pessoa indicadora.",
             "format": "uuid"
           },
+          "deletionState": {
+            "nullable": true,
+            "description": "O estado do pedido de exclusão da conta, sem os dados do pedido (Conta RN19).",
+            "enum": [
+              "cooling_off",
+              "waiting_hold",
+              "completed"
+            ],
+            "type": "string"
+          },
           "accessEmailChange": {
             "$ref": "#/components/schemas/AdminReferrerAccessEmailChangeResponse"
           },
@@ -41243,6 +42470,16 @@
             "description": "A chave Pix vigente, mascarada; o servidor omite para o suporte (decisão 69).",
             "example": "jul***@prado.com.br"
           },
+          "closing": {
+            "nullable": true,
+            "description": "O encerramento de quem saiu; nulo se não está em encerramento. Omitido para o suporte.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminReferrerClosingResponse"
+              }
+            ]
+          },
           "block": {
             "nullable": true,
             "type": "object",
@@ -41269,6 +42506,7 @@
           "couplesCount",
           "balances",
           "userId",
+          "deletionState",
           "accessEmailChange",
           "createdAt",
           "ratePercent",
@@ -42024,6 +43262,424 @@
           "local"
         ]
       },
+      "DataSubjectHoldResponse": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "refund_window",
+              "refund_in_progress",
+              "dispute",
+              "wedding_blocked",
+              "payout_processing"
+            ]
+          },
+          "until": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "kind",
+          "until"
+        ]
+      },
+      "DataSubjectRequestResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nulo depois da lápide."
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "origin": {
+            "enum": [
+              "self",
+              "admin"
+            ],
+            "type": "string"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receivedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "O dia em que o pedido chegou, quando o Admin o informou (AAAA-MM-DD).",
+            "example": "2027-03-08"
+          },
+          "respondBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "O fim do prazo de resposta de 15 dias, contado de `receivedAt` ou do dia do pedido.",
+            "example": "2027-03-23"
+          },
+          "answeredAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Quando o e-mail \"pedido recebido\" foi aceito pelo servidor de envio; nulo = sem resposta.",
+            "format": "date-time"
+          },
+          "state": {
+            "enum": [
+              "cooling_off",
+              "waiting_hold",
+              "completed"
+            ],
+            "type": "string"
+          },
+          "accessEndsAt": {
+            "type": "string",
+            "description": "00:00 de Brasília do dia em que o acesso sai.",
+            "format": "date-time"
+          },
+          "holds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataSubjectHoldResponse"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "name",
+          "email",
+          "origin",
+          "requestedAt",
+          "receivedAt",
+          "respondBy",
+          "answeredAt",
+          "state",
+          "accessEndsAt",
+          "holds"
+        ]
+      },
+      "DataSubjectRequestsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataSubjectRequestResponse"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "AccountDeletionUserNotFoundErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              404
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "USER_NOT_FOUND"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "LastAdminErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              409
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "LAST_ADMIN"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "DeletionChecksBody": {
+        "type": "object",
+        "properties": {
+          "eventDateAndCity": {
+            "type": "boolean",
+            "description": "A data e a cidade do casamento conferidas com quem pediu."
+          },
+          "partnerName": {
+            "type": "boolean",
+            "description": "O nome da outra pessoa do casal."
+          }
+        },
+        "required": [
+          "eventDateAndCity",
+          "partnerName"
+        ]
+      },
+      "AdminUserDeletionBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500,
+            "example": "Pedido por privacidade@kore.com.br, vindo de ana.antiga@gmail.com."
+          },
+          "weddingId": {
+            "type": "string",
+            "description": "Dona de casamento: o casamento conferido (um dos dela).",
+            "format": "uuid"
+          },
+          "checks": {
+            "$ref": "#/components/schemas/DeletionChecksBody"
+          },
+          "payerLast4": {
+            "type": "string",
+            "description": "Com pagamento no casamento: os 4 últimos dígitos do documento de quem pagou.",
+            "pattern": "^\\d{4}$",
+            "example": "4725"
+          },
+          "taxId": {
+            "type": "string",
+            "description": "Indicadora com documento cadastrado: o CPF ou CNPJ que a pessoa informou.",
+            "maxLength": 20,
+            "example": "529.982.247-25"
+          },
+          "receivedAt": {
+            "type": "string",
+            "description": "O dia em que o pedido chegou (AAAA-MM-DD, não futuro); o prazo de 15 dias sai dele.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "example": "2027-03-08"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "AdminUserDeletionResponse": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accessEndsAt": {
+            "type": "string",
+            "description": "00:00 de Brasília do dia em que o acesso sai.",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "requestId",
+          "accessEndsAt"
+        ]
+      },
+      "OrganizationNotFoundErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              404
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "ORGANIZATION_NOT_FOUND"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "OrganizationMemberResponse": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "member",
+              "event_staff"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "email",
+          "role"
+        ]
+      },
+      "AdminOrganizationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationMemberResponse"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "hasOwner": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "members",
+          "name",
+          "hasOwner"
+        ]
+      },
+      "OrganizationHasOwnerErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              409
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "ORGANIZATION_HAS_OWNER"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "NotAnOrganizationMemberErrorBody": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "enum": [
+              422
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "NOT_AN_ORGANIZATION_MEMBER"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message"
+        ]
+      },
+      "AdminOrganizationOwnerBody": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "O membro ativo que passa a ser dona.",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "userId",
+          "reason"
+        ]
+      },
+      "AdminOrganizationOwnerResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "assigned"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
       "SpreadsheetTemplateHeaders": {
         "type": "string",
         "enum": [
@@ -42056,6 +43712,7 @@
           "entrar",
           "conta",
           "cancelar-troca-email",
+          "meus-dados",
           "i",
           "termos",
           "privacidade",

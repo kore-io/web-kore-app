@@ -11,4 +11,10 @@ export interface AccountDeletionBody {
    * @maxLength 254
    */
   email: string;
+  /**
+   * Quem fica à frente da assessoria quando o acesso da dona sai (484(15)(B)): um membro ativo
+   * dela, de `successorCandidates` da prévia. Opcional; sem ela, a assessoria fica sem dona e o
+   * Admin indica.
+   */
+  successorUserId?: string;
 }

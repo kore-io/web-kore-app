@@ -8,5 +8,11 @@ import type { MeReferrerResponseKind } from './meReferrerResponseKind';
 
 export interface MeReferrerResponse {
   kind: MeReferrerResponseKind;
+  /**
+   * O saldo guardado (disponível + aguardando + ajustes), em centavos, só no vendedor: a tela de
+   * excluir a conta mostra o valor e o caminho do privacidade@ (Conta RN08; 484(7)).
+   * @nullable
+   */
+  balanceCents: number | null;
   referralCode: string;
 }
