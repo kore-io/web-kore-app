@@ -1,4 +1,4 @@
-import { Button, Dialog, PageHeader, Select, Spinner, Tab, Tabs } from '@kore-io/design';
+import { Alert, Button, Dialog, PageHeader, Select, Spinner, Tab, Tabs } from '@kore-io/design';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useBlocker, useNavigate, useParams } from 'react-router';
@@ -32,6 +32,7 @@ import {
   type SectionKey,
 } from '../sections';
 import { savedAtText, siteStatus } from '../site-texts';
+import { shortDate } from '../../../shared/date-texts';
 import { useAreaPaths } from '../../../app/area';
 import { giftKeyState } from '../../gifts/list/gift-key-state';
 import { canOpenPublish, publishWaitsCouple } from '../../billing/publish/publish-entry';
@@ -80,6 +81,8 @@ function SiteEditor({
   // RN01). Descartar remonta a seção (a chave muda), que volta ao que está salvo.
   const [previewPending, setPreviewPending] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  // O prazo do RSVP que a data nova apagou (B10; D13): o aviso fica até sair de Dados básicos.
+  const [clearedDeadline, setClearedDeadline] = useState<string | null>(null);
 
   // Trocar de seção (ou sair do Editor) com mudança pede o Dialog (Dados básicos RN10).
   const blocker = useBlocker(
@@ -264,6 +267,22 @@ function SiteEditor({
                 </h2>
                 {/* Bloqueado RN04 (Penpot 09, "Editor — Dados básicos — bloqueado"): a seção em
                     leitura, com os campos desabilitados; o motivo fica junto do Salvar. */}
+                {sectionKey === 'basics' && clearedDeadline && (
+                  <div role="status">
+                    <Alert tone="warning" title={t('basics.rsvpDeadlineCleared.title')}>
+                      {t(`basics.rsvpDeadlineCleared.${audience}`, {
+                        date: shortDate(clearedDeadline),
+                      })}{' '}
+                      <Link
+                        to={area.deliveryDeadline}
+                        state={{ highlightDeadline: true }}
+                        className="kore-site-section__link"
+                      >
+                        {t('basics.rsvpDeadlineCleared.action')}
+                      </Link>
+                    </Alert>
+                  </div>
+                )}
                 <fieldset className="kore-site-editor__fieldset" disabled={lock.locked}>
                   {sectionKey === 'basics' && (
                     <BasicsSection
@@ -272,6 +291,7 @@ function SiteEditor({
                       weddingId={weddingId}
                       site={data}
                       audience={audience}
+                      onRsvpDeadlineCleared={setClearedDeadline}
                     />
                   )}
                   {sectionKey === 'appearance' && (

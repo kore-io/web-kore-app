@@ -10,6 +10,7 @@ import {
 } from '../../../shared/api/generated/site/site';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
 import type { Audience } from '../../guests/hooks/use-active-wedding';
+import { PixWarning, recentAccessChangeAt, usePixWarning } from '../pix-warning/use-pix-warning';
 import { useSectionForm } from '../section-form';
 import { TextWithCounter } from './section-forms';
 
@@ -39,33 +40,59 @@ export function ThankYouSection({
   const [text, setText] = useState(original);
   const helpId = useId();
 
+  const pix = usePixWarning({
+    weddingId,
+    texts: [{ key: 'text', label: t('thankYou.label'), value: text }],
+  });
+
   useSectionForm({
     dirty: text.trim() !== original.trim(),
     canSave: text.length <= THANK_YOU_MAX,
     save: async () => {
-      try {
-        const saved = await patch.mutateAsync({
-          weddingId,
-          data: { thankYouMessage: text.trim() || null },
-        });
-        queryClient.setQueryData(getSiteControllerGetV1QueryKey(weddingId), saved);
-        // O cartão do Dashboard some quando o casal salva o texto dele (RN08).
-        void queryClient.invalidateQueries({
-          queryKey: getDashboardControllerGetV1QueryKey(weddingId),
-        });
-        setOriginal(saved.thankYouMessage ?? '');
-        setText(saved.thankYouMessage ?? '');
-        showToast({ tone: 'success', message: t('saved') });
-        return true;
-      } catch (error) {
-        showToast({ tone: 'danger', message: errorMessage(error) });
-        return false;
-      }
+      // Um aviso só por Salvar (RN11): com chave no texto, abre o aviso e não grava.
+      if (!(await pix.guard())) return false;
+      return persist({ confirmed: false });
     },
   });
 
+  async function persist({ confirmed }: { confirmed: boolean }): Promise<boolean> {
+    try {
+      const saved = await patch.mutateAsync({
+        weddingId,
+        data: {
+          thankYouMessage: text.trim() || null,
+          ...(confirmed && { pixKeyWarningConfirmed: true }),
+        },
+      });
+      queryClient.setQueryData(getSiteControllerGetV1QueryKey(weddingId), saved);
+      // O cartão do Dashboard some quando o casal salva o texto dele (RN08).
+      void queryClient.invalidateQueries({
+        queryKey: getDashboardControllerGetV1QueryKey(weddingId),
+      });
+      setOriginal(saved.thankYouMessage ?? '');
+      setText(saved.thankYouMessage ?? '');
+      pix.dismiss();
+      showToast({ tone: 'success', message: t('saved') });
+      return true;
+    } catch (error) {
+      // As 48 h da troca do e-mail de acesso: o texto com chave não é salvo (RN11).
+      const availableAt = recentAccessChangeAt({ error });
+      if (confirmed && availableAt) {
+        pix.block(availableAt);
+        return false;
+      }
+      showToast({ tone: 'danger', message: errorMessage(error) });
+      return false;
+    }
+  }
+
   return (
     <div className="kore-site-section">
+      <PixWarning
+        state={pix}
+        audience={audience}
+        onSaveAnyway={() => persist({ confirmed: true })}
+      />
       {!site.eventDate && <Alert tone="warning">{t(`thankYou.noDate.${audience}`)}</Alert>}
       <p className="kore-site-section__help">{t(`thankYou.intro.${audience}`)}</p>
       <TextWithCounter
@@ -73,6 +100,7 @@ export function ThankYouSection({
         value={text}
         max={THANK_YOU_MAX}
         helpId={helpId}
+        pix={{ state: pix, key: 'text' }}
         onChange={setText}
       />
       <p id={helpId} className="kore-site-section__help">

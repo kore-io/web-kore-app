@@ -15,6 +15,8 @@ export interface UpdateSiteSectionBody {
   title: string | null;
   /** O conteúdo do tipo (tabela do contrato), validado pelo DTO do tipo (RN12). */
   content: UpdateSiteSectionBodyContent;
+  /** "Salvar assim" no aviso de chave Pix (Agradecimento RN11); um aviso só por Salvar. */
+  pixKeyWarningConfirmed?: boolean;
   /** "Mostrar a seção no site"; desligar só esconde (Seções RN11). */
   enabled: boolean;
 }

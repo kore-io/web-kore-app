@@ -61,6 +61,7 @@ export function StorySection({
     validate: () => ({}),
     canSave: sending.length === 0,
     blocked: (content) => content.text.length > STORY_TEXT_MAX,
+    pixTexts: (content) => [{ key: 'text', label: t('section.text'), value: content.text }],
   });
   const labelId = useId();
   const lock = useWriteLock();
@@ -112,6 +113,7 @@ export function StorySection({
         label={t('section.text')}
         value={text}
         max={STORY_TEXT_MAX}
+        pix={{ state: state.pix, key: 'text' }}
         onChange={(value) => state.setContent((content) => ({ ...content, text: value }))}
       />
       <div
