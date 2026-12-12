@@ -5,8 +5,10 @@ import { useTranslation } from 'react-i18next';
 import type { AdminReferrerHeaderResponse } from '../../../shared/api/generated/model';
 import { Panel } from '../../../shared/components/panel';
 import { ValueList, ValueRow } from '../../../shared/components/value-list';
+import { DeleteAccountAction } from '../data-requests/delete-account-action';
 import { fullDay, NO_DATA } from '../wedding/wedding-texts';
 import { TaxIdDialog } from './tax-id-dialog';
+import { useRefreshReferrer } from './use-refresh-referrer';
 
 /**
  * O Perfil de quem indica (Backoffice - cobrança RN08; Voz, página 11; decisões 74, 75 e
@@ -22,6 +24,8 @@ export function ReferrerProfile({
   const { t } = useTranslation('admin');
   const button = useRef<HTMLButtonElement>(null);
   const [correcting, setCorrecting] = useState(false);
+  const area = useRef<HTMLDivElement>(null);
+  const refresh = useRefreshReferrer(referrer.id);
   const rate = t('referrer.profile.percent', { rate: referrer.ratePercent });
   return (
     <Panel title={t('referrer.profile.title')}>
@@ -51,6 +55,17 @@ export function ReferrerProfile({
           {t('referrer.taxId.button')}
         </Button>
       )}
+      <div ref={area} tabIndex={-1} className="kore-admin-referrer__deletion">
+        <DeleteAccountAction
+          admin={admin}
+          deletionState={referrer.deletionState}
+          userId={referrer.userId}
+          name={referrer.name}
+          checks={{ kind: 'referrer', taxId: referrer.taxIdMasked !== null }}
+          fallbackRef={area}
+          onDone={refresh}
+        />
+      </div>
       {correcting && (
         <TaxIdDialog
           referrerId={referrer.id}

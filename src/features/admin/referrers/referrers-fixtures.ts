@@ -30,7 +30,6 @@ export const referrerHeader = (
   overrides: Partial<AdminReferrerHeaderResponse> = {},
 ): AdminReferrerHeaderResponse => ({
   ...referrerRow(),
-  deletionState: null,
   createdAt: '2026-03-02T13:00:00.000Z',
   ratePercent: 20,
   rateIsDefault: true,
@@ -39,6 +38,7 @@ export const referrerHeader = (
   pixKeyMasked: 'jul***@pradoassessoria.com.br',
   block: null,
   userId: '11111111-1111-4111-8111-111111111111',
+  deletionState: null,
   accessEmailChange: { lockedUntil: null, adminOnlyUntil: null, taxIdCheck: true },
   ...overrides,
 });

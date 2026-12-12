@@ -93,6 +93,7 @@ export const paths = {
   adminPlanners: '/admin/cerimonialistas',
   adminPlanner: '/admin/cerimonialistas/:id',
   adminPayouts: '/admin/cerimonialistas/repasses',
+  adminDataRequests: '/admin/pedidos-do-titular',
   adminLog: '/admin/log',
   adminAlerts: '/admin/alertas',
   adminSettings: '/admin/configuracoes',

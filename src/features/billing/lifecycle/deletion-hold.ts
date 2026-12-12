@@ -28,20 +28,25 @@ export function deletionHoldText({
 
 /**
  * A linha curta da lista (Pena E4), sem ponto: "Exclusão aguardando o reembolso · prevista para
- * 18/12", com a data numérica na lista densa.
+ * 18/12", com a data numérica na lista densa. Com `now`, a data é a de frase, "18 de dez."
+ * (Admin › Casamento).
  */
 export function deletionHoldShortText({
   hold,
   t,
+  now,
 }: {
   hold: DeletionHoldResponse;
   t: TFunction<'billing'>;
+  now?: Date;
 }): string {
   const base = t(`lifecycle.deletion.holdShort.${hold.kind}`);
   if (hold.until === null) return base;
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: HOLD_TIMEZONE }).format(
     new Date(hold.until),
   );
-  const short = numericDate(day).slice(0, 5);
-  return `${base}${t('lifecycle.deletion.holdShortUntil', { date: short })}`;
+  const date = now
+    ? dayMonthIn({ at: hold.until, timezone: HOLD_TIMEZONE, now })
+    : numericDate(day).slice(0, 5);
+  return `${base}${t('lifecycle.deletion.holdShortUntil', { date })}`;
 }

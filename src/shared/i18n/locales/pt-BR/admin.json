@@ -43,7 +43,8 @@
     "billing": "Cobrança",
     "log": "Log da aplicação",
     "alerts": "Alertas",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "dataRequests": "Pedidos do titular"
   },
   "tabTitle": "{{screen}} · Backoffice do Kore",
   "overview": {
@@ -126,7 +127,8 @@
     "billing": "Só o admin acessa a cobrança.",
     "payouts": "Só o admin acessa os repasses.",
     "payoutsTitle": "Repasses",
-    "settings": "Só o admin acessa as configurações."
+    "settings": "Só o admin acessa as configurações.",
+    "dataRequests": "Só o admin acessa os pedidos do titular."
   },
   "weddings": {
     "count_zero": "{{count, number}} casamentos",
@@ -539,6 +541,7 @@
       "access_email_changed": "Trocar e-mail de acesso",
       "access_email_checks_failed": "Conferência do e-mail de acesso falhou",
       "platform_role_changed": "Cargo na plataforma alterado",
+      "deletion_checks_failed": "Conferência da exclusão da conta falhou",
       "email_changed": "Trocar o próprio e-mail",
       "email_change_canceled": "Cancelar a troca de e-mail",
       "deletion_requested": "Pedir a exclusão da conta",
@@ -576,6 +579,11 @@
     },
     "site": {
       "pix_like_text_confirmed": "Salvar texto que parece chave Pix"
+    },
+    "organization": {
+      "owner_succeeded": "Assessoria passou à pessoa indicada",
+      "ownerless": "Assessoria ficou sem responsável",
+      "owner_assigned": "Indicar responsável pela assessoria"
     }
   },
   "log": {
@@ -745,7 +753,11 @@
       "pix_key_notice_stuck": "E-⁠mail da chave Pix atrasado",
       "email_change_canceled": "Troca de e-⁠mail cancelada",
       "email_change_canceled_reverted": "Troca de e-⁠mail cancelada (sem mudança)",
-      "email_change_cancel_blocked": "Troca de e-⁠mail não cancelada"
+      "email_change_cancel_blocked": "Troca de e-⁠mail não cancelada",
+      "data_subject_deadline": "Prazo do pedido do titular",
+      "data_subject_request_by_admin": "Exclusão aberta pelo Admin",
+      "data_subject_email_failed": "E-⁠mail do pedido não foi enviado",
+      "organization_without_owner": "Assessoria sem responsável"
     },
     "detail": {
       "orphan_payment": "{{code}} estornado automaticamente",
@@ -792,12 +804,18 @@
         "deletion": " · exclusão cancelada",
         "payoutHeld": " · repasse retido"
       },
-      "email_change_cancel_blocked": "O e-⁠mail antigo está em uso em outra conta · troca de {{when}}"
+      "email_change_cancel_blocked": "O e-⁠mail antigo está em uso em outra conta · troca de {{when}}",
+      "data_subject_deadline": "Responder até {{date}}",
+      "data_subject_request_by_admin": "por {{name}}",
+      "data_subject_email_failed": "O pedido segue sem resposta",
+      "organization_without_owner_one": "A conta responsável foi excluída · {{count, number}} pessoa pode ser indicada",
+      "organization_without_owner_other": "A conta responsável foi excluída · {{count, number}} pessoas podem ser indicadas"
     },
     "openPayment": "Ver pagamento",
     "alreadyResolved": "Este alerta já foi resolvido.",
     "unknownType": "Alerta do sistema",
-    "openPayout": "Ver repasse"
+    "openPayout": "Ver repasse",
+    "assignOwner": "Indicar responsável"
   },
   "billing": {
     "count_zero": "Nenhum pagamento em {{month}}",
@@ -1358,6 +1376,97 @@
       "description": "As comissões voltam a Disponível e este pedido não conta para o limite de 30 dias.",
       "hint": "Quem pediu o repasse vê este motivo em Repasses. Por exemplo: o titular da chave não confere com o cadastro.",
       "done": "Repasse recusado. As comissões voltaram a Disponível."
+    }
+  },
+  "dataRequests": {
+    "subtitle": "Pedidos de exclusão de conta. Responda cada um em até 15 dias.",
+    "loading": "Carregando os pedidos",
+    "loadMore": "Carregar mais",
+    "columns": {
+      "person": "Pessoa",
+      "receivedAt": "Recebido em",
+      "respondBy": "Responder até",
+      "state": "Situação",
+      "answer": "Resposta"
+    },
+    "state": {
+      "cooling_off": "Em 7 dias",
+      "waiting_hold": "Acesso encerrado, aguardando {{holds}}",
+      "accessEnded": "Acesso encerrado",
+      "completed": "Concluído"
+    },
+    "holds": {
+      "refund_window": "prazo de desistência",
+      "refund_in_progress": "reembolso",
+      "dispute": "contestação",
+      "wedding_blocked": "fim do bloqueio",
+      "payout_processing": "repasse"
+    },
+    "answered": "Respondido em {{date}}",
+    "unanswered": "Sem resposta",
+    "origin": {
+      "self": "Pela própria pessoa",
+      "admin": "Aberto pelo Admin"
+    },
+    "deletedAccount": "Conta excluída",
+    "empty": "Nenhum pedido de exclusão.",
+    "noResults": "Nenhum pedido nesta situação.",
+    "filterAll": "Todas",
+    "filterWaiting": "Acesso encerrado, com pendência"
+  },
+  "accountDeletion": {
+    "button": "Excluir a conta",
+    "title": "Excluir a conta de {{name}}?",
+    "description": "A pessoa perde o acesso em 7 dias e é avisada por e-⁠mail. Nesse prazo, ela pode cancelar.",
+    "reason": "Motivo",
+    "reasonHint": "Registre por onde o pedido chegou e de qual e-⁠mail.",
+    "receivedAt": "Recebido em",
+    "optional": "(opcional)",
+    "receivedAtHint": "O prazo de 15 dias conta desta data.",
+    "receivedAtFuture": "A data não pode ser no futuro. Escolha hoje ou antes.",
+    "taxId": "CPF ou CNPJ informado pela pessoa",
+    "confirm": "Excluir a conta",
+    "cancel": "Cancelar",
+    "done": "Exclusão agendada para {{date}}.",
+    "error": {
+      "CHECKS_REQUIRED": "Faltam conferências. Preencha todos os campos.",
+      "CHECKS_FAILED": "Os dados não conferem. Confira com a pessoa, pelo e-⁠mail, e tente de novo.",
+      "LAST_ADMIN": "Esta é a única conta Admin. Dê o papel de Admin a outra pessoa antes.",
+      "ACCOUNT_DELETION_NOT_ALLOWED": "Contas da equipe do Kore não são excluídas por aqui. Tire o papel e bloqueie a conta.",
+      "ACCOUNT_DELETION_SCHEDULED": "Já há um pedido de exclusão aberto para esta conta.",
+      "RECENT_ACCESS_CHANGE": "O e-⁠mail desta conta foi trocado há pouco. A exclusão pode ser pedida a partir de {{dateTime}}.",
+      "USER_NOT_FOUND": "Esta conta não existe mais. Atualize a tela.",
+      "CHECKS_REQUIRED_REFERRER": "Esta pessoa também tem um casamento no Kore. Abra o casamento em Casamentos e exclua a conta por lá."
+    },
+    "state": {
+      "cooling_off": "Exclusão pedida: em 7 dias",
+      "waiting_hold": "Exclusão pedida: acesso encerrado",
+      "completed": "Conta excluída"
+    }
+  },
+  "organizationOwner": {
+    "title": "Indicar responsável por {{name}}",
+    "description": "Quem respondia por esta assessoria excluiu a conta. A pessoa escolhida passa a responder por ela. O Kore não avisa a equipe: combine com a pessoa.",
+    "member": "Pessoa responsável",
+    "memberPlaceholder": "Escolha uma pessoa",
+    "memberOption": "{{name}} · {{email}}",
+    "memberRequired": "Escolha quem vai responder pela assessoria.",
+    "reason": "Motivo",
+    "reasonHint": "Fica no log da aplicação. Por exemplo: a equipe confirmou o nome por e-⁠mail.",
+    "reasonTooShort": "Escreva o motivo com pelo menos 10 caracteres.",
+    "confirm": "Indicar responsável",
+    "cancel": "Cancelar",
+    "loading": "Carregando a assessoria",
+    "done": "{{name}} agora responde pela assessoria.",
+    "empty": {
+      "title": "Ninguém para indicar",
+      "text": "A assessoria não tem outra pessoa com acesso ativo. Se isso não vai mudar, resolva o alerta.",
+      "close": "Fechar"
+    },
+    "error": {
+      "ORGANIZATION_HAS_OWNER": "Esta assessoria já tem responsável. Atualize a tela.",
+      "NOT_AN_ORGANIZATION_MEMBER": "Esta pessoa saiu da assessoria ou está sem acesso. Escolha outra.",
+      "ORGANIZATION_NOT_FOUND": "Esta assessoria não existe mais. Atualize a tela."
     }
   }
 }
