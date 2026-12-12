@@ -38,7 +38,7 @@ export function DataDownloadPage() {
   const me = useMeControllerMeV1();
   const signOut = useSignOut({ to: signInHere });
   const lock = useRequestLock();
-  const [token] = useState(() => {
+  const [token, setToken] = useState(() => {
     const fromLink = dataExportTokenFromHash({ hash: location.hash || window.location.hash });
     if (fromLink) saveDataExportToken(fromLink);
     return fromLink ?? storedDataExportToken();
@@ -46,8 +46,17 @@ export function DataDownloadPage() {
   const [view, setView] = useState<View>(token ? 'idle' : 'notFound');
   const [downloading, setDownloading] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Outro link colado nesta mesma aba: vale o novo, do começo.
+  const pasted = dataExportTokenFromHash({ hash: location.hash });
+  if (pasted && pasted !== token) {
+    setToken(pasted);
+    setView('idle');
+    setFailed(false);
+  }
 
   useEffect(() => {
+    const fromLink = dataExportTokenFromHash({ hash: location.hash });
+    if (fromLink) saveDataExportToken(fromLink);
     scrubCurrentUrlFragment();
     if (location.hash) {
       void navigate(

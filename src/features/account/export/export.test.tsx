@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -58,9 +58,14 @@ function api({
   download?: () => Response;
 } = {}) {
   const calls: { path: string; body: unknown }[] = [];
+  let session = signedIn;
   mockApi((req) => {
+    if (req.method === 'POST' && req.path === '/v1/auth/logout') {
+      session = false;
+      return new Response(null, { status: 204 });
+    }
     if (req.path === '/v1/me') {
-      return signedIn
+      return session
         ? Response.json(meBody)
         : apiError({ status: 401, body: { error: 'SESSION_EXPIRED' } });
     }
@@ -243,6 +248,45 @@ describe('/meus-dados (Conta RN21)', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Entrar com outra conta' })).toBeEnabled();
     expect(window.sessionStorage.getItem('kore.dataExportToken')).toBe('segredo');
+  });
+
+  it('Entrar com outra conta: sai, vai ao Entrar com a volta e guarda o token', async () => {
+    const calls = api({
+      download: () => apiError({ status: 404, body: { error: 'DATA_EXPORT_NOT_FOUND' } }),
+    });
+    const { router } = renderRoute({ url: '/meus-dados#t=segredo' });
+    await userEvent.click(await downloadButton());
+    await userEvent.click(await screen.findByRole('button', { name: 'Entrar com outra conta' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
+    expect(router.state.location.search).toBe('?next=%2Fmeus-dados');
+    expect(window.sessionStorage.getItem('kore.dataExportToken')).toBe('segredo');
+    expect(calls).toHaveLength(1);
+  });
+
+  it('a sessão que caiu no download (401) vai ao Entrar com a volta', async () => {
+    api({ download: () => apiError({ status: 401, body: { error: 'SESSION_EXPIRED' } }) });
+    const { router } = renderRoute({ url: '/meus-dados#t=segredo' });
+    await userEvent.click(await downloadButton());
+    await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
+    expect(router.state.location.search).toBe('?next=%2Fmeus-dados');
+  });
+
+  it('outro link colado na mesma aba vale o novo', async () => {
+    let attempts = 0;
+    const calls = api({
+      download: () =>
+        ++attempts === 1
+          ? apiError({ status: 410, body: { error: 'DATA_EXPORT_EXPIRED' } })
+          : file(),
+    });
+    const { router } = renderRoute({ url: '/meus-dados#t=velho' });
+    await userEvent.click(await downloadButton());
+    await screen.findByRole('heading', { name: 'Este link venceu' });
+    await act(() => router.navigate('/meus-dados#t=novo'));
+    await userEvent.click(await downloadButton());
+    await waitFor(() => expect(calls[1]?.body).toEqual({ token: 'novo' }));
+    expect(window.sessionStorage.getItem('kore.dataExportToken')).toBe('novo');
+    expect(router.state.location.hash).toBe('');
   });
 
   it('na falha, a frase de rede e o botão de novo', async () => {

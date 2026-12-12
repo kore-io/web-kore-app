@@ -61,8 +61,8 @@
 }
 
 .kore-site__data-link {
-  /* Alvo de toque de 44 px sem mudar a linha. */
-  @apply relative after:absolute after:inset-x-0 after:-inset-y-3.5;
+  /* Altura de verdade: uma área invisível cobriria os links de cima e de baixo. */
+  @apply inline-flex min-h-11 items-center;
 }
 
 .kore-site__footer-links {
