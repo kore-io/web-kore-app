@@ -296,6 +296,32 @@ describe('o diálogo da troca (Conta RN07)', () => {
     expect(email()).not.toHaveAccessibleDescription();
   });
 
+  it.each([
+    ['incompleto', '5299822472'],
+    ['com o dígito errado', '52998224724'],
+    ['CNPJ com o dígito errado', '11222333000180'],
+  ])('o documento %s fica no campo, sem gastar uma conferência', async (_, document) => {
+    const { user, writes } = await start();
+    await fill(user, { document });
+    await user.click(confirm());
+    expect(taxId()).toHaveAccessibleDescription(
+      'Este CPF ou CNPJ não é válido. Confira os números.',
+    );
+    expect(taxId()).toHaveAttribute('aria-invalid', 'true');
+    await domAct(() => later(30));
+    expect(writes).toEqual([]);
+    await user.type(taxId(), '{Backspace}');
+    expect(taxId()).toHaveAccessibleDescription(HELP);
+  });
+
+  it('o CNPJ válido vai à API', async () => {
+    const { user, writes } = await start();
+    await fill(user, { document: '11222333000181' });
+    await user.click(confirm());
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]?.body).toMatchObject({ taxId: '11.222.333/0001-81' });
+  });
+
   it('dois envios seguidos viram um pedido (430)', async () => {
     const { user, writes } = await start({ act: () => new Promise<Response>(() => {}) });
     await fill(user);

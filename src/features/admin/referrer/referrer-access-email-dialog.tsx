@@ -7,7 +7,7 @@ import { FormField } from '../../../shared/components/form-field';
 import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 import { isValidEmail } from '../../access/email';
 import { isReauthRequired } from '../../access/reauth';
-import { formatTaxId } from '../../planner/payout-data/tax-id';
+import { formatTaxId, taxIdBody } from '../../planner/payout-data/tax-id';
 import { useAdminReauth } from '../layout/use-admin-reauth';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
 import { accessEmailRefusal, type AccessEmailRefusal } from '../wedding/access-email-refusal';
@@ -49,6 +49,7 @@ export function ReferrerAccessEmailDialog({
   const formId = useId();
   const focus = useReturnFocus({ opener: openerRef, fallback: fallbackRef });
   const [taxId, setTaxId] = useState('');
+  const [taxIdInvalid, setTaxIdInvalid] = useState(false);
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
   const [reason, setReason] = useState('');
@@ -98,6 +99,8 @@ export function ReferrerAccessEmailDialog({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (disabled) return;
+    // Um número incompleto gastaria uma das 3 conferências que travam a troca.
+    if (!taxIdBody({ value: taxId })) return setTaxIdInvalid(true);
     const newEmail = email.trim();
     if (!isValidEmail({ email: newEmail })) return setEmailError(tAccess('signIn.emailInvalid'));
     setRefusal(null);
@@ -136,9 +139,13 @@ export function ReferrerAccessEmailDialog({
         <FormField
           label={t('referrer.accessEmail.taxId')}
           hint={t(
-            checksFailed ? 'referrer.accessEmail.checksFailed' : 'referrer.accessEmail.taxIdHelp',
+            taxIdInvalid
+              ? 'referrer.taxId.invalid'
+              : checksFailed
+                ? 'referrer.accessEmail.checksFailed'
+                : 'referrer.accessEmail.taxIdHelp',
           )}
-          hintTone={checksFailed ? 'danger' : 'neutral'}
+          hintTone={taxIdInvalid || checksFailed ? 'danger' : 'neutral'}
         >
           {({ id, describedBy, invalid }) => (
             <Input
@@ -149,6 +156,7 @@ export function ReferrerAccessEmailDialog({
               invalid={invalid}
               onChange={(event) => {
                 setTaxId(formatTaxId({ value: event.target.value }));
+                setTaxIdInvalid(false);
                 if (checksFailed) setRefusal(null);
               }}
               {...(describedBy !== undefined && { 'aria-describedby': describedBy })}
