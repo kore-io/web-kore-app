@@ -24,6 +24,7 @@ import { CancelPixKeyLinkPage } from '../features/gifts/pix-key/cancel-pix-key-l
 import { AccountPage } from '../features/account/account-page';
 import { AccountDeletionPage } from '../features/account/deletion/deletion-page';
 import { CancelEmailChangePage } from '../features/access/pages/cancel-email-change-page';
+import { DataDownloadPage } from '../features/account/export/data-download-page';
 import { CouplePixKeyConfirmPage } from '../features/gifts/pix-key/couple-pix-key-confirm-page';
 import { CouplePixKeyHistoryPage } from '../features/gifts/pix-key/couple-pix-key-history-page';
 import { CouplePixKeyPage } from '../features/gifts/pix-key/couple-pix-key-page';
@@ -360,6 +361,7 @@ export const routes: RouteObject[] = [
         path: paths.emailChangeCancel,
         element: <CancelEmailChangePage />,
       },
+      { id: 'my-data', path: paths.myData, element: <DataDownloadPage /> },
       {
         id: 'pix-key-cancel',
         path: paths.pixKeyCancel,

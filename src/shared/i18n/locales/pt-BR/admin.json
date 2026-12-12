@@ -547,7 +547,9 @@
       "deletion_requested": "Pedir a exclusão da conta",
       "deletion_canceled": "Cancelar a exclusão da conta",
       "access_removed": "Acesso da conta encerrado",
-      "deleted": "Conta excluída"
+      "deleted": "Conta excluída",
+      "data_export_requested": "Pedir a exportação dos dados",
+      "data_export_downloaded": "Baixar os dados da conta"
     },
     "wedding": {
       "awaiting_couple_reverted": "Voltar para Rascunho",
@@ -1408,7 +1410,6 @@
       "self": "Pela própria pessoa",
       "admin": "Aberto pelo Admin"
     },
-    "deletedAccount": "Conta excluída",
     "empty": "Nenhum pedido de exclusão.",
     "noResults": "Nenhum pedido nesta situação.",
     "filterAll": "Todas",

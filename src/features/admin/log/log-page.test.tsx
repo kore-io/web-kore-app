@@ -287,7 +287,7 @@ describe('o Log da aplicação (RN11)', () => {
         'Presentes',
       ]),
     );
-    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(130);
+    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(132);
     first.unmount();
     api({ role: 'support' });
     await open();
@@ -669,5 +669,17 @@ describe('o filtro de usuário de um endereço com a conta excluída (Conta RN11
     api({ items: [entry({ actorKind: 'user', actor })] });
     await open(`/admin/log?userId=${USER}`);
     expect(filter('Usuário')).toHaveValue('Conta excluída');
+  });
+});
+
+describe('o filtro de usuário com uma conta excluída só (Conta RN11)', () => {
+  it('a opção é "Conta excluída", sem número', async () => {
+    api({ actors: [{ userId: 'u9', name: null, email: null, accountDeleted: true }] });
+    const user = userEvent.setup();
+    await open();
+    await user.type(filter('Usuário'), 'exc');
+    // O seletor de Ação também tem "Conta excluída": a busca é na lista do Usuário.
+    const list = await screen.findByRole('listbox');
+    expect(await within(list).findByRole('option', { name: 'Conta excluída' })).toBeInTheDocument();
   });
 });

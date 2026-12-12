@@ -645,3 +645,12 @@ describe('o nome nas ações do indicador com a conta excluída (Conta RN11)', (
     expect(screen.getByRole('dialog', { name: title })).toBeInTheDocument();
   });
 });
+
+describe('o Perfil do indicador sem e-mail (Conta RN11)', () => {
+  it('a conta excluída mostra o traço no E-mail', async () => {
+    api({ referrer: referrerHeader({ accountDeleted: true, name: '', email: null }) });
+    renderRoute({ url });
+    const profile = await screen.findByRole('region', { name: 'Perfil' });
+    expect(profile).toHaveTextContent(/E-.?mail\s*—/);
+  });
+});

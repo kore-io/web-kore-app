@@ -258,7 +258,7 @@ export function alertSubject({
   const data: Data = alert.data ?? {};
   // O prazo de um pedido já concluído: a pessoa veio sem nome nem e-mail.
   if (alert.type === 'data_subject_deadline' && alert.user?.accountDeleted) {
-    return t('dataRequests.deletedAccount');
+    return deletedAccountText();
   }
   const organization = text(data, 'organizationName');
   if (organization) return organization;
