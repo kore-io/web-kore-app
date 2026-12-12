@@ -500,3 +500,73 @@ async function requestKeyChange({ page, email }: { page: Page; email: string }) 
   await expect(page.getByText('Confirmar a troca pelo e-⁠mail')).toBeVisible();
   return pixKeyLinkFrom({ email: await latestEmail({ request: page.request, to: email, since }) });
 }
+
+test('a cerimonialista recupera o acesso pelo CPF, sem o suporte ver o número (RN07)', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const planner = await newPlanner({ label: 'conta-recupera' });
+  const {
+    rows: [row],
+  } = await db.query<{ id: string }>('select id from referrers where user_id = $1', [
+    planner.userId,
+  ]);
+  const record = `/admin/cerimonialistas/${row?.id ?? ''}`;
+  const taxId = randomCpf();
+  const button = (on: Page) => on.getByRole('button', { name: /^Trocar o e-.mail de acesso$/ });
+
+  // Sem documento não há o que conferir; o Admin cadastra o CPF pela ficha.
+  const admin = await createStaff({ db, role: 'admin' });
+  await signInStaff({ page, email: admin.email });
+  await page.goto(record);
+  await expect(button(page)).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByText(/^Sem CPF ou CNPJ cadastrado, não dá para conferir/)).toBeVisible();
+  await page.getByRole('button', { name: 'Corrigir CPF ou CNPJ' }).click();
+  const correct = page.getByRole('dialog', { name: /^Corrigir o CPF ou CNPJ de / });
+  await correct.getByRole('textbox', { name: 'CPF ou CNPJ' }).fill(taxId);
+  await correct.getByRole('textbox', { name: 'Motivo' }).fill('Documento enviado por e-mail (E2E)');
+  await correct.getByRole('button', { name: 'Salvar' }).click();
+  await expect(button(page)).not.toHaveAttribute('aria-disabled', 'true');
+
+  const desk = await otherPage({ browser });
+  await desk.setViewportSize({ width: 1440, height: 900 });
+  const support = await createStaff({ db, role: 'support' });
+  await signInStaff({ page: desk, email: support.email });
+  await desk.goto(record);
+  await button(desk).click();
+  const dialog = desk.getByRole('dialog', { name: /^Trocar o e-.mail de acesso de Juliana / });
+  const typed = dialog.getByRole('textbox', { name: 'CPF ou CNPJ informado pela pessoa' });
+  const confirm = dialog.getByRole('button', { name: /^Trocar e-.mail$/ });
+  const recovered = newEmail({ label: `conta-recuperada-${unique()}` });
+  await typed.fill(randomCpf());
+  await dialog.getByRole('textbox', { name: /^Novo e-.mail$/ }).fill(recovered);
+  await dialog.getByRole('textbox', { name: 'Motivo' }).fill('Perdeu o e-mail antigo (E2E)');
+  const answer = desk.waitForResponse((response) => response.url().endsWith('/access-email'));
+  await confirm.click();
+  const refused = await answer;
+  expect(refused.status()).toBe(422);
+  const body = await refused.text();
+  expect(JSON.parse(body)).toMatchObject({ error: 'CHECKS_FAILED' });
+  expect(body).not.toContain(taxId);
+  await expect(dialog).toContainText('O CPF ou CNPJ não confere.');
+  // O número guardado só aparece mascarado.
+  expect((await desk.content()).replace(/[.-]/g, '')).not.toContain(taxId);
+
+  await typed.fill(taxId);
+  await confirm.click();
+  await expect(notice({ page: desk, text: /^E-.mail de acesso trocado\./ })).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await expect(desk.getByRole('region', { name: 'Perfil' })).toContainText(recovered);
+  // A próxima troca em 7 dias é só do Admin.
+  await expect(button(desk)).toHaveAttribute('aria-disabled', 'true');
+  await desk.context().close();
+
+  // Ela entra com o e-mail novo, na mesma conta.
+  const herself = await otherPage({ browser });
+  await signIn({ page: herself, email: recovered });
+  const me = await herself.request.get(`${API_URL}/v1/me`);
+  expect(await me.json()).toMatchObject({ user: { id: planner.userId, email: recovered } });
+  await herself.context().close();
+});
