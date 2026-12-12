@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import { Alert, Button } from '@kore-io/design';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -114,17 +115,21 @@ function Referrer({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
           ? t('wedding.referrer.none')
           : origin
             ? t('wedding.referrer.value', {
-                name: referrer.name,
+                name: shownName(referrer),
                 origin: t(`wedding.referrer.origin.${origin}`),
               })
-            : referrer.name}
+            : shownName(referrer)}
       </p>
       {/* A API só manda a reatribuição ao Admin. */}
       {reassignment && (
         <p className="kore-admin-wedding__meta">
           {t('wedding.reassign.history', {
             date: fullDay(reassignment.at),
-            name: reassignment.previousName ?? t('wedding.reassign.none'),
+            name:
+              shownName({
+                name: reassignment.previousName,
+                accountDeleted: reassignment.previousNameAccountDeleted,
+              }) ?? t('wedding.reassign.none'),
           })}
         </p>
       )}
@@ -268,8 +273,12 @@ function formatEventStaffLine({
     );
   }
 
-  if (member.invitedBy) {
-    parts.push(t('wedding.eventStaff.invitedBy', { name: member.invitedBy }));
+  const invitedBy = shownName({
+    name: member.invitedBy,
+    accountDeleted: member.invitedByAccountDeleted,
+  });
+  if (invitedBy) {
+    parts.push(t('wedding.eventStaff.invitedBy', { name: invitedBy }));
   }
 
   return parts.join(' · ');

@@ -571,3 +571,45 @@ describe('o Ver pagamento dos alertas de dinheiro (RN11; decisão 420(8))', () =
     );
   });
 });
+
+describe('Alertas de conta excluída (Conta RN11; W3)', () => {
+  it('o alerta sem casamento diz "Conta excluída", e não o dado antigo', async () => {
+    api({
+      items: [
+        loose({
+          userId: 'u9',
+          user: { name: null, email: null, accountDeleted: true },
+          data: { emailMasked: 'ana***@exemplo.com' },
+        }),
+      ],
+    });
+    await open();
+    expect(screen.getAllByText('Conta excluída').length).toBeGreaterThan(0);
+    expect(screen.queryByText('ana***@exemplo.com')).toBeNull();
+  });
+});
+
+describe('o alerta do casamento sem contato (decisão 488; W3)', () => {
+  it('diz o tipo e a causa, com o casal no assunto', async () => {
+    api({ items: [alert({ type: 'wedding_contact_missing', data: {} })] });
+    await open();
+    expect(screen.getAllByText('Casamento sem contato').length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText('Sem dono nem e-\u2060mail de contato, com pagamento em aberto').length,
+    ).toBeGreaterThan(0);
+  });
+});
+
+describe('os alertas do indicador com conta excluída (Conta RN11)', () => {
+  it.each(['payout_failed', 'manual_adjustment'] as const)(
+    '%s: "Conta excluída" no detalhe e na coluna de quem é',
+    async (type) => {
+      const data = { amountCents: 9062, referrerName: null, referrerNameAccountDeleted: true };
+      api({ items: [loose({ type, data })] });
+      await open();
+      const [, who, detail] = rows()[0] as string[];
+      expect(who).toBe('Conta excluída');
+      expect(detail).toContain('Conta excluída');
+    },
+  );
+});

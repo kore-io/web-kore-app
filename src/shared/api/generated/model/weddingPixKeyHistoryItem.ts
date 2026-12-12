@@ -20,6 +20,8 @@ export interface WeddingPixKeyHistoryItem {
   requestedAt: string;
   /** @nullable */
   requestedByName: string | null;
+  /** A conta de quem pediu foi excluída (Conta RN11): o nome vem nulo. */
+  requestedByNameAccountDeleted: boolean;
   kind: WeddingPixKeyHistoryItemKind;
   status: WeddingPixKeyHistoryItemStatus;
   /**

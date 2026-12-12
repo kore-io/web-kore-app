@@ -11,4 +11,6 @@ export interface WeddingPixKeyRequester {
   /** @nullable */
   emailMasked: string | null;
   isMe: boolean;
+  /** A conta de quem pediu foi excluída (Conta RN11): nome e e-mail vêm nulos. */
+  accountDeleted: boolean;
 }

@@ -122,6 +122,7 @@ const baseEventStaff = (
       name: 'Carla Dias',
       status: 'accepted',
       invitedBy: 'Ana Beatriz',
+      invitedByAccountDeleted: false,
       invitedByMembershipId: 'm1',
       expiresAt: null,
       acceptedAt: '2026-11-06T12:00:00Z',
@@ -132,6 +133,7 @@ const baseEventStaff = (
       name: null,
       status: 'pending',
       invitedBy: 'Juliana Prado',
+      invitedByAccountDeleted: false,
       invitedByMembershipId: 'm2',
       expiresAt: '2026-11-14T23:59:00Z',
       acceptedAt: null,
@@ -142,6 +144,7 @@ const baseEventStaff = (
       name: null,
       status: 'expired',
       invitedBy: 'Ana Beatriz',
+      invitedByAccountDeleted: false,
       invitedByMembershipId: 'm1',
       expiresAt: '2026-10-01T12:00:00Z',
       acceptedAt: null,
@@ -533,6 +536,7 @@ describe('Colaboradores › Equipe do evento (W2; EE RN01–RN03, RN09–RN11; d
             name: 'Carla Dias',
             status: 'accepted',
             invitedBy: 'Juliana Prado',
+            invitedByAccountDeleted: false,
             invitedByMembershipId: 'm-outro-vinculo',
             expiresAt: null,
             acceptedAt: '2026-11-06T12:00:00Z',
@@ -562,6 +566,7 @@ describe('Colaboradores › Equipe do evento (W2; EE RN01–RN03, RN09–RN11; d
             name: 'Carla Dias',
             status: 'accepted',
             invitedBy: 'Ana Beatriz',
+            invitedByAccountDeleted: false,
             invitedByMembershipId: 'm1',
             expiresAt: null,
             acceptedAt: '2026-11-06T12:00:00Z',
@@ -734,5 +739,21 @@ describe('O convite ou a chave com a exclusão pedida em outro aparelho (409 em 
     await user.click(within(dialog).getByRole('button', { name: 'Enviar convite' }));
     expect(await screen.findByText(FROZEN_TOAST)).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+});
+
+describe('a equipe com conta excluída (Conta RN11)', () => {
+  it('o convite sai como "Convite de Conta excluída"', async () => {
+    const base = baseEventStaff();
+    setupApi({
+      eventStaff: {
+        ...base,
+        data: base.data
+          .slice(0, 1)
+          .map((person) => ({ ...person, invitedBy: '', invitedByAccountDeleted: true })),
+      },
+    });
+    renderRoute({ url: '/app/colaboradores' });
+    expect(await screen.findByText(/Convite de Conta excluída/)).toBeInTheDocument();
   });
 });

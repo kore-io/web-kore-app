@@ -446,6 +446,7 @@ describe('o Geral: a Chave Pix (Chave Pix do casal RN12; decisões 379(a) e 437(
     id,
     requestedAt: '2026-09-01T12:00:00.000Z',
     requestedByName: 'Ana Moreira',
+    requestedByNameAccountDeleted: false,
     kind: 'first' as const,
     status: 'active' as const,
     previousKeyMasked: null,
@@ -531,6 +532,7 @@ describe('Equipe do evento no Geral (F9 W8; EE RN15; Pena 55 e 10/12 item 13)', 
         windowEnd: '2026-11-15T16:00:00.000Z',
         timezone: 'America/Manaus',
         invitedBy: 'Juliana Prado',
+        invitedByAccountDeleted: false,
       },
       {
         id: 'es2',
@@ -541,6 +543,7 @@ describe('Equipe do evento no Geral (F9 W8; EE RN15; Pena 55 e 10/12 item 13)', 
         windowEnd: '2026-11-15T15:00:00.000Z',
         timezone: 'America/Sao_Paulo',
         invitedBy: 'Ana Moreira',
+        invitedByAccountDeleted: false,
       },
       {
         id: 'es3',
@@ -551,6 +554,7 @@ describe('Equipe do evento no Geral (F9 W8; EE RN15; Pena 55 e 10/12 item 13)', 
         windowEnd: null,
         timezone: 'America/Sao_Paulo',
         invitedBy: 'Ana Moreira',
+        invitedByAccountDeleted: false,
       },
     ];
 
@@ -578,5 +582,47 @@ describe('Equipe do evento no Geral (F9 W8; EE RN15; Pena 55 e 10/12 item 13)', 
     api({ detail: serving({ eventStaff: [] }) });
     await open();
     expect(lines('Equipe do evento')).toEqual([['—']]);
+  });
+});
+
+describe('o Geral com conta excluída (Conta RN11)', () => {
+  it('o indicador, o anterior e quem convidou a equipe saem como "Conta excluída"', async () => {
+    api({
+      detail: serving({
+        referrer: { id: 'r9', kind: 'planner', name: '', accountDeleted: true },
+        referralSource: null,
+        reassignment: {
+          at: '2026-09-26T13:00:00.000Z',
+          previousName: null,
+          previousNameAccountDeleted: true,
+        },
+        eventStaff: [
+          {
+            id: 'e9',
+            name: 'Carla Dias',
+            emailMasked: 'car***@gmail.com',
+            situation: 'accepted',
+            windowStart: null,
+            windowEnd: null,
+            timezone: 'America/Sao_Paulo',
+            invitedBy: '',
+            invitedByAccountDeleted: true,
+          },
+        ],
+      }),
+    });
+    await open();
+    expect(block('Indicador')).toHaveTextContent(/^Indicador\s*Conta excluída/);
+    expect(block('Indicador')).toHaveTextContent(/26\/09.*Conta excluída/);
+    expect(block('Equipe do evento')).toHaveTextContent('Convite de Conta excluída');
+  });
+});
+
+describe('o indicador excluído com a origem (Conta RN11)', () => {
+  it('"Conta excluída · {origem}"', async () => {
+    const referrer = { id: 'r9', kind: 'planner' as const, name: '', accountDeleted: true };
+    api({ detail: serving({ referrer, referralSource: 'referral_link' }) });
+    await open();
+    expect(block('Indicador')).toHaveTextContent('Conta excluída · Link de indicação');
   });
 });

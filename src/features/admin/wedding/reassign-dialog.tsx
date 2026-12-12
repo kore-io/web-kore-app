@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import { Alert, Button, Dialog, Textarea, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent, type RefObject } from 'react';
@@ -219,7 +220,7 @@ function ReferrerField({
             { id: NONE, label: t('wedding.reassign.none') },
             ...(found?.items ?? []).map((referrer) => ({
               id: referrer.id,
-              label: referrer.name,
+              label: shownName(referrer),
               description: referrer.email ?? '',
             })),
           ]}

@@ -21,6 +21,8 @@ export interface EventStaffPersonResponse {
    * @nullable
    */
   invitedBy: string | null;
+  /** A conta de quem convidou foi excluída (Conta RN11): o nome vem nulo. */
+  invitedByAccountDeleted: boolean;
   /**
    * O vínculo ativo de quem convidou, o mesmo `id` de GET .../memberships; nulo
    * quando quem convidou não tem mais vínculo no casamento. Para a frase de

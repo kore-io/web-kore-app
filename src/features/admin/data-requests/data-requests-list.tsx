@@ -1,3 +1,4 @@
+import { deletedAccountText } from '../../../shared/deleted-account';
 import { useTranslation } from 'react-i18next';
 import type { DataSubjectRequestResponse } from '../../../shared/api/generated/model';
 import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
@@ -36,7 +37,7 @@ export function DataRequestsList({ requests }: { requests: DataSubjectRequestRes
           <DataTableCell primary>
             <span className="kore-admin-data-requests__person">
               <span className="kore-admin-data-requests__name">
-                {request.name ?? request.email ?? t('dataRequests.deletedAccount')}
+                {request.name ?? request.email ?? deletedAccountText()}
               </span>
               {request.name !== null && request.email !== null && (
                 <span className="kore-admin-data-requests__meta">{request.email}</span>
