@@ -47,6 +47,10 @@
   @apply self-stretch md:self-start;
 }
 
+.kore-admin-referrer__deletion {
+  @apply outline-none empty:hidden;
+}
+
 .kore-admin-referrer__tabs {
   @apply hidden md:flex;
 }

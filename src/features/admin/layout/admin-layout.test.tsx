@@ -51,7 +51,7 @@ const navItems = () =>
     .map((link) => link.textContent);
 
 describe('a moldura do Backoffice (RN02, RN03)', () => {
-  it('o Admin: os 7 itens, "Backoffice", a busca e os Alertas abertos', async () => {
+  it('o Admin: os 8 itens, "Backoffice", a busca e os Alertas abertos', async () => {
     api();
     const { container } = renderRoute({ url: '/admin' });
     expect(await screen.findAllByRole('navigation', { name: 'Menu principal' })).not.toHaveLength(
@@ -64,6 +64,7 @@ describe('a moldura do Backoffice (RN02, RN03)', () => {
       'Cobrança',
       'Log da aplicação',
       'Alertas',
+      'Pedidos do titular',
       'Configurações',
     ]);
     expect(screen.getAllByText('Backoffice').length).toBeGreaterThan(0);

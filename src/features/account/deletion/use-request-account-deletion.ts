@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 import { paths } from '../../../app/paths';
 import {
   getMeControllerMeV1QueryKey,
+  getMeDeletionControllerGetPreviewV1QueryKey,
   useMeDeletionControllerRequestV1,
 } from '../../../shared/api/generated/me/me';
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
@@ -17,6 +18,7 @@ import { ACCESS_TIMEZONE } from './deletion-texts';
 /** O que o pedido recusou e a tela mostra ao lado do botão (Pena W2a). */
 export type DeletionFailure =
   | { kind: 'mismatch' }
+  | { kind: 'invalidSuccessor' }
   | { kind: 'notAllowed' }
   | { kind: 'scheduled' }
   | { kind: 'recentAccessChange'; availableAt: string }
@@ -43,11 +45,11 @@ export function useRequestAccountDeletion() {
     pending: request.isPending,
     failure,
     clearFailure: () => setFailure(undefined),
-    submit({ email }: { email: string }) {
+    submit({ email, successorUserId }: { email: string; successorUserId?: string }) {
       if (done.current) return;
       setFailure(undefined);
       request.mutate(
-        { data: { email } },
+        { data: { email, ...(successorUserId && { successorUserId }) } },
         {
           onSuccess: ({ accessEndsAt }) => {
             done.current = true;
@@ -66,6 +68,12 @@ export function useRequestAccountDeletion() {
               requestReauth({ message: t('deletion.confirm.reauth') });
             } else if (code === 'EMAIL_CONFIRMATION_MISMATCH') {
               setFailure({ kind: 'mismatch' });
+            } else if (code === 'INVALID_SUCCESSOR') {
+              // A pessoa escolhida saiu: a prévia relida tira o nome da lista.
+              void queryClient.invalidateQueries({
+                queryKey: getMeDeletionControllerGetPreviewV1QueryKey(),
+              });
+              setFailure({ kind: 'invalidSuccessor' });
             } else if (code === 'ACCOUNT_DELETION_NOT_ALLOWED') {
               setFailure({ kind: 'notAllowed' });
             } else if (code === 'ACCOUNT_DELETION_SCHEDULED') {

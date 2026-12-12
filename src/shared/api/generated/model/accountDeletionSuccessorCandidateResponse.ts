@@ -9,4 +9,6 @@ export interface AccountDeletionSuccessorCandidateResponse {
   userId: string;
   /** @nullable */
   name: string | null;
+  /** Separa pessoas de mesmo nome ou sem nome (decisão 486(3)). */
+  email: string;
 }
