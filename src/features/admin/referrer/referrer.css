@@ -47,6 +47,11 @@
   @apply self-stretch md:self-start;
 }
 
+/* A troca do e-mail de acesso: o aviso da trava, o botão e o motivo de estar desabilitado. */
+.kore-admin-referrer__access-email {
+  @apply flex flex-col items-start gap-2 outline-none empty:not-focus:hidden;
+}
+
 .kore-admin-referrer__deletion {
   @apply outline-none empty:hidden;
 }
