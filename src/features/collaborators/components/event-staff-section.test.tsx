@@ -741,3 +741,19 @@ describe('O convite ou a chave com a exclusão pedida em outro aparelho (409 em 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });
+
+describe('a equipe com conta excluída (Conta RN11)', () => {
+  it('o convite sai como "Convite de Conta excluída"', async () => {
+    const base = baseEventStaff();
+    setupApi({
+      eventStaff: {
+        ...base,
+        data: base.data
+          .slice(0, 1)
+          .map((person) => ({ ...person, invitedBy: '', invitedByAccountDeleted: true })),
+      },
+    });
+    renderRoute({ url: '/app/colaboradores' });
+    expect(await screen.findByText(/Convite de Conta excluída/)).toBeInTheDocument();
+  });
+});

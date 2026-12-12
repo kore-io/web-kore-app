@@ -447,3 +447,16 @@ describe('o histórico e os filtros (sugestões do E30)', () => {
     await waitFor(() => expect(router.state.location.search).toBe('?status=paid&kind=extension'));
   });
 });
+
+describe('o detalhe do pagamento com conta excluída (Conta RN11)', () => {
+  it('o indicador sai como "Conta excluída"', async () => {
+    api({
+      detail: () =>
+        Response.json(paymentDetail({ referrer: { id: 'r1', name: '', accountDeleted: true } })),
+    });
+    renderRoute({ url: `/admin/cobranca/${PAYMENT_ID}` });
+    const box = await screen.findByRole('dialog');
+    await within(box).findByText('Casal');
+    expect(box).toHaveTextContent('Conta excluída');
+  });
+});

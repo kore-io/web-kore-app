@@ -50,7 +50,8 @@ const baseParty = (overrides: Partial<CheckInPartyResponse> = {}): CheckInPartyR
       rsvpStatus: 'confirmed',
       table: { id: 't1', name: 'Mesa 7' },
       checkedInAt: '2026-11-14T21:42:00Z',
-      checkedInBy: { name: null, accountDeleted: false },
+      // A marca manda, com ou sem nome (RN17).
+      checkedInBy: { name: 'Carla Dias', accountDeleted: true },
     },
     {
       guestId: 'g3',

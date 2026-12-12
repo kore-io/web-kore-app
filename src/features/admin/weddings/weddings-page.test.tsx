@@ -653,3 +653,14 @@ describe('Bloquear e Desbloquear (RN05)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 });
+
+describe('o filtro Indicador com conta excluída (Conta RN11)', () => {
+  it('a opção diz "Conta excluída"', async () => {
+    const gone = { ...juliana, name: '', accountDeleted: true };
+    api({ referrers: () => referrersPage([gone]) });
+    const user = userEvent.setup();
+    await open();
+    await user.type(screen.getByRole('combobox', { name: 'Indicador' }), 'jul');
+    expect(await screen.findByRole('option', { name: /Conta excluída/ })).toBeInTheDocument();
+  });
+});

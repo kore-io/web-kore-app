@@ -662,3 +662,12 @@ describe('o Log com conta excluída (Conta RN11; W3)', () => {
     expect(screen.getByRole('option', { name: 'Conta excluída · 2' })).toBeInTheDocument();
   });
 });
+
+describe('o filtro de usuário de um endereço com a conta excluída (Conta RN11)', () => {
+  it('o campo diz "Conta excluída"', async () => {
+    const actor = { name: null, role: 'owner' as const, accountDeleted: true };
+    api({ items: [entry({ actorKind: 'user', actor })] });
+    await open(`/admin/log?userId=${USER}`);
+    expect(filter('Usuário')).toHaveValue('Conta excluída');
+  });
+});

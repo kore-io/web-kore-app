@@ -347,3 +347,17 @@ describe('Estender como cortesia (RN06)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 });
+
+describe('a aba Cobrança com conta excluída (Conta RN11)', () => {
+  it('a comissão sai como "de Conta excluída"', async () => {
+    const commission = {
+      amountCents: 6742,
+      status: 'available' as const,
+      referrerName: '',
+      referrerNameAccountDeleted: true,
+    };
+    api({ data: billing({ payments: [payment({ commission })] }) });
+    await open();
+    expect(plain(rows()[0] as Element)).toContain('R$ 67,42 de Conta excluída');
+  });
+});

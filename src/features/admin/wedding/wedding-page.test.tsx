@@ -584,3 +584,45 @@ describe('Equipe do evento no Geral (F9 W8; EE RN15; Pena 55 e 10/12 item 13)', 
     expect(lines('Equipe do evento')).toEqual([['—']]);
   });
 });
+
+describe('o Geral com conta excluída (Conta RN11)', () => {
+  it('o indicador, o anterior e quem convidou a equipe saem como "Conta excluída"', async () => {
+    api({
+      detail: serving({
+        referrer: { id: 'r9', kind: 'planner', name: '', accountDeleted: true },
+        referralSource: null,
+        reassignment: {
+          at: '2026-09-26T13:00:00.000Z',
+          previousName: null,
+          previousNameAccountDeleted: true,
+        },
+        eventStaff: [
+          {
+            id: 'e9',
+            name: 'Carla Dias',
+            emailMasked: 'car***@gmail.com',
+            situation: 'accepted',
+            windowStart: null,
+            windowEnd: null,
+            timezone: 'America/Sao_Paulo',
+            invitedBy: '',
+            invitedByAccountDeleted: true,
+          },
+        ],
+      }),
+    });
+    await open();
+    expect(block('Indicador')).toHaveTextContent(/^Indicador\s*Conta excluída/);
+    expect(block('Indicador')).toHaveTextContent(/26\/09.*Conta excluída/);
+    expect(block('Equipe do evento')).toHaveTextContent('Convite de Conta excluída');
+  });
+});
+
+describe('o indicador excluído com a origem (Conta RN11)', () => {
+  it('"Conta excluída · {origem}"', async () => {
+    const referrer = { id: 'r9', kind: 'planner' as const, name: '', accountDeleted: true };
+    api({ detail: serving({ referrer, referralSource: 'referral_link' }) });
+    await open();
+    expect(block('Indicador')).toHaveTextContent('Conta excluída · Link de indicação');
+  });
+});

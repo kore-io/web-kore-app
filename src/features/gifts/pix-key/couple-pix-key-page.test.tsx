@@ -1485,5 +1485,37 @@ describe('Chave Pix pedida por quem excluiu a conta (Conta RN11)', () => {
     expect(await screen.findByText('Confirmar a troca pelo e-\u2060mail')).toBeInTheDocument();
     expect(screen.queryByText(/O link para confirmar/)).toBeNull();
     expect(screen.queryByText(/foi para/)).toBeNull();
+    expect(screen.queryByText(/Enviamos um link/)).toBeNull();
+  });
+});
+
+describe('o Histórico de chaves com conta excluída (Conta RN11)', () => {
+  it('quem pediu sai como "Conta excluída"', async () => {
+    setupApi({
+      pixKeyState: {
+        ...emptyPixState(),
+        current: activeKey,
+        history: [
+          {
+            id: 'h9',
+            kind: 'first',
+            status: 'active',
+            keyType: 'email',
+            keyMasked: 'ana***@exemplo.com',
+            holderName: 'Ana Beatriz Moreira',
+            city: 'São Paulo',
+            requestedAt: '2026-09-01T14:00:00Z',
+            activeFrom: '2026-09-01T14:00:00Z',
+            requestedByName: null,
+            requestedByNameAccountDeleted: true,
+            previousKeyMasked: null,
+            canceledAt: null,
+            cancelReason: null,
+          },
+        ],
+      },
+    });
+    renderRoute({ url: HISTORY_URL });
+    expect(await screen.findByText('Conta excluída')).toBeInTheDocument();
   });
 });

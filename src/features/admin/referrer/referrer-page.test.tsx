@@ -627,3 +627,21 @@ describe('o indicador com a conta excluída (Conta RN11; W3)', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('o nome nas ações do indicador com a conta excluída (Conta RN11)', () => {
+  const gone = () => referrerHeader({ accountDeleted: true, name: '', email: null });
+
+  it.each([
+    ['Bloquear', 'Bloquear Conta excluída?'],
+    ['Ajustar comissão', 'Ajustar a comissão de Conta excluída'],
+    ['Corrigir CPF ou CNPJ', 'Corrigir o CPF ou CNPJ de Conta excluída'],
+  ])('%s: o título do Dialog e o da aba', async (action, title) => {
+    api({ referrer: gone() });
+    const user = userEvent.setup();
+    renderRoute({ url });
+    await screen.findByRole('heading', { level: 1, name: 'Conta excluída' });
+    expect(document.title).toContain('Conta excluída');
+    await user.click(button(action));
+    expect(screen.getByRole('dialog', { name: title })).toBeInTheDocument();
+  });
+});

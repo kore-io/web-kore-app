@@ -49,7 +49,9 @@ function api({
   wedding = {},
   act = () => Response.json({ status: 'reassigned' }),
   referrersTotal = 1,
+  found = [fabiana],
 }: {
+  found?: object[];
   role?: 'admin' | 'support';
   wedding?: Partial<AdminWeddingGeneralResponse> | (() => Partial<AdminWeddingGeneralResponse>);
   act?: () => Response | Promise<Response>;
@@ -66,7 +68,7 @@ function api({
     }
     if (url.pathname === '/v1/admin/referrers') {
       searches.push(url.search);
-      return Response.json({ items: [fabiana], page: 1, pageSize: 25, total: referrersTotal });
+      return Response.json({ items: found, page: 1, pageSize: 25, total: referrersTotal });
     }
     if (method === 'PUT') {
       puts.push({ path, body });
@@ -334,5 +336,16 @@ describe('Reatribuir o indicador (RN07)', () => {
     expect((await screen.findAllByText(generic)).length).toBeGreaterThan(0);
     expect(field()).toHaveValue('Fabiana Soares');
     expect(reads).toHaveLength(1);
+  });
+});
+
+describe('a busca do novo indicador com conta excluída (Conta RN11)', () => {
+  it('a opção diz "Conta excluída"', async () => {
+    api({ found: [{ ...fabiana, name: '', email: null, accountDeleted: true }] });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button());
+    await user.type(field(), 'fabi');
+    expect(await screen.findByRole('option', { name: /Conta excluída/ })).toBeInTheDocument();
   });
 });
