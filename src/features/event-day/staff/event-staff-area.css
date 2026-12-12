@@ -52,11 +52,12 @@
 }
 
 .kore-event-staff-area__title {
-  @apply m-0 min-w-0 flex-1 type-heading wrap-anywhere text-ink;
+  /* No celular, o nome do casal fica numa linha e as ações, na de baixo. */
+  @apply m-0 min-w-0 basis-full type-heading wrap-anywhere text-ink md:flex-1 md:basis-0;
 }
 
 .kore-event-staff-area__actions {
-  @apply flex shrink-0 flex-wrap items-center gap-1;
+  @apply flex w-full flex-wrap items-center justify-between gap-1 md:w-auto md:shrink-0;
 }
 
 .kore-event-staff-area__action {
