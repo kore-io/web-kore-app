@@ -428,7 +428,10 @@ test.describe('Site Institucional do Kore (card 76)', () => {
         for (const width of [390, 768, 1440]) {
           await noScriptPage.setViewportSize({ width, height: 900 });
           await noScriptPage.goto(path);
-          await expect(noScriptPage.getByText(notice)).toBeVisible();
+          // Pela classe: o getByText do Playwright ignora o conteúdo de <noscript>.
+          const noticeBox = noScriptPage.locator('.kore-inst-calc__noscript');
+          await expect(noticeBox).toBeVisible();
+          await expect(noticeBox).toHaveText(notice);
         }
       }
     } finally {
