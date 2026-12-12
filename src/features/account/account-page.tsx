@@ -2,11 +2,12 @@ import { PageHeader } from '@kore-io/design';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation } from 'react-router';
-import { eventStaffWeddingPath, paths } from '../../app/paths';
+import { paths } from '../../app/paths';
 import { useMeControllerMeV1 } from '../../shared/api/generated/me/me';
 import { ApiError } from '../../shared/api/http-client';
 import { LoadError } from '../../shared/components/load-error';
 import { AccessLayout } from '../access/components/access-layout';
+import { accountBackPath } from './account-origin';
 import { AccountDeletionBanner } from './deletion/account-deletion-banner';
 import { DeletionSection } from './deletion/deletion-section';
 import { EmailChangeSection } from './email-change-section';
@@ -21,12 +22,8 @@ import { ReferrerBalanceSection } from './referrer-balance-section';
 export function AccountPage() {
   const { t } = useTranslation('account');
   const me = useMeControllerMeV1();
-  // O casamento de onde a equipe do evento saiu; sem essa origem, a Seleção de perfil (502(2)).
-  const from = (useLocation().state as { staffWeddingId?: string } | null)?.staffWeddingId;
-  const staffWedding = me.data?.eventStaffAccesses?.find((access) => access.weddingId === from);
-  const backTo = staffWedding
-    ? eventStaffWeddingPath({ weddingId: staffWedding.weddingId })
-    : paths.profiles;
+  const { state } = useLocation();
+  const backTo = accountBackPath({ state, accesses: me.data?.eventStaffAccesses });
   if (me.error instanceof ApiError && me.error.status === 401) {
     return <Navigate to={`${paths.signIn}?next=${encodeURIComponent(paths.account)}`} replace />;
   }

@@ -1,11 +1,13 @@
-import { Badge, Button } from '@kore-io/design';
+import { Badge } from '@kore-io/design';
 import { CalendarCheck, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { MeEventStaffAccessResponse } from '../../../shared/api/generated/model';
+import type { AccountOrigin } from '../../account/account-origin';
 import { AccessLayout } from '../../access/components/access-layout';
 import { weddingProfileDescription } from '../../access/profile-texts';
 import { formatEventWindowPoint } from '../../collaborators/event-staff-texts';
 import { coupleSentenceName } from './event-staff-routing';
+import { EventStaffSessionActions } from './event-staff-session-actions';
 
 /**
  * Cartão de um casamento aberto em "Casamentos de hoje" (Pena 53; EE RN12): mesmo molde do
@@ -58,15 +60,16 @@ export function EventStaffWeddingCard({
 export function EventStaffStatusScreen({
   title,
   description,
+  accountOrigin,
   onSignOut,
   onSwitchProfile,
 }: {
   title: string;
   description: string;
+  accountOrigin?: AccountOrigin;
   onSignOut: () => void;
   onSwitchProfile?: () => void;
 }) {
-  const { t } = useTranslation('access');
   return (
     <AccessLayout showLegal={false}>
       <div className="kore-sign-in">
@@ -74,28 +77,11 @@ export function EventStaffStatusScreen({
           <h1 className="kore-sign-in__title kore-event-staff-session__wrap">{title}</h1>
           <p className="kore-sign-in__description kore-event-staff-session__wrap">{description}</p>
         </div>
-        <div className="kore-event-staff-session__actions">
-          {onSwitchProfile && (
-            <Button
-              type="button"
-              size="lg"
-              variant="secondary"
-              className="kore-sign-in__submit"
-              onClick={onSwitchProfile}
-            >
-              {t('eventStaffSession.switchProfile')}
-            </Button>
-          )}
-          <Button
-            type="button"
-            size="lg"
-            variant={onSwitchProfile ? 'ghost' : 'secondary'}
-            className="kore-sign-in__submit"
-            onClick={onSignOut}
-          >
-            {t('eventStaffSession.signOut')}
-          </Button>
-        </div>
+        <EventStaffSessionActions
+          onSignOut={onSignOut}
+          {...(accountOrigin && { accountOrigin })}
+          {...(onSwitchProfile && { onSwitchProfile })}
+        />
       </div>
     </AccessLayout>
   );
@@ -104,11 +90,13 @@ export function EventStaffStatusScreen({
 /** Tela "Antes da janela" para um acesso `upcoming` (Pena 50; EE RN05 e RN12). */
 export function EventStaffBeforeWindowScreen({
   access,
+  accountOrigin,
   onSignOut,
   onSwitchProfile,
   now = new Date(),
 }: {
   access: MeEventStaffAccessResponse;
+  accountOrigin?: AccountOrigin;
   onSignOut: () => void;
   onSwitchProfile?: () => void;
   now?: Date;
@@ -134,6 +122,7 @@ export function EventStaffBeforeWindowScreen({
         title={t('eventStaffSession.beforeWindowTitle', { start })}
         description={t('eventStaffSession.beforeWindowDescription', { couple, details })}
         onSignOut={onSignOut}
+        {...(accountOrigin && { accountOrigin })}
         {...(onSwitchProfile && { onSwitchProfile })}
       />
     );
@@ -144,6 +133,7 @@ export function EventStaffBeforeWindowScreen({
       title={t('eventStaffSession.beforeWindowNoDateTitle')}
       description={t('eventStaffSession.beforeWindowNoDateDescription', { couple })}
       onSignOut={onSignOut}
+      {...(accountOrigin && { accountOrigin })}
       {...(onSwitchProfile && { onSwitchProfile })}
     />
   );

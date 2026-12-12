@@ -168,6 +168,7 @@ export function EventStaffArea() {
             ? 'eventStaffSession.endedDescription'
             : 'eventStaffSession.suspendedDescription',
         )}
+        accountOrigin={{ staffHome: true }}
         onSignOut={signOut}
         {...(switchProfile && { onSwitchProfile: switchProfile })}
       />
@@ -179,6 +180,7 @@ export function EventStaffArea() {
       <EventStaffStatusScreen
         title={t('eventStaffSession.suspendedTitle')}
         description={t('eventStaffSession.suspendedDescription')}
+        accountOrigin={{ staffWeddingId: weddingId }}
         onSignOut={signOut}
         {...(switchProfile && { onSwitchProfile: switchProfile })}
       />
@@ -189,6 +191,7 @@ export function EventStaffArea() {
     return (
       <EventStaffBeforeWindowScreen
         access={access}
+        accountOrigin={{ staffWeddingId: weddingId }}
         onSignOut={signOut}
         {...(switchProfile && { onSwitchProfile: switchProfile })}
       />

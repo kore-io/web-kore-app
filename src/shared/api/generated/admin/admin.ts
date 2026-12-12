@@ -7110,7 +7110,8 @@ export const getAdminDataSubjectControllerRequestDeletionV1Url = (id: string) =>
 };
 
 /**
- * @summary Abrir o pedido de exclusão de quem não consegue entrar ou escreveu pelo canal de privacidade.
+ * @summary Abrir o pedido de exclusão de quem não consegue entrar ou escreveu pelo canal de
+privacidade: sessão recente (501(1)).
  */
 export const adminDataSubjectControllerRequestDeletionV1 = async (
   id: string,
@@ -7157,6 +7158,7 @@ export const getAdminDataSubjectControllerRequestDeletionV1MutationOptions = <
     | OriginNotAllowedErrorBody
     | StaffOnlyErrorBody
     | ActionNotAllowedErrorBody
+    | ReauthRequiredErrorBody
     | AccountDeletionNotAllowedErrorBody
     | AccountDeletionUserNotFoundErrorBody
     | LastAdminErrorBody
@@ -7210,6 +7212,7 @@ export type AdminDataSubjectControllerRequestDeletionV1MutationError = ErrorType
   | OriginNotAllowedErrorBody
   | StaffOnlyErrorBody
   | ActionNotAllowedErrorBody
+  | ReauthRequiredErrorBody
   | AccountDeletionNotAllowedErrorBody
   | AccountDeletionUserNotFoundErrorBody
   | LastAdminErrorBody
@@ -7225,7 +7228,8 @@ export type AdminDataSubjectControllerRequestDeletionV1MutationVariables = {
 };
 
 /**
- * @summary Abrir o pedido de exclusão de quem não consegue entrar ou escreveu pelo canal de privacidade.
+ * @summary Abrir o pedido de exclusão de quem não consegue entrar ou escreveu pelo canal de
+privacidade: sessão recente (501(1)).
  */
 export const useAdminDataSubjectControllerRequestDeletionV1 = <
   TError = ErrorType<
@@ -7234,6 +7238,7 @@ export const useAdminDataSubjectControllerRequestDeletionV1 = <
     | OriginNotAllowedErrorBody
     | StaffOnlyErrorBody
     | ActionNotAllowedErrorBody
+    | ReauthRequiredErrorBody
     | AccountDeletionNotAllowedErrorBody
     | AccountDeletionUserNotFoundErrorBody
     | LastAdminErrorBody
@@ -7473,7 +7478,7 @@ export const getAdminDataSubjectControllerAssignOwnerV1Url = (id: string) => {
 };
 
 /**
- * @summary Indicar a nova dona da assessoria que ficou sem (484(15)(B)); fecha o Alert.
+ * @summary Indicar a nova dona da assessoria que ficou sem (484(15)(B)), com sessão recente; fecha o Alert.
  */
 export const adminDataSubjectControllerAssignOwnerV1 = async (
   id: string,
@@ -7520,6 +7525,7 @@ export const getAdminDataSubjectControllerAssignOwnerV1MutationOptions = <
     | OriginNotAllowedErrorBody
     | StaffOnlyErrorBody
     | ActionNotAllowedErrorBody
+    | ReauthRequiredErrorBody
     | OrganizationNotFoundErrorBody
     | OrganizationHasOwnerErrorBody
     | NotAnOrganizationMemberErrorBody
@@ -7569,6 +7575,7 @@ export type AdminDataSubjectControllerAssignOwnerV1MutationError = ErrorType<
   | OriginNotAllowedErrorBody
   | StaffOnlyErrorBody
   | ActionNotAllowedErrorBody
+  | ReauthRequiredErrorBody
   | OrganizationNotFoundErrorBody
   | OrganizationHasOwnerErrorBody
   | NotAnOrganizationMemberErrorBody
@@ -7580,7 +7587,7 @@ export type AdminDataSubjectControllerAssignOwnerV1MutationVariables = {
 };
 
 /**
- * @summary Indicar a nova dona da assessoria que ficou sem (484(15)(B)); fecha o Alert.
+ * @summary Indicar a nova dona da assessoria que ficou sem (484(15)(B)), com sessão recente; fecha o Alert.
  */
 export const useAdminDataSubjectControllerAssignOwnerV1 = <
   TError = ErrorType<
@@ -7589,6 +7596,7 @@ export const useAdminDataSubjectControllerAssignOwnerV1 = <
     | OriginNotAllowedErrorBody
     | StaffOnlyErrorBody
     | ActionNotAllowedErrorBody
+    | ReauthRequiredErrorBody
     | OrganizationNotFoundErrorBody
     | OrganizationHasOwnerErrorBody
     | NotAnOrganizationMemberErrorBody

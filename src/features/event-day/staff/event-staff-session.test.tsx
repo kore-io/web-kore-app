@@ -118,6 +118,43 @@ describe('Sessão e roteamento da equipe do evento (W3; EE RN05, RN07, RN12; dec
     await waitFor(() => expect(router.state.location.pathname).toBe('/equipe/w2'));
   });
 
+  const upcoming = (weddingId: string) => accessOf({ weddingId, state: 'upcoming' });
+  const suspended = accessOf({ weddingId: 'w2', state: 'suspended' });
+
+  it.each([
+    ['a lista de hoje', '/equipe', [accessOf(), accessOf({ weddingId: 'w2' })], '/equipe'],
+    ['a lista dos próximos', '/equipe', [upcoming('w1'), upcoming('w2')], '/equipe'],
+    ['antes da janela', '/equipe', [upcoming('w2')], '/equipe'],
+    ['antes da janela, no casamento', '/equipe/w2', [accessOf(), upcoming('w2')], '/equipe/w2'],
+    [
+      'antes da janela sem data, no casamento',
+      '/equipe/w2',
+      [accessOf({ weddingId: 'w2', state: 'upcoming', windowStart: null, windowEnd: null })],
+      '/equipe/w2',
+    ],
+    ['suspenso', '/equipe', [suspended], '/equipe'],
+    ['suspenso, no casamento', '/equipe/w2', [accessOf(), suspended], '/equipe/w2'],
+    ['encerrado', '/equipe', [], '/equipe'],
+    ['encerrado, no casamento', '/equipe/w2', [upcoming('w1')], '/equipe'],
+  ])(
+    'fora da moldura, %s: Minha conta antes do Sair, e o Voltar certo (501(9))',
+    async (_, url, eventStaffAccesses, destination) => {
+      setupMe(baseStaffMe({ eventStaffAccesses }));
+      const user = userEvent.setup();
+      const { router } = renderRoute({ url });
+      const account = await screen.findByRole('button', { name: 'Minha conta' });
+      const names = screen.getAllByRole('button').map((item) => item.textContent);
+      expect(names.slice(names.indexOf('Minha conta'))).toEqual(['Minha conta', 'Sair']);
+      await user.click(account);
+      await waitFor(() => expect(router.state.location.pathname).toBe('/conta'));
+      const back = await screen.findByRole('link', { name: 'Voltar' });
+      expect(back).toHaveAttribute('href', destination);
+      await user.click(back);
+      await waitFor(() => expect(router.state.location.pathname).toBe(destination));
+      expect(await screen.findByRole('button', { name: 'Minha conta' })).toBeInTheDocument();
+    },
+  );
+
   it('só-equipe com >1 acesso open abre "Casamentos de hoje" e Topbar traz "Trocar de casamento" (Pena 53 e 460 #9)', async () => {
     const user = userEvent.setup();
     setupMe(
@@ -601,6 +638,8 @@ describe('Sessão e roteamento da equipe do evento (W3; EE RN05, RN07, RN12; dec
     ).toBeInTheDocument();
     expect(screen.getByText('Fale com quem convidou você para saber mais.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    // Sem sessão, a Minha conta só levaria ao Entrar.
+    expect(screen.queryByRole('button', { name: 'Minha conta' })).toBeNull();
     expect(router1.state.location.pathname).toBe('/equipe/w1');
 
     // Caso 2: janela já passou -> 401 -> Pena 52 ("O acesso à equipe do evento terminou").
