@@ -1,4 +1,5 @@
 import { NavItem } from '@kore-io/design';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LayoutDashboard } from 'lucide-react';
@@ -20,7 +21,13 @@ function renderShell(overrides: Partial<AppShellProps> = {}) {
     children: <h1>Conteúdo</h1>,
     ...overrides,
   };
-  return render(<AppShell {...props} />);
+  // A faixa da exclusão da conta lê o /me: sem o provedor o AppShell não monta; sem resposta, ela some.
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <AppShell {...props} />
+    </QueryClientProvider>,
+  );
 }
 
 describe('AppShell', () => {

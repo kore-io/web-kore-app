@@ -26,4 +26,6 @@ export interface AdminEventStaffResponse {
   timezone: string;
   /** @nullable */
   invitedBy: string | null;
+  /** A conta de quem convidou foi excluída (Conta RN11): o nome vem nulo. */
+  invitedByAccountDeleted: boolean;
 }

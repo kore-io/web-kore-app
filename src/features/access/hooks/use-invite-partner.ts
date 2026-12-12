@@ -1,3 +1,4 @@
+import { useFrozenError } from '../../account/freeze/use-account-freeze';
 import { useToast } from '@kore-io/design';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +17,7 @@ export function useInvitePartner({ weddingId, onDone }: { weddingId: string; onD
   const { t } = useTranslation('access');
   const { showToast } = useToast();
   const send = useOneRequest(useAccessInvitationsControllerSendV1());
+  const handleFrozen = useFrozenError();
   const [emailError, setEmailError] = useState<string>();
   const [notice, setNotice] = useState<SignInNotice>();
 
@@ -34,6 +36,7 @@ export function useInvitePartner({ weddingId, onDone }: { weddingId: string; onD
           onDone();
         },
         onError: (error) => {
+          if (handleFrozen(error)) return;
           const code = apiErrorCode({ error });
           if (code === 'Bad Request') setEmailError(t('weddingDetails.errors.email'));
           else setNotice({ kind: code === 'RATE_LIMITED' ? 'rate-limited' : 'generic' });

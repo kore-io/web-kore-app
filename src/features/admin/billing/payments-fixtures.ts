@@ -44,7 +44,7 @@ export const paymentDetail = (
   gatewayPaymentId: 'pay_local_8f3a',
   appliedAt: '2026-09-25T13:01:00.000Z',
   appliedByAdminAt: null,
-  referrer: { id: 'r1', name: 'Juliana Prado' },
+  referrer: { id: 'r1', name: 'Juliana Prado', accountDeleted: false },
   commission: { amountCents: 6742, ratePercent: 20, status: 'pending' },
   refund: {
     origin: null,

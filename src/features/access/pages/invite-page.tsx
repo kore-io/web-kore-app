@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { paths } from '../../../app/paths';
@@ -114,7 +115,7 @@ export function InvitePage() {
     return (
       <AccessLayout pitch="couple">
         <CoupleInviteStep
-          inviterName={invitation.invitedBy.name}
+          inviterName={shownName(invitation.invitedBy)}
           fromSeller={invitation.invitedBy.role === 'seller'}
           preview={{
             couple: invitation.wedding.names,
@@ -152,7 +153,7 @@ export function InvitePage() {
   }
 
   const partnerProps = {
-    inviterName: invitation.invitedBy.name,
+    inviterName: shownName(invitation.invitedBy),
     couple: invitation.wedding.names,
     weddingDetails,
     onDecline: invite.decline,

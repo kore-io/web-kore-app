@@ -8,6 +8,7 @@ import {
   getSiteControllerGetV1QueryKey,
   useSiteControllerPatchV1,
 } from '../../../shared/api/generated/site/site';
+import { useFrozenError } from '../../account/freeze/use-account-freeze';
 import { useErrorMessage } from '../../billing/lifecycle/blocked';
 import type { Audience } from '../../guests/hooks/use-active-wedding';
 import { PixWarning, recentAccessChangeAt, usePixWarning } from '../pix-warning/use-pix-warning';
@@ -34,6 +35,7 @@ export function ThankYouSection({
   const { t: tPublic } = useTranslation('publicSite');
   const { showToast } = useToast();
   const errorMessage = useErrorMessage();
+  const handleFrozen = useFrozenError();
   const queryClient = useQueryClient();
   const patch = useSiteControllerPatchV1();
   const [original, setOriginal] = useState(site.thankYouMessage ?? '');
@@ -75,6 +77,7 @@ export function ThankYouSection({
       showToast({ tone: 'success', message: t('saved') });
       return true;
     } catch (error) {
+      if (handleFrozen(error)) return false;
       // As 48 h da troca do e-mail de acesso: o texto com chave não é salvo (RN11).
       const availableAt = recentAccessChangeAt({ error });
       if (confirmed && availableAt) {

@@ -226,6 +226,15 @@ describe('Site do casal › layout (Site público RN10, RN11)', () => {
     );
   });
 
+  it('o rodapé diz onde pedir o que é seu, com o e-mail em link (decisão 472(3))', async () => {
+    mockSite(() => Response.json(site));
+    render(<SiteApp pathname="/ana-e-marcos" />);
+    const footer = await screen.findByRole('contentinfo');
+    const link = within(footer).getByRole('link', { name: 'privacidade@kore.com.br' });
+    expect(link).toHaveAttribute('href', 'mailto:privacidade@kore.com.br');
+    expect(link.closest('p')).toHaveTextContent('Sobre seus dados: privacidade@kore.com.br');
+  });
+
   it('a assinatura da assessoria no rodapé, acima do Feito com Kore, em texto simples (Assinatura RN01)', async () => {
     mockSite(() => Response.json({ ...site, plannerCredit: { name: '<b>Prado</b> Assessoria' } }));
     render(<SiteApp pathname="/ana-e-marcos" />);
@@ -531,6 +540,23 @@ describe('Site do casal › o link do grupo (Site público RN06)', () => {
       'href',
       'mailto:ana@exemplo.com',
     );
+  });
+
+  it('sem WhatsApp e sem e-mail, o rodapé não fala de contato (Conta RN12)', async () => {
+    mockParty(
+      () => Response.json({ slug: 'ana-e-marcos', party: { name: 'Família Moreira' } }),
+      () => Response.json({ ...partySite, contact: { whatsapp: null, email: null } }),
+    );
+    render(<SiteApp pathname="/ana-e-marcos/grupo/q3Xv8LmN2pRtY7wK1cZb4A" />);
+    const footer = await screen.findByRole('contentinfo');
+    await screen.findByRole('heading', { level: 3, name: 'Capela Nossa Senhora das Graças' });
+    expect(footer).not.toHaveTextContent(/Dúvidas\?|WhatsApp|Escreva/);
+    // O único endereço que fica é o da privacidade do Kore.
+    expect(
+      [...footer.querySelectorAll('a[href^="mailto:"], a[href*="wa.me"]')].map((link) =>
+        link.getAttribute('href'),
+      ),
+    ).toEqual(['mailto:privacidade@kore.com.br']);
   });
 
   it('é acessível com o grupo', async () => {

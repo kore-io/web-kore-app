@@ -34,5 +34,6 @@
     "ended": "Sessão de suporte encerrada.",
     "idle": "Sessão de suporte encerrada depois de 30 minutos sem uso.",
     "max_duration": "Sessão de suporte encerrada: o limite é de 2 horas."
-  }
+  },
+  "myAccount": "Minha conta"
 }

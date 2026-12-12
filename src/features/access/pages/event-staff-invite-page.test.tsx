@@ -38,6 +38,7 @@ const baseInvitation = (
     state: 'SP',
   },
   invitedBy: 'Juliana',
+  invitedByAccountDeleted: false,
   window: { start: '2026-11-13T03:00:00Z', end: '2026-11-15T15:00:00Z' },
   terms: {
     termsVersion: '2026-09',
@@ -397,5 +398,21 @@ describe('Convite da equipe do evento (/convite-equipe/:token; W2; EE RN04; deci
     expect(terms).not.toBeChecked();
     expect(conf).not.toBeChecked();
     await waitFor(() => expect(reads).toBe(2));
+  });
+});
+
+describe('Convite da equipe de quem excluiu a conta (Conta RN11)', () => {
+  it('"Conta excluída convidou você", pela marca', async () => {
+    mockApi(({ path }) =>
+      path === '/v1/me'
+        ? apiError({ status: 401, body: { error: 'SESSION_EXPIRED' } })
+        : Response.json(baseInvitation({ invitedBy: '', invitedByAccountDeleted: true })),
+    );
+    renderRoute({ url: '/convite-equipe/tok-excluida' });
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Conta excluída convidou você para o dia do evento',
+      }),
+    ).toBeInTheDocument();
   });
 });

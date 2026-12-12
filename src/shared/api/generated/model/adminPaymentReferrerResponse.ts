@@ -7,5 +7,7 @@
 
 export interface AdminPaymentReferrerResponse {
   id: string;
+  /** A conta foi excluída (Conta RN11). */
+  accountDeleted: boolean;
   name: string;
 }

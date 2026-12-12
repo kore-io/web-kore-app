@@ -1,3 +1,4 @@
+import { deletedAccountText } from '../../../shared/deleted-account';
 import { Button, EmptyState, PageHeader, Spinner } from '@kore-io/design';
 import { keepPreviousData } from '@tanstack/react-query';
 import { FileText } from 'lucide-react';
@@ -62,9 +63,11 @@ export function AdminLogPage() {
       ? undefined
       : kept.user?.id === view.userId
         ? kept.user
-        : userRow?.actor?.name
-          ? { id: view.userId, name: userRow.actor.name }
-          : undefined,
+        : userRow?.actor?.accountDeleted
+          ? { id: view.userId, name: deletedAccountText() }
+          : userRow?.actor?.name
+            ? { id: view.userId, name: userRow.actor.name }
+            : undefined,
     wedding: !view.weddingId
       ? undefined
       : kept.wedding?.id === view.weddingId

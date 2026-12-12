@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccountDeletionScheduledErrorBody,
   ConfirmPixKeyBody,
   IdempotencyKeyRequiredErrorBody,
   IdempotencyKeyReusedErrorBody,
@@ -382,6 +383,7 @@ export const getPayoutDataControllerRequestPixKeyV1MutationOptions = <
     | OriginNotAllowedErrorBody
     | ProfileNotOwnedErrorBody
     | ReauthRequiredErrorBody
+    | AccountDeletionScheduledErrorBody
     | PixKeyChangePendingErrorBody
     | RecentAccessChangeErrorBody
     | RateLimitedErrorBody
@@ -430,6 +432,7 @@ export type PayoutDataControllerRequestPixKeyV1MutationError = ErrorType<
   | OriginNotAllowedErrorBody
   | ProfileNotOwnedErrorBody
   | ReauthRequiredErrorBody
+  | AccountDeletionScheduledErrorBody
   | PixKeyChangePendingErrorBody
   | RecentAccessChangeErrorBody
   | RateLimitedErrorBody
@@ -446,6 +449,7 @@ export const usePayoutDataControllerRequestPixKeyV1 = <
     | OriginNotAllowedErrorBody
     | ProfileNotOwnedErrorBody
     | ReauthRequiredErrorBody
+    | AccountDeletionScheduledErrorBody
     | PixKeyChangePendingErrorBody
     | RecentAccessChangeErrorBody
     | RateLimitedErrorBody
@@ -518,6 +522,7 @@ export const getPayoutDataControllerConfirmPixKeyV1MutationOptions = <
     | OriginNotAllowedErrorBody
     | ProfileNotOwnedErrorBody
     | PixKeyNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | PixKeyLinkExpiredErrorBody
     | RateLimitedErrorBody
   >,
@@ -565,6 +570,7 @@ export type PayoutDataControllerConfirmPixKeyV1MutationError = ErrorType<
   | OriginNotAllowedErrorBody
   | ProfileNotOwnedErrorBody
   | PixKeyNotFoundErrorBody
+  | AccountDeletionScheduledErrorBody
   | PixKeyLinkExpiredErrorBody
   | RateLimitedErrorBody
 >;
@@ -580,6 +586,7 @@ export const usePayoutDataControllerConfirmPixKeyV1 = <
     | OriginNotAllowedErrorBody
     | ProfileNotOwnedErrorBody
     | PixKeyNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | PixKeyLinkExpiredErrorBody
     | RateLimitedErrorBody
   >,
@@ -882,6 +889,7 @@ export const getPayoutsControllerRequestV1MutationOptions = <
     | SessionExpiredErrorBody
     | OriginNotAllowedErrorBody
     | ProfileNotOwnedErrorBody
+    | AccountDeletionScheduledErrorBody
     | PayoutsDisabledErrorBody
     | PayoutDataMissingErrorBody
     | PixKeyChangePendingErrorBody
@@ -936,6 +944,7 @@ export type PayoutsControllerRequestV1MutationError = ErrorType<
   | SessionExpiredErrorBody
   | OriginNotAllowedErrorBody
   | ProfileNotOwnedErrorBody
+  | AccountDeletionScheduledErrorBody
   | PayoutsDisabledErrorBody
   | PayoutDataMissingErrorBody
   | PixKeyChangePendingErrorBody
@@ -958,6 +967,7 @@ export const usePayoutsControllerRequestV1 = <
     | SessionExpiredErrorBody
     | OriginNotAllowedErrorBody
     | ProfileNotOwnedErrorBody
+    | AccountDeletionScheduledErrorBody
     | PayoutsDisabledErrorBody
     | PayoutDataMissingErrorBody
     | PixKeyChangePendingErrorBody

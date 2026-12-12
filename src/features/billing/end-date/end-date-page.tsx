@@ -1,3 +1,5 @@
+import { useFrozenAction } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Button, DateField, PageHeader, Spinner, useToast } from '@kore-io/design';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -188,6 +190,7 @@ function EndDate({
   // O bloqueio e a exclusão agendada fecham a tela (Bloqueado RN04; Retenção RN05).
   const lock = useWriteLock();
   const lockedToast = useBlockedToast();
+  const freeze = useFrozenAction({ lock });
   const location = useLocation();
   const from = (location.state ?? {}) as PublishLocationState;
   const reasonId = useId();
@@ -517,6 +520,9 @@ function EndDate({
               <Spinner label={t('publish.confirming')} />
               <span aria-hidden="true">{t('publish.confirming')}</span>
             </div>
+          ) : // Só o pagar congela com a exclusão da conta; mudar a data sem pagar segue.
+          !free_ && freeze.frozen ? (
+            <ActionReason action={freeze} id={reasonId} />
           ) : (
             blocked && (
               <p id={reasonId} className="kore-end-date__reason">
@@ -535,6 +541,7 @@ function EndDate({
                 'aria-describedby': reasonId,
               })}
               onClick={() => void (free_ ? sendLock.hold(changeFree) : pay())}
+              {...(!free_ && freeze.frozen && freeze.props({ id: reasonId }))}
             >
               {sending ? <Spinner label={primary} /> : primary}
             </Button>

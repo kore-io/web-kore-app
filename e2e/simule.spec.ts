@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { SITE_ORIGIN } from '../playwright.config';
 import { connectBackoffice, unique, type Db } from './support/backoffice';
+import { appOrigin } from './support/app';
 
 let db: Db;
 
@@ -47,7 +48,7 @@ test.describe('Simule (B5a; Simule RN01 a RN11; decisão 226)', () => {
 
     // Criar com e-mail leva ao Cadastro do app com o rascunho no fragmento (RN08).
     await page.getByRole('button', { name: /^Criar com e\W*mail$/ }).click();
-    await expect(page).toHaveURL(/^http:\/\/localhost:5173\/cadastro/);
+    await expect(page).toHaveURL(new RegExp(`^${appOrigin()}/cadastro`));
 
     // As métricas anônimas chegaram, cada uma uma vez e sem nada além do nome (RN11).
     await expect

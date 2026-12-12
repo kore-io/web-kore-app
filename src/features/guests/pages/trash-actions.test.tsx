@@ -82,6 +82,7 @@ function item(id: string, name: string, people = 1): PartyListItemResponse {
     deliveryStatus: 'not_sent',
     respondedAt: null,
     respondedBy: null,
+    respondedByAccountDeleted: false,
     lastResponse: null,
     tags: [],
   };

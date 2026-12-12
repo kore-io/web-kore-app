@@ -18,7 +18,7 @@ export const weddingRow = (
   hasOwner: true,
   origin: 'planner',
   referralSource: 'referral_link',
-  referrer: { id: 'r1', kind: 'planner', name: 'Juliana Prado' },
+  referrer: { id: 'r1', kind: 'planner', name: 'Juliana Prado', accountDeleted: false },
   rsvpPercent: 66.67,
   endDate: '2027-02-14',
   ...overrides,

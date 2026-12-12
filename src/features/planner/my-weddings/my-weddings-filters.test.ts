@@ -9,6 +9,8 @@ const wedding = (overrides: Partial<MyWeddingItemResponse>): MyWeddingItemRespon
   rsvpPercent: 80,
   origin: 'referral_link',
   eventDayWindow: null,
+  deletionSource: null,
+  deletionHold: null,
   weddingId: 'w1',
   city: 'Campinas',
   state: 'SP',

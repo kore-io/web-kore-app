@@ -18,6 +18,7 @@ function party(overrides: Partial<PartyListItemResponse> = {}): PartyListItemRes
     deliveryStatus: 'not_sent',
     respondedAt: null,
     respondedBy: null,
+    respondedByAccountDeleted: false,
     lastResponse: null,
     tags: [],
     ...overrides,
@@ -105,7 +106,12 @@ describe('textos da lista de grupos', () => {
         t,
         party: party({
           respondedAt: at,
-          lastResponse: { actor: 'party', signedByName: 'Célia', actorName: null },
+          lastResponse: {
+            actor: 'party',
+            signedByName: 'Célia',
+            actorName: null,
+            actorNameAccountDeleted: false,
+          },
         }),
         timezone: SP,
       }),
@@ -116,7 +122,12 @@ describe('textos da lista de grupos', () => {
         t,
         party: party({
           respondedAt: at,
-          lastResponse: { actor: 'couple', signedByName: null, actorName: 'Ana' },
+          lastResponse: {
+            actor: 'couple',
+            signedByName: null,
+            actorName: 'Ana',
+            actorNameAccountDeleted: false,
+          },
         }),
         timezone: SP,
       })?.secondary,
@@ -127,7 +138,12 @@ describe('textos da lista de grupos', () => {
         t,
         party: party({
           respondedAt: at,
-          lastResponse: { actor: 'party', signedByName: null, actorName: null },
+          lastResponse: {
+            actor: 'party',
+            signedByName: null,
+            actorName: null,
+            actorNameAccountDeleted: false,
+          },
         }),
         timezone: SP,
       })?.secondary,
@@ -141,5 +157,22 @@ describe('textos da lista de grupos', () => {
       respondedAtText({ t, party: party({ respondedAt: at }), timezone: 'America/Manaus' })
         ?.primary,
     ).toBe('12/09 às 19h14');
+  });
+});
+
+describe('a coluna da resposta com conta excluída (Conta RN11)', () => {
+  it('"alterada por Conta excluída", pela marca', () => {
+    const lastResponse = {
+      actor: 'couple' as const,
+      signedByName: null,
+      actorName: null,
+      actorNameAccountDeleted: true,
+    };
+    const text = respondedAtText({
+      t,
+      party: party({ respondedAt: '2026-09-12T23:14:00Z', lastResponse }),
+      timezone: SP,
+    });
+    expect(text?.secondary).toBe('alterada por Conta excluída');
   });
 });

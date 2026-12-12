@@ -43,7 +43,8 @@
     "billing": "Cobrança",
     "log": "Log da aplicação",
     "alerts": "Alertas",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "dataRequests": "Pedidos do titular"
   },
   "tabTitle": "{{screen}} · Backoffice do Kore",
   "overview": {
@@ -126,7 +127,8 @@
     "billing": "Só o admin acessa a cobrança.",
     "payouts": "Só o admin acessa os repasses.",
     "payoutsTitle": "Repasses",
-    "settings": "Só o admin acessa as configurações."
+    "settings": "Só o admin acessa as configurações.",
+    "dataRequests": "Só o admin acessa os pedidos do titular."
   },
   "weddings": {
     "count_zero": "{{count, number}} casamentos",
@@ -202,6 +204,7 @@
     "reason": {
       "label": "Motivo",
       "hint": "Fica no log da aplicação.",
+      "privacyHint": "O motivo fica no Log. Não escreva nome, e-mail nem documento.",
       "cancel": "Cancelar"
     },
     "referrer": {
@@ -490,7 +493,8 @@
       "rejected": "Recusar repasse",
       "released": "Liberar repasse",
       "requested": "Pedir repasse",
-      "retried": "Tentar o Pix de novo"
+      "retried": "Tentar o Pix de novo",
+      "closing_created": "Repasse de encerramento criado"
     },
     "pix_key": {
       "canceled": "Pedido de chave Pix cancelado",
@@ -510,7 +514,11 @@
       "blocked": "Bloquear indicador",
       "tax_id_corrected": "Corrigir CPF ou CNPJ",
       "tax_id_set": "Cadastrar CPF ou CNPJ",
-      "unblocked": "Desbloquear indicador"
+      "unblocked": "Desbloquear indicador",
+      "closing_adjustment_written_off": "Saldo negativo baixado",
+      "closing_pix_key_set": "Cadastrar chave Pix no encerramento",
+      "closing_pix_key_checks_failed": "Conferência da chave Pix no encerramento falhou",
+      "pix_key_canceled_by_deletion": "Troca de chave Pix cancelada pela exclusão da conta"
     },
     "seating_table": {
       "created": "Criar mesa",
@@ -538,11 +546,22 @@
     "user": {
       "access_email_changed": "Trocar e-mail de acesso",
       "access_email_checks_failed": "Conferência do e-mail de acesso falhou",
-      "platform_role_changed": "Cargo na plataforma alterado"
+      "platform_role_changed": "Cargo na plataforma alterado",
+      "deletion_checks_failed": "Conferência da exclusão da conta falhou",
+      "email_changed": "Trocar o próprio e-mail",
+      "email_change_canceled": "Cancelar a troca de e-mail",
+      "deletion_requested": "Pedir a exclusão da conta",
+      "deletion_canceled": "Cancelar a exclusão da conta",
+      "access_removed": "Acesso da conta encerrado",
+      "deleted": "Conta excluída",
+      "data_export_requested": "Pedir a exportação dos dados",
+      "data_export_downloaded": "Baixar os dados da conta"
     },
     "wedding": {
       "awaiting_couple_reverted": "Voltar para Rascunho",
       "blocked": "Bloquear casamento",
+      "contact_cleared": "E-mail de contato do casamento removido",
+      "contact_repointed": "E-mail de contato do casamento trocado",
       "courtesy_extended": "Estender como cortesia",
       "deleted_by_creator": "Excluir casamento (por quem criou)",
       "deletion_canceled": "Cancelar a exclusão do casamento",
@@ -568,6 +587,11 @@
     },
     "site": {
       "pix_like_text_confirmed": "Salvar texto que parece chave Pix"
+    },
+    "organization": {
+      "owner_succeeded": "Assessoria passou à pessoa indicada",
+      "ownerless": "Assessoria ficou sem responsável",
+      "owner_assigned": "Indicar responsável pela assessoria"
     }
   },
   "log": {
@@ -719,6 +743,7 @@
       "payment_disputed": "Pagamento contestado",
       "dispute_lost": "Contestação perdida",
       "repeated_refund": "Segundo reembolso",
+      "wedding_contact_missing": "Casamento sem contato",
       "payout_failed": "Repasse falhou",
       "manual_adjustment": "Ajuste manual alto",
       "pix_key_churn": "Várias trocas de chave Pix",
@@ -733,7 +758,18 @@
       "pix_key_change_canceled_first": "Cadastro de chave Pix cancelado",
       "pix_key_shared": "Mesma chave Pix em outra conta",
       "pix_code_flood": "Muitos códigos Pix gerados",
-      "pix_key_notice_stuck": "E-⁠mail da chave Pix atrasado"
+      "pix_key_notice_stuck": "E-⁠mail da chave Pix atrasado",
+      "email_change_canceled": "Troca de e-⁠mail cancelada",
+      "email_change_canceled_reverted": "Troca de e-⁠mail cancelada (sem mudança)",
+      "email_change_cancel_blocked": "Troca de e-⁠mail não cancelada",
+      "data_subject_deadline": "Prazo do pedido do titular",
+      "data_subject_request_by_admin": "Exclusão aberta pelo Admin",
+      "data_subject_email_failed": "E-⁠mail do pedido não foi enviado",
+      "organization_without_owner": "Assessoria sem responsável",
+      "referrer_possible_return": "Possível retorno de indicador",
+      "closing_adjustment_written_off": "Saldo negativo baixado",
+      "closing_payout_check": "Encerramento em conferência",
+      "closing_payout_stalled": "Encerramento parado"
     },
     "detail": {
       "orphan_payment": "{{code}} estornado automaticamente",
@@ -757,6 +793,7 @@
       "payment_disputed": "{{code}} · defesa até {{day}} no Asaas",
       "dispute_lost": "{{code}}: o valor voltou a quem pagou",
       "repeated_refund": "2º reembolso de publicação deste casamento",
+      "wedding_contact_missing": "Sem dono nem e-mail de contato, com pagamento em aberto",
       "payout_failed": "{{value}} a {{name}}",
       "manual_adjustment": "+{{value}} a {{name}}",
       "manual_adjustmentBy": "+{{value}} a {{name}}, por {{admin}}",
@@ -771,12 +808,30 @@
       "access_email_locked_one": "{{count, number}} conferência falhou em 24 h",
       "access_email_locked_other": "{{count, number}} conferências falharam em 24 h",
       "by": "por {{name}} ({{role}})",
-      "repeated": "{{by}} · 2ª troca em 7 dias"
+      "repeated": "{{by}} · 2ª troca em 7 dias",
+      "email_change_canceled": {
+        "base": "Pelo link do e-⁠mail antigo",
+        "adminReverted": " · troca do Admin desfeita",
+        "pixKey": " · chave Pix cancelada",
+        "deletion": " · exclusão cancelada",
+        "payoutHeld": " · repasse retido"
+      },
+      "email_change_cancel_blocked": "O e-⁠mail antigo está em uso em outra conta · troca de {{when}}",
+      "data_subject_deadline": "Responder até {{date}}",
+      "data_subject_request_by_admin": "por {{name}}",
+      "data_subject_email_failed": "O pedido segue sem resposta",
+      "organization_without_owner_one": "A conta responsável foi excluída · {{count, number}} pessoa pode ser indicada",
+      "organization_without_owner_other": "A conta responsável foi excluída · {{count, number}} pessoas podem ser indicadas",
+      "referrer_possible_return": "Mesmo CPF ou CNPJ de uma conta excluída",
+      "closing_adjustment_written_off": "{{value}}, no encerramento da conta",
+      "closing_payout_check": "{{reason}} · {{value}}",
+      "closing_payout_stalled": "{{value}}, parado desde {{date}}"
     },
     "openPayment": "Ver pagamento",
     "alreadyResolved": "Este alerta já foi resolvido.",
     "unknownType": "Alerta do sistema",
-    "openPayout": "Ver repasse"
+    "openPayout": "Ver repasse",
+    "assignOwner": "Indicar responsável"
   },
   "billing": {
     "count_zero": "Nenhum pagamento em {{month}}",
@@ -1120,6 +1175,21 @@
       "percent": "{{rate, number}}%",
       "defaultRate": "{{rate}} · padrão das Configurações"
     },
+    "accessEmail": {
+      "button": "Trocar o e-mail de acesso",
+      "taxId": "CPF ou CNPJ informado pela pessoa",
+      "taxIdHelp": "O número é conferido no servidor. Você não vê o que está cadastrado.",
+      "noTaxId": "Sem CPF ou CNPJ cadastrado, não dá para conferir a identidade. Encaminhe o pedido para privacidade@kore.com.br.",
+      "checksFailed": "O CPF ou CNPJ não confere. Confira com a pessoa, pelo e-mail, e tente de novo.",
+      "locked": "A troca está travada nesta conta: 3 conferências falharam em 24 h. Peça ao Admin para liberar.",
+      "lockedAdmin": "A troca está travada nesta conta: 3 conferências falharam em 24 h.",
+      "inUse": "Este e-mail já é de outra conta do Kore. Peça outro endereço.",
+      "unlock": {
+        "description": "A troca ganha mais 3 tentativas, com a mesma conferência. Uma nova liberação só é possível depois de 24 h.",
+        "tooSoon": "A trava desta conta já foi liberada nas últimas 24 h. Tente de novo a partir de {{when}}.",
+        "notLocked": "Esta conta não está com a troca travada. Atualize a tela."
+      }
+    },
     "taxId": {
       "label": "CPF ou CNPJ",
       "button": "Corrigir CPF ou CNPJ",
@@ -1231,6 +1301,37 @@
       "pixKey": "Chave Pix",
       "pixKeyHint": "Somente leitura. A chave Pix só pode ser trocada na conta de quem indica.",
       "history": "Histórico de trocas"
+    },
+    "closing": {
+      "title": "Repasse de encerramento",
+      "balance": "Saldo",
+      "waiting_commissions": "Esperando as comissões serem liberadas",
+      "checking": {
+        "unknown": "Encerramento em conferência",
+        "open_payout": "Em conferência: há um repasse aberto. Resolva o repasse para o encerramento seguir.",
+        "recent_pix_key": "Em conferência: a chave Pix foi cadastrada perto de uma troca de e-mail ou do pedido de exclusão. Confirme a chave com a pessoa.",
+        "rejected_payout": "Em conferência: o repasse foi recusado. Confirme a chave Pix com a pessoa e cadastre uma nova para o encerramento seguir."
+      },
+      "no_pix_key": "Sem chave Pix. Cadastre a chave informada pela pessoa.",
+      "created": "Repasse criado. Pague em Repasses.",
+      "paid": "Pago",
+      "since": "Desde {{date}}",
+      "stalled": "Parado desde {{date}}",
+      "pixKey": {
+        "button": "Cadastrar chave Pix",
+        "title": "Cadastrar a chave Pix de {{name}}",
+        "description": "Use só a chave que a própria pessoa informou. O CPF ou CNPJ precisa conferir com o cadastro.",
+        "key": "Chave",
+        "taxId": "CPF ou CNPJ",
+        "confirm": "Cadastrar chave",
+        "done": "Chave Pix cadastrada.",
+        "errors": {
+          "CHECKS_REQUIRED": "Esta conta não tem CPF ou CNPJ cadastrado, então não dá para conferir. Encaminhe para privacidade@kore.com.br.",
+          "CHECKS_FAILED": "O CPF ou CNPJ não confere. Confira com a pessoa e tente de novo.",
+          "NOT_CLOSING": "Esta conta não está em encerramento. Atualize a tela.",
+          "PAYOUT_OPEN": "Há um repasse aberto. Resolva o repasse antes de cadastrar a chave."
+        }
+      }
     }
   },
   "payoutQueue": {
@@ -1337,6 +1438,110 @@
       "description": "As comissões voltam a Disponível e este pedido não conta para o limite de 30 dias.",
       "hint": "Quem pediu o repasse vê este motivo em Repasses. Por exemplo: o titular da chave não confere com o cadastro.",
       "done": "Repasse recusado. As comissões voltaram a Disponível."
+    },
+    "closing": {
+      "badge": "Encerramento",
+      "badgeHelp": "Saldo de uma conta excluída, pago de uma vez, sem mínimo."
+    },
+    "closingChecks": {
+      "title": "Encerramento em conferência",
+      "description": "Contas excluídas com saldo que ainda não virou repasse.",
+      "balance": "Saldo",
+      "since": "Parado desde",
+      "noPixKey": "Sem chave Pix"
     }
+  },
+  "dataRequests": {
+    "subtitle": "Pedidos de exclusão de conta. Responda cada um em até 15 dias.",
+    "loading": "Carregando os pedidos",
+    "loadMore": "Carregar mais",
+    "columns": {
+      "person": "Pessoa",
+      "receivedAt": "Recebido em",
+      "respondBy": "Responder até",
+      "state": "Situação",
+      "answer": "Resposta"
+    },
+    "state": {
+      "cooling_off": "Em 7 dias",
+      "waiting_hold": "Acesso encerrado, aguardando {{holds}}",
+      "accessEnded": "Acesso encerrado",
+      "completed": "Concluído"
+    },
+    "holds": {
+      "refund_window": "prazo de desistência",
+      "refund_in_progress": "reembolso",
+      "dispute": "contestação",
+      "wedding_blocked": "fim do bloqueio",
+      "payout_processing": "repasse"
+    },
+    "answered": "Respondido em {{date}}",
+    "unanswered": "Sem resposta",
+    "origin": {
+      "self": "Pela própria pessoa",
+      "admin": "Aberto pelo Admin"
+    },
+    "empty": "Nenhum pedido de exclusão.",
+    "noResults": "Nenhum pedido nesta situação.",
+    "filterAll": "Todas",
+    "filterWaiting": "Acesso encerrado, com pendência"
+  },
+  "accountDeletion": {
+    "button": "Excluir a conta",
+    "title": "Excluir a conta de {{name}}?",
+    "description": "A pessoa perde o acesso em 7 dias e é avisada por e-⁠mail. Nesse prazo, ela pode cancelar.",
+    "reason": "Motivo",
+    "receivedAt": "Recebido em",
+    "optional": "(opcional)",
+    "receivedAtHint": "O prazo de 15 dias conta desta data.",
+    "receivedAtFuture": "A data não pode ser no futuro. Escolha hoje ou antes.",
+    "taxId": "CPF ou CNPJ informado pela pessoa",
+    "confirm": "Excluir a conta",
+    "cancel": "Cancelar",
+    "done": "Exclusão agendada para {{date}}.",
+    "error": {
+      "CHECKS_REQUIRED": "Faltam conferências. Preencha todos os campos.",
+      "CHECKS_FAILED": "Os dados não conferem. Confira com a pessoa, pelo e-⁠mail, e tente de novo.",
+      "LAST_ADMIN": "Esta é a única conta Admin. Dê o papel de Admin a outra pessoa antes.",
+      "ACCOUNT_DELETION_NOT_ALLOWED": "Contas da equipe do Kore não são excluídas por aqui. Tire o papel e bloqueie a conta.",
+      "ACCOUNT_DELETION_SCHEDULED": "Já há um pedido de exclusão aberto para esta conta.",
+      "RECENT_ACCESS_CHANGE": "O e-⁠mail desta conta foi trocado há pouco. A exclusão pode ser pedida a partir de {{dateTime}}.",
+      "USER_NOT_FOUND": "Esta conta não existe mais. Atualize a tela.",
+      "CHECKS_REQUIRED_REFERRER": "Esta pessoa também tem um casamento no Kore. Abra o casamento em Casamentos e exclua a conta por lá."
+    },
+    "state": {
+      "cooling_off": "Exclusão pedida: em 7 dias",
+      "waiting_hold": "Exclusão pedida: acesso encerrado",
+      "completed": "Conta excluída"
+    }
+  },
+  "organizationOwner": {
+    "title": "Indicar responsável por {{name}}",
+    "description": "Quem respondia por esta assessoria excluiu a conta. A pessoa escolhida passa a responder por ela. O Kore não avisa a equipe: combine com a pessoa.",
+    "member": "Pessoa responsável",
+    "memberPlaceholder": "Escolha uma pessoa",
+    "memberOption": "{{name}} · {{email}}",
+    "memberRequired": "Escolha quem vai responder pela assessoria.",
+    "reason": "Motivo",
+    "reasonTooShort": "Escreva o motivo com pelo menos 10 caracteres.",
+    "confirm": "Indicar responsável",
+    "cancel": "Cancelar",
+    "loading": "Carregando a assessoria",
+    "done": "{{name}} agora responde pela assessoria.",
+    "empty": {
+      "title": "Ninguém para indicar",
+      "text": "A assessoria não tem outra pessoa com acesso ativo. Se isso não vai mudar, resolva o alerta.",
+      "close": "Fechar"
+    },
+    "error": {
+      "ORGANIZATION_HAS_OWNER": "Esta assessoria já tem responsável. Atualize a tela.",
+      "NOT_AN_ORGANIZATION_MEMBER": "Esta pessoa saiu da assessoria ou está sem acesso. Escolha outra.",
+      "ORGANIZATION_NOT_FOUND": "Esta assessoria não existe mais. Atualize a tela."
+    }
+  },
+  "closingReasons": {
+    "open_payout": "Há um repasse aberto",
+    "recent_pix_key": "Chave Pix cadastrada há pouco tempo",
+    "rejected_payout": "Repasse recusado"
   }
 }

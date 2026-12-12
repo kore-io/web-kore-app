@@ -21,6 +21,10 @@ import { CollaboratorsPage } from '../features/collaborators/pages/collaborators
 import { CoupleAccessSettingsPage } from '../features/access/pages/couple-access-settings-page';
 import { DeclaredGiftsPage } from '../features/gifts/declared/declared-gifts-page';
 import { CancelPixKeyLinkPage } from '../features/gifts/pix-key/cancel-pix-key-link-page';
+import { AccountPage } from '../features/account/account-page';
+import { AccountDeletionPage } from '../features/account/deletion/deletion-page';
+import { CancelEmailChangePage } from '../features/access/pages/cancel-email-change-page';
+import { DataDownloadPage } from '../features/account/export/data-download-page';
 import { CouplePixKeyConfirmPage } from '../features/gifts/pix-key/couple-pix-key-confirm-page';
 import { CouplePixKeyHistoryPage } from '../features/gifts/pix-key/couple-pix-key-history-page';
 import { CouplePixKeyPage } from '../features/gifts/pix-key/couple-pix-key-page';
@@ -67,6 +71,7 @@ import { WeddingSettingsPage } from '../features/billing/deletion/wedding-settin
 import { CommissionsPage } from '../features/planner/commissions/commissions-page';
 import { PaymentDialog } from '../features/admin/billing/payment-dialog';
 import { AdminPaymentsPage } from '../features/admin/billing/payments-page';
+import { AdminDataRequestsPage } from '../features/admin/data-requests/data-requests-page';
 import { AdminPayoutsPage } from '../features/admin/payouts/payouts-page';
 import { AdminAlertsPage } from '../features/admin/alerts/alerts-page';
 import { AdminGuard } from '../features/admin/access/admin-guard';
@@ -299,6 +304,15 @@ export const routes: RouteObject[] = [
             ),
           },
           { id: 'admin-planner', path: 'cerimonialistas/:id', element: <AdminReferrerPage /> },
+          {
+            id: 'admin-data-requests',
+            path: 'pedidos-do-titular',
+            element: (
+              <AdminOnly screen="dataRequests">
+                <AdminDataRequestsPage />
+              </AdminOnly>
+            ),
+          },
           { id: 'admin-log', path: 'log', element: <AdminLogPage /> },
           { id: 'admin-alerts', path: 'alertas', element: <AdminAlertsPage /> },
           {
@@ -340,6 +354,14 @@ export const routes: RouteObject[] = [
         path: paths.pixKeyConfirm,
         element: <CouplePixKeyConfirmPage />,
       },
+      { id: 'account', path: paths.account, element: <AccountPage /> },
+      { id: 'account-deletion', path: paths.accountDeletion, element: <AccountDeletionPage /> },
+      {
+        id: 'email-change-cancel',
+        path: paths.emailChangeCancel,
+        element: <CancelEmailChangePage />,
+      },
+      { id: 'my-data', path: paths.myData, element: <DataDownloadPage /> },
       {
         id: 'pix-key-cancel',
         path: paths.pixKeyCancel,

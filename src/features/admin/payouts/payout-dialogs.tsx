@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import { Button, Dialog, useToast } from '@kore-io/design';
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -67,7 +68,7 @@ function useOutcome({ payout, onClose, onDone }: Omit<Props, 'returnFocusRef'>) 
 }
 
 const nameAndValue = (payout: AdminPayoutResponse) => ({
-  name: payout.referrer.name,
+  name: shownName(payout.referrer),
   value: formatCents({ cents: payout.amountCents }),
 });
 
@@ -275,7 +276,7 @@ function ReleaseDialog({ payout, returnFocusRef, ...close }: Props) {
   });
   return (
     <ConfirmDialog
-      title={t('payoutQueue.release.title', { name: payout.referrer.name })}
+      title={t('payoutQueue.release.title', { name: shownName(payout.referrer) })}
       description={releaseDescription({ t, payout })}
       confirm={t('payoutQueue.release.button')}
       pending={release.isPending}

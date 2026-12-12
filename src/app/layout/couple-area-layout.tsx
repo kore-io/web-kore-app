@@ -113,6 +113,11 @@ export function CoupleAreaLayout() {
             label: t('settings'),
             onSelect: () => void navigate(AREA.settingsNotifications),
           },
+          {
+            id: 'account',
+            label: t('myAccount'),
+            onSelect: () => void navigate(AREA.settingsAccess),
+          },
           ...profileItems,
         ],
         [{ id: 'sign-out', label: t('signOut'), onSelect: signOut }],

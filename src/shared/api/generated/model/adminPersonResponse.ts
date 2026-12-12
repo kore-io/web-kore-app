@@ -4,6 +4,7 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { AdminPersonResponseDeletionState } from './adminPersonResponseDeletionState';
 import type { AdminPersonResponseRole } from './adminPersonResponseRole';
 
 export interface AdminPersonResponse {
@@ -11,6 +12,11 @@ export interface AdminPersonResponse {
   /** @nullable */
   name: string | null;
   role: AdminPersonResponseRole;
+  /**
+   * O estado do pedido de exclusão da conta, sem os dados do pedido (Conta RN19).
+   * @nullable
+   */
+  deletionState: AdminPersonResponseDeletionState;
   /**
    * A troca do e-mail pelo staff trava chave Pix e remoção de membros até aqui (decisão 253(2)).
    * @nullable
@@ -20,7 +26,8 @@ export interface AdminPersonResponse {
   since: string;
   /**
    * Até quando uma nova troca do e-mail desta pessoa é só do Admin (a 2ª em 7
-   * dias; RN09 e decisão 253(1)): o suporte vê o botão desabilitado com a causa.
+   * dias; RN09 e decisão 253(1); ou o Cancelar de uma troca própria ainda
+   * valendo, decisão 484(11)): o suporte vê o botão desabilitado com a causa.
    * @nullable
    */
   accessEmailAdminOnlyUntil: string | null;

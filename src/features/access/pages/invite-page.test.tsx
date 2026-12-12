@@ -462,3 +462,16 @@ describe('Convite que não vale e erros (RN12)', () => {
     expect(await screen.findByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
   });
 });
+
+describe('o convite de quem está com conta excluída (Conta RN11)', () => {
+  const invitedBy = { name: '', role: 'owner', accountDeleted: true };
+
+  it.each([
+    ['do casal', coupleInvite],
+    ['do parceiro', partnerInvite],
+  ])('o convite %s diz "Conta excluída"', async (_, invitation) => {
+    api({ session: null, invitation: { ...invitation, invitedBy } });
+    renderRoute({ url: '/convite/tk1' });
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Conta excluída');
+  });
+});

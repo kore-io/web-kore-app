@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { codeFrom, latestEmail, newEmail } from './mailpit';
-import { toast } from './support/app';
+import { toast, APP } from './support/app';
 import {
   connectBackoffice,
   createInvitation,
@@ -18,7 +18,6 @@ import {
  */
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
-const APP_ORIGIN = 'http://localhost:5173';
 
 let db: Db;
 test.beforeAll(async () => {
@@ -119,7 +118,7 @@ test.describe('Detalhe do casamento (/cerimonialista?casamento={id})', () => {
     // Gera o link pela API, como o passo 3 do Novo casamento (D6) faz.
     const generated = await page.request.post(
       `${API_URL}/v1/weddings/${weddingId}/access-invitations`,
-      { data: { kind: 'couple' }, headers: { origin: APP_ORIGIN } },
+      { data: { kind: 'couple' }, headers: APP },
     );
     expect(generated.ok()).toBe(true);
     const { invitations } = (await generated.json()) as { invitations: { url?: string }[] };

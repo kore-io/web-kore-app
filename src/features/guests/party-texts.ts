@@ -1,3 +1,4 @@
+import { shownName } from '../../shared/deleted-account';
 import type { TFunction } from 'i18next';
 import { dayAndTimeIn } from '../../shared/date-texts';
 import type {
@@ -76,9 +77,11 @@ export function respondedAtText({
   // Quem respondeu (Prazo RN07): "por Célia" (o grupo, quem assinou) ou "alterada por Ana"
   // (o casal ou a cerimonialista, quem alterou); sem nome, só a data.
   const last = party.lastResponse;
+  const changedBy =
+    last && shownName({ name: last.actorName, accountDeleted: last.actorNameAccountDeleted });
   const secondary =
-    last?.actor === 'couple' && last.actorName
-      ? t('row.changedBy', { name: last.actorName })
+    last?.actor === 'couple' && changedBy
+      ? t('row.changedBy', { name: changedBy })
       : last?.actor === 'party' && last.signedByName
         ? t('row.respondedBy', { name: last.signedByName })
         : undefined;

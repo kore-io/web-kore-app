@@ -51,6 +51,8 @@ export interface AdminPayoutResponse {
   rejectedAt: string | null;
   /** @nullable */
   rejectReason: string | null;
+  /** O repasse de encerramento, criado pela API para a conta excluída (Conta RN15; C17). */
+  closing: boolean;
   amountCents: number;
   pixKeyMasked: string;
   /** No em processamento com a falha aberta: há o Tentar o Pix de novo (424(3)). */

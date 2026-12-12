@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { SITE_ORIGIN } from '../playwright.config';
 import { codeFrom, latestEmail, newEmail } from './mailpit';
-import { signIn, toast } from './support/app';
+import { signIn, toast, APP } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -20,7 +20,6 @@ import { TODAY_SQL } from './support/today';
  */
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
-const APP = { origin: 'http://localhost:5173' };
 const END_DATE_MAX = '2028-05-15';
 const BANNER = 'O site foi bloqueado. O suporte atende em suporte@kore.com.br.';
 const EXPIRED = 'Este site não está mais disponível.';

@@ -4,12 +4,24 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { MeDeletionResponse } from './meDeletionResponse';
+import type { MeEmailChangeResponse } from './meEmailChangeResponse';
 import type { MeUserResponsePlatformRole } from './meUserResponsePlatformRole';
 
 export interface MeUserResponse {
   /** @nullable */
   name: string | null;
   platformRole: MeUserResponsePlatformRole;
+  /**
+   * A troca do próprio e-mail; nulo para Admin e suporte (Conta RN01).
+   * @nullable
+   */
+  emailChange: MeEmailChangeResponse | null;
+  /**
+   * A exclusão pedida, nos 7 dias para desistir (Conta RN09); nulo sem pedido.
+   * @nullable
+   */
+  deletion: MeDeletionResponse | null;
   id: string;
   email: string;
 }

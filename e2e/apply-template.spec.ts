@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { codeFrom, latestEmail, newEmail } from './mailpit';
-import { toast } from './support/app';
+import { toast, APP } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -18,7 +18,6 @@ import {
  */
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
-const APP = { origin: 'http://localhost:5173' };
 
 let db: Db;
 test.beforeAll(async () => {

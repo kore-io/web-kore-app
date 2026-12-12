@@ -1,3 +1,9 @@
+import {
+  expectFrozen,
+  FROZEN_TOAST,
+  frozenError,
+  SCHEDULED_DELETION,
+} from '../../../../tests/account-freeze';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -86,18 +92,25 @@ function api({
       { status: 201 },
     ),
   remove = () => new Response(null, { status: 204 }),
+  emailChange = null,
+  deletion = null,
 }: {
+  /** O `user.deletion` do /me (Conta RN09). */
+  deletion?: object | null;
   initial?: object;
   keys?: object[];
   put?: Handler;
   post?: Handler;
   remove?: Handler;
+  /** O `user.emailChange` do /me (a janela da troca do e-mail, Conta RN04). */
+  emailChange?: object | null;
 } = {}) {
   const sent: { method: string; path: string; body: unknown }[] = [];
   let current = initial;
   let items = keys;
   mockApi(({ method, path, body }) => {
-    if (path === '/v1/me') return Response.json(me);
+    if (path === '/v1/me')
+      return Response.json({ ...me, user: { ...me.user, emailChange, deletion } });
     if (method === 'GET' && path === '/v1/me/referrer') return Response.json(current);
     if (method === 'GET' && path === '/v1/me/referrer/pix-keys') return Response.json({ items });
     if (method === 'GET') return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
@@ -445,6 +458,24 @@ describe('Dados para receber: a chave cadastrada (Penpot 15)', () => {
     await expectNoA11yViolations({ container });
   });
 
+  it('Trocar chave na janela da troca do e-mail: o Dialog com a data do Cancelar, sem as 48 h (Conta RN04)', async () => {
+    const user = userEvent.setup();
+    api({
+      initial: referrer(COMPLETE),
+      keys: [key()],
+      emailChange: { availableAt: null, cancelableUntil: '2099-03-05T17:00:00.000Z' },
+    });
+    renderRoute({ url: URL });
+    await user.click(await screen.findByRole('button', { name: 'Trocar chave' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Trocar chave Pix' });
+    expect(
+      within(dialog).getByText(
+        /^Seu e-\u2060mail foi trocado há pouco\. Por segurança, a chave nova vale a partir de 5 de mar\. de 2099 às 14h\. Até lá, vale a anterior\.$/,
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText(/48 horas/)).toBeNull();
+  });
+
   it('Trocar chave: o Dialog com o aviso das 48 h, o POST e "Confirmar a troca pelo e-mail"', async () => {
     const user = userEvent.setup();
     const sent = api({ initial: referrer(COMPLETE), keys: [key()] });
@@ -548,6 +579,53 @@ describe('Dados para receber: a chave cadastrada (Penpot 15)', () => {
     ]);
     await waitFor(() => expect(within(card).queryByText('(19) 9****-7730')).toBeNull());
     expect(within(card).getByRole('button', { name: 'Trocar chave' })).toBeInTheDocument();
+  });
+
+  it('a janela da troca do e-mail de acesso: a data no lugar de "repasses em espera" (Conta RN04)', async () => {
+    api({
+      initial: referrer(COMPLETE),
+      keys: [
+        key({
+          id: 'k2',
+          keyType: 'phone',
+          keyMasked: '(19) 9****-7730',
+          status: 'pending_activation',
+          cause: 'email_change',
+          createdAt: '2026-09-26T17:00:00.000Z',
+          activeFrom: '2026-09-28T17:00:00.000Z',
+        }),
+        key(),
+      ],
+    });
+    renderRoute({ url: URL });
+    const card = await screen.findByRole('region', { name: 'Chave Pix' });
+    expect(
+      within(card).getByText(
+        'Seu e-\u2060mail foi trocado há pouco. Por segurança, a chave nova vale a partir de 28/09 às 14h. Até lá, vale a anterior.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(card).queryByText('Até lá, os repasses ficam em espera.')).toBeNull();
+  });
+
+  it('a janela da troca do e-mail sem chave anterior e sem data: os textos próprios', async () => {
+    api({
+      initial: referrer(COMPLETE),
+      keys: [
+        key({
+          id: 'k2',
+          status: 'pending_activation',
+          cause: 'email_change',
+          activeFrom: '2026-09-28T17:00:00.000Z',
+        }),
+      ],
+    });
+    renderRoute({ url: URL });
+    const card = await screen.findByRole('region', { name: 'Chave Pix' });
+    expect(
+      within(card).getByText(
+        'Seu e-\u2060mail foi trocado há pouco. Por segurança, a chave vale a partir de 28/09 às 14h. Até lá, não dá para receber repasse.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('a primeira chave esperando o link: sem o Alert do cadastro e com Cancelar cadastro, sem Toast (360)', async () => {
@@ -670,5 +748,47 @@ describe('Histórico de trocas', () => {
     await waitFor(() =>
       expect(router.state.location.pathname).toBe('/cerimonialista/dados-para-receber'),
     );
+  });
+});
+
+describe('Dados para receber com a exclusão da conta agendada (Conta RN09)', () => {
+  it('o cadastro da chave fica congelado; nem o clique nem o Enter escrevem', async () => {
+    const user = userEvent.setup();
+    const sent = api({ deletion: SCHEDULED_DELETION });
+    renderRoute({ url: URL });
+    await fillAll(user);
+    await user.keyboard('{Enter}');
+    expectFrozen(screen.getByRole('button', { name: 'Salvar dados' }));
+    expect(sent).toHaveLength(0);
+  });
+
+  it('o Trocar chave fica congelado e não abre o Dialog', async () => {
+    const sent = api({
+      deletion: SCHEDULED_DELETION,
+      initial: referrer({ ...COMPLETE, pixKeyMasked: 'jul***@pradoassessoria.com.br' }),
+      keys: [key()],
+    });
+    renderRoute({ url: URL });
+    expectFrozen(await screen.findByRole('button', { name: 'Trocar chave' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(sent).toHaveLength(0);
+  });
+});
+
+describe('O convite ou a chave com a exclusão pedida em outro aparelho (409 em corrida)', () => {
+  it('o Trocar chave fecha o Dialog e mostra o Toast', async () => {
+    const user = userEvent.setup();
+    api({ initial: referrer(COMPLETE), keys: [key()], post: frozenError });
+    renderRoute({ url: URL });
+    await user.click(await screen.findByRole('button', { name: 'Trocar chave' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Trocar chave Pix' });
+    await user.selectOptions(
+      within(dialog).getByRole('combobox', { name: 'Tipo de chave' }),
+      'Celular',
+    );
+    await user.type(within(dialog).getByRole('textbox', { name: 'Chave' }), '19988127730');
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+    expect(await screen.findByText(FROZEN_TOAST)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });

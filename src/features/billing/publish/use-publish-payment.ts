@@ -1,3 +1,4 @@
+import { useFrozenError } from '../../account/freeze/use-account-freeze';
 import { useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -123,6 +124,7 @@ export function usePublishPayment({
   }
 
   const errorMessage = useErrorMessage();
+  const handleFrozen = useFrozenError();
   // Um toque, um envio (430).
   const lock = useRequestLock();
   function toastError(message: string) {
@@ -168,6 +170,8 @@ export function usePublishPayment({
       const code = apiErrorCode({ error });
       // A falha de rede e o 503 guardam a chave: o retry é a mesma intenção (B2-10).
       if (code !== undefined && code !== 'GATEWAY_UNAVAILABLE') keys.reset();
+      // A exclusão da conta pedida em outro aparelho (Conta RN09).
+      if (handleFrozen(error)) return 'handled';
       switch (code) {
         case 'PRICE_CHANGED':
           toastError(t('publish.toast.priceChanged'));

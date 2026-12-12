@@ -1,3 +1,9 @@
+import {
+  expectFrozen,
+  FROZEN_TOAST,
+  frozenError,
+  withDeletion,
+} from '../../../../tests/account-freeze';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -392,6 +398,37 @@ describe('Colaboradores › Convidar cerimonialista do casal (Convites de acesso
     ]);
   });
 
+  it('na janela da troca do e-mail, cancelar o convite (a pessoa convidada) não é travado (Conta, A2)', async () => {
+    const user = userEvent.setup();
+    const calls = api({
+      me: {
+        ...coupleMe,
+        user: {
+          ...coupleMe.user,
+          emailChange: { availableAt: null, cancelableUntil: '2099-03-05T17:00:00.000Z' },
+        },
+      },
+      meId: 'm1',
+      withPlanner: false,
+      pendingInvitations: [
+        {
+          id: 'i9',
+          kind: 'planner',
+          email: 'juliana@prado.com.br',
+          expiresAt: '2026-12-16T15:00:00Z',
+        },
+      ],
+    });
+    renderRoute({ url: '/app/colaboradores' });
+    const planners = await screen.findByRole('region', { name: 'Cerimonialista' });
+    const cancel = await within(planners).findByRole('button', { name: 'Cancelar convite' });
+    expect(cancel).toBeEnabled();
+    await user.click(cancel);
+    expect(await screen.findByText('Convite cancelado.')).toBeInTheDocument();
+    expect(screen.queryByText(/48 horas/)).toBeNull();
+    expect(calls).toEqual([{ method: 'DELETE', path: '/v1/weddings/w1/access-invitations/i9' }]);
+  });
+
   it('o "vale até" com o ano quando não é o atual, e o vencido (decisão 277)', async () => {
     api({
       me: coupleMe,
@@ -659,5 +696,43 @@ describe('Colaboradores no casamento bloqueado (Bloqueado RN02 a RN04)', () => {
     const region = await screen.findByRole('region', { name: /^Avisos/ });
     expect(await within(region).findByText(LOCKED)).toBeInTheDocument();
     expect(within(region).queryByText(/^Não foi possível continuar/)).toBeNull();
+  });
+});
+
+describe('Colaboradores com a exclusão da conta agendada (Conta RN09)', () => {
+  it('o convite do reserva ao casal e o Reenviar ficam congelados; o Cancelar o convite segue', async () => {
+    const calls = api({
+      me: withDeletion(coupleMe),
+      meId: 'm1',
+      withSecondOwner: false,
+      pendingInvitations: [
+        {
+          id: 'i1',
+          kind: 'partner',
+          email: 'marcos@exemplo.com',
+          expiresAt: '2099-12-20T15:00:00Z',
+        },
+      ],
+    });
+    renderRoute({ url: '/app/colaboradores' });
+    expectFrozen(await screen.findByRole('button', { name: 'Reenviar convite' }));
+    expect(screen.getByRole('button', { name: 'Cancelar convite' })).not.toHaveAttribute(
+      'aria-disabled',
+    );
+    expect(calls).toEqual([]);
+  });
+});
+
+describe('O convite ou a chave com a exclusão pedida em outro aparelho (409 em corrida)', () => {
+  it('o convite do reserva ao casal fecha o Dialog e mostra o Toast', async () => {
+    const user = userEvent.setup();
+    api({ me: coupleMe, meId: 'm1', withSecondOwner: false, send: frozenError });
+    renderRoute({ url: '/app/colaboradores' });
+    await user.click(await screen.findByRole('button', { name: 'Convidar a outra pessoa' }));
+    const dialog = screen.getByRole('dialog', { name: 'Convidar a outra pessoa do casal' });
+    await user.type(within(dialog).getByRole('textbox'), 'marcos@exemplo.com');
+    await user.click(within(dialog).getByRole('button', { name: 'Enviar convite' }));
+    expect(await screen.findByText(FROZEN_TOAST)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });

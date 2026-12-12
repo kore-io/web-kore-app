@@ -173,6 +173,71 @@ describe('a moldura do Ver como o casal (RN08)', () => {
     },
   );
 
+  it('o aviso do e-mail de contato trocado aparece como para o outro dono (Conta, A1)', async () => {
+    api({
+      board: {
+        ...dashboard,
+        contactEmailChange: {
+          email: 'novo@exemplo.com',
+          changedAt: '2026-11-12T15:00:00Z',
+          until: '2026-11-19T15:00:00Z',
+        },
+      },
+    });
+    await open();
+    expect(await screen.findByText('O e-\u2060mail de contato do site mudou')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Agora é novo@exemplo\.com, porque uma pessoa do casal trocou/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver Dados básicos' })).toHaveAttribute(
+      'href',
+      `${BASE}/site/dados-basicos`,
+    );
+  });
+
+  it('a chave Pix pendente pela troca do e-mail aparece com a data, como para o outro dono (Conta, A1)', async () => {
+    api({
+      wedding: (path) =>
+        path.endsWith('/pix-key')
+          ? json({
+              restricted: false,
+              current: {
+                id: 'pk-0',
+                keyType: 'email',
+                keyMasked: 'ana***@gmail.com',
+                holderName: 'Ana Moreira',
+                city: 'Campinas',
+                activeFrom: '2026-09-01T14:00:00Z',
+              },
+              pending: {
+                id: 'pk-2',
+                kind: 'change',
+                status: 'pending_activation',
+                cause: 'email_change',
+                keyType: 'random',
+                keyMasked: 'a1b2…c3d4',
+                holderName: 'Marcos Silva',
+                city: 'Campinas',
+                activeFrom: '2026-12-18T17:00:00Z',
+                requestedAt: '2026-12-11T17:00:00Z',
+                confirmExpiresAt: null,
+                requestedBy: { firstName: 'Ana', emailMasked: 'ana***@exemplo.com', isMe: false },
+              },
+              changeInProgressUntil: null,
+              history: [],
+              recentAccessChangeUntil: null,
+              recentAccessChangeCause: null,
+            })
+          : json({ summary: {}, total: 0, data: [], nextCursor: null }),
+    });
+    await open(`${BASE}/presentes/chave-pix`);
+    expect(
+      await screen.findByText(
+        /Um e-\u2060mail de acesso foi trocado há pouco\. Por segurança, a chave nova vale a partir de 18\/12 às 14h\. Até lá, o site usa a chave atual\./,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('o Menu do usuário é o do staff, só com Sair, que sai do Kore', async () => {
     const calls = api();
     const user = userEvent.setup();

@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import { Alert, Button, EmptyState, PageHeader, Spinner } from '@kore-io/design';
 import { ArrowLeft, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -12,6 +13,7 @@ import { useAdminTitle } from '../layout/use-admin-title';
 import { ReferrerBadge } from '../referrers/referrer-badge';
 import { fullDay } from '../wedding/wedding-texts';
 import { AdjustmentDialog } from './adjustment-dialog';
+import { ClosingPanel } from './closing-panel';
 import { CommissionsTab } from './commissions-tab';
 import { PayoutsTab } from './payouts-tab';
 import { ReferrerBlockDialog } from './referrer-block-dialog';
@@ -33,7 +35,7 @@ export function AdminReferrerPage() {
   const admin = me.data?.user.platformRole === 'admin';
   const tab = readTab({ value: search.get('tab'), admin });
   const { query: detail, referrer } = useReferrerDetail({ referrerId: id, tab });
-  useAdminTitle(referrer?.name ?? t('nav.planners'));
+  useAdminTitle(referrer ? shownName(referrer) : t('nav.planners'));
 
   if (!referrer) {
     return (
@@ -62,6 +64,7 @@ export function AdminReferrerPage() {
       <Header referrer={referrer} admin={admin} />
       {referrer.block && <BlockNotice block={referrer.block} />}
       <ReferrerProfile referrer={referrer} admin={admin} />
+      {admin && referrer.closing && <ClosingPanel referrer={referrer} closing={referrer.closing} />}
       <ReferrerTabs current={tab} admin={admin} />
       <ReferrerDetailContext value={detail}>
         {tab === 'weddings' && <WeddingsTab />}
@@ -96,7 +99,7 @@ function Header({ referrer, admin }: { referrer: AdminReferrerHeaderResponse; ad
   return (
     <>
       <PageHeader
-        title={referrer.name}
+        title={shownName(referrer)}
         description={
           <span className="kore-admin-referrer__summary">
             {about && <span>{about}</span>}
@@ -109,9 +112,16 @@ function Header({ referrer, admin }: { referrer: AdminReferrerHeaderResponse; ad
               <Button ref={adjustButton} variant="secondary" onClick={() => setAdjusting(true)}>
                 {t('referrer.adjust.button')}
               </Button>
-              <Button ref={blockButton} variant="secondary" onClick={() => setAsking({ blocked })}>
-                {t(blocked ? 'weddings.menu.unblock' : 'weddings.menu.block')}
-              </Button>
+              {/* A API recusa na conta excluída (499(5)). */}
+              {!referrer.accountDeleted && (
+                <Button
+                  ref={blockButton}
+                  variant="secondary"
+                  onClick={() => setAsking({ blocked })}
+                >
+                  {t(blocked ? 'weddings.menu.unblock' : 'weddings.menu.block')}
+                </Button>
+              )}
             </div>
           ),
         })}
@@ -119,7 +129,7 @@ function Header({ referrer, admin }: { referrer: AdminReferrerHeaderResponse; ad
       {asking && (
         <ReferrerBlockDialog
           referrerId={referrer.id}
-          name={referrer.name}
+          name={shownName(referrer)}
           blocked={asking.blocked}
           returnFocusRef={blockButton}
           onClose={() => setAsking(null)}
@@ -128,7 +138,7 @@ function Header({ referrer, admin }: { referrer: AdminReferrerHeaderResponse; ad
       {adjusting && (
         <AdjustmentDialog
           referrerId={referrer.id}
-          name={referrer.name}
+          name={shownName(referrer)}
           returnFocusRef={adjustButton}
           onClose={() => setAdjusting(false)}
         />

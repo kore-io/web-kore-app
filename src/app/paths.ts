@@ -62,6 +62,13 @@ export const paths = {
   /** Confirmação e cancelamento sem login da chave Pix do casal (G1 RN06–RN10; 381(11), 382(3)). */
   pixKeyConfirm: '/chave-pix/confirmar',
   pixKeyCancel: '/cancelar-troca-pix',
+  /** Minha conta, para quem não tem Configurações › Acesso (Conta RN01; decisão 484). */
+  account: '/conta',
+  /** A tela guiada de Excluir minha conta (Conta RN08; decisão 484). */
+  accountDeletion: '/conta/excluir',
+  /** O cancelamento da troca do e-mail pelo link do e-mail antigo, sem login (Conta RN03). */
+  emailChangeCancel: '/cancelar-troca-email',
+  myData: '/meus-dados',
   /** Notificações da cerimonialista, pelo sino (D9; decisão 254(2)). */
   plannerNotifications: '/cerimonialista/notificacoes',
   /** Meu perfil (Cadastro e perfil RN09). */
@@ -87,6 +94,7 @@ export const paths = {
   adminPlanners: '/admin/cerimonialistas',
   adminPlanner: '/admin/cerimonialistas/:id',
   adminPayouts: '/admin/cerimonialistas/repasses',
+  adminDataRequests: '/admin/pedidos-do-titular',
   adminLog: '/admin/log',
   adminAlerts: '/admin/alertas',
   adminSettings: '/admin/configuracoes',

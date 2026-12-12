@@ -1,6 +1,8 @@
+import { deletedAccountText } from '../../../shared/deleted-account';
 import type { TFunction } from 'i18next';
 import type { AdminAlertResponse } from '../../../shared/api/generated/model';
 import { formatCents } from '../../../shared/money';
+import { fullDay } from '../wedding/wedding-texts';
 import { dayIn } from '../../billing/payments/payments-texts';
 import { BRASILIA, hourOf, shortDay } from '../wedding/wedding-texts';
 
@@ -33,6 +35,12 @@ const WEBHOOK_REASONS = [
   'charge_without_payment',
 ] as const;
 
+const CLOSING_REASONS = ['open_payout', 'recent_pix_key', 'rejected_payout'] as const;
+
+/** O indicador do `data`: com a conta excluída, o texto dela (o nome vem nulo). */
+const referrerOf = (data: Data) =>
+  data.referrerNameAccountDeleted === true ? deletedAccountText() : text(data, 'referrerName');
+
 /** O nome do tipo; um que o app ainda não conhece é "Alerta do sistema", nunca a chave (426(4)). */
 export function alertType({
   alert,
@@ -46,7 +54,12 @@ export function alertType({
   if (type === 'pix_key_change_canceled' && alert.data?.kind === 'first') {
     return t('alerts.types.pix_key_change_canceled_first');
   }
-  return t([`alerts.types.${type}`, 'alerts.unknownType']);
+  // O Cancelar que desfez também a troca do Admin tem o nome próprio (Conta RN03; 484(11)).
+  if (type === 'email_change_canceled' && alert.data?.adminChangeReverted === true) {
+    return t('alerts.types.email_change_canceled_reverted');
+  }
+  // Os tipos novos da Conta ainda sem texto caem no genérico, até a W1/W4 trazerem os textos.
+  return t([`alerts.types.${type}` as 'alerts.types.orphan_payment', 'alerts.unknownType']);
 }
 
 export function alertDetail({
@@ -90,15 +103,44 @@ export function alertDetail({
       return code && t('alerts.detail.dispute_lost', { code });
     case 'repeated_refund':
       return t('alerts.detail.repeated_refund');
+    case 'wedding_contact_missing':
+      return t('alerts.detail.wedding_contact_missing');
+    case 'referrer_possible_return':
+      return t('alerts.detail.referrer_possible_return');
+    case 'closing_adjustment_written_off': {
+      const amount = count(data, 'amountCents');
+      if (amount === null) return null;
+      return t('alerts.detail.closing_adjustment_written_off', {
+        value: formatCents({ cents: amount }),
+      });
+    }
+    case 'closing_payout_check': {
+      const balance = count(data, 'balanceCents');
+      const reason = CLOSING_REASONS.find((item) => item === data.reason);
+      if (balance === null || !reason) return null;
+      return t('alerts.detail.closing_payout_check', {
+        reason: t(`closingReasons.${reason}`),
+        value: formatCents({ cents: balance }),
+      });
+    }
+    case 'closing_payout_stalled': {
+      const balance = count(data, 'balanceCents');
+      const since = text(data, 'since');
+      if (balance === null || !since) return null;
+      return t('alerts.detail.closing_payout_stalled', {
+        value: formatCents({ cents: balance }),
+        date: fullDay(since),
+      });
+    }
     case 'payout_failed': {
       const amount = count(data, 'amountCents');
-      const name = text(data, 'referrerName');
+      const name = referrerOf(data);
       if (amount === null || !name) return null;
       return t('alerts.detail.payout_failed', { value: formatCents({ cents: amount }), name });
     }
     case 'manual_adjustment': {
       const amount = count(data, 'amountCents');
-      const name = text(data, 'referrerName');
+      const name = referrerOf(data);
       if (amount === null || !name) return null;
       const values = { value: formatCents({ cents: Math.abs(amount) }), name };
       const admin = text(data, 'adminName');
@@ -167,6 +209,49 @@ export function alertDetail({
         when: alertWhen({ at: since, t, now }),
       });
     }
+    // O sufixo da troca do Admin vem antes dos outros (Pena E2).
+    case 'email_change_canceled': {
+      const parts = [
+        t('alerts.detail.email_change_canceled.base'),
+        data.adminChangeReverted === true && t('alerts.detail.email_change_canceled.adminReverted'),
+        (count(data, 'pixKeysCanceled') ?? 0) > 0 &&
+          t('alerts.detail.email_change_canceled.pixKey'),
+        data.deletionCanceled === true && t('alerts.detail.email_change_canceled.deletion'),
+        text(data, 'payoutHeldId') && t('alerts.detail.email_change_canceled.payoutHeld'),
+      ];
+      return parts.filter(Boolean).join('');
+    }
+    case 'email_change_cancel_blocked': {
+      const changedAt = text(data, 'changedAt');
+      return (
+        changedAt &&
+        t('alerts.detail.email_change_cancel_blocked', {
+          when: alertWhen({ at: changedAt, t, now }),
+        })
+      );
+    }
+    // Os pedidos do titular (Conta RN19; Pena W4, Alertas).
+    case 'data_subject_deadline': {
+      const respondBy = text(data, 'respondBy');
+      return (
+        respondBy &&
+        t('alerts.detail.data_subject_deadline', {
+          date: deadlineDay({ value: respondBy, now }),
+        })
+      );
+    }
+    case 'data_subject_request_by_admin': {
+      const name = text(data, 'byName');
+      return name && t('alerts.detail.data_subject_request_by_admin', { name });
+    }
+    case 'data_subject_email_failed':
+      return t('alerts.detail.data_subject_email_failed');
+    case 'organization_without_owner': {
+      const members = count(data, 'memberCount');
+      return members === null
+        ? null
+        : t('alerts.detail.organization_without_owner', { count: members });
+    }
     // As fotos são do Mural, fora da F3.
     case 'photo_flood':
       return null;
@@ -195,17 +280,21 @@ export function alertSubject({
   alert,
   t,
 }: {
-  alert: Pick<AdminAlertResponse, 'weddingId' | 'coupleNames' | 'user' | 'data'>;
+  alert: Pick<AdminAlertResponse, 'type' | 'weddingId' | 'coupleNames' | 'user' | 'data'>;
   t: TFunction<'admin'>;
 }): string | null {
   if (alert.coupleNames) return alert.coupleNames;
   if (alert.weddingId) return t('log.purged');
   const data: Data = alert.data ?? {};
+  // O prazo de um pedido já concluído: a pessoa veio sem nome nem e-mail.
+  if (alert.type === 'data_subject_deadline' && alert.user?.accountDeleted) {
+    return deletedAccountText();
+  }
+  const organization = text(data, 'organizationName');
+  if (organization) return organization;
+  if (alert.user?.accountDeleted) return deletedAccountText();
   const person =
-    alert.user?.name ??
-    alert.user?.email ??
-    text(data, 'referrerName') ??
-    text(data, 'emailMasked');
+    alert.user?.name ?? alert.user?.email ?? referrerOf(data) ?? text(data, 'emailMasked');
   if (person) return person;
   const ip = text(data, 'ipHashShort');
   return ip && t('alerts.ip', { hash: ip });
@@ -248,9 +337,24 @@ const ACTION_OF: Partial<Record<AdminAlertResponse['type'], string>> = {
 
 const DAY_MS = 86_400_000;
 
-/** O endereço do Log para um alerta: o "De" vai 30 dias antes dele (415(11)). */
+/** O Log é guardado por 5 anos: quem volta pode ter saído em qualquer ponto deles (502(1)). */
+const LOG_YEARS = 5;
+
+/**
+ * O endereço do Log para um alerta: o "De" vai 30 dias antes dele (415(11)). O do possível
+ * retorno de indicador é o da conta anterior, desde o começo da guarda (499(4) e 502(1)).
+ */
 export function alertLogSearch(alert: AdminAlertResponse): string {
   const search = new URLSearchParams();
+  const previousUser =
+    alert.type === 'referrer_possible_return' ? text(alert.data ?? {}, 'previousUserId') : null;
+  if (previousUser) {
+    const start = new Date(alert.createdAt);
+    start.setUTCFullYear(start.getUTCFullYear() - LOG_YEARS);
+    search.set('userId', previousUser);
+    search.set('from', dayIn({ at: start.toISOString(), timezone: BRASILIA }));
+    return search.toString();
+  }
   const action = ACTION_OF[alert.type];
   if (alert.weddingId) search.set('weddingId', alert.weddingId);
   else if (action) search.set('action', action);

@@ -73,3 +73,15 @@
 .kore-admin-payouts__text {
   @apply type-body-md m-0 text-gray-700;
 }
+
+.kore-admin-payouts__checks {
+  @apply flex flex-col gap-2;
+}
+
+.kore-admin-payouts__heading {
+  @apply type-heading m-0 text-ink;
+}
+
+.kore-admin-payouts__closing {
+  @apply flex flex-col items-start gap-1 type-caption text-gray-700;
+}

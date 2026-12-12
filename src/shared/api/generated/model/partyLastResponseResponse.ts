@@ -18,4 +18,6 @@ export interface PartyLastResponseResponse {
    * @nullable
    */
   actorName: string | null;
+  /** A conta de quem alterou foi excluída (Conta RN11): o nome vem nulo. */
+  actorNameAccountDeleted: boolean;
 }

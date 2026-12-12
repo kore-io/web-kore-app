@@ -475,7 +475,12 @@ describe('o filtro Indicador (388(1) e 393)', () => {
             : weddingsPage({
                 items: [
                   weddingRow({
-                    referrer: { id: juliana.id, kind: 'planner', name: 'Juliana Prado' },
+                    referrer: {
+                      id: juliana.id,
+                      kind: 'planner',
+                      name: 'Juliana Prado',
+                      accountDeleted: false,
+                    },
                   }),
                 ],
               }),
@@ -646,5 +651,16 @@ describe('Bloquear e Desbloquear (RN05)', () => {
     expect(posts).toHaveLength(1);
     release(Response.json({ blocked: true }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+});
+
+describe('o filtro Indicador com conta excluída (Conta RN11)', () => {
+  it('a opção diz "Conta excluída"', async () => {
+    const gone = { ...juliana, name: '', accountDeleted: true };
+    api({ referrers: () => referrersPage([gone]) });
+    const user = userEvent.setup();
+    await open();
+    await user.type(screen.getByRole('combobox', { name: 'Indicador' }), 'jul');
+    expect(await screen.findByRole('option', { name: /Conta excluída/ })).toBeInTheDocument();
   });
 });

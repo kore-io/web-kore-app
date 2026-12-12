@@ -1,3 +1,5 @@
+import { useFrozenAction } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Badge, Button, PageHeader, Spinner } from '@kore-io/design';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -160,6 +162,7 @@ function PixKeyCard({
   const { t } = useTranslation('planner');
   const [changing, setChanging] = useState(false);
   const [canceling, setCanceling] = useState(false);
+  const freeze = useFrozenAction();
   // O pedido em andamento se cancela: a troca (com uma chave ativa) e a primeira chave que
   // espera o link, que sem isso ficaria 30 min sem saída (360).
   const firstKey = active === undefined;
@@ -174,8 +177,19 @@ function PixKeyCard({
       </h2>
       {active && <PixKeyRow item={active} />}
       {pending && <PixKeyRow item={pending} />}
-      {pending?.status === 'pending_activation' && (
-        <p className="kore-payout-data__hint">{t('payoutData.pixKey.waiting')}</p>
+      {pending?.cause === 'email_change' ? (
+        // A janela da troca do e-mail de acesso (Conta RN04): a data, no lugar das 48 h.
+        <p className="kore-payout-data__hint">
+          {pending.activeFrom
+            ? t(firstKey ? 'payoutData.emailChange.textFirst' : 'payoutData.emailChange.text', {
+                dateTime: shortDayTime({ at: pending.activeFrom }),
+              })
+            : t('payoutData.emailChange.noDate')}
+        </p>
+      ) : (
+        pending?.status === 'pending_activation' && (
+          <p className="kore-payout-data__hint">{t('payoutData.pixKey.waiting')}</p>
+        )
       )}
       <div className="kore-payout-data__pix-actions">
         {pending ? (
@@ -184,7 +198,11 @@ function PixKeyCard({
           </Button>
         ) : (
           active && (
-            <Button variant="secondary" onClick={() => setChanging(true)}>
+            <Button
+              variant="secondary"
+              onClick={() => setChanging(true)}
+              {...freeze.props({ id: 'kore-pix-key-change-frozen' })}
+            >
               {t('payoutData.pixKey.change')}
             </Button>
           )
@@ -193,6 +211,7 @@ function PixKeyCard({
           {t('payoutData.history.title')}
         </Link>
       </div>
+      {!pending && active && <ActionReason action={freeze} id="kore-pix-key-change-frozen" />}
       <ChangePixKeyDialog open={changing} onOpenChange={setChanging} />
       {pending && (
         <CancelChangeDialog

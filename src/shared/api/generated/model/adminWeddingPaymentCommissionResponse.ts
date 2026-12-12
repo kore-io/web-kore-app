@@ -6,6 +6,8 @@
  */
 
 export interface AdminWeddingPaymentCommissionResponse {
+  /** A conta foi excluída (Conta RN11). */
+  referrerNameAccountDeleted: boolean;
   amountCents: number;
   status: string;
   /** "R$ 67,42 de Juliana Prado, Disponível". */

@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccountDeletionScheduledErrorBody,
   ActionNotAllowedErrorBody,
   BillingQuoteControllerGetQuoteV1Params,
   BillingQuoteResponse,
@@ -940,6 +941,7 @@ export const getPaymentsControllerPayV1MutationOptions = <
     | SupportSessionEndedErrorBody
     | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | NotDraftErrorBody
     | SiteSlugMissingErrorBody
     | EventDateMissingErrorBody
@@ -1004,6 +1006,7 @@ export type PaymentsControllerPayV1MutationError = ErrorType<
   | SupportSessionEndedErrorBody
   | SupportReadOnlyErrorBody
   | WeddingNotFoundErrorBody
+  | AccountDeletionScheduledErrorBody
   | NotDraftErrorBody
   | SiteSlugMissingErrorBody
   | EventDateMissingErrorBody
@@ -1041,6 +1044,7 @@ export const usePaymentsControllerPayV1 = <
     | SupportSessionEndedErrorBody
     | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | NotDraftErrorBody
     | SiteSlugMissingErrorBody
     | EventDateMissingErrorBody
@@ -1440,6 +1444,7 @@ export const getWeddingDeletionControllerCancelV1MutationOptions = <
     | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | NoDeletionScheduledErrorBody
+    | AccountDeletionScheduledErrorBody
     | WeddingDeletionScheduledErrorBody
     | RateLimitedErrorBody
   >,
@@ -1490,6 +1495,7 @@ export type WeddingDeletionControllerCancelV1MutationError = ErrorType<
   | SupportReadOnlyErrorBody
   | WeddingNotFoundErrorBody
   | NoDeletionScheduledErrorBody
+  | AccountDeletionScheduledErrorBody
   | WeddingDeletionScheduledErrorBody
   | RateLimitedErrorBody
 >;
@@ -1508,6 +1514,7 @@ export const useWeddingDeletionControllerCancelV1 = <
     | SupportReadOnlyErrorBody
     | WeddingNotFoundErrorBody
     | NoDeletionScheduledErrorBody
+    | AccountDeletionScheduledErrorBody
     | WeddingDeletionScheduledErrorBody
     | RateLimitedErrorBody
   >,

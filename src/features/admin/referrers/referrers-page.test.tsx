@@ -158,3 +158,12 @@ describe('a lista de Cerimonialistas (RN08)', () => {
     expect(within(document.body).queryByRole('table')).not.toBeInTheDocument();
   });
 });
+
+describe('Cerimonialistas com conta excluída (Conta RN11; W3)', () => {
+  it('o nome vira "Conta excluída" pela marca, mesmo com o nome da assessoria antigo', async () => {
+    api({ items: [referrerRow({ accountDeleted: true, name: '', email: null })] });
+    renderRoute({ url: '/admin/cerimonialistas' });
+    const list = await table();
+    expect(within(list).getByRole('link', { name: 'Conta excluída' })).toBeInTheDocument();
+  });
+});

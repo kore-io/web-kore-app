@@ -12,6 +12,8 @@ export function madeWithKoreHref(
 }
 export const TERMS_URL = 'https://kore.com.br/termos';
 export const PRIVACY_URL = 'https://kore.com.br/privacidade';
+/** O endereço dos pedidos do titular (decisão 472(3)). */
+export const PRIVACY_EMAIL = 'privacidade@kore.com.br';
 
 /** A linha da empresa no rodapé, das variáveis do build (decisão 123 D9); vazia, some. */
 export function companyLine(env: Partial<ImportMetaEnv> = import.meta.env): string | null {

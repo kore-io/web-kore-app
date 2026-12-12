@@ -176,7 +176,7 @@ describe('os Alertas (RN12)', () => {
         loose({
           type: 'login_abuse',
           userId: 'u9',
-          user: { name: 'Bruno Tavares', email: 'bruno@kore.com.br' },
+          user: { name: 'Bruno Tavares', email: 'bruno@kore.com.br', accountDeleted: false },
           data: { failures: 11 },
         }),
         loose({ type: 'login_abuse', data: { emailMasked: 'b***@kore.com.br', failures: 1 } }),
@@ -282,6 +282,43 @@ describe('os Alertas (RN12)', () => {
     ]);
   });
 
+  it('os alertas da troca do e-mail: o tipo e o detalhe, com e sem o que o Cancelar desfez (Conta RN03; Pena E2)', async () => {
+    const canceled = (data: Record<string, unknown>) =>
+      loose({ type: 'email_change_canceled', entityType: 'user', data });
+    const blocked = (data: Record<string, unknown>) =>
+      loose({ type: 'email_change_cancel_blocked', entityType: 'user', data });
+    api({
+      items: [
+        canceled({
+          changedAt: '2026-11-12T17:03:00.000Z',
+          pixKeysCanceled: 0,
+          adminChangeReverted: false,
+        }),
+        canceled({ pixKeysCanceled: 1, deletionCanceled: false, adminChangeReverted: true }),
+        canceled({ pixKeysCanceled: 2, deletionCanceled: true, payoutHeldId: 'p1' }),
+        blocked({ changedAt: '2026-11-12T17:03:00.000Z' }),
+        blocked({}),
+      ].map((item, index) => ({ ...item, id: `a${index}` })),
+    });
+    await open();
+    expect(rows().map(([type, , detail]) => [type, detail])).toEqual([
+      ['Troca de e-mail cancelada', 'Pelo link do e-mail antigo'],
+      [
+        'Troca de e-mail cancelada (sem mudança)',
+        'Pelo link do e-mail antigo · troca do Admin desfeita · chave Pix cancelada',
+      ],
+      [
+        'Troca de e-mail cancelada',
+        'Pelo link do e-mail antigo · chave Pix cancelada · exclusão cancelada · repasse retido',
+      ],
+      [
+        'Troca de e-mail não cancelada',
+        'O e-mail antigo está em uso em outra conta · troca de 12/11 às 14h03',
+      ],
+      ['Troca de e-mail não cancelada', '—'],
+    ]);
+  });
+
   it('Bloquear nos de suspeita sobre a chave do casal; o e-mail atrasado não leva (437(6))', async () => {
     api({
       items: [
@@ -364,6 +401,30 @@ describe('os Alertas (RN12)', () => {
     await user.click(links[0] as HTMLElement);
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/log'));
     expect(await screen.findByRole('combobox', { name: 'Casamento' })).toHaveValue('Ana & Marcos');
+  });
+
+  it('o possível retorno leva ao Log da conta anterior, desde 5 anos antes (499(4) e 502(1))', async () => {
+    const previousUserId = '3f0c9a5d-7b2e-4c3d-8a6f-1e9b4d7c2a10';
+    const type = 'referrer_possible_return' as const;
+    api({
+      items: [
+        loose({ id: 'a1', type, data: { previousUserId, previousReferrerId: 'r0' } }),
+        loose({ id: 'a2', type, data: {} }),
+        // O id da conta anterior só vale neste tipo.
+        loose({ id: 'a3', type: 'closing_payout_check', data: { previousUserId } }),
+      ],
+    });
+    const user = userEvent.setup();
+    const { router } = await open();
+    const links = screen.getAllByRole('link', { name: 'Abrir no log' });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      `/admin/log?userId=${previousUserId}&from=2021-11-12`,
+      '/admin/log?from=2026-10-13',
+      '/admin/log?from=2026-10-13',
+    ]);
+    await user.click(links[0] as HTMLElement);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/log'));
+    expect(router.state.location.search).toContain(`userId=${previousUserId}`);
   });
 
   it('Resolver, sem motivo: o aviso, a lista relida e o foco nela', async () => {
@@ -532,5 +593,97 @@ describe('o Ver pagamento dos alertas de dinheiro (RN11; decisão 420(8))', () =
       'href',
       '/admin/cerimonialistas/repasses',
     );
+  });
+});
+
+describe('Alertas de conta excluída (Conta RN11; W3)', () => {
+  it('o alerta sem casamento diz "Conta excluída", e não o dado antigo', async () => {
+    api({
+      items: [
+        loose({
+          userId: 'u9',
+          user: { name: null, email: null, accountDeleted: true },
+          data: { emailMasked: 'ana***@exemplo.com' },
+        }),
+      ],
+    });
+    await open();
+    expect(screen.getAllByText('Conta excluída').length).toBeGreaterThan(0);
+    expect(screen.queryByText('ana***@exemplo.com')).toBeNull();
+  });
+});
+
+describe('o alerta do casamento sem contato (decisão 488; W3)', () => {
+  it('diz o tipo e a causa, com o casal no assunto', async () => {
+    api({ items: [alert({ type: 'wedding_contact_missing', data: {} })] });
+    await open();
+    expect(screen.getAllByText('Casamento sem contato').length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText('Sem dono nem e-\u2060mail de contato, com pagamento em aberto').length,
+    ).toBeGreaterThan(0);
+  });
+});
+
+describe('os alertas do indicador com conta excluída (Conta RN11)', () => {
+  it.each(['payout_failed', 'manual_adjustment'] as const)(
+    '%s: "Conta excluída" no detalhe e na coluna de quem é',
+    async (type) => {
+      const data = { amountCents: 9062, referrerName: null, referrerNameAccountDeleted: true };
+      api({ items: [loose({ type, data })] });
+      await open();
+      const [, who, detail] = rows()[0] as string[];
+      expect(who).toBe('Conta excluída');
+      expect(detail).toContain('Conta excluída');
+    },
+  );
+});
+
+describe('os alertas do encerramento (Conta RN15 e RN16)', () => {
+  const name = { referrerName: 'Juliana Prado', referrerNameAccountDeleted: false };
+
+  it.each([
+    [
+      'referrer_possible_return',
+      // O documento nunca aparece no alerta.
+      { taxId: '529.982.247-25' },
+      'Possível retorno de indicador',
+      'Mesmo CPF ou CNPJ de uma conta excluída',
+    ],
+    [
+      'closing_adjustment_written_off',
+      { amountCents: 1500 },
+      'Saldo negativo baixado',
+      'R$ 15,00, no encerramento da conta',
+    ],
+    [
+      'closing_payout_check',
+      { reason: 'rejected_payout', balanceCents: 6742 },
+      'Encerramento em conferência',
+      'Repasse recusado · R$ 67,42',
+    ],
+    [
+      'closing_payout_stalled',
+      { since: '2026-10-01T12:00:00.000Z', balanceCents: 6742 },
+      'Encerramento parado',
+      'R$ 67,42, parado desde 01/10/2026',
+    ],
+  ])('%s: o tipo e o detalhe', async (type, data, label, detail) => {
+    api({
+      items: [loose({ type: type as AdminAlertResponse['type'], data: { ...name, ...data } })],
+    });
+    await open();
+    expect(rows()[0]).toEqual([label, 'Juliana Prado', detail]);
+  });
+});
+
+describe('o alerta do encerramento com dados incompletos (Conta RN15)', () => {
+  it.each([
+    ['closing_adjustment_written_off', {}],
+    ['closing_payout_check', { balanceCents: 6742, reason: 'outro' }],
+    ['closing_payout_stalled', { balanceCents: 6742 }],
+  ])('%s: o traço no lugar do detalhe', async (type, data) => {
+    api({ items: [loose({ type: type as AdminAlertResponse['type'], data })] });
+    await open();
+    expect(rows()[0]?.[2]).toBe('—');
   });
 });

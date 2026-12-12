@@ -21,12 +21,37 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccountDeletionBody,
+  AccountDeletionNotAllowedErrorBody,
+  AccountDeletionPreviewResponse,
+  AccountDeletionRequestedResponse,
+  AccountDeletionScheduledErrorBody,
+  CancelEmailChangeBody,
+  ChallengeExpiredErrorBody,
+  ChallengeLockedErrorBody,
+  ConfirmEmailChangeBody,
   ContrastTooLowErrorBody,
   CreatePlannerProfileBody,
   CreatePlannerProfileResponse,
   CreatePlannerWeddingBody,
   CreatePlannerWeddingResponse,
+  DataExportDownloadBody,
+  DataExportExpiredErrorBody,
+  DataExportFileResponse,
+  DataExportNotFoundErrorBody,
+  DataExportRequestedResponse,
+  EmailChangeCancelUnavailableErrorBody,
+  EmailChangeCanceledResponse,
+  EmailChangeLinkExpiredErrorBody,
+  EmailChangeLinkUsedErrorBody,
+  EmailChangeNotAllowedErrorBody,
+  EmailChangeRequestedResponse,
+  EmailChangeTooSoonErrorBody,
+  EmailChangedResponse,
+  EmailConfirmationMismatchErrorBody,
+  InvalidSuccessorErrorBody,
   MeResponse,
+  NoAccountDeletionErrorBody,
   OriginNotAllowedErrorBody,
   OwnerlessWeddingsLimitErrorBody,
   PlannerNotFoundErrorBody,
@@ -35,14 +60,21 @@ import type {
   PlannerSignupDisabledErrorBody,
   ProfileNotOwnedErrorBody,
   RateLimitedErrorBody,
+  ReauthRequiredErrorBody,
+  RecentAccessChangeErrorBody,
+  RequestEmailChangeBody,
   SellerCannotBePlannerErrorBody,
   SessionExpiredErrorBody,
   SetActiveProfileBody,
   SetActiveProfileResponse,
   SlugUnavailableErrorBody,
   TermsVersionOutdatedErrorBody,
+  TooManyCodeRequestsErrorBody,
+  TooManyDataExportsErrorBody,
+  TooSoonErrorBody,
   UpdatePlannerProfileBody,
   ValidationErrorBody,
+  WrongEmailChangeCodeErrorBody,
 } from '../model';
 
 import { httpClient } from '../../http-client';
@@ -839,4 +871,1050 @@ export const usePlannerControllerUpdateV1 = <
   TContext
 > => {
   return useMutation(getPlannerControllerUpdateV1MutationOptions(options), queryClient);
+};
+export const getMeEmailChangeControllerRequestV1Url = () => {
+  return `/v1/me/email-change`;
+};
+
+/**
+ * @summary Pede o código no endereço novo, com login recente. A resposta é a mesma se o
+endereço já for de outra conta.
+ */
+export const meEmailChangeControllerRequestV1 = async (
+  requestEmailChangeBody: RequestEmailChangeBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<EmailChangeRequestedResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<EmailChangeRequestedResponse>(getMeEmailChangeControllerRequestV1Url(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(requestEmailChangeBody),
+  });
+};
+
+export const getMeEmailChangeControllerRequestV1MutationKey = () =>
+  ['meEmailChangeControllerRequestV1'] as const;
+
+export const getMeEmailChangeControllerRequestV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | EmailChangeNotAllowedErrorBody
+    | AccountDeletionScheduledErrorBody
+    | EmailChangeTooSoonErrorBody
+    | RateLimitedErrorBody
+    | TooSoonErrorBody
+    | TooManyCodeRequestsErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof meEmailChangeControllerRequestV1>>,
+    TError,
+    MeEmailChangeControllerRequestV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof meEmailChangeControllerRequestV1>>,
+  TError,
+  MeEmailChangeControllerRequestV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getMeEmailChangeControllerRequestV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof meEmailChangeControllerRequestV1>>,
+    MeEmailChangeControllerRequestV1MutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return meEmailChangeControllerRequestV1(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeEmailChangeControllerRequestV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof meEmailChangeControllerRequestV1>>
+>;
+export type MeEmailChangeControllerRequestV1MutationBody = RequestEmailChangeBody;
+export type MeEmailChangeControllerRequestV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | ReauthRequiredErrorBody
+  | EmailChangeNotAllowedErrorBody
+  | AccountDeletionScheduledErrorBody
+  | EmailChangeTooSoonErrorBody
+  | RateLimitedErrorBody
+  | TooSoonErrorBody
+  | TooManyCodeRequestsErrorBody
+>;
+export type MeEmailChangeControllerRequestV1MutationVariables = { data: RequestEmailChangeBody };
+
+/**
+ * @summary Pede o código no endereço novo, com login recente. A resposta é a mesma se o
+endereço já for de outra conta.
+ */
+export const useMeEmailChangeControllerRequestV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | EmailChangeNotAllowedErrorBody
+    | AccountDeletionScheduledErrorBody
+    | EmailChangeTooSoonErrorBody
+    | RateLimitedErrorBody
+    | TooSoonErrorBody
+    | TooManyCodeRequestsErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof meEmailChangeControllerRequestV1>>,
+      TError,
+      MeEmailChangeControllerRequestV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof meEmailChangeControllerRequestV1>>,
+  TError,
+  MeEmailChangeControllerRequestV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getMeEmailChangeControllerRequestV1MutationOptions(options), queryClient);
+};
+export const getMeEmailChangeControllerConfirmV1Url = () => {
+  return `/v1/me/email-change/confirm`;
+};
+
+/**
+ * @summary Confirma o código: a troca vale, e as outras sessões caem.
+ */
+export const meEmailChangeControllerConfirmV1 = async (
+  confirmEmailChangeBody: ConfirmEmailChangeBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<EmailChangedResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<EmailChangedResponse>(getMeEmailChangeControllerConfirmV1Url(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(confirmEmailChangeBody),
+  });
+};
+
+export const getMeEmailChangeControllerConfirmV1MutationKey = () =>
+  ['meEmailChangeControllerConfirmV1'] as const;
+
+export const getMeEmailChangeControllerConfirmV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | EmailChangeNotAllowedErrorBody
+    | AccountDeletionScheduledErrorBody
+    | EmailChangeTooSoonErrorBody
+    | ChallengeExpiredErrorBody
+    | ChallengeLockedErrorBody
+    | WrongEmailChangeCodeErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof meEmailChangeControllerConfirmV1>>,
+    TError,
+    MeEmailChangeControllerConfirmV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof meEmailChangeControllerConfirmV1>>,
+  TError,
+  MeEmailChangeControllerConfirmV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getMeEmailChangeControllerConfirmV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof meEmailChangeControllerConfirmV1>>,
+    MeEmailChangeControllerConfirmV1MutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return meEmailChangeControllerConfirmV1(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeEmailChangeControllerConfirmV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof meEmailChangeControllerConfirmV1>>
+>;
+export type MeEmailChangeControllerConfirmV1MutationBody = ConfirmEmailChangeBody;
+export type MeEmailChangeControllerConfirmV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | EmailChangeNotAllowedErrorBody
+  | AccountDeletionScheduledErrorBody
+  | EmailChangeTooSoonErrorBody
+  | ChallengeExpiredErrorBody
+  | ChallengeLockedErrorBody
+  | WrongEmailChangeCodeErrorBody
+  | RateLimitedErrorBody
+>;
+export type MeEmailChangeControllerConfirmV1MutationVariables = { data: ConfirmEmailChangeBody };
+
+/**
+ * @summary Confirma o código: a troca vale, e as outras sessões caem.
+ */
+export const useMeEmailChangeControllerConfirmV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | EmailChangeNotAllowedErrorBody
+    | AccountDeletionScheduledErrorBody
+    | EmailChangeTooSoonErrorBody
+    | ChallengeExpiredErrorBody
+    | ChallengeLockedErrorBody
+    | WrongEmailChangeCodeErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof meEmailChangeControllerConfirmV1>>,
+      TError,
+      MeEmailChangeControllerConfirmV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof meEmailChangeControllerConfirmV1>>,
+  TError,
+  MeEmailChangeControllerConfirmV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getMeEmailChangeControllerConfirmV1MutationOptions(options), queryClient);
+};
+export const getEmailChangeCancellationsControllerCancelV1Url = () => {
+  return `/v1/email-change-cancellations`;
+};
+
+/**
+ * @summary Só o `POST` gasta o token. 410 para o link vencido ou desconhecido, 409 para
+o já usado; 20 falhas por minuto por IP.
+ */
+export const emailChangeCancellationsControllerCancelV1 = async (
+  cancelEmailChangeBody: CancelEmailChangeBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<EmailChangeCanceledResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<EmailChangeCanceledResponse>(
+    getEmailChangeCancellationsControllerCancelV1Url(),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+      body: JSON.stringify(cancelEmailChangeBody),
+    },
+  );
+};
+
+export const getEmailChangeCancellationsControllerCancelV1MutationKey = () =>
+  ['emailChangeCancellationsControllerCancelV1'] as const;
+
+export const getEmailChangeCancellationsControllerCancelV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | OriginNotAllowedErrorBody
+    | EmailChangeLinkUsedErrorBody
+    | EmailChangeCancelUnavailableErrorBody
+    | EmailChangeLinkExpiredErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof emailChangeCancellationsControllerCancelV1>>,
+    TError,
+    EmailChangeCancellationsControllerCancelV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof emailChangeCancellationsControllerCancelV1>>,
+  TError,
+  EmailChangeCancellationsControllerCancelV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getEmailChangeCancellationsControllerCancelV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof emailChangeCancellationsControllerCancelV1>>,
+    EmailChangeCancellationsControllerCancelV1MutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return emailChangeCancellationsControllerCancelV1(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type EmailChangeCancellationsControllerCancelV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof emailChangeCancellationsControllerCancelV1>>
+>;
+export type EmailChangeCancellationsControllerCancelV1MutationBody = CancelEmailChangeBody;
+export type EmailChangeCancellationsControllerCancelV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | OriginNotAllowedErrorBody
+  | EmailChangeLinkUsedErrorBody
+  | EmailChangeCancelUnavailableErrorBody
+  | EmailChangeLinkExpiredErrorBody
+  | RateLimitedErrorBody
+>;
+export type EmailChangeCancellationsControllerCancelV1MutationVariables = {
+  data: CancelEmailChangeBody;
+};
+
+/**
+ * @summary Só o `POST` gasta o token. 410 para o link vencido ou desconhecido, 409 para
+o já usado; 20 falhas por minuto por IP.
+ */
+export const useEmailChangeCancellationsControllerCancelV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | OriginNotAllowedErrorBody
+    | EmailChangeLinkUsedErrorBody
+    | EmailChangeCancelUnavailableErrorBody
+    | EmailChangeLinkExpiredErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof emailChangeCancellationsControllerCancelV1>>,
+      TError,
+      EmailChangeCancellationsControllerCancelV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof emailChangeCancellationsControllerCancelV1>>,
+  TError,
+  EmailChangeCancellationsControllerCancelV1MutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getEmailChangeCancellationsControllerCancelV1MutationOptions(options),
+    queryClient,
+  );
+};
+export const getMeDataExportControllerRequestV1Url = () => {
+  return `/v1/me/data-export`;
+};
+
+/**
+ * @summary Pede os dados: login recente; o link de 24 horas vai ao e-mail da conta, nada baixa na tela.
+ */
+export const meDataExportControllerRequestV1 = async (
+  options?: Parameters<typeof httpClient>[1],
+): Promise<DataExportRequestedResponse> => {
+  return httpClient<DataExportRequestedResponse>(getMeDataExportControllerRequestV1Url(), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getMeDataExportControllerRequestV1MutationKey = () =>
+  ['meDataExportControllerRequestV1'] as const;
+
+export const getMeDataExportControllerRequestV1MutationOptions = <
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | AccountDeletionScheduledErrorBody
+    | RecentAccessChangeErrorBody
+    | RateLimitedErrorBody
+    | TooManyDataExportsErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof meDataExportControllerRequestV1>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof meDataExportControllerRequestV1>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = getMeDataExportControllerRequestV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof meDataExportControllerRequestV1>>,
+    void
+  > = () => {
+    return meDataExportControllerRequestV1(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeDataExportControllerRequestV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof meDataExportControllerRequestV1>>
+>;
+
+export type MeDataExportControllerRequestV1MutationError = ErrorType<
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | ReauthRequiredErrorBody
+  | AccountDeletionScheduledErrorBody
+  | RecentAccessChangeErrorBody
+  | RateLimitedErrorBody
+  | TooManyDataExportsErrorBody
+>;
+
+/**
+ * @summary Pede os dados: login recente; o link de 24 horas vai ao e-mail da conta, nada baixa na tela.
+ */
+export const useMeDataExportControllerRequestV1 = <
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | AccountDeletionScheduledErrorBody
+    | RecentAccessChangeErrorBody
+    | RateLimitedErrorBody
+    | TooManyDataExportsErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof meDataExportControllerRequestV1>>,
+      TError,
+      void,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof meDataExportControllerRequestV1>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getMeDataExportControllerRequestV1MutationOptions(options), queryClient);
+};
+export const getMeDataExportControllerDownloadV1Url = () => {
+  return `/v1/me/data-export/download`;
+};
+
+/**
+ * @summary Abre o link, com a sessão da mesma conta: o JSON sai na hora, sem cache.
+ */
+export const meDataExportControllerDownloadV1 = async (
+  dataExportDownloadBody: DataExportDownloadBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<DataExportFileResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<DataExportFileResponse>(getMeDataExportControllerDownloadV1Url(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(dataExportDownloadBody),
+  });
+};
+
+export const getMeDataExportControllerDownloadV1MutationKey = () =>
+  ['meDataExportControllerDownloadV1'] as const;
+
+export const getMeDataExportControllerDownloadV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | DataExportNotFoundErrorBody
+    | DataExportExpiredErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof meDataExportControllerDownloadV1>>,
+    TError,
+    MeDataExportControllerDownloadV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof meDataExportControllerDownloadV1>>,
+  TError,
+  MeDataExportControllerDownloadV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getMeDataExportControllerDownloadV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof meDataExportControllerDownloadV1>>,
+    MeDataExportControllerDownloadV1MutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return meDataExportControllerDownloadV1(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeDataExportControllerDownloadV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof meDataExportControllerDownloadV1>>
+>;
+export type MeDataExportControllerDownloadV1MutationBody = DataExportDownloadBody;
+export type MeDataExportControllerDownloadV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | DataExportNotFoundErrorBody
+  | DataExportExpiredErrorBody
+  | RateLimitedErrorBody
+>;
+export type MeDataExportControllerDownloadV1MutationVariables = { data: DataExportDownloadBody };
+
+/**
+ * @summary Abre o link, com a sessão da mesma conta: o JSON sai na hora, sem cache.
+ */
+export const useMeDataExportControllerDownloadV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | DataExportNotFoundErrorBody
+    | DataExportExpiredErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof meDataExportControllerDownloadV1>>,
+      TError,
+      MeDataExportControllerDownloadV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof meDataExportControllerDownloadV1>>,
+  TError,
+  MeDataExportControllerDownloadV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getMeDataExportControllerDownloadV1MutationOptions(options), queryClient);
+};
+export const getMeDeletionControllerGetPreviewV1Url = () => {
+  return `/v1/me/deletion-preview`;
+};
+
+/**
+ * @summary O que sai, o que fica e as travas, com as datas, antes de confirmar.
+ */
+export const meDeletionControllerGetPreviewV1 = async (
+  options?: Parameters<typeof httpClient>[1],
+): Promise<AccountDeletionPreviewResponse> => {
+  return httpClient<AccountDeletionPreviewResponse>(getMeDeletionControllerGetPreviewV1Url(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getMeDeletionControllerGetPreviewV1QueryKey = () => {
+  return [`/v1/me/deletion-preview`] as const;
+};
+
+export const getMeDeletionControllerGetPreviewV1QueryOptions = <
+  TData = Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+  TError = ErrorType<
+    SessionExpiredErrorBody | AccountDeletionNotAllowedErrorBody | RateLimitedErrorBody
+  >,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getMeDeletionControllerGetPreviewV1QueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>> = ({
+    signal,
+  }) => meDeletionControllerGetPreviewV1({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type MeDeletionControllerGetPreviewV1QueryResult = NonNullable<
+  Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>
+>;
+export type MeDeletionControllerGetPreviewV1QueryError = ErrorType<
+  SessionExpiredErrorBody | AccountDeletionNotAllowedErrorBody | RateLimitedErrorBody
+>;
+
+export function useMeDeletionControllerGetPreviewV1<
+  TData = Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+  TError = ErrorType<
+    SessionExpiredErrorBody | AccountDeletionNotAllowedErrorBody | RateLimitedErrorBody
+  >,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+          TError,
+          Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useMeDeletionControllerGetPreviewV1<
+  TData = Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+  TError = ErrorType<
+    SessionExpiredErrorBody | AccountDeletionNotAllowedErrorBody | RateLimitedErrorBody
+  >,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+          TError,
+          Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useMeDeletionControllerGetPreviewV1<
+  TData = Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+  TError = ErrorType<
+    SessionExpiredErrorBody | AccountDeletionNotAllowedErrorBody | RateLimitedErrorBody
+  >,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary O que sai, o que fica e as travas, com as datas, antes de confirmar.
+ */
+
+export function useMeDeletionControllerGetPreviewV1<
+  TData = Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>,
+  TError = ErrorType<
+    SessionExpiredErrorBody | AccountDeletionNotAllowedErrorBody | RateLimitedErrorBody
+  >,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof meDeletionControllerGetPreviewV1>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMeDeletionControllerGetPreviewV1QueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getMeDeletionControllerRequestV1Url = () => {
+  return `/v1/me/deletion`;
+};
+
+/**
+ * @summary Pede a exclusão: login recente e o e-mail da conta digitado.
+ */
+export const meDeletionControllerRequestV1 = async (
+  accountDeletionBody: AccountDeletionBody,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<AccountDeletionRequestedResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return httpClient<AccountDeletionRequestedResponse>(getMeDeletionControllerRequestV1Url(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(accountDeletionBody),
+  });
+};
+
+export const getMeDeletionControllerRequestV1MutationKey = () =>
+  ['meDeletionControllerRequestV1'] as const;
+
+export const getMeDeletionControllerRequestV1MutationOptions = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | EmailConfirmationMismatchErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | AccountDeletionNotAllowedErrorBody
+    | AccountDeletionScheduledErrorBody
+    | RecentAccessChangeErrorBody
+    | InvalidSuccessorErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof meDeletionControllerRequestV1>>,
+    TError,
+    MeDeletionControllerRequestV1MutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof meDeletionControllerRequestV1>>,
+  TError,
+  MeDeletionControllerRequestV1MutationVariables,
+  TContext
+> => {
+  const mutationKey = getMeDeletionControllerRequestV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof meDeletionControllerRequestV1>>,
+    MeDeletionControllerRequestV1MutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return meDeletionControllerRequestV1(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeDeletionControllerRequestV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof meDeletionControllerRequestV1>>
+>;
+export type MeDeletionControllerRequestV1MutationBody = AccountDeletionBody;
+export type MeDeletionControllerRequestV1MutationError = ErrorType<
+  | ValidationErrorBody
+  | EmailConfirmationMismatchErrorBody
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | ReauthRequiredErrorBody
+  | AccountDeletionNotAllowedErrorBody
+  | AccountDeletionScheduledErrorBody
+  | RecentAccessChangeErrorBody
+  | InvalidSuccessorErrorBody
+  | RateLimitedErrorBody
+>;
+export type MeDeletionControllerRequestV1MutationVariables = { data: AccountDeletionBody };
+
+/**
+ * @summary Pede a exclusão: login recente e o e-mail da conta digitado.
+ */
+export const useMeDeletionControllerRequestV1 = <
+  TError = ErrorType<
+    | ValidationErrorBody
+    | EmailConfirmationMismatchErrorBody
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | AccountDeletionNotAllowedErrorBody
+    | AccountDeletionScheduledErrorBody
+    | RecentAccessChangeErrorBody
+    | InvalidSuccessorErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof meDeletionControllerRequestV1>>,
+      TError,
+      MeDeletionControllerRequestV1MutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof meDeletionControllerRequestV1>>,
+  TError,
+  MeDeletionControllerRequestV1MutationVariables,
+  TContext
+> => {
+  return useMutation(getMeDeletionControllerRequestV1MutationOptions(options), queryClient);
+};
+export const getMeDeletionControllerCancelV1Url = () => {
+  return `/v1/me/deletion/cancel`;
+};
+
+/**
+ * @summary Desiste: só o botão, com login recente; entrar de novo não cancela.
+ */
+export const meDeletionControllerCancelV1 = async (
+  options?: Parameters<typeof httpClient>[1],
+): Promise<void> => {
+  return httpClient<void>(getMeDeletionControllerCancelV1Url(), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getMeDeletionControllerCancelV1MutationKey = () =>
+  ['meDeletionControllerCancelV1'] as const;
+
+export const getMeDeletionControllerCancelV1MutationOptions = <
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | NoAccountDeletionErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof meDeletionControllerCancelV1>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof meDeletionControllerCancelV1>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = getMeDeletionControllerCancelV1MutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof meDeletionControllerCancelV1>>,
+    void
+  > = () => {
+    return meDeletionControllerCancelV1(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeDeletionControllerCancelV1MutationResult = NonNullable<
+  Awaited<ReturnType<typeof meDeletionControllerCancelV1>>
+>;
+
+export type MeDeletionControllerCancelV1MutationError = ErrorType<
+  | SessionExpiredErrorBody
+  | OriginNotAllowedErrorBody
+  | ReauthRequiredErrorBody
+  | NoAccountDeletionErrorBody
+  | RateLimitedErrorBody
+>;
+
+/**
+ * @summary Desiste: só o botão, com login recente; entrar de novo não cancela.
+ */
+export const useMeDeletionControllerCancelV1 = <
+  TError = ErrorType<
+    | SessionExpiredErrorBody
+    | OriginNotAllowedErrorBody
+    | ReauthRequiredErrorBody
+    | NoAccountDeletionErrorBody
+    | RateLimitedErrorBody
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof meDeletionControllerCancelV1>>,
+      TError,
+      void,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof meDeletionControllerCancelV1>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getMeDeletionControllerCancelV1MutationOptions(options), queryClient);
 };

@@ -3,6 +3,7 @@ import type {
   AdminLogActorResponse,
   AdminWeddingLogEntryResponseActorKind,
 } from '../../../shared/api/generated/model';
+import { shownName } from '../../../shared/deleted-account';
 
 /**
  * Quem agiu num registro do Log (Backoffice - acesso RN11; decisões 320, 337 e 338(8)): o nome
@@ -19,7 +20,7 @@ export function logActor({
   t: TFunction<'admin'>;
 }): { name: string | null; role: string | null } {
   if (actor) {
-    return { name: actor.name, role: actor.role ? t(`log.roles.${actor.role}`) : null };
+    return { name: shownName(actor), role: actor.role ? t(`log.roles.${actor.role}`) : null };
   }
   if (actorKind === 'system') return { name: t('log.system.name'), role: t('log.system.role') };
   if (actorKind === 'party') return { name: t('log.party.name'), role: t('log.party.role') };

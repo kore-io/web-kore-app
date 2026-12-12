@@ -1,3 +1,4 @@
+import { shownName } from '../../shared/deleted-account';
 import type { TFunction } from 'i18next';
 import type { PartyHistoryEntryResponse } from '../../shared/api/generated/model';
 import { dayAndTimeIn } from '../../shared/date-texts';
@@ -60,7 +61,10 @@ export function historyLine({
   }
   if (entry.actor === 'couple' && entry.guest) {
     return t('panel.history.changed', {
-      name: entry.actorName ?? '',
+      name: shownName({
+        name: entry.actorName ?? '',
+        accountDeleted: entry.actorNameAccountDeleted,
+      }),
       guest: entry.guest.name ?? plusOneLabel,
       answer:
         entry.guest.status === 'confirmed' ? t('panel.history.goes') : t('panel.history.notGoes'),

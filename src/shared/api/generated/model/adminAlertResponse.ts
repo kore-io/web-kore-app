@@ -21,7 +21,7 @@ export interface AdminAlertResponse {
   /** @nullable */
   userId: string | null;
   /**
-   * A pessoa do alerta de usuário.
+   * A pessoa do alerta de usuário; no `data_subject_deadline`, a do pedido.
    * @nullable
    */
   user: AdminAlertUserResponse | null;
@@ -30,7 +30,9 @@ export interface AdminAlertResponse {
    * (decisão 415(8)), nulos quando não há de onde ler: `payout_failed`
    * `amountCents` e `referrerName`; `manual_adjustment` `referrerName` e
    * `adminName`; `pix_key_churn` `referrerId` e `referrerName` (o indicador que
-   * trocou a chave; decisão 441(1)); `access_email_changed` e `access_email_unlocked` `byName`;
+   * trocou a chave; decisão 441(1)); `access_email_changed`, `access_email_unlocked` e
+   * `data_subject_request_by_admin` `byName` (quem da equipe agiu);
+   * `organization_without_owner` `organizationName` (decisão 486);
    * `webhook_failure` `shortCode` (número); `pix_key_shared` com `source`
    * `wedding` `otherCoupleNames`, o outro casal (decisão 437(4); nulo no
    * casamento expurgado ou que não existe; com `source` `referrer`, sem o campo).

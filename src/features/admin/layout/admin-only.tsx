@@ -6,7 +6,7 @@ import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import { useAdminTitle } from './use-admin-title';
 
 /** As telas que só o Admin abre (RN02). */
-export type AdminOnlyScreen = 'billing' | 'payouts' | 'settings';
+export type AdminOnlyScreen = 'billing' | 'payouts' | 'dataRequests' | 'settings';
 
 /**
  * Uma tela só do Admin (Backoffice - acesso RN02; Voz, Backoffice; decisões 69, 369 e 370):

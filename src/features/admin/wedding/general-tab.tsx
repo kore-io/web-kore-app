@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import { Alert, Button } from '@kore-io/design';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +12,7 @@ import { Panel } from '../../../shared/components/panel';
 import { ValueList, ValueRow } from '../../../shared/components/value-list';
 import { dayAndTimeIn, numericDate } from '../../../shared/date-texts';
 import { formatCents } from '../../../shared/money';
+import { deletionHoldShortText } from '../../billing/lifecycle/deletion-hold';
 import { CouplePanel } from './couple-panel';
 import { PixKeyPanel } from './pix-key-panel';
 import { ReassignDialog } from './reassign-dialog';
@@ -75,17 +77,27 @@ function PendingNotice({ payment }: { payment: AdminPendingPaymentResponse }) {
 
 function Dates({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
   const { t } = useTranslation('admin');
+  const { t: tBilling } = useTranslation('billing');
+  // A trava da exclusão da conta vem no lugar da data de exclusão que já passou (Conta RN11).
+  const hold = wedding.deletionHold;
   const day = (value: string | null | undefined) => (value ? numericDate(value) : NO_DATA);
   return (
     <Panel title={t('wedding.dates.title')}>
-      <ValueList>
+      <ValueList className="kore-admin-wedding__dates">
         <ValueRow
           label={t('wedding.dates.published')}
           value={wedding.publishedAt ? fullDay(wedding.publishedAt) : NO_DATA}
         />
         <ValueRow label={t('wedding.dates.endDate')} value={day(wedding.endDate)} />
         <ValueRow label={t('wedding.dates.graceUntil')} value={day(wedding.graceUntil)} />
-        <ValueRow label={t('wedding.dates.purgeAt')} value={day(wedding.purgeAt)} />
+        <ValueRow
+          label={t('wedding.dates.purgeAt')}
+          value={
+            hold
+              ? deletionHoldShortText({ hold, t: tBilling, now: new Date() })
+              : day(wedding.purgeAt)
+          }
+        />
       </ValueList>
     </Panel>
   );
@@ -103,17 +115,21 @@ function Referrer({ wedding }: { wedding: AdminWeddingGeneralResponse }) {
           ? t('wedding.referrer.none')
           : origin
             ? t('wedding.referrer.value', {
-                name: referrer.name,
+                name: shownName(referrer),
                 origin: t(`wedding.referrer.origin.${origin}`),
               })
-            : referrer.name}
+            : shownName(referrer)}
       </p>
       {/* A API só manda a reatribuição ao Admin. */}
       {reassignment && (
         <p className="kore-admin-wedding__meta">
           {t('wedding.reassign.history', {
             date: fullDay(reassignment.at),
-            name: reassignment.previousName ?? t('wedding.reassign.none'),
+            name:
+              shownName({
+                name: reassignment.previousName,
+                accountDeleted: reassignment.previousNameAccountDeleted,
+              }) ?? t('wedding.reassign.none'),
           })}
         </p>
       )}
@@ -257,8 +273,12 @@ function formatEventStaffLine({
     );
   }
 
-  if (member.invitedBy) {
-    parts.push(t('wedding.eventStaff.invitedBy', { name: member.invitedBy }));
+  const invitedBy = shownName({
+    name: member.invitedBy,
+    accountDeleted: member.invitedByAccountDeleted,
+  });
+  if (invitedBy) {
+    parts.push(t('wedding.eventStaff.invitedBy', { name: invitedBy }));
   }
 
   return parts.join(' · ');

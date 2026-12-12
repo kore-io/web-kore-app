@@ -4,6 +4,7 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { PixKeyResponseCause } from './pixKeyResponseCause';
 import type { PixKeyResponseKeyType } from './pixKeyResponseKeyType';
 import type { PixKeyResponseStatus } from './pixKeyResponseStatus';
 
@@ -25,4 +26,10 @@ export interface PixKeyResponse {
   replacedAt: string | null;
   /** @nullable */
   canceledAt: string | null;
+  /**
+   * Só no pedido em andamento: `email_change` quando a chave só vale depois que o
+   * Cancelar da troca do e-mail vencer (Conta RN04).
+   * @nullable
+   */
+  cause: PixKeyResponseCause;
 }

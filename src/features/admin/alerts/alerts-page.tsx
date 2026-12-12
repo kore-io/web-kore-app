@@ -20,6 +20,7 @@ import {
   useAdminInsightsControllerAlertsV1,
   useAdminInsightsControllerResolveV1,
 } from '../../../shared/api/generated/admin/admin';
+import { useMeControllerMeV1 } from '../../../shared/api/generated/me/me';
 import type { AdminAlertResponse } from '../../../shared/api/generated/model';
 import { ApiError } from '../../../shared/api/http-client';
 import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
@@ -31,6 +32,7 @@ import { useGenericErrorToast } from '../layout/use-generic-error-toast';
 import { useRefetchFailureToast } from '../layout/use-refetch-failure-toast';
 import { useLastPage, useTabPage } from '../wedding/use-tab-page';
 import { WeddingBlockDialog } from '../weddings/wedding-block-dialog';
+import { AssignOwnerDialog } from '../data-requests/assign-owner-dialog';
 import {
   alertDetail,
   alertLogSearch,
@@ -84,6 +86,10 @@ export function AdminAlertsPage() {
     alert: AdminAlertResponse;
     trigger: { current: HTMLElement | null };
   } | null>(null);
+
+  // O foco volta ao botão da linha ou, com o alerta fechado, à lista.
+  const ownerFocus = useRef<HTMLElement | null>(null);
+  const [assigning, setAssigning] = useState<string | null>(null);
 
   const label = (tab: Status) =>
     tab === 'open' && openCount !== undefined
@@ -145,6 +151,10 @@ export function AdminAlertsPage() {
               busy={alerts.isPlaceholderData}
               onResolved={() => results.current?.focus()}
               onBlock={(alert, trigger) => setBlocking({ alert, trigger: { current: trigger } })}
+              onAssign={(alert, trigger) => {
+                ownerFocus.current = trigger;
+                setAssigning(alert.entityId);
+              }}
             />
             {data.total > data.pageSize && (
               <Pagination
@@ -163,6 +173,16 @@ export function AdminAlertsPage() {
           </>
         )}
       </div>
+      {assigning && (
+        <AssignOwnerDialog
+          organizationId={assigning}
+          returnFocusRef={ownerFocus}
+          onDone={() => {
+            ownerFocus.current = results.current;
+          }}
+          onClose={() => setAssigning(null)}
+        />
+      )}
       {blocking?.alert.weddingId && (
         <WeddingBlockDialog
           wedding={{
@@ -184,12 +204,14 @@ function AlertsTable({
   busy,
   onResolved,
   onBlock,
+  onAssign,
 }: {
   status: Status;
   alerts: AdminAlertResponse[];
   busy: boolean;
   onResolved: () => void;
   onBlock: (alert: AdminAlertResponse, trigger: HTMLElement) => void;
+  onAssign: (alert: AdminAlertResponse, trigger: HTMLElement) => void;
 }) {
   const { t } = useTranslation('admin');
   const last = status === 'open' ? 'actions' : 'resolution';
@@ -235,7 +257,12 @@ function AlertsTable({
             </DataTableCell>
             <DataTableCell label={header.last} className="kore-admin-alerts__last">
               {status === 'open' ? (
-                <Actions alert={alert} onResolved={onResolved} onBlock={onBlock} />
+                <Actions
+                  alert={alert}
+                  onResolved={onResolved}
+                  onBlock={onBlock}
+                  onAssign={onAssign}
+                />
               ) : (
                 <Resolution alert={alert} now={now} />
               )}
@@ -281,12 +308,16 @@ function Actions({
   alert,
   onResolved,
   onBlock,
+  onAssign,
 }: {
   alert: AdminAlertResponse;
   onResolved: () => void;
   onBlock: (alert: AdminAlertResponse, trigger: HTMLElement) => void;
+  onAssign: (alert: AdminAlertResponse, trigger: HTMLElement) => void;
 }) {
   const { t } = useTranslation('admin');
+  // A indicação do responsável pela assessoria é só do Admin.
+  const admin = useMeControllerMeV1().data?.user.platformRole === 'admin';
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const showError = useGenericErrorToast();
@@ -347,6 +378,15 @@ function Actions({
           <Link to={paths.adminPayouts} aria-description={about}>
             {t('alerts.openPayout')}
           </Link>
+        </Button>
+      )}
+      {admin && alert.type === 'organization_without_owner' && (
+        <Button
+          variant="ghost"
+          aria-description={about}
+          onClick={(event) => onAssign(alert, event.currentTarget)}
+        >
+          {t('alerts.assignOwner')}
         </Button>
       )}
       {canBlock(alert) && (

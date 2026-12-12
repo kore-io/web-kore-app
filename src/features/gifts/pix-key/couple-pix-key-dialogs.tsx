@@ -1,7 +1,9 @@
+import { useFrozenError } from '../../account/freeze/use-account-freeze';
 import { Alert, Button, Dialog, Input, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEmailChangeWindow } from '../../account/use-email-change-window';
 import {
   getPixKeyControllerReadV1QueryKey,
   usePixKeyControllerCancelV1,
@@ -63,6 +65,7 @@ export function ChangeCouplePixKeyDialog({
   }) => void;
 }) {
   const { t } = useTranslation('gifts');
+  const windowUntil = useEmailChangeWindow();
   const { showToast } = useToast();
   const errorMessage = useErrorMessage();
   const requestReauth = useRequestReauth();
@@ -134,7 +137,14 @@ export function ChangeCouplePixKeyDialog({
       role="dialog"
       stackActions
       title={t('pixKey.changeDialog.title')}
-      description={t('pixKey.changeDialog.text')}
+      description={
+        // Na janela da troca do e-mail, a chave vale depois do Cancelar, não em 48 h (Conta RN04).
+        windowUntil
+          ? t('pixKey.emailChange.text.couple', {
+              dateTime: dayMonthTimeIn({ at: windowUntil, timezone, now: new Date() }),
+            })
+          : t('pixKey.changeDialog.text')
+      }
       actions={
         <>
           <Button variant="secondary" onClick={close}>
@@ -219,6 +229,7 @@ export function ChangeHolderDialog({
   const requestReauth = useRequestReauth();
   const queryClient = useQueryClient();
   const mutation = useOneRequest(usePixKeyControllerRequestHolderV1());
+  const handleFrozen = useFrozenError();
   const formId = useId();
   const [holderName, setHolderName] = useState(initialHolderName);
   const [city, setCity] = useState(initialCity);
@@ -262,6 +273,10 @@ export function ChangeHolderDialog({
           close();
         },
         onError: (failure) => {
+          if (handleFrozen(failure)) {
+            close();
+            return;
+          }
           const outcome = mapCouplePixKeyError({ error: failure, t });
           if (outcome.kind === 'reauth') {
             requestReauth({ message: t('pixKey.reauth.holder') });

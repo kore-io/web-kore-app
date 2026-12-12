@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import type { TFunction } from 'i18next';
 import type {
   AdminPaymentDetailResponse,
@@ -55,13 +56,16 @@ function publicationOpening({
     : t('refund.opening.apart', parts);
 }
 
+const referrerName = (item: RefundPreviewCommissionResponse) =>
+  shownName({ name: item.referrerName, accountDeleted: item.referrerNameAccountDeleted });
+
 /**
  * A frase de um indicador entre vários: não depende da contagem (423). Em parte paga, a mesma
  * do indicador único.
  */
 function referrerSentence({ t, item }: { t: T; item: RefundPreviewCommissionResponse }) {
   const values = {
-    name: item.referrerName,
+    name: referrerName(item),
     value: money(item.totalCents),
     paid: money(item.paidCents),
     reversed: money(item.totalCents - item.paidCents),
@@ -95,7 +99,7 @@ function effects({
   }
   const count = plural ? 2 : 1;
   if (only.paidCents === 0) {
-    const values = { value: money(only.totalCents), name: only.referrerName, count };
+    const values = { value: money(only.totalCents), name: referrerName(only), count };
     if (!extension) return [t('refund.draftAndCommission', values)];
     return date
       ? [t('refund.dateAndCommission', { ...values, date })]
@@ -106,7 +110,7 @@ function effects({
       site,
       t('refund.commissionPaid', {
         value: money(only.totalCents),
-        name: only.referrerName,
+        name: referrerName(only),
         adjustment: money(-only.paidCents),
         count,
       }),

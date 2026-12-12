@@ -18,7 +18,8 @@
     "terms": "Termos",
     "privacy": "Privacidade",
     "contactWhatsapp": "Dúvidas? Fale com o casal pelo WhatsApp {{number}}",
-    "contactEmail": "Dúvidas? Escreva para o casal: {{email}}"
+    "contactEmail": "Dúvidas? Escreva para o casal: {{email}}",
+    "dataRequests": "Sobre seus dados: {{email}}"
   },
   "states": {
     "notFound": {

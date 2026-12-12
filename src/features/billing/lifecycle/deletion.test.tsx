@@ -115,6 +115,81 @@ describe('a exclusão agendada (Retenção RN05)', () => {
     expect(screen.queryByRole('button', { name: 'Cancelar a exclusão' })).toBeNull();
   });
 
+  it('a exclusão da conta (deletionSource account): o casal lê o texto da conta, sem o botão do casamento', async () => {
+    mockDeletion({ lifecycle: { deletionSource: 'account' } });
+    renderRoute({ url: '/app' });
+    expect(
+      await screen.findByText(
+        'Este casamento será apagado em 25 de fev. junto com a sua conta. Para manter, cancele a exclusão da conta.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(banner() as HTMLElement).queryByRole('button')).toBeNull();
+  });
+
+  it('a exclusão da conta do casal, para a colaboradora: o texto dela, sem o botão', async () => {
+    profileUnderTest.current = 'planner';
+    mockDeletion({ lifecycle: { deletionSource: 'account' } });
+    renderRoute({ url: '/cerimonialista/casamentos/w1' });
+    expect(
+      await screen.findByText(
+        'Este casamento será apagado em 25 de fev., junto com a conta do casal. O site está fora do ar.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancelar a exclusão' })).toBeNull();
+  });
+
+  it.each([
+    [
+      'refund_window',
+      '2027-03-02T15:00:00Z',
+      'O prazo para desistir de um pagamento ainda está aberto. O casamento será apagado em 2 de mar. O site está fora do ar.',
+    ],
+    [
+      'refund_in_progress',
+      null,
+      'Há um reembolso em andamento. O casamento será apagado quando ele terminar. O site está fora do ar.',
+    ],
+    [
+      'dispute',
+      null,
+      'Há um pagamento contestado no banco do cartão. O casamento será apagado depois da decisão. O site está fora do ar.',
+    ],
+    [
+      'wedding_blocked',
+      '2027-03-02T15:00:00Z',
+      'O casamento está bloqueado pelo Kore e será apagado em 2 de mar. O site está fora do ar.',
+    ],
+    [
+      'payout_processing',
+      null,
+      'Há um repasse sendo pago. O casamento será apagado quando o banco confirmar. O site está fora do ar.',
+    ],
+  ])(
+    'esperando a trava %s: o motivo no lugar da data que já passou, sem botão (Conta RN11)',
+    async (kind, until, text) => {
+      mockDeletion({ lifecycle: { deletionSource: 'account', deletionHold: { kind, until } } });
+      renderRoute({ url: '/app' });
+      expect(await screen.findByText(text)).toBeInTheDocument();
+      expect(within(banner() as HTMLElement).queryByRole('button')).toBeNull();
+    },
+  );
+
+  it('a data da trava é a de Brasília, não a do aparelho', async () => {
+    // 02h30 UTC do dia 3 ainda é 23h30 do dia 2 em Brasília.
+    mockDeletion({
+      lifecycle: {
+        deletionSource: 'account',
+        deletionHold: { kind: 'dispute', until: '2027-03-03T02:30:00Z' },
+      },
+    });
+    renderRoute({ url: '/app' });
+    expect(
+      await screen.findByText(
+        'Há um pagamento contestado no banco do cartão. O casamento será apagado em 2 de mar. O site está fora do ar.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('com o bloqueio, só a faixa do bloqueio (Bloqueado RN04)', async () => {
     mockDeletion({ lifecycle: { blocked: true } });
     renderRoute({ url: '/app' });

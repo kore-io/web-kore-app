@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { codeFrom, latestEmail, newEmail } from './mailpit';
-import { signIn, toast } from './support/app';
+import { signIn, toast, APP } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -19,7 +19,6 @@ import { TODAY_SQL } from './support/today';
  */
 
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3000';
-const APP = { origin: 'http://localhost:5173' };
 const BANNER = 'O site foi bloqueado. O suporte atende em suporte@kore.com.br.';
 const LOCKED = 'Indisponível enquanto o site está bloqueado.';
 

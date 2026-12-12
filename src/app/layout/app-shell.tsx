@@ -7,6 +7,7 @@ import {
   UserMenu,
   type UserMenuItem,
 } from '@kore-io/design';
+import { AccountDeletionBanner } from '../../features/account/deletion/account-deletion-banner';
 import { Bell } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -102,6 +103,7 @@ export function AppShell({
             </>
           }
         />
+        <AccountDeletionBanner />
         <main className="kore-app-shell__content">{children}</main>
       </div>
     </div>

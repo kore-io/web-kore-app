@@ -20,6 +20,7 @@
 @import '../shared/components/value-list.css' layer(components);
 @import '../shared/components/payment-option.css' layer(components);
 @import '../shared/components/combobox.css' layer(components);
+@import '../features/account/freeze/frozen.css' layer(components);
 @import '../features/billing/publish/publish.css' layer(components);
 @import '../features/billing/pix/pix.css' layer(components);
 @import '../features/billing/payments/payments.css' layer(components);
@@ -29,6 +30,7 @@
 @import '../features/access/components/sign-up.css' layer(components);
 @import '../features/planner/planner.css' layer(components);
 @import '../features/access/components/access-settings-panel.css' layer(components);
+@import '../features/account/account.css' layer(components);
 @import '../features/access/pages/event-staff-invite-page.css' layer(components);
 @import '../features/site-images/image-field.css' layer(components);
 @import '../features/planner/my-weddings/my-weddings.css' layer(components);
@@ -47,6 +49,7 @@
 @import '../features/admin/referrers/referrers.css' layer(components);
 @import '../features/admin/referrer/referrer.css' layer(components);
 @import '../features/admin/payouts/payouts.css' layer(components);
+@import '../features/admin/data-requests/data-requests.css' layer(components);
 @import '../features/planner/templates/templates.css' layer(components);
 @import '../features/guests/pages/guests-page.css' layer(components);
 @import '../features/guests/pages/party-panel-page.css' layer(components);

@@ -1,0 +1,32 @@
+/*
+ * A fila de pedidos do titular (Conta RN19; sem o Penpot, 361): o filtro e a tabela larga, com
+ * cartões até 1279.
+ */
+.kore-admin-data-requests {
+  @apply flex flex-col gap-6;
+}
+
+.kore-admin-data-requests__filter {
+  @apply md:max-w-80;
+}
+
+.kore-admin-data-requests__loading,
+.kore-admin-data-requests__more {
+  @apply flex justify-center py-2;
+}
+
+.kore-admin-data-requests__results {
+  @apply flex flex-col gap-4;
+}
+
+.kore-admin-data-requests__person {
+  @apply flex min-w-0 flex-col wrap-anywhere;
+}
+
+.kore-admin-data-requests__meta {
+  @apply type-caption text-gray-700;
+}
+
+.kore-admin-data-requests__wrap .kore-data-table__cell-value {
+  @apply wrap-anywhere;
+}

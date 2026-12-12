@@ -26,6 +26,7 @@ const commission = (
   overrides: Partial<RefundPreviewCommissionResponse> = {},
 ): RefundPreviewCommissionResponse => ({
   referrerName: 'Juliana Prado',
+  referrerNameAccountDeleted: false,
   totalCents: 6742,
   paidCents: 0,
   ...overrides,
@@ -155,5 +156,12 @@ describe('o texto do Reembolsar', () => {
     ],
   ] as const)('o botão desabilitado: %s %s', (reason, date, expected) => {
     expect(refundBlockText({ t, block: { reason, date } })).toBe(expected);
+  });
+});
+
+describe('a comissão de um indicador com a conta excluída (Conta RN11)', () => {
+  it('"Conta excluída" no lugar do nome', () => {
+    const commissions = [commission({ referrerName: '', referrerNameAccountDeleted: true })];
+    expect(text({ commissions })).toContain('de Conta excluída é estornada');
   });
 });

@@ -12,4 +12,6 @@ export interface AdminReassignmentResponse {
    * @nullable
    */
   previousName: string | null;
+  /** A conta foi excluída (Conta RN11). */
+  previousNameAccountDeleted: boolean;
 }

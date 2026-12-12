@@ -61,3 +61,17 @@ describe('o Histórico do grupo (Prazo e respostas RN05)', () => {
     );
   });
 });
+
+describe('o Histórico com conta excluída (Conta RN11)', () => {
+  it('quem alterou excluiu a conta: "Conta excluída" no lugar do nome', () => {
+    expect(
+      line({
+        kind: 'response',
+        actor: 'couple',
+        actorName: null,
+        actorNameAccountDeleted: true,
+        guest: { name: 'Luiz', status: 'confirmed' },
+      }),
+    ).toContain('Conta excluída');
+  });
+});

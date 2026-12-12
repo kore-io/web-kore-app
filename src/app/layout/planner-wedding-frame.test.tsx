@@ -1,3 +1,4 @@
+import { expectFrozen, withDeletion } from '../../../tests/account-freeze';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -401,5 +402,35 @@ describe('a moldura da colaboradora dentro do casamento (Colaboradora RN01 a RN0
       'href',
       '/cerimonialista?casamento=w3',
     );
+  });
+});
+
+describe('Aguardando o casal com a exclusão da conta agendada (Conta RN09)', () => {
+  it('o Reenviar convite e o Convidar outro e-mail ficam congelados', async () => {
+    const writes: string[] = [];
+    api({
+      meBody: withDeletion(me()),
+      handler: ({ method, path }) => {
+        if (method !== 'GET') writes.push(path);
+        return path === '/v1/me/weddings/w3'
+          ? Response.json(
+              detail([
+                {
+                  id: 'i1',
+                  type: 'email',
+                  email: 'fernanda.alves@gmail.com',
+                  sentAt: '2026-09-20T03:30:00Z',
+                  expiresAt: '2026-10-20T15:00:00Z',
+                },
+              ]),
+            )
+          : undefined;
+      },
+    });
+    renderRoute({ url: '/cerimonialista/casamentos/w3' });
+    expectFrozen(await screen.findByRole('button', { name: 'Reenviar convite' }));
+    expectFrozen(screen.getByRole('button', { name: /^Convidar outro e/ }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(writes).toEqual([]);
   });
 });

@@ -30,6 +30,7 @@ const referrer = (
   status: 'active',
   name: 'Carla Nunes',
   email: 'carla@exemplo.com',
+  accountDeleted: false,
   referralCode: 'CARLA',
   ...overrides,
 });
@@ -200,5 +201,23 @@ describe('a busca global (RN03)', () => {
     await user.click(await screen.findByRole('link', { name: /Carla & Davi/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/casamentos/w1'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('a busca com conta excluída (Conta RN11; W3)', () => {
+  it('o indicador aparece como "Conta excluída"', async () => {
+    api({
+      result: () =>
+        Response.json({
+          weddings: [],
+          referrers: [referrer({ accountDeleted: true, name: '', email: null })],
+        }),
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.type(field(), 'carla');
+    expect(
+      await within(search()).findByRole('link', { name: /Conta excluída/ }),
+    ).toBeInTheDocument();
   });
 });

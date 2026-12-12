@@ -1,3 +1,9 @@
+import {
+  expectFrozen,
+  FROZEN_TOAST,
+  frozenError,
+  withDeletion,
+} from '../../../../tests/account-freeze';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -191,6 +197,32 @@ describe('Detalhe do casamento (Meus casamentos RN08 a RN11; decisão 260)', () 
       ),
     );
   });
+
+  it.each([
+    [
+      '2026-12-18T15:00:00Z',
+      'Há um reembolso em andamento. O casamento será apagado em 18 de dez. O site está fora do ar.',
+    ],
+    [
+      null,
+      'Há um reembolso em andamento. O casamento será apagado quando ele terminar. O site está fora do ar.',
+    ],
+  ])(
+    'a trava da exclusão da conta (until %s): a frase completa, sem botão (Conta RN11; Pena E4)',
+    async (until, text) => {
+      api({
+        detail: {
+          ...published,
+          deletionSource: 'account',
+          deletionHold: { kind: 'refund_in_progress', until },
+        },
+      });
+      renderRoute({ url: URL });
+      const dialog = await screen.findByRole('dialog', { name: 'Ana e Marcos' });
+      expect(within(dialog).getByText(text)).toBeInTheDocument();
+      expect(within(dialog).queryByRole('button', { name: 'Cancelar a exclusão' })).toBeNull();
+    },
+  );
 
   it('Fechar volta à lista cheia', async () => {
     const user = userEvent.setup();
@@ -541,5 +573,57 @@ describe('Detalhe do casamento (Meus casamentos RN08 a RN11; decisão 260)', () 
       const panel = status.closest('.kore-wedding-detail__body') as HTMLElement;
       expect(panel.querySelector('.kore-alert')).toBeNull();
     });
+  });
+});
+
+describe('Detalhe com a exclusão da conta agendada (Conta RN09)', () => {
+  it.each([
+    { name: 'sem convite', status: 'draft', invitations: [], buttons: ['Convidar o casal'] },
+    {
+      name: 'convite por e-mail',
+      status: 'awaiting_couple',
+      invitations: [emailInvitation],
+      buttons: ['Reenviar convite', /^Convidar outro e/],
+    },
+    {
+      name: 'link ativo',
+      status: 'awaiting_couple',
+      invitations: [linkInvitation()],
+      buttons: ['Gerar novo link'],
+    },
+    {
+      name: 'link vencido',
+      status: 'awaiting_couple',
+      invitations: [linkInvitation('expired')],
+      buttons: ['Gerar novo link'],
+    },
+  ])('o convite fica congelado: $name', async ({ status, invitations, buttons }) => {
+    const writes = api({ meBody: withDeletion(me), detail: awaiting(invitations, { status }) });
+    renderRoute({ url: URL });
+    const dialog = await screen.findByRole('dialog', { name: 'Fernanda e João' });
+    for (const name of buttons) {
+      expectFrozen(await within(dialog).findByRole('button', { name }));
+    }
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(writes).toEqual([]);
+  });
+});
+
+describe('O convite ou a chave com a exclusão pedida em outro aparelho (409 em corrida)', () => {
+  it('o Convidar outro e-mail fecha o Dialog e mostra o Toast', async () => {
+    const user = userEvent.setup();
+    api({ detail: awaiting([emailInvitation]), write: frozenError });
+    renderRoute({ url: URL });
+    const panelDialog = await screen.findByRole('dialog', { name: 'Fernanda e João' });
+    await user.click(
+      within(panelDialog).getByRole('button', { name: 'Convidar outro e-\u2060mail' }),
+    );
+    const invite = await screen.findByRole('dialog', { name: /^Convidar outro e/ });
+    await user.type(within(invite).getByRole('textbox'), 'fe.alves@gmail.com');
+    await user.click(within(invite).getByRole('button', { name: 'Enviar convite' }));
+    expect(await screen.findByText(FROZEN_TOAST)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: /^Convidar outro e/ })).toBeNull(),
+    );
   });
 });

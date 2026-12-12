@@ -12,6 +12,8 @@ export interface EventStaffInvitationResponse {
   wedding: EventStaffInvitationWeddingResponse;
   /** O primeiro nome de quem convidou. */
   invitedBy: string;
+  /** A conta de quem convidou foi excluída (Conta RN11): o nome vem vazio. */
+  invitedByAccountDeleted: boolean;
   /** @nullable */
   window: EventWindowResponse | null;
   terms: EventStaffTermsResponse;

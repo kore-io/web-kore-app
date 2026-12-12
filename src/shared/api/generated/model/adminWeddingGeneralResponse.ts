@@ -15,6 +15,7 @@ import type { AdminWeddingGeneralResponseDisplayStatus } from './adminWeddingGen
 import type { AdminWeddingGeneralResponseOrigin } from './adminWeddingGeneralResponseOrigin';
 import type { AdminWeddingGeneralResponseStatus } from './adminWeddingGeneralResponseStatus';
 import type { AdminWeddingPixKeyResponse } from './adminWeddingPixKeyResponse';
+import type { DeletionHoldResponse } from './deletionHoldResponse';
 
 export interface AdminWeddingGeneralResponse {
   id: string;
@@ -56,6 +57,11 @@ export interface AdminWeddingGeneralResponse {
   purgeAt?: string | null;
   /** @nullable */
   deletionScheduledFor?: string | null;
+  /**
+   * A lápide da conta espera uma trava: o motivo no lugar da data de exclusão que já passou.
+   * @nullable
+   */
+  deletionHold?: DeletionHoldResponse | null;
   /**
    * O Pix pendente: só para o Admin (RN02); para o suporte, sempre nulo.
    * @nullable

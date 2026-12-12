@@ -4,10 +4,13 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { AdminClosingCheckResponse } from './adminClosingCheckResponse';
 import type { AdminPayoutResponse } from './adminPayoutResponse';
 
 export interface AdminPayoutsResponse {
   items: AdminPayoutResponse[];
+  /** "Encerramento em conferência": quem saiu e espera o Admin, em qualquer aba. */
+  closingChecks: AdminClosingCheckResponse[];
   page: number;
   pageSize: number;
   total: number;

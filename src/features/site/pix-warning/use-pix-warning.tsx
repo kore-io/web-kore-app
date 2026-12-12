@@ -11,6 +11,8 @@ import { useWeddingTimezone } from '../../../shared/use-wedding-timezone';
 import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 import { availableAtText } from '../../collaborators/collaborators-texts';
 import type { Audience } from '../../guests/hooks/use-active-wedding';
+import { ActionReason } from '../../account/freeze/frozen-notice';
+import { useFrozenAction } from '../../account/freeze/use-account-freeze';
 import { looksLikePixKey } from './looks-like-pix-key';
 
 /** Um campo de texto do site que o aviso confere, com o nome que o aviso mostra. */
@@ -145,6 +147,9 @@ export function PixWarning({
   const { t } = useTranslation('site');
   const timezone = useWeddingTimezone({ weddingId: state.weddingId });
   const lock = useRequestLock();
+  // Confirmar o aviso congela com a exclusão da conta; salvar sem a chave, não (Conta RN09).
+  const freeze = useFrozenAction();
+  const frozenId = useId();
   const panel = useRef<HTMLDivElement>(null);
   // O aviso acabou de abrir: o foco vai a ele, no "Editar o texto", a saída segura.
   useEffect(() => {
@@ -184,10 +189,14 @@ export function PixWarning({
               <Button variant="secondary" onClick={edit}>
                 {t('pixWarning.edit')}
               </Button>
-              <Button onClick={() => void lock.hold(onSaveAnyway)}>
+              <Button
+                onClick={() => void lock.hold(onSaveAnyway)}
+                {...(freeze.frozen && freeze.props({ id: frozenId }))}
+              >
                 {t('pixWarning.saveAnyway')}
               </Button>
             </div>
+            {freeze.frozen && <ActionReason action={freeze} id={frozenId} />}
           </Alert>
         </div>
       )}

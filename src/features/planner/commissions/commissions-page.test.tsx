@@ -1,3 +1,10 @@
+import {
+  expectFrozen,
+  FROZEN_REASON,
+  FROZEN_TOAST,
+  frozenError,
+  withDeletion,
+} from '../../../../tests/account-freeze';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -614,11 +621,13 @@ describe('Comissões (Comissões do indicador RN07)', () => {
 
 /** A API das Comissões com o POST do repasse (E19): guarda os corpos e as chaves mandadas. */
 function mockRequest({
+  meBody = () => me,
   post,
   payouts = payoutsBody,
   referrer = referrerBody,
   balancesBody = balances,
 }: {
+  meBody?: () => object;
   post: (count: number) => Response;
   payouts?: object;
   referrer?: object;
@@ -627,7 +636,7 @@ function mockRequest({
   const sent: { body: unknown; key: string | null }[] = [];
   let reads = 0;
   const fetchMock = mockApi(({ method, path, body }) => {
-    if (path === '/v1/me') return Response.json(me);
+    if (path === '/v1/me') return Response.json(meBody());
     if (path === '/v1/me/referrer') return Response.json(referrer);
     if (method === 'GET' && path === '/v1/me/referrer/payouts') {
       reads += 1;
@@ -980,5 +989,41 @@ describe('Repasses (Repasse RN06, RN07 e RN09)', () => {
     expect(await screen.findByText('Motivo p3.')).toBeInTheDocument();
     expect(screen.queryByText(sentence)).toBeNull();
     expect(screen.getByText('Você pode pedir de novo a partir de 28 de dez.')).toBeInTheDocument();
+  });
+});
+
+describe('Pedir repasse com a exclusão da conta agendada (Conta RN09)', () => {
+  it('o Pedir repasse fica congelado e não abre o Dialog', async () => {
+    const { sent } = mockRequest({
+      meBody: () => withDeletion(me),
+      post: () => Response.json(payout(), { status: 201 }),
+    });
+    renderRoute({ url: URL });
+    expectFrozen(await screen.findByRole('button', { name: 'Pedir repasse' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(sent).toHaveLength(0);
+  });
+
+  it('a corrida: o 409 fecha o Dialog, mostra o Toast e congela a tela', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    let current: object = me;
+    mockRequest({
+      meBody: () => current,
+      post: () => {
+        current = withDeletion(me);
+        return frozenError();
+      },
+    });
+    renderRoute({ url: URL });
+    await user.click(await screen.findByRole('button', { name: 'Pedir repasse' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Pedir repasse' }));
+    expect(await screen.findByText(FROZEN_TOAST)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Pedir repasse' })).toHaveAccessibleDescription(
+        FROZEN_REASON,
+      ),
+    );
   });
 });

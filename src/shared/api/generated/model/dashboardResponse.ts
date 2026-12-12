@@ -6,6 +6,7 @@
  */
 import type { ActivityResponse } from './activityResponse';
 import type { ChecklistItemResponse } from './checklistItemResponse';
+import type { DashboardContactEmailChangeResponse } from './dashboardContactEmailChangeResponse';
 import type { DashboardDeliveryResponse } from './dashboardDeliveryResponse';
 import type { DashboardGiftsResponse } from './dashboardGiftsResponse';
 import type { DashboardReminderQueueResponse } from './dashboardReminderQueueResponse';
@@ -34,4 +35,10 @@ export interface DashboardResponse {
   gifts: DashboardGiftsResponse;
   /** Até 5, da mais recente para a mais antiga (RN04). */
   recentActivity: ActivityResponse[];
+  /**
+   * O aviso à outra pessoa dona (e ao Ver como o casal) de que o e-mail de
+   * contato mudou numa troca de e-mail; nulo para quem trocou (Conta RN05).
+   * @nullable
+   */
+  contactEmailChange: DashboardContactEmailChangeResponse | null;
 }

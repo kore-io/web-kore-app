@@ -1,3 +1,5 @@
+import { useFrozenAction, useFrozenError } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Button, Input, Textarea, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
@@ -59,6 +61,8 @@ export function InviteStep({
   const me = useMeControllerMeV1();
   const referrer = useMyReferrerControllerReferrerV1({ query: { retry: false } });
   const send = useOneRequest(useAccessInvitationsControllerSendV1());
+  const freeze = useFrozenAction();
+  const handleFrozen = useFrozenError();
   const [values, setValues] = useState<Record<InviteField, string>>({
     email: '',
     otherEmail: '',
@@ -143,6 +147,7 @@ export function InviteStep({
           );
         },
         onError: (error) => {
+          if (handleFrozen(error)) return;
           // Um e-mail de outra forma de entrar da conta dela (RN05, ajuda de tela).
           if (apiErrorCode({ error }) === 'SELF_INVITATION') {
             setErrors({ [filled[0] ?? 'email']: t('newWedding.invite.errors.ownEmail') });
@@ -228,10 +233,16 @@ export function InviteStep({
         >
           {t('newWedding.invite.later')}
         </Button>
-        <Button type="submit" disabled={send.isPending} aria-busy={send.isPending || undefined}>
+        <Button
+          type="submit"
+          disabled={send.isPending}
+          aria-busy={send.isPending || undefined}
+          {...freeze.props({ id: 'kore-new-wedding-frozen' })}
+        >
           {withEmail ? t('newWedding.invite.send') : t('newWedding.invite.generateLink')}
         </Button>
       </div>
+      <ActionReason action={freeze} id="kore-new-wedding-frozen" />
     </form>
   );
 }

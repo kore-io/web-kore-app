@@ -1,3 +1,5 @@
+import { useFrozenAction, useFrozenError } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Button, Dialog, Input, Spinner, useToast } from '@kore-io/design';
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { useQueryClient } from '@tanstack/react-query';
@@ -30,6 +32,7 @@ import { useCoupleLinkActions } from './use-couple-link-actions';
 import { WeddingStatusBadge } from './wedding-status-badge';
 import { coupleInvitations, deleteCase, longWeddingDate, sentDay } from './wedding-detail-texts';
 import { isWriteLocked, lockedProps, useErrorMessage } from '../../billing/lifecycle/blocked';
+import { deletionHoldText } from '../../billing/lifecycle/deletion-hold';
 import { lifecycleView } from '../../billing/lifecycle/lifecycle';
 import { lifecycleText } from '../../billing/lifecycle/lifecycle-banner';
 import { useOneRequest } from '../../../shared/hooks/use-one-request';
@@ -139,6 +142,12 @@ function DetailContent({
       tone: 'danger',
       message: errorMessage(error),
     });
+  // Os convites congelam com a exclusão da conta (Conta RN09).
+  const freeze = useFrozenAction({ lock: { locked: detail.blocked, reason: lockReason } });
+  const handleFrozen = useFrozenError();
+  const frozenProps = freeze.frozen ? freeze.props({ id: 'kore-detail-frozen' }) : {};
+  const invites =
+    (!detail.hasOwner && withoutInvitation) || Boolean(email?.email && !detail.hasOwner);
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: getMyWeddingsControllerDetailV1QueryKey(weddingId) });
   /** Depois de Sair ou Excluir: a lista e o Resumo relidos, o painel fecha e o Toast. */
@@ -160,13 +169,15 @@ function DetailContent({
             message: t('myWeddings.detail.resent', { email: address }),
           });
         },
-        onError: (error) =>
+        onError: (error) => {
+          if (handleFrozen(error)) return;
           showToast({
             tone: 'danger',
             message: isWriteLocked(error)
               ? errorMessage(error)
               : t('myWeddings.detail.resendError'),
-          }),
+          });
+        },
       },
     );
   }
@@ -288,6 +299,7 @@ function DetailContent({
       {detail.status === 'awaiting_couple' && (
         <Alert tone="info">{t('myWeddings.detail.awaitingCouple')}</Alert>
       )}
+      <DeletionHoldNotice hold={detail.deletionHold} />
       <LifecycleNotice detail={detail} />
       {withoutInvitation && <Alert tone="info">{t('myWeddings.detail.noInvitation')}</Alert>}
 
@@ -337,6 +349,7 @@ function DetailContent({
                   )
                 }
                 {...lockedProps({ locked: detail.blocked, id: 'kore-detail-locked' })}
+                {...frozenProps}
               >
                 {t('myWeddings.detail.inviteCouple')}
               </Button>
@@ -352,6 +365,7 @@ function DetailContent({
               disabled={send.isPending}
               onClick={() => resend(email.email ?? '')}
               {...lockedProps({ locked: detail.blocked, id: 'kore-detail-locked' })}
+              {...frozenProps}
             >
               {t('myWeddings.detail.resend')}
             </Button>
@@ -360,6 +374,7 @@ function DetailContent({
               variant="ghost"
               onClick={() => setDialog('invite')}
               {...lockedProps({ locked: detail.blocked, id: 'kore-detail-locked' })}
+              {...frozenProps}
             >
               {t('myWeddings.detail.inviteAnother')}
             </Button>
@@ -370,6 +385,7 @@ function DetailContent({
             {lockReason}
           </p>
         )}
+        {freeze.frozen && invites && <ActionReason action={freeze} id="kore-detail-frozen" />}
       </div>
 
       {(toDelete || (detail.hasOwner && membershipId)) && (
@@ -471,6 +487,7 @@ export function InviteAnotherDialog({
   // O bloqueio em corrida (Bloqueado RN04): o motivo, no lugar do genérico.
   const errorMessage = useErrorMessage();
   const send = useOneRequest(useAccessInvitationsControllerSendV1());
+  const handleFrozen = useFrozenError();
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string>();
   const formId = 'kore-invite-another';
@@ -495,6 +512,10 @@ export function InviteAnotherDialog({
           });
         },
         onError: (failure) => {
+          if (handleFrozen(failure)) {
+            onClose();
+            return;
+          }
           if (failure instanceof ApiError && failure.status === 400) {
             setError(tAccess('signIn.emailInvalid'));
             return;
@@ -576,4 +597,15 @@ function LifecycleNotice({ detail }: { detail: MyWeddingDetailResponse }) {
     t,
   });
   return text ? <Alert tone="warning">{text}</Alert> : null;
+}
+
+/**
+ * A trava que segura a exclusão da conta (Conta RN11; Pena E4): a frase completa no lugar do
+ * "será apagado em {data}", que já passou. A cerimonialista vê o motivo por `kind`, inclusive
+ * os de pagamento. Sem botão: não há o que fazer por aqui.
+ */
+function DeletionHoldNotice({ hold }: { hold: MyWeddingDetailResponse['deletionHold'] }) {
+  const { t } = useTranslation('billing');
+  if (!hold) return null;
+  return <Alert tone="warning">{deletionHoldText({ hold, now: new Date(), t })}</Alert>;
 }

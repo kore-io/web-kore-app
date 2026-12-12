@@ -1,4 +1,4 @@
-import { Badge, Button, Spinner } from '@kore-io/design';
+import { Badge, Spinner } from '@kore-io/design';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -16,6 +16,10 @@ import {
   EventStaffWeddingCard,
 } from './event-staff-cards';
 import { partitionEventStaffAccesses } from './event-staff-routing';
+import { EventStaffSessionActions } from './event-staff-session-actions';
+
+/** Daqui, o Voltar da Minha conta é para esta tela. */
+const FROM_HOME = { staffHome: true } as const;
 
 /**
  * Rota `/equipe` (EE RN05 e RN12; Pena 50–53; decisões 407(2), 417(1) e 459(7)):
@@ -93,28 +97,11 @@ export function EventStaffHomePage() {
               />
             ))}
           </div>
-          <div className="kore-event-staff-session__actions">
-            {switchProfile && (
-              <Button
-                type="button"
-                size="lg"
-                variant="secondary"
-                className="kore-sign-in__submit"
-                onClick={switchProfile}
-              >
-                {t('eventStaffSession.switchProfile')}
-              </Button>
-            )}
-            <Button
-              type="button"
-              size="lg"
-              variant={switchProfile ? 'ghost' : 'secondary'}
-              className="kore-sign-in__submit"
-              onClick={signOut}
-            >
-              {t('eventStaffSession.signOut')}
-            </Button>
-          </div>
+          <EventStaffSessionActions
+            accountOrigin={FROM_HOME}
+            onSignOut={signOut}
+            {...(switchProfile && { onSwitchProfile: switchProfile })}
+          />
         </div>
       </AccessLayout>
     );
@@ -124,6 +111,7 @@ export function EventStaffHomePage() {
     return (
       <EventStaffBeforeWindowScreen
         access={upcoming[0]}
+        accountOrigin={FROM_HOME}
         onSignOut={signOut}
         {...(switchProfile && { onSwitchProfile: switchProfile })}
       />
@@ -170,28 +158,11 @@ export function EventStaffHomePage() {
               );
             })}
           </ul>
-          <div className="kore-event-staff-session__actions">
-            {switchProfile && (
-              <Button
-                type="button"
-                size="lg"
-                variant="secondary"
-                className="kore-sign-in__submit"
-                onClick={switchProfile}
-              >
-                {t('eventStaffSession.switchProfile')}
-              </Button>
-            )}
-            <Button
-              type="button"
-              size="lg"
-              variant={switchProfile ? 'ghost' : 'secondary'}
-              className="kore-sign-in__submit"
-              onClick={signOut}
-            >
-              {t('eventStaffSession.signOut')}
-            </Button>
-          </div>
+          <EventStaffSessionActions
+            accountOrigin={FROM_HOME}
+            onSignOut={signOut}
+            {...(switchProfile && { onSwitchProfile: switchProfile })}
+          />
         </div>
       </AccessLayout>
     );
@@ -202,6 +173,7 @@ export function EventStaffHomePage() {
       <EventStaffStatusScreen
         title={t('eventStaffSession.suspendedTitle')}
         description={t('eventStaffSession.suspendedDescription')}
+        accountOrigin={FROM_HOME}
         onSignOut={signOut}
         {...(switchProfile && { onSwitchProfile: switchProfile })}
       />
@@ -212,6 +184,7 @@ export function EventStaffHomePage() {
     <EventStaffStatusScreen
       title={t('eventStaffSession.endedTitle')}
       description={t('eventStaffSession.endedDescription')}
+      accountOrigin={FROM_HOME}
       onSignOut={signOut}
       {...(switchProfile && { onSwitchProfile: switchProfile })}
     />

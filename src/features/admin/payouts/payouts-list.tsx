@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import { Button } from '@kore-io/design';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +13,7 @@ import { formatCents } from '../../../shared/money';
 import { fullDay, NO_DATA } from '../wedding/wedding-texts';
 import type { PayoutAction } from './payout-dialogs';
 import { PayoutOutcome } from './payout-outcome';
+import { ClosingBadge } from './closing-badge';
 import { PayoutStatusBadge } from './payout-status';
 import { holdLines, releaseBlockText } from './payout-texts';
 
@@ -73,8 +75,9 @@ export function PayoutsList({
               className="kore-admin-payouts__link"
               to={paths.adminPlanner.replace(':id', payout.referrer.id)}
             >
-              {payout.referrer.name}
+              {shownName(payout.referrer)}
             </Link>
+            {payout.closing && <ClosingBadge />}
           </DataTableCell>
           <DataTableCell label={header.profile}>
             {t(`payoutQueue.profile.${payout.referrer.kind}`)}
@@ -138,7 +141,7 @@ function Actions({ payout, onAct }: { payout: AdminPayoutResponse; onAct: OnAct 
   const { t } = useTranslation('admin');
   const reasonId = useId();
   // Os botões se repetem em cada linha: o leitor de tela ouve de qual repasse são.
-  const about = `${payout.referrer.name}, ${formatCents({ cents: payout.amountCents })}`;
+  const about = `${shownName(payout.referrer)}, ${formatCents({ cents: payout.amountCents })}`;
   const button = (action: PayoutAction, disabled = false) => (
     <Button
       variant={action === 'reject' ? 'ghost' : 'secondary'}

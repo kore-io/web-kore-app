@@ -10,8 +10,11 @@ import type { AdminSearchReferrerResponseStatus } from './adminSearchReferrerRes
 export interface AdminSearchReferrerResponse {
   id: string;
   kind: AdminSearchReferrerResponseKind;
+  /** @nullable */
+  email: string | null;
+  /** A conta foi excluída: sem e-mail nem nome (Conta RN11). */
+  accountDeleted: boolean;
   status: AdminSearchReferrerResponseStatus;
   name: string;
-  email: string;
   referralCode: string;
 }

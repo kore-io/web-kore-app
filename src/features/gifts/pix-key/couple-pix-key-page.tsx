@@ -1,3 +1,5 @@
+import { useFrozenAction, useFrozenError } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Badge, Button, EmptyState, Spinner, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
@@ -169,6 +171,8 @@ function OwnerPixKeyView({
   const requestReauth = useRequestReauth();
   const queryClient = useQueryClient();
   const lock = useWriteLock();
+  const freeze = useFrozenAction({ lock });
+  const handleFrozen = useFrozenError();
   // No Ver como o casal, o motivo é o de ser só do casal (decisões 437(9) e 438(4)).
   const onlyCouple =
     lock.kind === 'support'
@@ -178,6 +182,8 @@ function OwnerPixKeyView({
     <p id={LOCK_ID} className="kore-write-lock">
       {onlyCouple}
     </p>
+  ) : freeze.frozen ? (
+    <ActionReason action={freeze} id={LOCK_ID} />
   ) : (
     <WriteLockReason id={LOCK_ID} />
   );
@@ -240,6 +246,7 @@ function OwnerPixKeyView({
   } else if (noKey && reauthOnOpen === null && me.data) {
     setReauthOnOpen(
       !lock.locked &&
+        !freeze.frozen &&
         !firstKeyAccessLocked &&
         !isSessionRecent({
           authenticatedAt: me.data.authenticatedAt,
@@ -337,6 +344,10 @@ function OwnerPixKeyView({
           });
         },
         onError: (failure) => {
+          if (handleFrozen(failure)) {
+            setTestState(null);
+            return;
+          }
           const outcome = mapCouplePixKeyError({
             error: failure,
             keyType: payload.keyType,
@@ -477,6 +488,7 @@ function OwnerPixKeyView({
                   disabled={previewMutation.isPending}
                   aria-busy={previewMutation.isPending || undefined}
                   {...lockedProps({ locked: lock.locked, id: LOCK_ID })}
+                  {...(freeze.frozen && freeze.props({ id: LOCK_ID }))}
                 >
                   {t('pixKey.qrTest.action')}
                 </Button>
@@ -544,6 +556,7 @@ function OwnerPixKeyView({
                       })
                     }
                     {...lockedProps({ locked: lock.locked, id: LOCK_ID })}
+                    {...(freeze.frozen && freeze.props({ id: LOCK_ID }))}
                   >
                     {t('pixKey.actions.changeKey')}
                   </Button>
@@ -556,6 +569,7 @@ function OwnerPixKeyView({
                       })
                     }
                     {...lockedProps({ locked: lock.locked, id: LOCK_ID })}
+                    {...(freeze.frozen && freeze.props({ id: LOCK_ID }))}
                   >
                     {t('pixKey.actions.changeHolder')}
                   </Button>
@@ -621,6 +635,16 @@ function PendingConfirmationAlert({ pending }: { pending: WeddingPixKeyPending }
   const { t } = useTranslation('gifts');
   const email = pending.requestedBy.emailMasked ?? '';
   const requesterName = pending.requestedBy.firstName ?? '';
+
+  // Quem pediu excluiu a conta: a API não manda o e-mail, e não há texto para a frase sem ele.
+  if (pending.requestedBy.accountDeleted) {
+    const titles = {
+      first: t('pixKey.pending.firstTitle'),
+      holder: t('pixKey.pending.holderTitle'),
+      change: t('pixKey.pending.changeTitle'),
+    };
+    return <Alert tone="info" className="kore-pix-key__notice" title={titles[pending.kind]} />;
+  }
 
   if (pending.kind === 'first') {
     return (
@@ -691,8 +715,23 @@ function PendingKeyBlock({
           <Badge tone="warning">{t('pixKey.status.pending_confirmation')}</Badge>
         )}
       </div>
-      {hasCurrent && pending.status === 'pending_activation' && (
-        <p className="kore-pix-key__hint">{t('pixKey.pending.graceWaiting')}</p>
+      {pending.cause === 'email_change' ? (
+        // A janela da troca do e-mail de acesso (Conta RN04): a data, no lugar das 48 h.
+        <p className="kore-pix-key__hint">
+          {pending.activeFrom
+            ? t(
+                hasCurrent
+                  ? 'pixKey.emailChange.text.couple'
+                  : 'pixKey.emailChange.text.coupleFirst',
+                { dateTime: shortDayTimeIn({ at: pending.activeFrom, timezone }) },
+              )
+            : t('pixKey.emailChange.noDate.couple')}
+        </p>
+      ) : (
+        hasCurrent &&
+        pending.status === 'pending_activation' && (
+          <p className="kore-pix-key__hint">{t('pixKey.pending.graceWaiting')}</p>
+        )
       )}
     </div>
   );

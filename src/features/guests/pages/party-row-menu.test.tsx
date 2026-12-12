@@ -50,6 +50,7 @@ const row: PartyListItemResponse = {
   deliveryStatus: 'not_sent',
   respondedAt: null,
   respondedBy: null,
+  respondedByAccountDeleted: false,
   lastResponse: null,
   tags: [],
 };

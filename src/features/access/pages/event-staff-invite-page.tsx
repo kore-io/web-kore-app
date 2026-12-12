@@ -1,3 +1,4 @@
+import { shownName } from '../../../shared/deleted-account';
 import { Alert, Button, Checkbox, Dialog, Input, Spinner, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -319,7 +320,12 @@ export function EventStaffInvitePage() {
       <div className="kore-sign-in">
         <div className="kore-sign-in__heading">
           <h1 className="kore-sign-in__title">
-            {t('eventStaffInvite.title', { inviter: invitation.invitedBy })}
+            {t('eventStaffInvite.title', {
+              inviter: shownName({
+                name: invitation.invitedBy,
+                accountDeleted: invitation.invitedByAccountDeleted,
+              }),
+            })}
           </h1>
           <p className="kore-sign-in__description">{description}</p>
         </div>

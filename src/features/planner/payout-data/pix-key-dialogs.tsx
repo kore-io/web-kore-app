@@ -1,6 +1,8 @@
+import { useFrozenError } from '../../account/freeze/use-account-freeze';
 import { Alert, Button, Dialog, useToast } from '@kore-io/design';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEmailChangeWindow } from '../../account/use-email-change-window';
 import {
   usePayoutDataControllerCancelPixKeyV1,
   usePayoutDataControllerRequestPixKeyV1,
@@ -30,12 +32,14 @@ export function ChangePixKeyDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation('planner');
+  const windowUntil = useEmailChangeWindow();
   const { t: tAccess } = useTranslation('access');
   const { showToast } = useToast();
   const formId = useId();
   const refresh = usePayoutDataRefresh();
   const requestReauth = useRequestReauth();
   const request = useOneRequest(usePayoutDataControllerRequestPixKeyV1());
+  const handleFrozen = useFrozenError();
   const [values, setValues] = useState(EMPTY_PIX_KEY);
   const [error, setError] = useState<string | null>(null);
   const [blockedUntil, setBlockedUntil] = useState<string | null>(null);
@@ -62,6 +66,10 @@ export function ChangePixKeyDialog({
           close();
         },
         onError: (failure) => {
+          if (handleFrozen(failure)) {
+            close();
+            return;
+          }
           const outcome = pixKeyFailure({ error: failure, t, keyType: body.keyType });
           if (outcome.kind === 'field') setError(outcome.message);
           else if (outcome.kind === 'reauth')
@@ -90,7 +98,18 @@ export function ChangePixKeyDialog({
       role="dialog"
       stackActions
       title={t('payoutData.changeDialog.title')}
-      description={t('payoutData.changeDialog.text')}
+      description={
+        // Na janela da troca do e-mail, a chave vale depois do Cancelar, não em 48 h (Conta RN04).
+        windowUntil
+          ? t('payoutData.emailChange.text', {
+              dateTime: dayMonthTimeIn({
+                at: windowUntil,
+                timezone: DEFAULT_TIMEZONE,
+                now: new Date(),
+              }),
+            })
+          : t('payoutData.changeDialog.text')
+      }
       actions={
         <>
           <Button variant="secondary" onClick={close}>

@@ -1,3 +1,5 @@
+import { useFrozenAction, useFrozenError } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Button, Dialog, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
@@ -168,6 +170,8 @@ export function PayoutRequest({
   const [sending, setSending] = useState(false);
   // Um toque, um envio (430).
   const lock = useRequestLock();
+  const freeze = useFrozenAction();
+  const handleFrozen = useFrozenError();
 
   if (!payouts || !referrer) return null;
   const settings = payouts;
@@ -216,6 +220,10 @@ export function PayoutRequest({
       const code = apiErrorCode({ error });
       // A falha de rede reaproveita a chave no próximo toque; a resposta definitiva, não.
       if (error instanceof ApiError) keys.reset();
+      if (handleFrozen(error)) {
+        setOpen(false);
+        return;
+      }
       if (code === 'PAYOUT_AMOUNT_CHANGED') {
         const current = bodyNumber({ error, field: 'amountCents' });
         if (current !== null) {
@@ -279,10 +287,17 @@ export function PayoutRequest({
 
   return (
     <div className="kore-commissions__request">
-      <Button size="lg" disabled={reason !== null} onClick={openDialog}>
+      <Button
+        size="lg"
+        disabled={reason !== null}
+        onClick={openDialog}
+        {...freeze.props({ id: 'kore-payout-frozen' })}
+      >
         {t('commissions.request.action')}
       </Button>
-      {reason && <p className="kore-commissions__request-reason">{reason}</p>}
+      {/* Na exclusão da conta, o motivo dela passa à frente dos outros. */}
+      {reason && !freeze.frozen && <p className="kore-commissions__request-reason">{reason}</p>}
+      <ActionReason action={freeze} id="kore-payout-frozen" />
       <Dialog
         open={open}
         onOpenChange={(next) => !sending && setOpen(next)}

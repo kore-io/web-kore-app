@@ -33,6 +33,8 @@ export interface PartyListItemResponse {
    * @nullable
    */
   respondedBy: string | null;
+  /** @deprecated */
+  respondedByAccountDeleted: boolean;
   /** Só as do grupo. */
   tags: TagSummaryResponse[];
   id: string;

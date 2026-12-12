@@ -1,3 +1,4 @@
+import { expectFrozen, SCHEDULED_DELETION } from '../../../../tests/account-freeze';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -142,7 +143,10 @@ function mockPublish({
   pendingPayment = () => null,
   billingFailsAfterPay = false,
   quote = null,
+  deletion = null,
 }: {
+  /** O `user.deletion` do /me (Conta RN09). */
+  deletion?: object | null;
   /** Troca a resposta da cotação (nulo: a padrão). */
   quote?: ((params: URLSearchParams) => Response | null) | null;
   lifecycleOverrides?: Partial<typeof lifecycle>;
@@ -166,7 +170,8 @@ function mockPublish({
     const url = new URL(path, 'http://api.test');
     if (url.pathname === '/v1/me') {
       const blocked = blockedAfterPay && payments.length > 0;
-      return Response.json(meFor(me({ ...lifecycleOverrides, ...(blocked && { blocked }) })));
+      const body = meFor(me({ ...lifecycleOverrides, ...(blocked && { blocked }) }));
+      return Response.json({ ...body, user: { ...body.user, deletion } });
     }
     if (url.pathname === '/v1/pricing') return Response.json(pricing);
     if (url.pathname === '/v1/weddings/w1/site') {
@@ -945,5 +950,19 @@ describe('Publicar o site, a versão da colaboradora (decisão 323)', () => {
     expect(screen.queryByLabelText('Data de saída do ar')).toBeNull();
     expect(screen.queryByText(/^Preço:/)).toBeNull();
     expect(quotes).toHaveLength(0);
+  });
+});
+
+describe('Pagar com a exclusão da conta agendada (Conta RN09)', () => {
+  it('o Pagar e publicar fica congelado; nem o clique nem o Enter pagam', async () => {
+    const user = userEvent.setup();
+    const api = mockPublish({ deletion: SCHEDULED_DELETION });
+    renderAreaScreen({ url: URL_PUBLISH });
+    await chooseDate(user, '2027-02-14');
+    await screen.findByRole('heading', { name: 'Resumo' });
+    await fillCardAndPayer(user);
+    await user.keyboard('{Enter}');
+    expectFrozen(payButton());
+    expect(api.payments).toEqual([]);
   });
 });

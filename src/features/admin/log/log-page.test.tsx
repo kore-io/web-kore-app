@@ -38,7 +38,7 @@ const entry = (overrides: Partial<AdminLogRowResponse> = {}): AdminLogRowRespons
   action: 'wedding.blocked',
   actorKind: 'admin',
   actorUserId: USER,
-  actor: { name: 'Renata Lima', role: 'admin' },
+  actor: { name: 'Renata Lima', role: 'admin', accountDeleted: false },
   supportSessionId: null,
   entityType: 'wedding',
   entityId: WEDDING,
@@ -56,7 +56,9 @@ function api({
   list,
   actorsTotal = 1,
   weddingsFound = 1,
+  actors = [{ userId: USER, name: 'Bruno Tavares', email: 'bruno@kore.com.br' }],
 }: {
+  actors?: object[];
   role?: 'admin' | 'support';
   items?: AdminLogRowResponse[];
   total?: number;
@@ -81,7 +83,7 @@ function api({
     if (url.pathname === '/v1/admin/logs/actors') {
       searches.push(path);
       return Response.json({
-        items: [{ userId: USER, name: 'Bruno Tavares', email: 'bruno@kore.com.br' }],
+        items: actors,
         total: actorsTotal,
       });
     }
@@ -123,6 +125,20 @@ const cards = () =>
     plain(card.textContent),
   );
 const filter = (name: string) => screen.getByRole('combobox', { name });
+
+const ACCOUNT_ACTIONS = [
+  ['payout.closing_created', 'Repasse de encerramento criado'],
+  ['referrer.closing_adjustment_written_off', 'Saldo negativo baixado'],
+  ['referrer.closing_pix_key_set', 'Cadastrar chave Pix no encerramento'],
+  ['referrer.closing_pix_key_checks_failed', 'Conferência da chave Pix no encerramento falhou'],
+  ['referrer.pix_key_canceled_by_deletion', 'Troca de chave Pix cancelada pela exclusão da conta'],
+  ['user.deletion_checks_failed', 'Conferência da exclusão da conta falhou'],
+  ['organization.owner_succeeded', 'Assessoria passou à pessoa indicada'],
+  ['organization.ownerless', 'Assessoria ficou sem responsável'],
+  ['organization.owner_assigned', 'Indicar responsável pela assessoria'],
+  ['user.data_export_requested', 'Pedir a exportação dos dados'],
+  ['user.data_export_downloaded', 'Baixar os dados da conta'],
+] as const;
 
 describe('o Log da aplicação (RN11)', () => {
   it('o título, o apoio, as colunas, cada linha e o texto do cartão', async () => {
@@ -285,7 +301,17 @@ describe('o Log da aplicação (RN11)', () => {
         'Presentes',
       ]),
     );
-    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(118);
+    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(137);
+    // Os textos da Conta, um a um (Voz): a contagem não pega um rótulo errado.
+    const labels = new Map(
+      [...(filter('Ação') as HTMLSelectElement).options].map((item) => [
+        item.value,
+        item.textContent,
+      ]),
+    );
+    expect(Object.fromEntries(ACCOUNT_ACTIONS.map(([code]) => [code, labels.get(code)]))).toEqual(
+      Object.fromEntries(ACCOUNT_ACTIONS),
+    );
     first.unmount();
     api({ role: 'support' });
     await open();
@@ -517,7 +543,7 @@ describe('o Log da aplicação (RN11)', () => {
         f9('f2', 'seating_table.updated'),
         f9('f3', 'seating_table.removed'),
         f9('f4', 'guest.seated', null, {
-          actor: { name: 'Carla Dias', role: 'event_staff' },
+          actor: { name: 'Carla Dias', role: 'event_staff', accountDeleted: false },
         }),
         f9('f5', 'guest.unseated'),
         f9('f6', 'event_day.settings_updated'),
@@ -526,7 +552,7 @@ describe('o Log da aplicação (RN11)', () => {
           'guest.checked_in',
           { via: 'qr' },
           {
-            actor: { name: 'Carla Dias', role: 'event_staff' },
+            actor: { name: 'Carla Dias', role: 'event_staff', accountDeleted: false },
           },
         ),
         f9('f8', 'guest.checked_in', { via: 'search' }),
@@ -534,7 +560,7 @@ describe('o Log da aplicação (RN11)', () => {
         f9('f10', 'event_staff.invited'),
         f9('f11', 'event_staff.invite_resent'),
         f9('f12', 'event_staff.accepted', null, {
-          actor: { name: 'Carla Dias', role: 'event_staff' },
+          actor: { name: 'Carla Dias', role: 'event_staff', accountDeleted: false },
         }),
         f9('f13', 'event_staff.removed', { pending: true }),
         f9('f14', 'event_staff.removed', { pending: false }),
@@ -544,7 +570,7 @@ describe('o Log da aplicação (RN11)', () => {
           { reason: 'collaborator_left' },
           {
             actorKind: 'user',
-            actor: { name: 'Ana Beatriz', role: 'owner' },
+            actor: { name: 'Ana Beatriz', role: 'owner', accountDeleted: false },
           },
         ),
         f9(
@@ -553,7 +579,7 @@ describe('o Log da aplicação (RN11)', () => {
           { reason: 'became_member' },
           {
             actorKind: 'user',
-            actor: { name: 'Carla Dias', role: 'collaborator' },
+            actor: { name: 'Carla Dias', role: 'collaborator', accountDeleted: false },
           },
         ),
         f9(
@@ -562,7 +588,7 @@ describe('o Log da aplicação (RN11)', () => {
           { reason: 'replaced_by_new_invite' },
           {
             actorKind: 'user',
-            actor: { name: 'Carla Dias', role: 'event_staff' },
+            actor: { name: 'Carla Dias', role: 'event_staff', accountDeleted: false },
           },
         ),
       ],
@@ -638,5 +664,46 @@ describe('o Log da aplicação (RN11)', () => {
     await open();
     const supportGroup = filter('Ação').querySelector('optgroup[label="Dia do evento"]');
     expect(supportGroup?.querySelectorAll('option')).toHaveLength(13);
+  });
+});
+
+describe('o Log com conta excluída (Conta RN11; W3)', () => {
+  const gone = { name: null, role: 'owner' as const, accountDeleted: true };
+
+  it('na linha, "Conta excluída" no lugar do nome', async () => {
+    api({ items: [entry({ actorKind: 'user', actor: gone })] });
+    await open();
+    expect(rows()[0]?.[1]).toMatch(/^Conta excluída/);
+  });
+
+  it('no filtro, mais de uma conta excluída é numerada; uma só, sem número', async () => {
+    const actor = (userId: string) => ({ userId, name: null, email: null, accountDeleted: true });
+    api({ actors: [actor('u1'), actor('u2')], actorsTotal: 2 });
+    const user = userEvent.setup();
+    await open();
+    await user.type(filter('Usuário'), 'exc');
+    expect(await screen.findByRole('option', { name: 'Conta excluída · 1' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Conta excluída · 2' })).toBeInTheDocument();
+  });
+});
+
+describe('o filtro de usuário de um endereço com a conta excluída (Conta RN11)', () => {
+  it('o campo diz "Conta excluída"', async () => {
+    const actor = { name: null, role: 'owner' as const, accountDeleted: true };
+    api({ items: [entry({ actorKind: 'user', actor })] });
+    await open(`/admin/log?userId=${USER}`);
+    expect(filter('Usuário')).toHaveValue('Conta excluída');
+  });
+});
+
+describe('o filtro de usuário com uma conta excluída só (Conta RN11)', () => {
+  it('a opção é "Conta excluída", sem número', async () => {
+    api({ actors: [{ userId: 'u9', name: null, email: null, accountDeleted: true }] });
+    const user = userEvent.setup();
+    await open();
+    await user.type(filter('Usuário'), 'exc');
+    // O seletor de Ação também tem "Conta excluída": a busca é na lista do Usuário.
+    const list = await screen.findByRole('listbox');
+    expect(await within(list).findByRole('option', { name: 'Conta excluída' })).toBeInTheDocument();
   });
 });

@@ -71,6 +71,8 @@ export function verifyOutcome({ error, email }: { error: unknown; email: string 
           };
     case 'USER_BLOCKED':
       return { kind: 'notice', notice: { kind: 'blocked' } };
+    case 'EMAIL_RESERVED':
+      return { kind: 'notice', notice: { kind: 'email-reserved' } };
     case 'RATE_LIMITED':
       return { kind: 'notice', notice: { kind: 'rate-limited' } };
     default:
@@ -89,6 +91,8 @@ export function noticeFromGoogleError({
       return { kind: 'google-unverified' };
     case 'blocked':
       return { kind: 'blocked' };
+    case 'email_reserved':
+      return { kind: 'email-reserved' };
     case 'google_failed':
       return { kind: 'google-failed' };
     default:

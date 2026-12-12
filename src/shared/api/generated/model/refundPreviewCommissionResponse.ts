@@ -6,6 +6,8 @@
  */
 
 export interface RefundPreviewCommissionResponse {
+  /** A conta foi excluída (Conta RN11). */
+  referrerNameAccountDeleted: boolean;
   referrerName: string;
   totalCents: number;
   /** O que já saiu num repasse (pago ou em processamento) e vira ajuste negativo. */

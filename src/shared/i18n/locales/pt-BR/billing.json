@@ -277,7 +277,9 @@
     "deletion": {
       "banner": {
         "couple": "O casamento será apagado em {{date}}. O site está fora do ar.",
-        "planner": "O casamento será apagado em {{date}}. Só o casal pode cancelar a exclusão."
+        "planner": "O casamento será apagado em {{date}}. Só o casal pode cancelar a exclusão.",
+        "accountOwn": "Este casamento será apagado em {{date}} junto com a sua conta. Para manter, cancele a exclusão da conta.",
+        "accountPlanner": "Este casamento será apagado em {{date}}, junto com a conta do casal. O site está fora do ar."
       },
       "cancel": "Cancelar a exclusão",
       "reason": "Indisponível enquanto a exclusão está agendada.",
@@ -286,7 +288,37 @@
         "planner": "Indisponível enquanto a exclusão está agendada. Só o casal pode cancelar a exclusão."
       },
       "canceled": "Exclusão cancelada.",
-      "canceledBackOnline": "Exclusão cancelada. O site voltou ao ar."
+      "canceledBackOnline": "Exclusão cancelada. O site voltou ao ar.",
+      "hold": {
+        "refund_window": {
+          "dated": "O prazo para desistir de um pagamento ainda está aberto. O casamento será apagado em {{date}}. O site está fora do ar.",
+          "open": "O prazo para desistir de um pagamento ainda está aberto. O casamento será apagado quando ele terminar. O site está fora do ar."
+        },
+        "refund_in_progress": {
+          "dated": "Há um reembolso em andamento. O casamento será apagado em {{date}}. O site está fora do ar.",
+          "open": "Há um reembolso em andamento. O casamento será apagado quando ele terminar. O site está fora do ar."
+        },
+        "dispute": {
+          "dated": "Há um pagamento contestado no banco do cartão. O casamento será apagado em {{date}}. O site está fora do ar.",
+          "open": "Há um pagamento contestado no banco do cartão. O casamento será apagado depois da decisão. O site está fora do ar."
+        },
+        "wedding_blocked": {
+          "dated": "O casamento está bloqueado pelo Kore e será apagado em {{date}}. O site está fora do ar.",
+          "open": "O casamento está bloqueado pelo Kore e será apagado quando o bloqueio terminar. O site está fora do ar."
+        },
+        "payout_processing": {
+          "dated": "Há um repasse sendo pago. O casamento será apagado em {{date}}. O site está fora do ar.",
+          "open": "Há um repasse sendo pago. O casamento será apagado quando o banco confirmar. O site está fora do ar."
+        }
+      },
+      "holdShort": {
+        "refund_window": "Exclusão aguardando o prazo de desistência",
+        "refund_in_progress": "Exclusão aguardando o reembolso",
+        "dispute": "Exclusão aguardando a contestação",
+        "wedding_blocked": "Exclusão aguardando o fim do bloqueio",
+        "payout_processing": "Exclusão aguardando o repasse"
+      },
+      "holdShortUntil": " · prevista para {{date}}"
     },
     "exportGuests": "Exportar os convidados",
     "postpone": "Adiar a data",

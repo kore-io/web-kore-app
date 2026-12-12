@@ -23,7 +23,7 @@
     "description": "Como você aparece para os casais e no rodapé dos sites.",
     "loading": "Carregando o perfil",
     "email": "E-mail da conta",
-    "emailHint": "Para mudar o e-mail, escreva para suporte@kore.com.br.",
+    "emailHint": "Para mudar o e-mail, abra <accessLink>Configurações › Acesso</accessLink>.",
     "creditNameHint": "Aparece no rodapé dos sites que você monta. O casal pode ocultar. Se você atende sem empresa, use o seu nome.",
     "creditHidden": "O Kore ocultou a sua assinatura. Para saber mais, escreva para suporte@kore.com.br.",
     "termsRequired": "Aceite os termos para salvar.",
@@ -728,6 +728,11 @@
         "text": "A chave pode já ter sido confirmada ou cancelada. Veja a situação em Dados para receber."
       },
       "goTo": "Ir para Dados para receber"
+    },
+    "emailChange": {
+      "text": "Seu e-mail foi trocado há pouco. Por segurança, a chave nova vale a partir de {{dateTime}}. Até lá, vale a anterior.",
+      "textFirst": "Seu e-mail foi trocado há pouco. Por segurança, a chave vale a partir de {{dateTime}}. Até lá, não dá para receber repasse.",
+      "noDate": "Seu e-mail foi trocado há pouco. Mesmo depois de confirmada, a chave pode demorar alguns dias para valer."
     }
   }
 }

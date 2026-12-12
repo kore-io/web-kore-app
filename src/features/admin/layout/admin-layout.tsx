@@ -7,6 +7,7 @@ import {
   Settings,
   TriangleAlert,
   Users,
+  UserX,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,8 +27,8 @@ export type StaffRole = 'admin' | 'support';
  * A moldura do Backoffice (Backoffice - acesso RN02 e RN03; Navegação do Backoffice; Voz,
  * Backoffice; decisões 67, 230 D17 e 361, sem o Penpot), no molde do app (o `AppShell`):
  * - a Sidebar por papel: o Admin com Visão geral · Casamentos · Cerimonialistas · Cobrança ·
- *   Log da aplicação · Alertas · Configurações (7, sem Vendedores) e o suporte sem Cobrança e
- *   Configurações (5); no tablet e no celular, o drawer;
+ *   Log da aplicação · Alertas · Pedidos do titular · Configurações (8, sem Vendedores) e o suporte
+ *   sem Cobrança, Pedidos do titular e Configurações (5); no tablet e no celular, o drawer;
  * - a Topbar com "Backoffice", a busca global, o contador de alertas
  *   abertos (leva a Alertas) e o Menu do usuário com o papel (Admin ou Suporte) e Sair, que
  *   volta ao Entrar do Backoffice. Sem sino e sem seletor de casamento (Voz).
@@ -51,6 +52,7 @@ export function AdminLayout({ me, children }: { me: MeResponse; children: ReactN
     billing: useMatch({ path: paths.adminBilling, end: false }) !== null,
     log: useMatch({ path: paths.adminLog, end: false }) !== null,
     alerts: useMatch({ path: paths.adminAlerts, end: false }) !== null,
+    dataRequests: useMatch({ path: paths.adminDataRequests, end: false }) !== null,
     settings: useMatch({ path: paths.adminSettings, end: false }) !== null,
   };
 
@@ -96,6 +98,7 @@ export function AdminLayout({ me, children }: { me: MeResponse; children: ReactN
           {role === 'admin' && item('billing', paths.adminBilling, <CreditCard />)}
           {item('log', paths.adminLog, <FileText />)}
           {item('alerts', paths.adminAlerts, <TriangleAlert />)}
+          {role === 'admin' && item('dataRequests', paths.adminDataRequests, <UserX />)}
           {role === 'admin' && item('settings', paths.adminSettings, <Settings />)}
         </>
       }

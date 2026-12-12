@@ -1,3 +1,5 @@
+import { useFrozenAction, useFrozenError } from '../../account/freeze/use-account-freeze';
+import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Button, Dialog, Input, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
@@ -92,6 +94,7 @@ export function InviteButton({ kind, weddingId }: { kind: InvitationKind; weddin
   const [open, setOpen] = useState(false);
   // Bloqueado RN04: convidar é escrita.
   const lock = useWriteLock();
+  const action = useFrozenAction({ lock });
   const lockId = `${useId()}-locked`;
   return (
     <>
@@ -100,11 +103,11 @@ export function InviteButton({ kind, weddingId }: { kind: InvitationKind; weddin
         variant="secondary"
         className="kore-collaborators__invite"
         onClick={() => setOpen(true)}
-        {...lockedProps({ locked: lock.locked, id: lockId })}
+        {...action.props({ id: lockId })}
       >
         {texts.open}
       </Button>
-      <WriteLockReason id={lockId} className="kore-collaborators__help" />
+      <ActionReason action={action} id={lockId} className="kore-collaborators__help" />
       <InviteDialog kind={kind} open={open} weddingId={weddingId} onClose={() => setOpen(false)} />
     </>
   );
@@ -128,6 +131,7 @@ function InviteDialog({
   const refresh = useRefreshMembers({ weddingId });
   const send = useOneRequest(useAccessInvitationsControllerSendV1());
   const me = useMeControllerMeV1();
+  const handleFrozen = useFrozenError();
   const site = useSiteControllerGetV1(weddingId, { query: { enabled: kind === 'planner' } });
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string>();
@@ -167,6 +171,10 @@ function InviteDialog({
           showToast({ tone: 'success', message: t('couple.invite.sent', { email: address }) });
         },
         onError: (failure) => {
+          if (handleFrozen(failure)) {
+            close();
+            return;
+          }
           if (failure instanceof ApiError && failure.status === 400) {
             setError(t('couple.invite.invalidEmail'));
             return;
@@ -255,6 +263,10 @@ export function PendingInvitation({
   // Bloqueado RN04: reenviar e cancelar o convite são escrita.
   const lock = useWriteLock();
   const lockId = `${useId()}-locked`;
+  // Só o reenvio congela com a exclusão da conta; cancelar o convite segue (Conta RN09).
+  const freeze = useFrozenAction({ lock });
+  const handleFrozen = useFrozenError();
+  const frozenId = `${lockId}-frozen`;
   const email = invitation.email ?? '';
   const expired = new Date(invitation.expiresAt).getTime() <= now.getTime();
   const busy = send.isPending || cancel.isPending;
@@ -278,7 +290,9 @@ export function PendingInvitation({
           refresh();
           showToast({ tone: 'success', message: t('couple.invite.resent', { email }) });
         },
-        onError: (error) => failed({ error, message: t('couple.invite.resendError') }),
+        onError: (error) => {
+          if (!handleFrozen(error)) failed({ error, message: t('couple.invite.resendError') });
+        },
       },
     );
   }
@@ -315,6 +329,7 @@ export function PendingInvitation({
           disabled={busy}
           onClick={resend}
           {...lockedProps({ locked: lock.locked, id: lockId })}
+          {...(freeze.frozen && freeze.props({ id: frozenId }))}
         >
           {t('couple.invite.resend')}
         </Button>
@@ -328,7 +343,11 @@ export function PendingInvitation({
           {t('couple.invite.cancelInvitation')}
         </Button>
       </div>
-      <WriteLockReason id={lockId} className="kore-collaborators__help" />
+      {freeze.frozen ? (
+        <ActionReason action={freeze} id={frozenId} className="kore-collaborators__help" />
+      ) : (
+        <WriteLockReason id={lockId} className="kore-collaborators__help" />
+      )}
     </div>
   );
 }

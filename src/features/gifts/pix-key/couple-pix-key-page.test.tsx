@@ -1,3 +1,9 @@
+import {
+  expectFrozen,
+  FROZEN_TOAST,
+  frozenError,
+  withDeletion,
+} from '../../../../tests/account-freeze';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -340,6 +346,100 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
       await screen.findByText('Se não foi você, saia de todos os aparelhos.'),
     ).toBeInTheDocument();
     expect(requests.some((r) => r.method === 'DELETE')).toBe(true);
+  });
+
+  it('Trocar chave na janela da troca do e-mail: o Dialog com a data do Cancelar, sem as 48 h (Conta RN04)', async () => {
+    const user = userEvent.setup();
+    const base = coupleMe();
+    setupApi({
+      me: {
+        ...base,
+        user: {
+          ...base.user,
+          emailChange: { availableAt: null, cancelableUntil: '2099-03-05T17:00:00.000Z' },
+        },
+      },
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+    });
+    renderRoute({ url: PIX_KEY_URL });
+    await user.click(await screen.findByRole('button', { name: 'Trocar chave' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Trocar chave Pix' });
+    expect(
+      within(dialog).getByText(
+        /^Um e-\u2060mail de acesso foi trocado há pouco\. Por segurança, a chave nova vale a partir de 5 de mar\. de 2099 às 14h\. Até lá, o site usa a chave atual\.$/,
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText(/48 horas/)).toBeNull();
+  });
+
+  describe('a janela da troca do e-mail de acesso (Conta RN04; cause email_change)', () => {
+    const pendingByEmailChange = (overrides: Record<string, unknown>) => ({
+      id: 'pk-2',
+      kind: 'change',
+      status: 'pending_activation',
+      cause: 'email_change',
+      keyType: 'random',
+      keyMasked: 'a1b2…c3d4',
+      holderName: 'Marcos Silva',
+      city: 'Campinas',
+      activeFrom: '2026-09-29T17:00:00Z',
+      requestedAt: '2026-09-27T17:00:00Z',
+      confirmExpiresAt: null,
+      requestedBy: { firstName: 'Ana', emailMasked: 'ana***@exemplo.com', isMe: true },
+      ...overrides,
+    });
+
+    it('com chave anterior e activeFrom: a data no lugar das 48 h', async () => {
+      setupApi({
+        pixKeyState: {
+          ...emptyPixState(),
+          current: activeKey,
+          pending: pendingByEmailChange({}),
+          history: [],
+        },
+      });
+      renderRoute({ url: PIX_KEY_URL });
+      expect(await screen.findByText('Vale a partir de 29/09 às 14h')).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'Um e-\u2060mail de acesso foi trocado há pouco. Por segurança, a chave nova vale a partir de 29/09 às 14h. Até lá, o site usa a chave atual.',
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('Até lá, o site usa a chave atual.')).toBeNull();
+    });
+
+    it('primeira chave: "Até lá, o site fica sem chave Pix."', async () => {
+      setupApi({
+        pixKeyState: {
+          ...emptyPixState(),
+          pending: pendingByEmailChange({ kind: 'first' }),
+          history: [],
+        },
+      });
+      renderRoute({ url: PIX_KEY_URL });
+      expect(
+        await screen.findByText(
+          'Um e-\u2060mail de acesso foi trocado há pouco. Por segurança, a chave vale a partir de 29/09 às 14h. Até lá, o site fica sem chave Pix.',
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('sem activeFrom (antes da confirmação): o texto sem data', async () => {
+      setupApi({
+        pixKeyState: {
+          ...emptyPixState(),
+          current: activeKey,
+          pending: pendingByEmailChange({ status: 'pending_confirmation', activeFrom: null }),
+          history: [],
+        },
+      });
+      renderRoute({ url: PIX_KEY_URL });
+      expect(
+        await screen.findByText(
+          'Um e-\u2060mail de acesso foi trocado há pouco. Mesmo depois de confirmada, a chave pode demorar alguns dias para valer.',
+        ),
+      ).toBeInTheDocument();
+    });
   });
 
   it('chave ativa, troca em carência (RN07/RN08), mudar nome ou cidade e cancelar troca com Toast', async () => {
@@ -1316,5 +1416,106 @@ describe('Presentes › Chave Pix do casal (G1; decisões 375, 379, 380, 383 e 3
     const deletes = () => requests.filter((r) => r.method === 'DELETE');
     await waitFor(() => expect(deletes()).toHaveLength(1));
     expect(deletes()).toHaveLength(1);
+  });
+});
+
+describe('Chave Pix com a exclusão da conta agendada (Conta RN09)', () => {
+  it('o cadastro da primeira chave fica congelado no Testar o QR', async () => {
+    const { requests } = setupApi({ me: withDeletion(coupleMe()) });
+    renderRoute({ url: PIX_KEY_URL });
+    expectFrozen(await screen.findByRole('button', { name: 'Testar o QR' }));
+    expect(requests).toEqual([]);
+  });
+
+  it('o Trocar chave e o Mudar nome ou cidade ficam congelados, sem abrir o Dialog', async () => {
+    const { requests } = setupApi({
+      me: withDeletion(coupleMe()),
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+    });
+    renderRoute({ url: PIX_KEY_URL });
+    expectFrozen(await screen.findByRole('button', { name: 'Trocar chave' }));
+    expectFrozen(screen.getByRole('button', { name: 'Mudar nome ou cidade' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(requests).toEqual([]);
+  });
+});
+
+describe('O convite ou a chave com a exclusão pedida em outro aparelho (409 em corrida)', () => {
+  it('o Mudar nome ou cidade fecha o Dialog e mostra o Toast', async () => {
+    const user = userEvent.setup();
+    setupApi({
+      pixKeyState: { ...emptyPixState(), current: activeKey },
+      requestHolder: frozenError,
+    });
+    renderRoute({ url: PIX_KEY_URL });
+    await user.click(await screen.findByRole('button', { name: 'Mudar nome ou cidade' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Mudar o nome ou a cidade' });
+    await user.clear(within(dialog).getByLabelText('Cidade'));
+    await user.type(within(dialog).getByLabelText('Cidade'), 'Campinas');
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+    expect(await screen.findByText(FROZEN_TOAST)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+});
+
+describe('Chave Pix pedida por quem excluiu a conta (Conta RN11)', () => {
+  it('o pedido pendente fica só com o título, sem a frase sem o e-mail', async () => {
+    const requestedBy = { firstName: null, emailMasked: null, isMe: false, accountDeleted: true };
+    setupApi({
+      pixKeyState: {
+        ...emptyPixState(),
+        current: activeKey,
+        pending: {
+          id: 'pk-9',
+          kind: 'change',
+          status: 'pending_confirmation',
+          cause: null,
+          keyType: 'random',
+          keyMasked: 'a1b2…c3d4',
+          holderName: 'Marcos Silva',
+          city: 'Campinas',
+          activeFrom: null,
+          requestedAt: '2026-09-27T17:00:00Z',
+          confirmExpiresAt: '2099-09-28T17:00:00Z',
+          requestedBy,
+        },
+      },
+    });
+    renderRoute({ url: PIX_KEY_URL });
+    expect(await screen.findByText('Confirmar a troca pelo e-\u2060mail')).toBeInTheDocument();
+    expect(screen.queryByText(/O link para confirmar/)).toBeNull();
+    expect(screen.queryByText(/foi para/)).toBeNull();
+    expect(screen.queryByText(/Enviamos um link/)).toBeNull();
+  });
+});
+
+describe('o Histórico de chaves com conta excluída (Conta RN11)', () => {
+  it('quem pediu sai como "Conta excluída"', async () => {
+    setupApi({
+      pixKeyState: {
+        ...emptyPixState(),
+        current: activeKey,
+        history: [
+          {
+            id: 'h9',
+            kind: 'first',
+            status: 'active',
+            keyType: 'email',
+            keyMasked: 'ana***@exemplo.com',
+            holderName: 'Ana Beatriz Moreira',
+            city: 'São Paulo',
+            requestedAt: '2026-09-01T14:00:00Z',
+            activeFrom: '2026-09-01T14:00:00Z',
+            requestedByName: null,
+            requestedByNameAccountDeleted: true,
+            previousKeyMasked: null,
+            canceledAt: null,
+            cancelReason: null,
+          },
+        ],
+      },
+    });
+    renderRoute({ url: HISTORY_URL });
+    expect(await screen.findByText('Conta excluída')).toBeInTheDocument();
   });
 });

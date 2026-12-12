@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccountDeletionScheduledErrorBody,
   ActionNotAllowedErrorBody,
   CancelPixKeyByLinkBody,
   ConfirmWeddingPixKeyBody,
@@ -308,6 +309,7 @@ export const getPixKeyControllerRequestV1MutationOptions = <
     | SupportReadOnlyErrorBody
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | WeddingPixKeyPendingErrorBody
     | WeddingPixKeyLockedErrorBody
     | WeddingDeletionScheduledErrorBody
@@ -361,6 +363,7 @@ export type PixKeyControllerRequestV1MutationError = ErrorType<
   | SupportReadOnlyErrorBody
   | WeddingBlockedErrorBody
   | WeddingNotFoundErrorBody
+  | AccountDeletionScheduledErrorBody
   | WeddingPixKeyPendingErrorBody
   | WeddingPixKeyLockedErrorBody
   | WeddingDeletionScheduledErrorBody
@@ -386,6 +389,7 @@ export const usePixKeyControllerRequestV1 = <
     | SupportReadOnlyErrorBody
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | WeddingPixKeyPendingErrorBody
     | WeddingPixKeyLockedErrorBody
     | WeddingDeletionScheduledErrorBody
@@ -468,6 +472,7 @@ export const getPixKeyControllerRequestHolderV1MutationOptions = <
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
     | WeddingPixKeyNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | WeddingPixKeyPendingErrorBody
     | WeddingPixKeyLockedErrorBody
     | WeddingDeletionScheduledErrorBody
@@ -522,6 +527,7 @@ export type PixKeyControllerRequestHolderV1MutationError = ErrorType<
   | WeddingBlockedErrorBody
   | WeddingNotFoundErrorBody
   | WeddingPixKeyNotFoundErrorBody
+  | AccountDeletionScheduledErrorBody
   | WeddingPixKeyPendingErrorBody
   | WeddingPixKeyLockedErrorBody
   | WeddingDeletionScheduledErrorBody
@@ -547,6 +553,7 @@ export const usePixKeyControllerRequestHolderV1 = <
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
     | WeddingPixKeyNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | WeddingPixKeyPendingErrorBody
     | WeddingPixKeyLockedErrorBody
     | WeddingDeletionScheduledErrorBody
@@ -624,6 +631,7 @@ export const getPixKeyControllerConfirmV1MutationOptions = <
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
     | WeddingPixKeyNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | WeddingPixKeyLockedErrorBody
     | WeddingDeletionScheduledErrorBody
     | WeddingPixKeyLinkExpiredErrorBody
@@ -677,6 +685,7 @@ export type PixKeyControllerConfirmV1MutationError = ErrorType<
   | WeddingBlockedErrorBody
   | WeddingNotFoundErrorBody
   | WeddingPixKeyNotFoundErrorBody
+  | AccountDeletionScheduledErrorBody
   | WeddingPixKeyLockedErrorBody
   | WeddingDeletionScheduledErrorBody
   | WeddingPixKeyLinkExpiredErrorBody
@@ -701,6 +710,7 @@ export const usePixKeyControllerConfirmV1 = <
     | WeddingBlockedErrorBody
     | WeddingNotFoundErrorBody
     | WeddingPixKeyNotFoundErrorBody
+    | AccountDeletionScheduledErrorBody
     | WeddingPixKeyLockedErrorBody
     | WeddingDeletionScheduledErrorBody
     | WeddingPixKeyLinkExpiredErrorBody
