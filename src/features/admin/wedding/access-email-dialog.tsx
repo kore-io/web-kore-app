@@ -7,17 +7,15 @@ import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { FormField } from '../../../shared/components/form-field';
 import { isValidEmail } from '../../access/email';
 import { useGenericErrorToast } from '../layout/use-generic-error-toast';
+import { accessEmailRefusal, type AccessEmailRefusal } from './access-email-refusal';
+import { NewEmailField } from './new-email-field';
 import { useRefreshAccessEmail } from './use-refresh-access-email';
 import { useReturnFocus } from './use-return-focus';
 import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
 const REASON_MIN = 10;
 const REASON_MAX = 500;
-const EMAIL_MAX = 254;
 const DIGITS = 4;
-
-/** A recusa que fica no Dialog; só a conferência errada deixa tentar de novo. */
-type Refusal = 'checksFailed' | 'locked' | 'limit' | 'adminOnly';
 
 /**
  * Trocar o e-mail de acesso de uma pessoa do casal (Backoffice - acesso RN09; Voz; decisões
@@ -60,7 +58,7 @@ export function AccessEmailDialog({
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<'invalid' | 'inUse' | null>(null);
   const [reason, setReason] = useState('');
-  const [refusal, setRefusal] = useState<Refusal | null>(null);
+  const [refusal, setRefusal] = useState<AccessEmailRefusal | null>(null);
 
   const change = useOneRequest(
     useAdminWeddingsControllerChangeAccessEmailV1({
@@ -76,7 +74,7 @@ export function AccessEmailDialog({
         onError: (error: unknown) => {
           const code = apiErrorCode({ error });
           if (code === 'EMAIL_IN_USE') return setEmailError('inUse');
-          const refused = refusalOf({ error });
+          const refused = accessEmailRefusal({ error });
           if (refused) {
             setRefusal(refused);
             if (refused === 'locked' || refused === 'adminOnly') focus.abandon();
@@ -95,7 +93,7 @@ export function AccessEmailDialog({
     }),
   );
 
-  const shown: Refusal | null = locked ? 'locked' : refusal;
+  const shown: AccessEmailRefusal | null = locked ? 'locked' : refusal;
   const blocked = shown !== null && shown !== 'checksFailed';
   // O Admin não pede a liberação a si mesmo (decisão 400).
   const message =
@@ -187,33 +185,20 @@ export function AccessEmailDialog({
         ) : (
           <p className="kore-admin-wedding__text">{t('wedding.accessEmail.noPayment')}</p>
         )}
-        <FormField
-          label={t('wedding.accessEmail.newEmail')}
-          {...(emailError && {
-            hint:
-              emailError === 'inUse'
+        <NewEmailField
+          value={email}
+          error={
+            emailError === null
+              ? null
+              : emailError === 'inUse'
                 ? t('wedding.accessEmail.inUse')
-                : tAccess('signIn.emailInvalid'),
-            hintTone: 'danger' as const,
-          })}
-        >
-          {({ id, describedBy, invalid }) => (
-            <Input
-              id={id}
-              type="email"
-              required
-              autoComplete="off"
-              maxLength={EMAIL_MAX}
-              value={email}
-              invalid={invalid}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                setEmailError(null);
-              }}
-              {...(describedBy !== undefined && { 'aria-describedby': describedBy })}
-            />
-          )}
-        </FormField>
+                : tAccess('signIn.emailInvalid')
+          }
+          onChange={(value) => {
+            setEmail(value);
+            setEmailError(null);
+          }}
+        />
         <FormField label={t('weddings.reason.label')} hint={t('weddings.reason.hint')}>
           {({ id, describedBy }) => (
             <Textarea
@@ -235,18 +220,4 @@ export function AccessEmailDialog({
       </form>
     </Dialog>
   );
-}
-
-/** A recusa com texto próprio; nula no que cai no aviso genérico. */
-function refusalOf({ error }: { error: unknown }): Refusal | null {
-  const code = apiErrorCode({ error });
-  if (code === 'CHECKS_FAILED') return 'checksFailed';
-  if (code === 'ACCESS_EMAIL_LOCKED') return 'locked';
-  // O 429 do limite diário traz o retryAt; o do limite de requisições, não.
-  if (code === 'RATE_LIMITED') {
-    return (error as ApiError<{ retryAt?: string }>).body.retryAt ? 'limit' : null;
-  }
-  // A 2ª troca em 7 dias pedida pelo suporte (402(2)); o ACTION_NOT_ALLOWED é o genérico.
-  if (code === 'ACCESS_EMAIL_CHANGE_TOO_SOON') return 'adminOnly';
-  return null;
 }
