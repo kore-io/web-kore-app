@@ -20,6 +20,15 @@ export interface PendingPaymentDto {
   amountCents: number;
   /** @nullable */
   dueAt: string | null;
-  /** @nullable */
+  /**
+   * Nulo no Pix enquanto o código não chegou (decisão 516(2)): ele aparece
+   * sozinho aqui, e o app não oferece outra cobrança. No cartão, sempre nulo.
+   * @nullable
+   */
   pixCopyPaste: string | null;
+  /**
+   * O Pix foi pago e o banco o analisa (decisões 511(3) e 516(2)): vale mais
+   * que o vencimento e que a falta do código, e o app não oferece outra cobrança.
+   */
+  underReview: boolean;
 }

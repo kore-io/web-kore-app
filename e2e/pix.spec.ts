@@ -191,3 +191,102 @@ test('Pagar com cartão a partir do Pix pendente troca o pendente (RN07; 324)', 
   ]);
   expect(rows[0]?.status).toBe('canceled');
 });
+
+/*
+ * Os estados do Pix no banco (decisão 516), com os eventos simulados do gateway local: sem
+ * código, em análise e devolvido.
+ */
+const NO_CODE = 'O código Pix está a caminho. Ele aparece aqui sozinho, sem precisar gerar outro.';
+const REVIEW_TITLE = 'O banco está analisando o Pix';
+
+/** Em análise ou sem código, o painel não tem nada que crie outra cobrança (516(2)). */
+async function expectNoNewCharge(page: Page) {
+  await expect(page.locator('.kore-pix').getByRole('button')).toHaveCount(0);
+  await expect(page.locator('.kore-pix').getByRole('textbox')).toHaveCount(0);
+}
+
+async function paymentCount(weddingId: string) {
+  const { rows } = await db.query<{ total: number }>(
+    'select count(*)::int as total from payments where wedding_id = $1',
+    [weddingId],
+  );
+  return rows[0]?.total;
+}
+
+test('sem código e em análise: nenhum caminho cria outra cobrança, e a confirmação publica (516)', async ({
+  page,
+}) => {
+  test.slow();
+  const { email, weddingId } = await couple();
+  await signIn({ page, email });
+  await page.goto('/app/cobranca/publicar');
+  await choosePix({ page });
+  const { paymentId } = await payAndGetId({ page, weddingId });
+  await expect(page.getByRole('button', { name: 'Copiar código' })).toBeVisible();
+
+  await devEvent({ page, paymentId, event: 'pix-code-missing' });
+  const panel = page.locator('.kore-pix');
+  await expect(panel.getByText(NO_CODE).last()).toBeVisible({ timeout: 20_000 });
+  await expectNoNewCharge(page);
+  await devEvent({ page, paymentId, event: 'pix-code-arrived' });
+  await expect(page.getByRole('button', { name: 'Copiar código' })).toBeVisible({
+    timeout: 20_000,
+  });
+
+  // O formulário do cartão aberto quando o banco segura o Pix: volta à análise.
+  await page.getByRole('button', { name: 'Pagar com cartão' }).click();
+  await expect(page).toHaveURL(/\/app\/cobranca\/publicar$/);
+  await devEvent({ page, paymentId, event: 'pix-under-review' });
+  await expect(page).toHaveURL(/\/app\/cobranca\/pix$/, { timeout: 20_000 });
+  await expect(panel.locator('.kore-alert').getByText(REVIEW_TITLE)).toBeVisible();
+  await expectNoNewCharge(page);
+
+  // Pelo endereço direto e pelo Voltar do navegador, também.
+  await page.goto('/app/cobranca/publicar');
+  await expect(page).toHaveURL(/\/app\/cobranca\/pix$/);
+  await expect(panel.locator('.kore-alert').getByText(REVIEW_TITLE)).toBeVisible();
+  await page.goBack();
+  await expect(panel.locator('.kore-alert').getByText(REVIEW_TITLE)).toBeVisible();
+  await expectNoNewCharge(page);
+  expect(await paymentCount(weddingId)).toBe(1);
+
+  await devEvent({ page, paymentId, event: 'confirm' });
+  await expect(page).toHaveURL(/\/app$/, { timeout: 20_000 });
+  await expect(toast({ page, text: 'Pagamento confirmado. O site está no ar.' })).toBeVisible();
+});
+
+test('devolvido pelo banco: o aviso no lugar do vencido, e o Gerar novo Pix cria outro (513; 516)', async ({
+  page,
+}) => {
+  test.slow();
+  const { email, weddingId } = await couple();
+  await signIn({ page, email });
+  await page.goto('/app/cobranca/publicar');
+  await choosePix({ page });
+  const first = await payAndGetId({ page, weddingId });
+  await expect(page.getByRole('button', { name: 'Copiar código' })).toBeVisible();
+  await devEvent({ page, paymentId: first.paymentId, event: 'pix-under-review' });
+  await expect(page.locator('.kore-alert').getByText(REVIEW_TITLE)).toBeVisible({
+    timeout: 20_000,
+  });
+  await devEvent({ page, paymentId: first.paymentId, event: 'pix-returned' });
+  const alert = page.locator('.kore-pix').getByRole('alert');
+  await expect(alert).toContainText('O banco devolveu o Pix', { timeout: 20_000 });
+  await expect(alert).toContainText(
+    'O valor volta para a conta de quem pagou. Vocês podem pagar de novo.',
+  );
+  await expect(page.getByText(/^Este código Pix venceu/)).toHaveCount(0);
+
+  // Quem volta depois, pelo Publicar, também fica sabendo.
+  await page.goto('/app/cobranca/publicar');
+  await expect(page.getByText('O banco devolveu o Pix')).toBeVisible();
+  await page.goto('/app/cobranca/pix');
+  await page.getByRole('button', { name: 'Gerar novo Pix' }).click();
+  await expect(page).toHaveURL(/\/app\/cobranca\/publicar$/);
+  await expect(page.getByLabel('Data de saída do ar')).toHaveValue(END_DATE_MAX);
+  await expect(page.getByRole('button', { name: 'Pagar e publicar' })).toBeEnabled();
+  const second = await payAndGetId({ page, weddingId });
+  expect(second.body).not.toHaveProperty('replacesPaymentId');
+  expect(second.paymentId).not.toBe(first.paymentId);
+  await expect(page.getByRole('button', { name: 'Copiar código' })).toBeVisible();
+});

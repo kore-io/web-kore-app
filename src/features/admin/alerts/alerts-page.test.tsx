@@ -158,6 +158,13 @@ describe('os Alertas (RN12)', () => {
           type: 'payout_failed',
           data: { amountCents: 15804, referrerName: 'Fabiana Soares' },
         }),
+        ...['gateway_unavailable', 'pix_key_unavailable', 'transfer_not_found', 'outro'].map(
+          (reason) =>
+            loose({
+              type: 'payout_failed',
+              data: { amountCents: 15804, referrerName: 'Fabiana Soares', reason },
+            }),
+        ),
         loose({
           type: 'manual_adjustment',
           data: { amountCents: 62000, referrerName: 'Juliana Prado', adminName: 'Renata Lima' },
@@ -172,6 +179,10 @@ describe('os Alertas (RN12)', () => {
           type: 'webhook_failure',
           data: { reason: 'charge_without_payment', shortCode: null },
         }),
+        alert({ type: 'webhook_failure', data: { reason: 'charge_refused', shortCode: 406 } }),
+        ...['incomplete_event', 'webhook_interrupted', 'reconciliation_incomplete'].map((reason) =>
+          loose({ type: 'webhook_failure', data: { reason } }),
+        ),
         alert({ type: 'webhook_failure', data: { reason: 'outro', shortCode: 406 } }),
         loose({
           type: 'login_abuse',
@@ -215,11 +226,39 @@ describe('os Alertas (RN12)', () => {
       ['Contestação perdida', couple, 'P-0402: o valor voltou a quem pagou'],
       ['Segundo reembolso', couple, '2º reembolso de publicação deste casamento'],
       ['Repasse falhou', 'Fabiana Soares', 'R$ 158,04 a Fabiana Soares'],
+      [
+        'Repasse falhou',
+        'Fabiana Soares',
+        'R$ 158,04 a Fabiana Soares: Asaas sem resposta. O Pix pode ter saído; confira antes de tentar de novo',
+      ],
+      [
+        'Repasse falhou',
+        'Fabiana Soares',
+        'R$ 158,04 a Fabiana Soares: a chave Pix não abriu e o Pix não foi enviado. Tente de novo',
+      ],
+      [
+        'Repasse falhou',
+        'Fabiana Soares',
+        'R$ 158,04 a Fabiana Soares: Pix não encontrado no Asaas. Confira antes de tentar de novo',
+      ],
+      ['Repasse falhou', 'Fabiana Soares', 'R$ 158,04 a Fabiana Soares'],
       ['Ajuste manual alto', 'Juliana Prado', '+R$ 620,00 a Juliana Prado, por Renata Lima'],
       [webhook, couple, 'P-0406: o status no Asaas não bate com o do Kore'],
       [webhook, couple, 'P-0406: estorno pedido e não concluído'],
       [webhook, couple, 'P-0406: cobrança não encontrada no Asaas'],
       [webhook, couple, 'Cobrança no Asaas sem pagamento no Kore'],
+      [webhook, couple, 'P-0406: o Asaas recusou criar a cobrança'],
+      [webhook, '', 'Aviso do Asaas sem os dados da cobrança'],
+      [
+        webhook,
+        '',
+        'O Asaas parou de enviar os avisos de pagamento. Reative o envio no painel do Asaas',
+      ],
+      [
+        webhook,
+        '',
+        'A conferência com o Asaas parou antes do fim. A próxima continua de onde parou',
+      ],
       [webhook, couple, '—'],
       [abuse, 'Bruno Tavares', '11 códigos errados em 1 h'],
       [abuse, 'b***@kore.com.br', '1 código errado em 1 h'],
@@ -531,6 +570,32 @@ describe('os Alertas (RN12)', () => {
       ),
     ).toEqual(['Resolvido em 13/11 às 14h03 por Renata Lima', 'Resolvido em 13/11 às 14h03']);
     expect(screen.queryByRole('button', { name: 'Resolver' })).not.toBeInTheDocument();
+  });
+
+  it('o repasse resolvido pelo sistema mostra só a data (517(1))', async () => {
+    api({
+      items: [
+        loose({
+          type: 'payout_failed',
+          status: 'resolved',
+          resolvedAt: '2026-11-13T17:03:00.000Z',
+          resolvedByName: null,
+          data: {
+            amountCents: 15804,
+            referrerName: 'Fabiana Soares',
+            reason: 'gateway_unavailable',
+          },
+        }),
+      ],
+      openCount: 0,
+    });
+    await open('/admin/alertas?status=resolved');
+    const [row] = lines();
+    expect(
+      plain([...(row?.querySelectorAll('.kore-data-table__cell-value') ?? [])].at(-1)?.textContent),
+    ).toBe('Resolvido em 13/11 às 14h03');
+    expect(within(row as HTMLElement).queryByRole('link', { name: 'Ver repasse' })).toBeNull();
+    expect(within(row as HTMLElement).queryByRole('button')).toBeNull();
   });
 
   it('as abas e o Select trocam a lista', async () => {

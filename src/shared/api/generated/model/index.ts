@@ -1160,6 +1160,8 @@ export * from './restoreTrashItemBody';
 export * from './restoreTrashItemBodyType';
 export * from './restoreTrashItemResponse';
 export * from './restoreTrashItemResponseType';
+export * from './returnedPixDto';
+export * from './returnedPixDtoKind';
 export * from './rsvpAnswerBody';
 export * from './rsvpAnswerBodyStatus';
 export * from './rsvpChangedErrorBody';

@@ -271,6 +271,17 @@ describe('o Log da aplicação (RN11)', () => {
     expect(rows()[0]?.[4]).toBe(label);
   });
 
+  it('a cobrança recusada pelo Asaas tem rótulo na linha e no filtro Ação do Admin (519(4))', async () => {
+    api({
+      items: [entry({ action: 'payment.charge_refused', data: { codes: ['invalid_value'] } })],
+    });
+    await open();
+    expect(rows()[0]?.[2]).toBe('Cobrança recusada pelo Asaas');
+    expect(
+      screen.getByRole('option', { name: 'Cobrança recusada pelo Asaas', hidden: true }),
+    ).toHaveValue('payment.charge_refused');
+  });
+
   it('sem filtro, só a página vai à API; o filtro Ação filtra, volta à página 1 e fica no endereço', async () => {
     const { last } = api({ total: 120 });
     const user = userEvent.setup();
@@ -302,7 +313,7 @@ describe('o Log da aplicação (RN11)', () => {
         'Presentes',
       ]),
     );
-    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(138);
+    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(139);
     // Os textos da Conta, um a um (Voz): a contagem não pega um rótulo errado.
     const labels = new Map(
       [...(filter('Ação') as HTMLSelectElement).options].map((item) => [

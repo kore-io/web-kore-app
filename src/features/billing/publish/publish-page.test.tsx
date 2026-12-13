@@ -142,6 +142,7 @@ function mockPublish({
   blockedAfterPay = false,
   pendingPayment = () => null,
   billingFailsAfterPay = false,
+  returnedPix = null,
   quote = null,
   deletion = null,
 }: {
@@ -161,6 +162,8 @@ function mockPublish({
   blockedAfterPay?: boolean;
   /** Depois do POST, o GET …/billing falha (a rede). */
   billingFailsAfterPay?: boolean;
+  /** O Pix devolvido do GET …/billing (516). */
+  returnedPix?: Record<string, unknown> | null;
   /** O pendente do GET …/billing, pelo número de POSTs feitos. */
   pendingPayment?: (posts: number) => Record<string, unknown> | null;
 } = {}) {
@@ -197,6 +200,7 @@ function mockPublish({
         publicationSource: null,
         awaitingPayment: false,
         pendingPayment: pendingPayment(payments.length),
+        returnedPix,
         payments: paid ? [{ id: 'p1', status: 'paid' }] : [],
         payer,
       });
@@ -799,7 +803,7 @@ describe('Publicar o site, o pagar com o cartão (E3; Publicar RN02 a RN07; deci
     await waitFor(() =>
       expect(visited[0]).toEqual([
         '/app/cobranca/pix',
-        { endDate: '2027-02-14', kind: 'publication' },
+        { endDate: '2027-02-14', kind: 'publication', paymentId: 'p1' },
       ]),
     );
     expect(
@@ -914,6 +918,134 @@ describe('Publicar o site, o pagar com o cartão (E3; Publicar RN02 a RN07; deci
     await user.click(payButton());
     await waitFor(() => expect(api.payments).toHaveLength(1));
     expect(api.payments[0]).toMatchObject({ method: 'card', replacesPaymentId: 'p0' });
+  });
+
+  const PIX_PENDING = {
+    paymentId: 'p0',
+    kind: 'publication',
+    method: 'pix',
+    amountCents: 32699,
+    dueAt: '2026-11-25T15:00:00Z',
+    pixCopyPaste: '00020126LOCALPIX',
+    endDate: '2027-02-14',
+    underReview: false,
+  };
+  const REPLACING = { method: 'card', endDate: '2027-02-14', replacesPaymentId: 'p0' } as const;
+
+  it.each([
+    ['em análise', { ...PIX_PENDING, underReview: true }],
+    ['sem código', { ...PIX_PENDING, pixCopyPaste: null }],
+    ['outro que não o trocado', { ...PIX_PENDING, paymentId: 'p9' }],
+  ])('vindo trocar o Pix, o pendente %s volta à tela do Pix (516(2))', async (_, pending) => {
+    const api = mockPublish({ pendingPayment: () => pending });
+    const { router } = renderAreaScreen({ url: URL_PUBLISH, state: REPLACING });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/cobranca/pix'));
+    expect(api.payments).toEqual([]);
+  });
+
+  it('o Pix a trocar que entra em análise com o formulário aberto volta à tela do Pix (516(2))', async () => {
+    let underReview = false;
+    const api = mockPublish({ pendingPayment: () => ({ ...PIX_PENDING, underReview }) });
+    const { router } = renderAreaScreen({ url: URL_PUBLISH, state: REPLACING });
+    await waitFor(() => expect(payButton()).toBeEnabled());
+    expect(router.state.location.pathname).toBe('/app/cobranca/publicar');
+    underReview = true;
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/cobranca/pix'), {
+      timeout: 7000,
+    });
+    expect(api.payments).toEqual([]);
+  }, 10_000);
+
+  it('antes de o billing chegar, o Pagar fica desabilitado (516(2))', async () => {
+    const api = mockPublish();
+    const answer = api.fetchMock.getMockImplementation() as (...args: unknown[]) => unknown;
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    api.fetchMock.mockImplementation((async (...args: unknown[]) => {
+      const input = args[0] as Request | string | URL;
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.endsWith('/v1/weddings/w1/billing')) await gate;
+      return answer(...args);
+    }) as never);
+    renderAreaScreen({ url: URL_PUBLISH, state: REPLACING });
+    expect(await screen.findByRole('region', { name: 'Resumo' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(/^Preço:/)).toBeInTheDocument());
+    expect(payButton()).toBeDisabled();
+    release();
+    await waitFor(() => expect(payButton()).toBeEnabled());
+  });
+
+  it('com o billing em falha, o Pagar fica desabilitado até a consulta responder (516(2))', async () => {
+    const user = userEvent.setup();
+    const api = mockPublish();
+    const answer = api.fetchMock.getMockImplementation() as (...args: unknown[]) => unknown;
+    let failing = true;
+    api.fetchMock.mockImplementation((async (...args: unknown[]) =>
+      failing && String(args[0]).endsWith('/v1/weddings/w1/billing')
+        ? apiError({ status: 400, body: { error: 'UNAVAILABLE' } })
+        : answer(...args)) as never);
+    renderAreaScreen({ url: URL_PUBLISH, state: REPLACING });
+    const retry = await screen.findByRole(
+      'button',
+      { name: 'Tentar de novo' },
+      { timeout: 10_000 },
+    );
+    expect(payButton()).toBeDisabled();
+    failing = false;
+    await user.click(retry);
+    await waitFor(() => expect(payButton()).toBeEnabled());
+  }, 15_000);
+
+  async function payWithPix(user: ReturnType<typeof userEvent.setup>) {
+    await ready(user);
+    await user.click(screen.getByRole('radio', { name: 'Pix à vista · 3% de desconto' }));
+    await user.type(screen.getByLabelText('Nome completo'), 'Ana Beatriz Moreira');
+    await user.type(screen.getByLabelText('CPF'), '52998224725');
+    await waitFor(() => expect(payButton()).toBeEnabled());
+    await user.click(payButton());
+  }
+  const unavailable = () => apiError({ status: 503, body: { error: 'GATEWAY_UNAVAILABLE' } });
+
+  it('o 503 com o Pix criado e sem código leva à espera do código, sem convidar a tentar de novo (516(2))', async () => {
+    const user = userEvent.setup();
+    const api = mockPublish({
+      paidAfterPay: false,
+      pay: unavailable,
+      pendingPayment: (posts) => (posts > 0 ? { ...PIX_PENDING, pixCopyPaste: null } : null),
+    });
+    const { router } = renderAreaScreen({ url: URL_PUBLISH });
+    await payWithPix(user);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/cobranca/pix'));
+    expect(await screen.findAllByText(/^O código Pix está a caminho\./)).not.toHaveLength(0);
+    expect(screen.queryByText(/^O serviço de pagamento não respondeu/)).toBeNull();
+    expect(api.payments).toHaveLength(1);
+  });
+
+  it('o 503 sem pendente criado segue com o aviso, no formulário', async () => {
+    const user = userEvent.setup();
+    mockPublish({ paidAfterPay: false, pay: unavailable });
+    const { router } = renderAreaScreen({ url: URL_PUBLISH });
+    await payWithPix(user);
+    expect(await screen.findByText(/^O serviço de pagamento não respondeu/)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/app/cobranca/publicar');
+    await waitFor(() => expect(payButton()).toBeEnabled());
+  });
+
+  it('o Pix devolvido avisa acima do formulário; quem veio da tela do Pix já leu (516(3))', async () => {
+    const returnedPix = {
+      paymentId: 'p0',
+      kind: 'publication',
+      endDate: '2027-02-14',
+      amountCents: 32699,
+      returnedAt: '2026-11-24T12:00:00Z',
+    };
+    mockPublish({ returnedPix });
+    const first = renderAreaScreen({ url: URL_PUBLISH });
+    expect(await screen.findByText('O banco devolveu o Pix')).toBeInTheDocument();
+    first.unmount();
+    renderAreaScreen({ url: URL_PUBLISH, state: { method: 'pix', endDate: '2027-02-14' } });
+    await waitFor(() => expect(payButton()).toBeEnabled());
+    expect(screen.queryByText('O banco devolveu o Pix')).toBeNull();
   });
 
   it('o PAYMENT_ALREADY_PAID mostra o Toast da Pena e vai ao Dashboard (RN07; Pena, item 2)', async () => {

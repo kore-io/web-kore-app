@@ -470,6 +470,7 @@
     "payment": {
       "applied_by_admin": "Aplicar pagamento mesmo assim",
       "canceled": "Pagamento cancelado",
+      "charge_refused": "Cobrança recusada pelo Asaas",
       "created": "Criar pagamento",
       "dispute_lost": "Contestação perdida",
       "dispute_won": "Contestação ganha",
@@ -800,13 +801,20 @@
       "repeated_refund": "2º reembolso de publicação deste casamento",
       "wedding_contact_missing": "Sem dono nem e-mail de contato, com pagamento em aberto",
       "payout_failed": "{{value}} a {{name}}",
+      "payout_failed_gateway_unavailable": "{{value}} a {{name}}: Asaas sem resposta. O Pix pode ter saído; confira antes de tentar de novo",
+      "payout_failed_pix_key_unavailable": "{{value}} a {{name}}: a chave Pix não abriu e o Pix não foi enviado. Tente de novo",
+      "payout_failed_transfer_not_found": "{{value}} a {{name}}: Pix não encontrado no Asaas. Confira antes de tentar de novo",
       "manual_adjustment": "+{{value}} a {{name}}",
       "manual_adjustmentBy": "+{{value}} a {{name}}, por {{admin}}",
       "webhook": {
         "state_mismatch": "{{code}}: o status no Asaas não bate com o do Kore",
         "refund_not_concluded": "{{code}}: estorno pedido e não concluído",
         "charge_not_found": "{{code}}: cobrança não encontrada no Asaas",
-        "charge_without_payment": "Cobrança no Asaas sem pagamento no Kore"
+        "charge_without_payment": "Cobrança no Asaas sem pagamento no Kore",
+        "charge_refused": "{{code}}: o Asaas recusou criar a cobrança",
+        "incomplete_event": "Aviso do Asaas sem os dados da cobrança",
+        "webhook_interrupted": "O Asaas parou de enviar os avisos de pagamento. Reative o envio no painel do Asaas",
+        "reconciliation_incomplete": "A conferência com o Asaas parou antes do fim. A próxima continua de onde parou"
       },
       "login_abuse_one": "{{count, number}} código errado em 1 h",
       "login_abuse_other": "{{count, number}} códigos errados em 1 h",

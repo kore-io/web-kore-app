@@ -133,7 +133,18 @@
     "effectExtension": "A nova data vale assim que o pagamento for confirmado.",
     "payWithCard": "Pagar com cartão",
     "expired": "Este código Pix venceu. Gerem um novo para pagar.",
-    "newPix": "Gerar novo Pix"
+    "newPix": "Gerar novo Pix",
+    "notGenerated": "O código Pix não foi gerado. Nada foi cobrado. Gerem um novo para continuar.",
+    "noCode": "O código Pix está a caminho. Ele aparece aqui sozinho, sem precisar gerar outro.",
+    "underReview": {
+      "title": "O banco está analisando o Pix",
+      "text": "Essa análise pode levar até 72 horas. O site vai ao ar quando o dinheiro chegar. Não paguem de novo.",
+      "textExtension": "Essa análise pode levar até 72 horas. A nova data vale quando o dinheiro chegar. Não paguem de novo."
+    },
+    "returned": {
+      "title": "O banco devolveu o Pix",
+      "text": "O valor volta para a conta de quem pagou. Vocês podem pagar de novo."
+    }
   },
   "payments": {
     "title": "Cobrança e publicação",
@@ -377,6 +388,7 @@
     "cdc": "Vocês ainda podem desistir da publicação e receber tudo de volta. Façam isso antes de excluir.",
     "goPayments": "Ir para Pagamentos",
     "pixPending": "Há um Pix aguardando pagamento. Se excluírem o casamento, ele é cancelado.",
+    "pixUnderReview": "Há um Pix em análise no banco. Se excluírem o casamento, o valor volta para a conta de quem pagou.",
     "refundInProgress": "Indisponível enquanto há um reembolso em andamento.",
     "disputed": "Indisponível enquanto há um pagamento em contestação.",
     "textPlanner": "O site sai do ar na hora. Os convidados, as respostas e o site são apagados em 7 dias, e até lá o casal pode cancelar. Os registros de pagamento ficam guardados pelo prazo da lei.",

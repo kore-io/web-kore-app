@@ -267,6 +267,28 @@ describe('Configurações › Casamento (Retenção RN05 e RN06)', () => {
     ).toBeInTheDocument();
   });
 
+  it('com o Pix em análise, avisa que o valor volta, e não que é cancelado (518(2))', async () => {
+    mockSettings({
+      billingBody: billing({
+        pendingPayment: {
+          id: 'x1',
+          kind: 'publication',
+          method: 'pix',
+          endDate: '2027-06-14',
+          underReview: true,
+        },
+      }),
+    });
+    renderRoute({ url: URL });
+    expect(await deleteButton()).toBeEnabled();
+    expect(
+      screen.getByText(
+        'Há um Pix em análise no banco. Se excluírem o casamento, o valor volta para a conta de quem pagou.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^Há um Pix aguardando pagamento/)).toBeNull();
+  });
+
   it('o 409 REFUND_IN_PROGRESS em corrida: o Toast com o texto da trava', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mockSettings({

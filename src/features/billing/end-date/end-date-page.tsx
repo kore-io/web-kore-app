@@ -57,6 +57,8 @@ import {
   type EndDateChoice,
   type EndDateSource,
 } from './end-date';
+import { pendingToResume } from '../pix/pending-pix';
+import { ReturnedPixAlert } from '../pix/returned-pix-alert';
 import { useBlockedToast, useWriteLock } from '../lifecycle/blocked';
 import { useMembership } from '../../guests/hooks/use-membership';
 import { useRequestLock } from '../../../shared/hooks/use-request-lock';
@@ -225,11 +227,17 @@ function EndDate({
     rootRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [focusRequest]);
 
-  const payment = usePublishPayment({ weddingId, kind: 'extension' });
+  const payment = usePublishPayment({
+    weddingId,
+    kind: 'extension',
+    replacesPaymentId: from.replacesPaymentId,
+  });
   // Reabrir com a extensão pendente: o cartão no Confirmando, o Pix na tela dele (324).
-  const pending = payment.billing?.pendingPayment;
-  const resumable =
-    pending?.kind === 'extension' && from.replacesPaymentId === undefined ? pending : null;
+  const resumable = pendingToResume({
+    pending: payment.billing?.pendingPayment,
+    kind: 'extension',
+    replacesPaymentId: from.replacesPaymentId,
+  });
   const resumed = useRef(false);
   useEffect(() => {
     if (resumable?.method !== 'card' || resumed.current) return;
@@ -327,6 +335,7 @@ function EndDate({
     choice === 'extend' &&
     extending &&
     !busy &&
+    payment.checked &&
     shown?.totalCents !== undefined &&
     shown.totalCents !== null;
   const canSubmit = !blocked && !sending && !busy && (free_ || canPay);
@@ -420,6 +429,9 @@ function EndDate({
   return (
     <div className="kore-end-date" ref={rootRef}>
       <PageHeader title={t('endDate.title')} {...(subtitle && { description: subtitle })} />
+      {payment.billing?.returnedPix?.kind === 'extension' && from.method === undefined && (
+        <ReturnedPixAlert />
+      )}
       <div className="kore-end-date__columns">
         <div className="kore-end-date__choices">
           <Panel>
@@ -493,8 +505,13 @@ function EndDate({
         </div>
         <div className="kore-end-date__summary">
           {choice === 'extend' &&
-            (quoteFailed ? (
-              <LoadErrorNotice onRetry={() => void quote.refetch()} />
+            (quoteFailed || payment.checkFailed ? (
+              <LoadErrorNotice
+                onRetry={() => {
+                  if (quoteFailed) void quote.refetch();
+                  if (payment.checkFailed) payment.recheck();
+                }}
+              />
             ) : (
               <ExtensionSummary
                 pricing={pricing}

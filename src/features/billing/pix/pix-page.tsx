@@ -16,12 +16,15 @@ import { useActiveWedding } from '../../guests/hooks/use-active-wedding';
 import type { PublishLocationState } from '../publish/publish-page';
 import { CONFIRM_POLL_MS } from '../publish/use-publish-payment';
 import { useMembership } from '../../guests/hooks/use-membership';
+import { isUnderReview, isWithoutCode } from './pending-pix';
+import { ReturnedPixAlert } from './returned-pix-alert';
 
 /**
  * Pagar com Pix (`…/cobranca/pix`; Publicar e pagar RN03, RN07, RN11 e RN13; Penpot 21, A3
  * "Pix aguardando" e "Pix vencido"). O copia e cola e a validade vêm do `pendingPayment` do
  * GET …/billing, que a tela consulta a cada 5 s até a confirmação (316(4)). O QR é desenhado
  * no navegador a partir do copia e cola (316(5)). O site só vai ao ar na confirmação (RN04).
+ * Com o Pix em análise no banco ou ainda sem código, nada aqui cria outra cobrança (516(2)).
  */
 export function PixPage() {
   const { weddingId, role } = useActiveWedding();
@@ -37,6 +40,31 @@ function pixPending(pending: PendingPaymentDto | null | undefined) {
   return pending?.method === 'pix' ? pending : null;
 }
 
+/** O que o painel mostra, na ordem do contrato (516): a análise vem antes de tudo. */
+type PixState = 'underReview' | 'withoutCode' | 'returned' | 'notGenerated' | 'expired' | 'waiting';
+
+function pixState({
+  pending,
+  shown,
+  returned,
+  now,
+}: {
+  pending: PendingPaymentDto | null;
+  /** O último pendente que a tela mostrou. */
+  shown: PendingPaymentDto | null;
+  returned: boolean;
+  now: Date;
+}): PixState {
+  if (isUnderReview(pending)) return 'underReview';
+  if (isWithoutCode(pending)) return 'withoutCode';
+  if (returned) return 'returned';
+  // Sumiu enquanto a tela esperava o código: ele não chegou a existir, não venceu (519(1)).
+  if (!pending && isWithoutCode(shown)) return 'notGenerated';
+  // O pendente que some sem o devolvido: a reconciliação o cancelou (RN11).
+  if (!pending || (pending.dueAt !== null && new Date(pending.dueAt) <= now)) return 'expired';
+  return 'waiting';
+}
+
 function Pix({ weddingId }: { weddingId: string }) {
   const { t } = useTranslation('billing');
   const { showToast } = useToast();
@@ -44,28 +72,30 @@ function Pix({ weddingId }: { weddingId: string }) {
   const queryClient = useQueryClient();
   const paths = useAreaPaths();
   const location = useLocation();
-  const { endDate, kind: fromKind } = (location.state ?? {}) as PublishLocationState;
+  const { endDate, kind: fromKind, paymentId } = (location.state ?? {}) as PublishLocationState;
   const timezone = useMembership({ weddingId })?.timezone ?? null;
   const billing = usePaymentsControllerBillingV1(weddingId, {
     query: { refetchInterval: CONFIRM_POLL_MS },
   });
-  // O pendente que a tela já mostrou: quando some sem o site publicado, o Pix venceu
-  // (a reconciliação o cancela, RN11).
+  // O último pendente que a tela mostrou: quando some, ainda diz o valor, a data e o tipo.
   const [shown, setShown] = useState<PendingPaymentDto | null>(null);
   const pending = pixPending(billing.data?.pendingPayment);
-  // O pendente de agora (o dueAt pode mudar); o último visto, quando ele some.
-  if (pending && (pending.paymentId !== shown?.paymentId || pending.dueAt !== shown.dueAt)) {
-    setShown(pending);
-  }
+  // A resposta igual mantém o mesmo objeto (o TanStack Query compartilha a estrutura).
+  if (pending && pending !== shown) setShown(pending);
+  // O devolvido nunca vem junto do pendente (516(2)).
+  const returned = pending ? null : (billing.data?.returnedPix ?? null);
   // A publicação termina com o site no ar; a extensão, com o pagamento pago (E11).
-  const kind = shown?.kind ?? pending?.kind ?? fromKind ?? 'publication';
+  const kind = pending?.kind ?? returned?.kind ?? shown?.kind ?? fromKind ?? 'publication';
   const extension = kind === 'extension';
+  // O pagamento que esta tela acompanha: o visto ou, pago antes da 1ª consulta, o do Publicar.
+  const followedId = shown?.paymentId ?? paymentId;
   const paid =
-    shown !== null &&
-    billing.data?.payments?.some(
-      (item) => item.id === shown.paymentId && item.status === 'paid',
-    ) === true;
-  const published = extension ? paid : billing.data?.status === 'published';
+    billing.data?.payments?.some((item) => item.id === followedId && item.status === 'paid') ===
+    true;
+  // O billing do cache pode ser de antes do POST: sem um pendente já visto, só o de agora vale.
+  const fresh = shown !== null || billing.isFetchedAfterMount;
+  const published =
+    fresh && !pending && (paid || (!extension && billing.data?.status === 'published'));
 
   // No dueAt, a tela vira o vencido na hora, sem esperar o pendente mudar (sugestão do Crivo
   // no E4): um temporizador até lá refaz o render. Cada consulta do polling também confere
@@ -97,13 +127,23 @@ function Pix({ weddingId }: { weddingId: string }) {
       void navigate(paths.billing);
       return;
     }
-    showToast({ tone: 'success', message: t('publish.toast.confirmed') });
+    // No ar sem este Pix pago (a cortesia, o endereço direto): ninguém acabou de pagar.
+    if (paid) showToast({ tone: 'success', message: t('publish.toast.confirmed') });
     void navigate(paths.dashboard);
-  }, [published, extension, billing.data?.endDate, queryClient, showToast, t, navigate, paths]);
+  }, [
+    published,
+    paid,
+    extension,
+    billing.data?.endDate,
+    queryClient,
+    showToast,
+    t,
+    navigate,
+    paths,
+  ]);
 
   if (billing.isError) return <LoadErrorNotice onRetry={() => void billing.refetch()} />;
-  // O billing do cache pode ser de antes do POST (sem o pendente): decide só com o de agora.
-  if (!billing.data || published || (!shown && !billing.isFetchedAfterMount)) {
+  if (!billing.data || published || !fresh) {
     return (
       <div className="kore-pix__loading">
         <Spinner label={t('pix.loading')} />
@@ -112,42 +152,83 @@ function Pix({ weddingId }: { weddingId: string }) {
   }
   // Sem pendente que a tela tenha mostrado: não há Pix para pagar; o Publicar ou a data.
   const back = extension ? paths.billingEndDate : paths.billingPublish;
-  if (!shown) return <Navigate to={back} replace />;
+  const payment = returned ?? shown;
+  if (!payment) return <Navigate to={back} replace />;
 
   const now = new Date();
-  const expired = !pending || (shown.dueAt !== null && new Date(shown.dueAt) <= now);
+  const state = pixState({ pending, shown, returned: returned !== null, now });
+  const canPayAgain = state === 'returned' || state === 'notGenerated' || state === 'expired';
   /** Volta ao Publicar (ou à data, na extensão) preenchido, com a cotação nova (324). */
   const backToPublish = (method: 'pix' | 'card') => {
-    const state: PublishLocationState = {
+    const publishState: PublishLocationState = {
       method,
       // A data do pendente (o billing traz desde o #213; 324(3)); a da navegação, se faltar.
-      ...((shown.endDate ?? endDate) !== undefined && { endDate: shown.endDate ?? endDate }),
+      ...((payment.endDate ?? endDate) !== undefined && { endDate: payment.endDate ?? endDate }),
       // Troca o pendente que o servidor ainda tem (RN07); o já cancelado não precisa.
       ...(pending && { replacesPaymentId: pending.paymentId }),
     };
-    void navigate(back, { state });
+    void navigate(back, { state: publishState });
   };
 
   return (
     <div className="kore-pix">
       <PageHeader title={t('pix.title')} />
       <Panel gap="md" className="kore-pix__panel">
-        <p className="kore-pix__amount">{formatCents({ cents: shown.amountCents })}</p>
-        {expired ? (
-          <>
-            <Alert tone="danger" role="alert" title={t('pix.expired')} />
-            <Button className="kore-pix__new" onClick={() => backToPublish('pix')}>
-              {t('pix.newPix')}
-            </Button>
-          </>
-        ) : (
-          <PixCode pending={shown} timezone={timezone} now={now} extension={extension} />
+        <p className="kore-pix__amount">{formatCents({ cents: payment.amountCents })}</p>
+        <PixAnnouncement state={state} extension={extension} />
+        {state === 'underReview' && (
+          <Alert tone="info" title={t('pix.underReview.title')}>
+            {t(extension ? 'pix.underReview.textExtension' : 'pix.underReview.text')}
+          </Alert>
         )}
-        <Button variant="ghost" className="kore-pix__card" onClick={() => backToPublish('card')}>
-          {t('pix.payWithCard')}
-        </Button>
+        {state === 'withoutCode' && (
+          <div className="kore-pix__waiting">
+            <Spinner label={t('pix.noCode')} />
+            <span aria-hidden="true">{t('pix.noCode')}</span>
+          </div>
+        )}
+        {state === 'returned' && <ReturnedPixAlert role="alert" />}
+        {state === 'notGenerated' && (
+          <Alert tone="danger" role="alert" title={t('pix.notGenerated')} />
+        )}
+        {state === 'expired' && <Alert tone="danger" role="alert" title={t('pix.expired')} />}
+        {state === 'waiting' && pending && (
+          <PixCode pending={pending} timezone={timezone} now={now} extension={extension} />
+        )}
+        {canPayAgain && (
+          <Button className="kore-pix__new" onClick={() => backToPublish('pix')}>
+            {t('pix.newPix')}
+          </Button>
+        )}
+        {(canPayAgain || state === 'waiting') && (
+          <Button variant="ghost" className="kore-pix__card" onClick={() => backToPublish('card')}>
+            {t('pix.payWithCard')}
+          </Button>
+        )}
       </Panel>
     </div>
+  );
+}
+
+/**
+ * O estado muda sozinho, pela consulta de 5 s: a região, sempre montada, anuncia a análise e o
+ * código que chegou. O devolvido, o não gerado e o vencido já se anunciam (`role="alert"`), e a espera do
+ * código também (o Spinner). O estado com que a tela abriu não é anunciado.
+ */
+function PixAnnouncement({ state, extension }: { state: PixState; extension: boolean }) {
+  const { t } = useTranslation('billing');
+  const [opening, setOpening] = useState<PixState | null>(state);
+  if (opening !== null && opening !== state) setOpening(null);
+  const text =
+    state === 'underReview'
+      ? `${t('pix.underReview.title')}. ${t(extension ? 'pix.underReview.textExtension' : 'pix.underReview.text')}`
+      : state === 'waiting'
+        ? t('pix.instruction')
+        : '';
+  return (
+    <p aria-live="polite" className="kore-pix__announcement">
+      {opening === null && text}
+    </p>
   );
 }
 

@@ -27,6 +27,8 @@ import { formatCents, formatRulePrice } from '../../../shared/money';
 import { TERMS_URL } from '../../../site/links';
 import { useActiveWedding } from '../../guests/hooks/use-active-wedding';
 import { useWriteLock } from '../lifecycle/blocked';
+import { pendingToResume } from '../pix/pending-pix';
+import { ReturnedPixAlert } from '../pix/returned-pix-alert';
 import { usePublishPayment } from './use-publish-payment';
 import {
   CardFields,
@@ -62,6 +64,8 @@ export interface PublishLocationState {
   replacesPaymentId?: string;
   /** O que o Pix paga: a publicação ou a extensão (E11). */
   kind?: 'publication' | 'extension';
+  /** O pagamento que a tela do Pix acompanha. */
+  paymentId?: string;
 }
 
 function readPublishState(state: unknown): PublishLocationState {
@@ -292,11 +296,16 @@ function PublishForm({
     if (focusRequest === 0) return;
     rootRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [focusRequest]);
-  const payment = usePublishPayment({ weddingId });
+  const payment = usePublishPayment({
+    weddingId,
+    replacesPaymentId: from.replacesPaymentId,
+  });
   // Reabrir com o cartão pendente: o Confirmando de novo (324; cobrança do Crivo no E3).
-  const pending = payment.billing?.pendingPayment;
-  const resumable =
-    pending?.kind === 'publication' && from.replacesPaymentId === undefined ? pending : null;
+  const resumable = pendingToResume({
+    pending: payment.billing?.pendingPayment,
+    kind: 'publication',
+    replacesPaymentId: from.replacesPaymentId,
+  });
   const resumed = useRef(false);
   useEffect(() => {
     if (resumable?.method !== 'card' || resumed.current) return;
@@ -369,6 +378,7 @@ function PublishForm({
     blocker === undefined &&
     !fieldError &&
     !busy &&
+    payment.checked &&
     shown?.totalCents !== undefined &&
     shown.totalCents !== null &&
     debouncedEndDate === endDate;
@@ -422,6 +432,10 @@ function PublishForm({
   return (
     <div className="kore-publish" ref={rootRef}>
       <PublishHeader />
+      {/* Quem já veio da tela do Pix (com a forma escolhida) leu o aviso lá. */}
+      {payment.billing?.returnedPix?.kind === 'publication' && from.method === undefined && (
+        <ReturnedPixAlert />
+      )}
       <div className="kore-publish__columns">
         <div className="kore-publish__choices">
           <Panel>
@@ -494,8 +508,13 @@ function PublishForm({
           />
         </div>
         <div className="kore-publish__summary">
-          {quoteFailed ? (
-            <LoadErrorNotice onRetry={() => void quote.refetch()} />
+          {quoteFailed || payment.checkFailed ? (
+            <LoadErrorNotice
+              onRetry={() => {
+                if (quoteFailed) void quote.refetch();
+                if (payment.checkFailed) payment.recheck();
+              }}
+            />
           ) : (
             <>
               <SummaryPanel pricing={pricing} quote={shown} />
