@@ -158,6 +158,12 @@ describe('os Alertas (RN12)', () => {
           type: 'payout_failed',
           data: { amountCents: 15804, referrerName: 'Fabiana Soares' },
         }),
+        ...['gateway_unavailable', 'transfer_not_found', 'outro'].map((reason) =>
+          loose({
+            type: 'payout_failed',
+            data: { amountCents: 15804, referrerName: 'Fabiana Soares', reason },
+          }),
+        ),
         loose({
           type: 'manual_adjustment',
           data: { amountCents: 62000, referrerName: 'Juliana Prado', adminName: 'Renata Lima' },
@@ -172,6 +178,8 @@ describe('os Alertas (RN12)', () => {
           type: 'webhook_failure',
           data: { reason: 'charge_without_payment', shortCode: null },
         }),
+        alert({ type: 'webhook_failure', data: { reason: 'charge_refused', shortCode: 406 } }),
+        loose({ type: 'webhook_failure', data: { reason: 'incomplete_event' } }),
         alert({ type: 'webhook_failure', data: { reason: 'outro', shortCode: 406 } }),
         loose({
           type: 'login_abuse',
@@ -215,11 +223,24 @@ describe('os Alertas (RN12)', () => {
       ['Contestação perdida', couple, 'P-0402: o valor voltou a quem pagou'],
       ['Segundo reembolso', couple, '2º reembolso de publicação deste casamento'],
       ['Repasse falhou', 'Fabiana Soares', 'R$ 158,04 a Fabiana Soares'],
+      [
+        'Repasse falhou',
+        'Fabiana Soares',
+        'R$ 158,04 a Fabiana Soares: Asaas sem resposta. O Pix pode ter saído; confira antes de tentar de novo',
+      ],
+      [
+        'Repasse falhou',
+        'Fabiana Soares',
+        'R$ 158,04 a Fabiana Soares: Pix não encontrado no Asaas. Confira antes de tentar de novo',
+      ],
+      ['Repasse falhou', 'Fabiana Soares', 'R$ 158,04 a Fabiana Soares'],
       ['Ajuste manual alto', 'Juliana Prado', '+R$ 620,00 a Juliana Prado, por Renata Lima'],
       [webhook, couple, 'P-0406: o status no Asaas não bate com o do Kore'],
       [webhook, couple, 'P-0406: estorno pedido e não concluído'],
       [webhook, couple, 'P-0406: cobrança não encontrada no Asaas'],
       [webhook, couple, 'Cobrança no Asaas sem pagamento no Kore'],
+      [webhook, couple, 'P-0406: o Asaas recusou criar a cobrança'],
+      [webhook, '', 'Aviso do Asaas sem os dados da cobrança'],
       [webhook, couple, '—'],
       [abuse, 'Bruno Tavares', '11 códigos errados em 1 h'],
       [abuse, 'b***@kore.com.br', '1 código errado em 1 h'],

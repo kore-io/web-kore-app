@@ -33,7 +33,18 @@ const WEBHOOK_REASONS = [
   'refund_not_concluded',
   'charge_not_found',
   'charge_without_payment',
+  'charge_refused',
+  'incomplete_event',
 ] as const;
+
+/** Os que não têm pagamento ligado ao alerta: saem sem o código. */
+const WITHOUT_PAYMENT: ReadonlySet<string> = new Set([
+  'charge_without_payment',
+  'incomplete_event',
+]);
+
+/** Por que o repasse parou; a recusa do banco segue só com o valor e o nome (Pena, item 5). */
+const PAYOUT_REASONS = ['gateway_unavailable', 'transfer_not_found'] as const;
 
 const CLOSING_REASONS = ['open_payout', 'recent_pix_key', 'rejected_payout'] as const;
 
@@ -136,7 +147,11 @@ export function alertDetail({
       const amount = count(data, 'amountCents');
       const name = referrerOf(data);
       if (amount === null || !name) return null;
-      return t('alerts.detail.payout_failed', { value: formatCents({ cents: amount }), name });
+      const values = { value: formatCents({ cents: amount }), name };
+      const reason = PAYOUT_REASONS.find((item) => item === text(data, 'reason'));
+      return reason
+        ? t(`alerts.detail.payout_failed_${reason}`, values)
+        : t('alerts.detail.payout_failed', values);
     }
     case 'manual_adjustment': {
       const amount = count(data, 'amountCents');
@@ -151,10 +166,8 @@ export function alertDetail({
     case 'webhook_failure': {
       // Um motivo desconhecido deixa só o tipo (415(9)).
       const reason = WEBHOOK_REASONS.find((item) => item === text(data, 'reason'));
-      if (reason === 'charge_without_payment') {
-        return t('alerts.detail.webhook.charge_without_payment');
-      }
-      return reason && code ? t(`alerts.detail.webhook.${reason}`, { code }) : null;
+      if (!reason || (!code && !WITHOUT_PAYMENT.has(reason))) return null;
+      return t(`alerts.detail.webhook.${reason}`, { code });
     }
     case 'login_abuse': {
       const failures = count(data, 'failures');
