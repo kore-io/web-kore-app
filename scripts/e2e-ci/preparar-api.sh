@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Baixa e constrói o api-kore-api para o E2E do app no CI (decisão 506).
-# Ref: a branch da API com o mesmo nome da branch do web, se tiver commit fora da de
-# integração; senão a de e2e/api-ref. Variáveis: API_DIR (obrigatória), API_REPO, WEB_BRANCH.
+# Ref: em homolog e production, sempre a branch de mesmo nome da API (decisão 512). Nas
+# demais, a de mesmo nome se tiver commit fora da de integração; senão a de e2e/api-ref.
+# Variáveis: API_DIR (obrigatória), API_REPO, WEB_BRANCH.
 set -euo pipefail
 
 : "${API_DIR:?defina API_DIR (pasta, fora do repositório, onde a API será baixada)}"
@@ -21,11 +22,20 @@ git rev-parse --verify --quiet "origin/$BASE" >/dev/null ||
   fail "e2e/api-ref aponta para '$BASE', que não existe na API."
 
 REF=$BASE
-if [ "$WEB_BRANCH" != "$BASE" ] && git rev-parse --verify --quiet "origin/$WEB_BRANCH" >/dev/null; then
-  if [ "$(git rev-list --count "origin/$BASE..origin/$WEB_BRANCH")" -gt 0 ]; then
+case $WEB_BRANCH in
+  homolog | production)
+    git rev-parse --verify --quiet "origin/$WEB_BRANCH" >/dev/null ||
+      fail "A API não tem a branch '$WEB_BRANCH'."
     REF=$WEB_BRANCH
-  fi
-fi
+    ;;
+  *)
+    if [ "$WEB_BRANCH" != "$BASE" ] && git rev-parse --verify --quiet "origin/$WEB_BRANCH" >/dev/null; then
+      if [ "$(git rev-list --count "origin/$BASE..origin/$WEB_BRANCH")" -gt 0 ]; then
+        REF=$WEB_BRANCH
+      fi
+    fi
+    ;;
+esac
 git checkout --quiet --detach "origin/$REF"
 
 MESSAGE="API do E2E: $REF em $(git rev-parse HEAD) (web: $WEB_BRANCH, e2e/api-ref: $BASE)"
