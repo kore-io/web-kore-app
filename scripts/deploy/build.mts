@@ -3,7 +3,6 @@
 // Uso: node scripts/deploy/build.mts <homolog|production>
 import { execFileSync } from 'node:child_process';
 import {
-  appendFileSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -64,6 +63,11 @@ export function assembleSite({
   cpSync(join(couple, 'index.html'), join(out, '_site.html'));
 }
 
+/** O app de homologação fora dos buscadores (decisão 523). */
+export function hideFromSearch({ headers }: { headers: string }): string {
+  return `${headers.trimEnd()}\n\n/*\n  X-Robots-Tag: noindex, nofollow\n`;
+}
+
 async function main() {
   const root = fileURLToPath(new URL('../..', import.meta.url));
   const environment = process.argv[2] ?? '';
@@ -99,7 +103,8 @@ async function main() {
   mkdirSync(out);
   cpSync(resolve(root, 'dist'), app, { recursive: true });
   if (environment !== 'production') {
-    appendFileSync(join(app, '_headers'), '  X-Robots-Tag: noindex, nofollow\n');
+    const headers = readFileSync(join(app, '_headers'), 'utf8');
+    writeFileSync(join(app, '_headers'), hideFromSearch({ headers }));
   }
   assembleSite({
     institutional: resolve(root, 'dist-institucional'),

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { expect, it } from 'vitest';
-import { assembleSite, buildRoutes } from '../scripts/deploy/build.mjs';
+import { assembleSite, buildRoutes, hideFromSearch } from '../scripts/deploy/build.mjs';
 
 function folder(files: Record<string, string>) {
   const path = mkdtempSync(join(tmpdir(), 'kore-deploy-'));
@@ -56,4 +56,9 @@ it('as páginas e os arquivos não passam pelo worker; o endereço do casal pass
     ],
   });
   expect(exclude).toEqual(['/', '/assets/*', '/precos', '/precos/', '/robots.txt']);
+});
+
+it('decisão 523: o noindex da homologação vale para todo endereço, seja qual for o último bloco', () => {
+  const headers = hideFromSearch({ headers: '/*\n  A: 1\n\n/assets/*\n  B: 2\n' });
+  expect(headers).toMatch(/B: 2\n\n\/\*\n {2}X-Robots-Tag: noindex, nofollow\n$/);
 });

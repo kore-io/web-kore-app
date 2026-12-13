@@ -105,7 +105,7 @@ jobs:
             echo "### Pacote de produção pronto. Nada foi publicado."
             echo "Com o CI inteiro verde, o PO publica com:"
             echo '```bash'
-            echo "scripts/deploy/publish-production.sh $GITHUB_SHA"
+            echo "\$HOME/.local/share/kore-web/publish $GITHUB_SHA"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
