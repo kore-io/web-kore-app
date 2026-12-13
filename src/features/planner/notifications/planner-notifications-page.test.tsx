@@ -413,6 +413,58 @@ describe('Notificações da cerimonialista (RN05; decisão 300; Penpot 13)', () 
       expect(calls.some((call) => call.path.includes('type=commission'))).toBe(true);
     });
 
+    it('a comissão em partes diz qual parte; o mínimo do repasse, sem casal; kind desconhecido não aparece (524(5))', async () => {
+      const user = userEvent.setup();
+      const entry = COMMISSION.payload[0];
+      const minimum = { kind: 'payout_minimum', amountCents: 5049, at: '2026-09-11T12:00:00Z' };
+      api({
+        items: [
+          { ...COMMISSION, id: 'p12', payload: [{ ...entry, amountCents: 561, total: 12 }] },
+          {
+            ...COMMISSION,
+            id: 'p1',
+            partnerNames: ['Nina', 'Leo'],
+            payload: [{ ...entry, total: 1 }],
+          },
+          { ...COMMISSION, id: 'min', payload: [minimum] },
+          {
+            ...COMMISSION,
+            id: 'novo',
+            payload: [{ ...minimum, kind: 'outro', amountCents: 9900 }],
+          },
+        ],
+      });
+      const { router } = renderRoute({ url: PAGE });
+      expect(
+        await screen.findByRole('button', {
+          name: /^R\$\s5,61 de comissão de Sabrina e Eduardo disponível para repasse \(1 de 12 partes\)/,
+        }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', {
+          name: /^R\$\s67,42 de comissão de Nina e Leo disponível para repasse, não lida/,
+        }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/99,00/)).toBeNull();
+      const balance = screen.getByRole('button', {
+        name: /^Seu saldo de comissões chegou ao mínimo do repasse: R\$\s50,49/,
+      });
+      expect(balance).not.toHaveTextContent('Sabrina');
+      await user.click(balance);
+      await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista/comissoes'));
+    });
+
+    it('várias comissões num item só: a soma, sem dizer a parte', async () => {
+      const entry = { ...COMMISSION.payload[0], amountCents: 561, total: 12 };
+      api({ items: [{ ...COMMISSION, count: 2, payload: [entry, { ...entry, total: 1 }] }] });
+      renderRoute({ url: PAGE });
+      expect(
+        await screen.findByRole('button', {
+          name: /^R\$\s11,22 de comissão de Sabrina e Eduardo disponível para repasse, não lida/,
+        }),
+      ).toBeInTheDocument();
+    });
+
     it('a Comissão abre Comissões', async () => {
       const user = userEvent.setup();
       api();

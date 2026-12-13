@@ -1,4 +1,5 @@
 import { Button } from '@kore-io/design';
+import type { TFunction } from 'i18next';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
@@ -15,6 +16,24 @@ import { ClosingKeyDialog } from './closing-key-dialog';
 /** Onde o Admin cadastra a chave (decisão 494): sem repasse aberto e com o que receber parado. */
 const needsKey = ({ state, reason }: AdminReferrerClosingResponse) =>
   state === 'no_pix_key' || (state === 'checking' && reason !== 'open_payout');
+
+/** O que falta sair: com ou sem o primeiro repasse, e sem data quando há parcela atrasada (524(4)). */
+function waitingInstallments({
+  closing: { expectedDate, firstPayoutPaid },
+  t,
+}: {
+  closing: AdminReferrerClosingResponse;
+  t: TFunction<'admin'>;
+}): string {
+  if (!expectedDate) {
+    return t(
+      `referrer.closing.waiting_installments.${firstPayoutPaid ? 'afterFirstLate' : 'noFirstLate'}`,
+    );
+  }
+  return t(`referrer.closing.waiting_installments.${firstPayoutPaid ? 'afterFirst' : 'noFirst'}`, {
+    date: fullDay(expectedDate),
+  });
+}
 
 /**
  * O Repasse de encerramento de quem saiu (Conta RN15; decisões 493 e 494): em que pé está, o
@@ -35,11 +54,18 @@ export function ClosingPanel({
   const situation =
     state === 'checking'
       ? t(`referrer.closing.checking.${reason ?? 'unknown'}`)
-      : t(`referrer.closing.${state}`);
+      : state === 'waiting_installments'
+        ? waitingInstallments({ closing, t })
+        : t(`referrer.closing.${state}`);
   return (
     <Panel title={t('referrer.closing.title')}>
       {/* Depois do cadastro, o botão some: o foco fica aqui. */}
       <div ref={area} tabIndex={-1} className="kore-admin-referrer__closing">
+        {state === 'waiting_installments' && (
+          <p className="kore-admin-referrer__closing-state">
+            {t('referrer.closing.waiting_installments.title')}
+          </p>
+        )}
         <p>{situation}</p>
         <ValueList>
           <ValueRow

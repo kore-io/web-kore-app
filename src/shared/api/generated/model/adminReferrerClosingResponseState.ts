@@ -5,11 +5,15 @@
  * OpenAPI spec version: 1
  */
 
+/**
+ * `waiting_installments`: espera a última parcela do cartão, sem ou depois do primeiro repasse (524(4)).
+ */
 export type AdminReferrerClosingResponseState =
   (typeof AdminReferrerClosingResponseState)[keyof typeof AdminReferrerClosingResponseState];
 
 export const AdminReferrerClosingResponseState = {
   waiting_commissions: 'waiting_commissions',
+  waiting_installments: 'waiting_installments',
   checking: 'checking',
   no_pix_key: 'no_pix_key',
   created: 'created',

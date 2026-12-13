@@ -605,7 +605,8 @@ function weddingLegend({
 
 /**
  * Por casamento (Comissões RN07; 346(1)): a soma por casal, com a legenda do que já dá para
- * pedir e da próxima liberação, ou "nada a liberar agora"; e Origem, Pagamentos, Já recebido e o Total em destaque (346(1); Penpot 07).
+ * pedir e da próxima liberação, ou "nada a liberar agora"; e Origem, Pagamentos, Já recebido
+ * e o Total em destaque (346(1); Penpot 07).
  */
 function ByWedding({
   items,

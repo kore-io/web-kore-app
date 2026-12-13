@@ -124,3 +124,8 @@
 .kore-admin-referrer__closing {
   @apply flex flex-col items-start gap-3;
 }
+
+/* O nome do estado do encerramento, acima do que falta. */
+.kore-admin-referrer__closing-state {
+  @apply type-label text-ink;
+}

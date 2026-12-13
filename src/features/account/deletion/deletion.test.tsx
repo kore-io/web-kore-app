@@ -424,6 +424,131 @@ describe('Excluir minha conta › tela guiada (Conta RN08, RN09 e RN14)', () => 
     expect(screen.getByRole('button', { name: 'Excluir minha conta' })).toBeEnabled();
   });
 
+  describe('com partes do cartão a receber (524(4) e 526)', () => {
+    const DATE = '2099-12-30T15:00:00Z';
+    const WHY =
+      'No cartão em 12x, a última parte chega cerca de 13 meses depois do pagamento do casal.';
+    const open = async (payout: object) => {
+      api({
+        meBody: me({ profile: 'planner', referrer: { kind: 'planner', referralCode: 'ABC' } }),
+        previewBody: preview({
+          payout: {
+            balanceCents: 6742,
+            pendingCents: 5059,
+            installmentsCents: 5059,
+            twoPayouts: true,
+            firstPayoutWaits: false,
+            expectedDate: null,
+            noDateReason: null,
+            hasTaxId: true,
+            hasPixKey: true,
+            ...payout,
+          },
+        }),
+      });
+      const view = renderRoute({ url: '/conta/excluir' });
+      const section = await screen.findByRole('region', { name: 'Seu saldo de comissões' });
+      const text = (element: Element) => (element.textContent ?? '').replaceAll('\u00a0', ' ');
+      return {
+        ...view,
+        section,
+        steps: within(section).queryAllByRole('listitem').map(text),
+        paragraphs: [...section.querySelectorAll('p')].map(text),
+      };
+    };
+    const NO_DATE = {
+      late: 'Uma delas atrasou, por isso ainda não há data.',
+      held: 'Uma comissão está retida, por isso ainda não há data.',
+      blocked: 'Uma comissão está em análise pelo Kore, por isso ainda não há data.',
+    };
+    const reasons = ['late', 'held', 'blocked'] as const;
+
+    it('dois repasses, com a previsão do segundo e o que fica guardado', async () => {
+      const { steps, paragraphs, container } = await open({ expectedDate: DATE });
+      expect(steps).toEqual([
+        'R$ 16,83 já disponíveis, depois que sua conta perder o acesso.',
+        'R$ 50,59 que ainda vão entrar, depois da última parte, prevista para 30 de dez. de 2099.',
+      ]);
+      expect(paragraphs).toEqual([
+        'Pelos valores de hoje, você vai receber em dois repasses, sem valor mínimo:',
+        'Entre um repasse e outro, não há pagamento.',
+        WHY,
+        em(
+          'Guardamos seu e-mail até o último repasse, só para avisar você. Sua chave Pix fica no registro dos pagamentos, pelo prazo legal.',
+        ),
+      ]);
+      await expectNoA11yViolations({ container });
+    });
+
+    it('outra comissão segura o primeiro; o segundo leva só as parcelas (526(3))', async () => {
+      const { steps } = await open({
+        balanceCents: 8742,
+        pendingCents: 7059,
+        firstPayoutWaits: true,
+        noDateReason: 'held',
+      });
+      expect(steps).toEqual([
+        'R$ 16,83 já disponíveis, depois que as outras comissões que aguardam liberação forem resolvidas.',
+        `R$ 50,59 que ainda vão entrar, depois da última parte. ${NO_DATE.held}`,
+      ]);
+    });
+
+    it.each(reasons)('sem data por %s, no segundo e no único', async (noDateReason) => {
+      const two = await open({ noDateReason });
+      expect(two.steps[1]).toBe(
+        `R$ 50,59 que ainda vão entrar, depois da última parte. ${NO_DATE[noDateReason]}`,
+      );
+      two.unmount();
+      const one = await open({
+        balanceCents: 5059,
+        twoPayouts: false,
+        noDateReason,
+      });
+      expect(one.steps).toEqual([]);
+      expect(one.paragraphs[0]).toBe(
+        `Você tem R$ 50,59 a receber, em partes que ainda vão entrar. Pagamos tudo de uma vez, sem valor mínimo, depois da última parte. ${NO_DATE[noDateReason]}`,
+      );
+      expect(one.paragraphs).toContain(WHY);
+    });
+
+    it('um repasse só, com a data', async () => {
+      const { paragraphs } = await open({
+        balanceCents: 5059,
+        twoPayouts: false,
+        expectedDate: DATE,
+      });
+      expect(paragraphs[0]).toBe(
+        'Você tem R$ 50,59 a receber, em partes que ainda vão entrar. Pagamos tudo de uma vez, sem valor mínimo, depois da última parte, prevista para 30 de dez. de 2099.',
+      );
+    });
+
+    it('a API de antes dos dois repasses, sem os campos novos: a tela de hoje', async () => {
+      const { steps, paragraphs } = await open({
+        installmentsCents: undefined,
+        twoPayouts: undefined,
+        firstPayoutWaits: undefined,
+        noDateReason: undefined,
+      });
+      expect(steps).toEqual([]);
+      expect(paragraphs).toEqual([
+        'Você tem R$ 16,83 para receber. Pagamos tudo de uma vez, sem valor mínimo, depois que sua conta perder o acesso.',
+        'R$ 50,59 ainda aguardam liberação.',
+      ]);
+    });
+
+    it('sem parcelas a entrar, a tela de hoje, mesmo com o motivo', async () => {
+      const { paragraphs } = await open({
+        installmentsCents: 0,
+        twoPayouts: false,
+        noDateReason: 'held',
+      });
+      expect(paragraphs).toEqual([
+        'Você tem R$ 16,83 para receber. Pagamos tudo de uma vez, sem valor mínimo, depois que sua conta perder o acesso.',
+        'R$ 50,59 ainda aguardam liberação.',
+      ]);
+    });
+  });
+
   it('o vendedor vê o saldo guardado e o privacidade@, sem convite de cadastro (484(7))', async () => {
     api({
       meBody: me({ referrer: { kind: 'seller', referralCode: 'XYZ' } }),

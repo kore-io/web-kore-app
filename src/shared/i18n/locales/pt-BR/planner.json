@@ -467,6 +467,8 @@
       "published": "Site de {{couple}} foi publicado",
       "removed": "Sua colaboração em {{couple}} foi encerrada",
       "commission": "{{amount}} de comissão de {{couple}} disponível para repasse",
+      "commissionPart": "{{amount}} de comissão de {{couple}} disponível para repasse (1 de {{total}} partes)",
+      "payoutMinimum": "Seu saldo de comissões chegou ao mínimo do repasse: {{amount}}",
       "reassignedLost": "A indicação de {{couple}} passou para outra pessoa",
       "reassignedGained": "A indicação de {{couple}} passou para você"
     }

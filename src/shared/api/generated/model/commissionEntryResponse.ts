@@ -9,6 +9,11 @@ export interface CommissionEntryResponse {
   commissionId: string;
   amountCents: number;
   partnerNames: string[];
+  /**
+   * Em quantas partes a comissão do pagamento é liberada (decisão 524(5)): mais de uma, o
+   * `amountCents` é o da primeira. Ausente nos avisos de antes da divisão, que são de uma só.
+   */
+  total?: number;
   /** Quando a comissão ficou disponível. */
   at: string;
 }

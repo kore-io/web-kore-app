@@ -291,6 +291,34 @@ describe('a aba Comissões (423(9) e (10))', () => {
     await expectNoA11yViolations({ container });
   });
 
+  it('Bloquear em partes: a soma das em aberto, e o repasse pedido pelas partes (524)', async () => {
+    const parts = twelveParts({ inPayoutCents: 561, paidCents: 561, pendingCents: 3937 });
+    // A parte que representa a linha aguarda: o repasse é de outra, e o payoutId vem nulo.
+    api({ entries: [entry({ parts, payoutId: null })] });
+    const user = userEvent.setup();
+    await open(commissions);
+    await rows();
+    await user.click(button('Bloquear comissão'));
+    expect(
+      screen.getByRole('dialog', { name: /^Bloquear a comissão de R\$\s61,81\?$/ }),
+    ).toHaveAccessibleDescription(
+      'Vale para todas as partes em aberto deste pagamento. Elas saem do saldo e não entram em repasse até o desbloqueio. As partes já pagas não mudam. Há partes desta comissão num repasse pedido, e ele fica retido até ser liberado ou recusado.',
+    );
+  });
+
+  it('Desbloquear em partes: sem valor, que a API não traz (524)', async () => {
+    api({ entries: [entry({ status: 'blocked', blockReason: 'admin', parts: twelveParts() })] });
+    const user = userEvent.setup();
+    await open(commissions);
+    await rows();
+    await user.click(button('Desbloquear comissão'));
+    expect(
+      screen.getByRole('dialog', { name: 'Desbloquear as partes em aberto da comissão?' }),
+    ).toHaveAccessibleDescription(
+      'Vale para todas as partes em aberto deste pagamento. Cada uma volta a seguir a própria liberação. As partes já pagas não mudam.',
+    );
+  });
+
   it('vazia', async () => {
     api({ entries: [] });
     await open(commissions);
@@ -735,6 +763,8 @@ describe('o Repasse de encerramento na ficha (Conta RN15; decisões 493 e 494)',
     since: '2026-09-20T12:00:00.000Z',
     stalledSince: null,
     balanceCents: 6742,
+    expectedDate: null as string | null,
+    firstPayoutPaid: false,
     ...overrides,
   });
   const start = async ({
@@ -777,6 +807,39 @@ describe('o Repasse de encerramento na ficha (Conta RN15; decisões 493 e 494)',
     expect(plain(panel)).toContain('R$ 67,42');
     expect(within(panel).queryByRole('button', { name: BUTTON }) !== null).toBe(hasButton);
   });
+
+  it.each([
+    [
+      true,
+      '2027-09-15T12:00:00.000Z',
+      'Primeiro repasse pago. O final sai quando a última parcela entrar ou cair, com previsão para 15/09/2027.',
+    ],
+    [
+      true,
+      null,
+      'Primeiro repasse pago. O final sai quando a última parcela entrar ou cair. Há parcela atrasada, por isso ainda não há data.',
+    ],
+    [
+      false,
+      '2027-09-15T12:00:00.000Z',
+      'Nada disponível ainda. O repasse único sai quando a última parcela entrar ou cair, com previsão para 15/09/2027.',
+    ],
+    [
+      false,
+      null,
+      'Nada disponível ainda. O repasse único sai quando a última parcela entrar ou cair. Há parcela atrasada, por isso ainda não há data.',
+    ],
+  ])(
+    'esperando parcelas, primeiro repasse pago %s e previsão %s (524(4))',
+    async (firstPayoutPaid, expectedDate, text) => {
+      const { panel } = await start({
+        state: closing({ state: 'waiting_installments', firstPayoutPaid, expectedDate }),
+      });
+      expect(within(panel).getByText('Esperando parcelas')).toBeInTheDocument();
+      expect(within(panel).getByText(text)).toBeInTheDocument();
+      expect(within(panel).queryByRole('button', { name: BUTTON })).toBeNull();
+    },
+  );
 
   it('desde quando e, parado há 30 dias, o "Parado desde"', async () => {
     const { panel } = await start();
@@ -864,6 +927,8 @@ describe('as travas do Cadastrar chave Pix do encerramento (Crivo no W4)', () =>
     since: '2026-09-20T12:00:00.000Z',
     stalledSince: null,
     balanceCents: 6742,
+    expectedDate: null,
+    firstPayoutPaid: false,
   };
   const failed = (status: number, error: string) => () => apiError({ status, body: { error } });
   const created = () => Response.json({ pixKeyMasked: 'j***@exemplo.com' }, { status: 201 });
@@ -1054,6 +1119,8 @@ describe('o Repasse de encerramento pago (Conta RN15)', () => {
           since: '2026-09-20T12:00:00.000Z',
           stalledSince: null,
           balanceCents: 6742,
+          expectedDate: null,
+          firstPayoutPaid: false,
         },
       }),
     });

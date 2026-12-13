@@ -43,11 +43,8 @@ async function signInByCode({ page, email }: { page: Page; email: string }) {
   await expect(page).not.toHaveURL(/\/entrar/);
 }
 
-test('a publicação paga pelo casal indicado vira comissão na tela da cerimonialista (RN07)', async ({
-  page,
-  browser,
-}) => {
-  test.slow();
+/** O casal indicado publica no cartão: a comissão nasce com uma parte por parcela (524(1)). */
+async function publishReferred({ page, installments }: { page: Page; installments: number }) {
   const plannerEmail = newEmail({ label: `comissoes-${unique()}` });
   const plannerId = await createUser({ db, email: plannerEmail, name: 'Juliana Prado' });
   const referrerId = await createPlanner({
@@ -71,10 +68,11 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
     referralSource: 'referral_link',
   });
 
-  // O casal paga a publicação no cartão, em 1x, e a rota dev confirma.
+  // O casal paga a publicação no cartão, e a rota dev confirma.
   await signIn({ page, email: coupleEmail });
   await page.goto('/app/cobranca/publicar');
   await page.getByLabel('Data de saída do ar').fill(END_DATE_MAX);
+  if (installments > 1) await page.getByLabel('Parcelas').selectOption(String(installments));
   await page.getByLabel('Número do cartão').fill('4111111111111111');
   await page.getByLabel('Nome impresso no cartão').fill('ANA SOUZA');
   await page.getByLabel('Validade').fill('0829');
@@ -94,6 +92,18 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
   });
   expect(confirm.ok(), `${confirm.status()} ${await confirm.text()}`).toBe(true);
   await expect(page).toHaveURL(/\/app$/, { timeout: 20_000 });
+  return { plannerEmail, first, weddingId, paymentId };
+}
+
+const money = (cents: number) =>
+  `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+
+test('a publicação paga pelo casal indicado vira comissão na tela da cerimonialista (RN07)', async ({
+  page,
+  browser,
+}) => {
+  test.slow();
+  const { plannerEmail, first, weddingId } = await publishReferred({ page, installments: 1 });
   const {
     rows: [commission],
   } = await db.query<{ amount_cents: number; base_amount_cents: number }>(
@@ -101,8 +111,6 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
     [weddingId],
   );
   expect(commission).toBeDefined();
-  const money = (cents: number) =>
-    `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
   // A cerimonialista vê a comissão.
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -128,10 +136,11 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
       .getByText(/^próxima liberação prevista para \d{2}\/\d{2}/),
   ).toBeVisible();
 
-  // Liberada pelo banco: Disponível. Sem os dados para receber, o Alert com o Cadastrar e
+  // Recebida e liberada pelo banco: Disponível. Sem os dados para receber, o Alert com o Cadastrar e
   // sem a legenda "já pode pedir o repasse" (Repasse RN02 e RN04; 350(11); 358(1)).
   await db.query(
-    `update commissions set status = 'available', available_at = now() - interval '1 day'
+    `update commissions set status = 'available', received_at = coalesce(received_at, now() - interval '1 day'),
+            available_at = now() - interval '1 day'
      where wedding_id = $1`,
     [weddingId],
   );
@@ -191,5 +200,65 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
   await expect(
     planner.getByText('Você já tem um repasse em andamento. Veja a situação em Repasses.'),
   ).toBeVisible();
+  await context.close();
+});
+
+test('a publicação em 12x libera a comissão em partes, e Excluir conta fala em dois repasses (524)', async ({
+  page,
+  browser,
+}) => {
+  test.slow();
+  const { plannerEmail, first, weddingId, paymentId } = await publishReferred({
+    page,
+    installments: 12,
+  });
+  const { rows: parts } = await db.query<{ number: number; cents: number }>(
+    `select installment_number as number, amount_cents as cents from commissions
+     where wedding_id = $1 order by installment_number`,
+    [weddingId],
+  );
+  expect(parts).toHaveLength(12);
+  const total = parts.reduce((sum, part) => sum + part.cents, 0);
+  const firstPart = parts[0]?.cents ?? 0;
+
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const planner = await context.newPage();
+  await signInByCode({ page: planner, email: plannerEmail });
+  await planner.goto('/cerimonialista/comissoes');
+  const row = planner.getByRole('row').filter({ hasText: first });
+  await expect(row.getByText('Aguardando liberação')).toBeVisible();
+  await expect(row.getByText('Comissão em 12 partes')).toBeVisible();
+  await expect(row.getByText(`Falta liberar: ${money(total)}`)).toBeVisible();
+
+  // A parcela 1 entra pela rota dev; o prazo mínimo é adiantado pelo banco.
+  const received = await page.request.post(
+    `${API_URL}/v1/dev/payments/${paymentId}/installment-received`,
+    { data: { installment: 1 }, headers: { Origin: new URL(page.url()).origin } },
+  );
+  expect(received.ok(), `${received.status()} ${await received.text()}`).toBe(true);
+  await expect
+    .poll(async () => {
+      const { rowCount } = await db.query(
+        `update commissions set status = 'available', available_at = now() - interval '1 day'
+         where wedding_id = $1 and installment_number = 1 and received_at is not null`,
+        [weddingId],
+      );
+      return rowCount;
+    })
+    .toBe(1);
+  await planner.reload();
+  await expect(row.getByText('Liberando em partes')).toBeVisible();
+  await expect(row.getByText(`Disponível: ${money(firstPart)}`)).toBeVisible();
+  await expect(row.getByText(`Falta liberar: ${money(total - firstPart)}`)).toBeVisible();
+  await expect(row.getByText('1 de 12 partes já entrou')).toBeVisible();
+
+  await planner.goto('/conta/excluir');
+  const balance = planner.getByRole('region', { name: 'Seu saldo de comissões' });
+  const steps = balance.getByRole('listitem');
+  await expect(steps).toHaveCount(2);
+  await expect(steps.nth(0)).toContainText(`${money(firstPart)} já disponíveis`);
+  await expect(steps.nth(1)).toContainText(`${money(total - firstPart)} que ainda vão entrar`);
+  await expect(steps.nth(1)).toContainText(/depois da última parte, prevista para \d/);
+  await expect(balance.getByText('Entre um repasse e outro, não há pagamento.')).toBeVisible();
   await context.close();
 });

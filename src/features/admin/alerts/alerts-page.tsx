@@ -36,6 +36,7 @@ import { AssignOwnerDialog } from '../data-requests/assign-owner-dialog';
 import {
   alertDetail,
   alertLogSearch,
+  alertPaymentId,
   alertReferrerId,
   alertSubject,
   alertType,
@@ -283,10 +284,6 @@ function Resolution({ alert, now }: { alert: AdminAlertResponse; now: Date }) {
     : t('alerts.resolved', { when });
 }
 
-/** Os alertas de dinheiro cujas ações ficam no detalhe do pagamento (RN11; decisão 420(8)). */
-const paymentOf = ({ type, entityType }: AdminAlertResponse) =>
-  (type === 'gateway_amount_mismatch' || type === 'refund_failed') && entityType === 'payment';
-
 /** O assunto; com o indicador, o nome é o link ao detalhe dele (441(1); 443(2)). */
 function AlertSubject({ alert }: { alert: AdminAlertResponse }) {
   const { t } = useTranslation('admin');
@@ -349,6 +346,7 @@ function Actions({
   });
   const type = alertType({ alert, t });
   const subject = alertSubject({ alert, t });
+  const paymentId = alertPaymentId(alert);
   // Os botões se repetem em cada linha: o leitor de tela ouve de qual alerta são.
   const about = subject ? t('alerts.about', { type, subject }) : type;
   return (
@@ -366,9 +364,9 @@ function Actions({
           {t('alerts.openLog')}
         </Link>
       </Button>
-      {paymentOf(alert) && (
+      {paymentId && (
         <Button asChild variant="ghost">
-          <Link to={paths.adminPayment.replace(':id', alert.entityId)} aria-description={about}>
+          <Link to={paths.adminPayment.replace(':id', paymentId)} aria-description={about}>
             {t('alerts.openPayment')}
           </Link>
         </Button>

@@ -146,10 +146,11 @@ function Payments({
   };
   const columns = [
     { id: 'date', header: header.date, size: { minRem: 6, maxPx: 112 } },
-    { id: 'kind', header: header.kind },
+    { id: 'kind', header: header.kind, size: { minRem: 6, maxPx: 160 } },
     { id: 'amount', header: header.amount, size: { minRem: 6, maxPx: 104 } },
-    { id: 'method', header: header.method },
+    { id: 'method', header: header.method, size: { minRem: 7.5, maxPx: 180 } },
     { id: 'status', header: header.status, size: { minRem: 8.5, maxPx: 152 } },
+    // A Comissão fica com o que sobra: em partes, é a célula com mais texto.
     { id: 'commission', header: header.commission },
     // Os mínimos somam 952 px: cabe nos 958 do quadro em 1280, sem rolar por dentro.
     { id: 'actions', header: header.actions, size: { minRem: 8.5, maxPx: 184 } },

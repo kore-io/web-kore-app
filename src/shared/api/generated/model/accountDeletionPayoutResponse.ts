@@ -4,13 +4,25 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { AccountDeletionPayoutResponseNoDateReason } from './accountDeletionPayoutResponseNoDateReason';
 
 export interface AccountDeletionPayoutResponse {
   /** @nullable */
   expectedDate: string | null;
+  /**
+   * Por que não há data (decisão 526(2)): bloqueio, retenção ou atraso, nesta ordem.
+   * @nullable
+   */
+  noDateReason: AccountDeletionPayoutResponseNoDateReason;
   /** Disponível mais aguardando liberação, em centavos. */
   balanceCents: number;
   pendingCents: number;
+  /** A parte de `pendingCents` que ainda espera as parcelas do cartão entrarem (524(4)). */
+  installmentsCents: number;
+  /** Dois repasses: o disponível e, depois da última parcela, o resto (524(4)). */
+  twoPayouts: boolean;
+  /** Outra comissão no prazo, retida ou bloqueada segura também o primeiro repasse (526(3)). */
+  firstPayoutWaits: boolean;
   hasTaxId: boolean;
   hasPixKey: boolean;
 }

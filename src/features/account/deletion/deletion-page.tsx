@@ -444,24 +444,34 @@ function PayoutBlock({
         </p>
       ) : (
         <>
-          {available > 0 && (
-            <p className="kore-account__text">
-              {t('deletion.payout.balance', { amount: formatCents({ cents: available }) })}
-            </p>
-          )}
-          {payout.pendingCents > 0 && (
-            <p className="kore-account__text">
-              {payout.expectedDate !== null
-                ? oneDot(
-                    t('deletion.payout.pending', {
-                      amount: formatCents({ cents: payout.pendingCents }),
-                      date: dayMonthIn({ at: payout.expectedDate, timezone: ACCESS_TIMEZONE, now }),
-                    }),
-                  )
-                : t('deletion.payout.pendingNoDate', {
-                    amount: formatCents({ cents: payout.pendingCents }),
-                  })}
-            </p>
+          {payout.installmentsCents > 0 ? (
+            <InstallmentsPayout payout={payout} available={available} now={now} />
+          ) : (
+            <>
+              {available > 0 && (
+                <p className="kore-account__text">
+                  {t('deletion.payout.balance', { amount: formatCents({ cents: available }) })}
+                </p>
+              )}
+              {payout.pendingCents > 0 && (
+                <p className="kore-account__text">
+                  {payout.expectedDate !== null
+                    ? oneDot(
+                        t('deletion.payout.pending', {
+                          amount: formatCents({ cents: payout.pendingCents }),
+                          date: dayMonthIn({
+                            at: payout.expectedDate,
+                            timezone: ACCESS_TIMEZONE,
+                            now,
+                          }),
+                        }),
+                      )
+                    : t('deletion.payout.pendingNoDate', {
+                        amount: formatCents({ cents: payout.pendingCents }),
+                      })}
+                </p>
+              )}
+            </>
           )}
           {(!payout.hasTaxId || !payout.hasPixKey) && (
             <>
@@ -474,5 +484,60 @@ function PayoutBlock({
         </>
       )}
     </section>
+  );
+}
+
+/** O fim da chave do texto sem data, pelo motivo que a prévia dá (526(2)). */
+const NO_DATE = { late: 'Late', held: 'Held', blocked: 'Blocked' } as const;
+
+/**
+ * O repasse de quem tem partes do cartão a receber (decisões 524(4) e 526): dois repasses, ou um
+ * só no fim, com a previsão da última parte ou o motivo de não haver data.
+ */
+function InstallmentsPayout({
+  payout,
+  available,
+  now,
+}: {
+  payout: NonNullable<AccountDeletionPreviewResponse['payout']>;
+  available: number;
+  now: Date;
+}) {
+  const { t } = useTranslation('account');
+  const { expectedDate, noDateReason } = payout;
+  /** A frase do repasse que espera a última parte: o único (`partsOnly`) ou o segundo (`two.final`). */
+  const lastPayout = ({ key, cents }: { key: 'partsOnly' | 'two.final'; cents: number }) => {
+    const amount = formatCents({ cents });
+    if (expectedDate !== null) {
+      const date = dayMonthIn({ at: expectedDate, timezone: ACCESS_TIMEZONE, now });
+      return oneDot(t(`deletion.payout.${key}`, { amount, date }));
+    }
+    return noDateReason === null
+      ? t('deletion.payout.pendingNoDate', { amount })
+      : t(`deletion.payout.${key}${NO_DATE[noDateReason]}`, { amount });
+  };
+  return (
+    <>
+      {payout.twoPayouts ? (
+        <>
+          <p className="kore-account__text">{t('deletion.payout.two.intro')}</p>
+          <ol className="kore-account__steps">
+            <li>
+              {t(`deletion.payout.two.${payout.firstPayoutWaits ? 'firstWaiting' : 'first'}`, {
+                amount: formatCents({ cents: available }),
+              })}
+            </li>
+            <li>{lastPayout({ key: 'two.final', cents: payout.installmentsCents })}</li>
+          </ol>
+          <p className="kore-account__text">{t('deletion.payout.two.between')}</p>
+        </>
+      ) : (
+        <p className="kore-account__text">
+          {lastPayout({ key: 'partsOnly', cents: payout.balanceCents })}
+        </p>
+      )}
+      <p className="kore-account__text">{t('deletion.payout.partsWhy')}</p>
+      <p className="kore-account__text">{t('deletion.payout.kept')}</p>
+    </>
   );
 }

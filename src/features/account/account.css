@@ -26,6 +26,11 @@
   @apply type-body-md m-0 text-gray-700;
 }
 
+/* Os dois repasses de quem sai, numerados. */
+.kore-account__steps {
+  @apply m-0 flex list-decimal flex-col gap-2 pl-5 type-body-md text-gray-700;
+}
+
 .kore-account__hint {
   @apply type-caption m-0 text-gray-700;
 }
