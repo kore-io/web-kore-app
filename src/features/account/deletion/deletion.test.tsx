@@ -522,6 +522,20 @@ describe('Excluir minha conta › tela guiada (Conta RN08, RN09 e RN14)', () => 
       );
     });
 
+    it('a API de antes dos dois repasses, sem os campos novos: a tela de hoje', async () => {
+      const { steps, paragraphs } = await open({
+        installmentsCents: undefined,
+        twoPayouts: undefined,
+        firstPayoutWaits: undefined,
+        noDateReason: undefined,
+      });
+      expect(steps).toEqual([]);
+      expect(paragraphs).toEqual([
+        'Você tem R$ 16,83 para receber. Pagamos tudo de uma vez, sem valor mínimo, depois que sua conta perder o acesso.',
+        'R$ 50,59 ainda aguardam liberação.',
+      ]);
+    });
+
     it('sem parcelas a entrar, a tela de hoje, mesmo com o motivo', async () => {
       const { paragraphs } = await open({
         installmentsCents: 0,

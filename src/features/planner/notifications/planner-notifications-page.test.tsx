@@ -454,6 +454,17 @@ describe('Notificações da cerimonialista (RN05; decisão 300; Penpot 13)', () 
       await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista/comissoes'));
     });
 
+    it('várias comissões num item só: a soma, sem dizer a parte', async () => {
+      const entry = { ...COMMISSION.payload[0], amountCents: 561, total: 12 };
+      api({ items: [{ ...COMMISSION, count: 2, payload: [entry, { ...entry, total: 1 }] }] });
+      renderRoute({ url: PAGE });
+      expect(
+        await screen.findByRole('button', {
+          name: /^R\$\s11,22 de comissão de Sabrina e Eduardo disponível para repasse, não lida/,
+        }),
+      ).toBeInTheDocument();
+    });
+
     it('a Comissão abre Comissões', async () => {
       const user = userEvent.setup();
       api();
