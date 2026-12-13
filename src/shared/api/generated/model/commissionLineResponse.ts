@@ -9,6 +9,7 @@ import type { CommissionLineResponseHoldReason } from './commissionLineResponseH
 import type { CommissionLineResponseKind } from './commissionLineResponseKind';
 import type { CommissionLineResponsePaymentKind } from './commissionLineResponsePaymentKind';
 import type { CommissionLineResponseStatus } from './commissionLineResponseStatus';
+import type { CommissionPartsResponse } from './commissionPartsResponse';
 
 export interface CommissionLineResponse {
   kind: CommissionLineResponseKind;
@@ -28,6 +29,7 @@ export interface CommissionLineResponse {
   blockReason: CommissionLineResponseBlockReason;
   /** @nullable */
   holdReason: CommissionLineResponseHoldReason;
+  parts: CommissionPartsResponse;
   availableAt: string;
   /** @nullable */
   paidAt: string | null;

@@ -19,6 +19,7 @@ export const AdminAlertResponseType = {
   manual_adjustment: 'manual_adjustment',
   pix_key_churn: 'pix_key_churn',
   webhook_failure: 'webhook_failure',
+  installment_late: 'installment_late',
   pix_key_change_canceled: 'pix_key_change_canceled',
   pix_key_shared: 'pix_key_shared',
   pix_code_flood: 'pix_code_flood',

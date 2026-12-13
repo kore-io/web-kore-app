@@ -14,4 +14,5 @@ export interface CommissionBalancesResponse {
   paidPayouts: number;
   /** @nullable */
   nextReleaseAt: string | null;
+  late: boolean;
 }

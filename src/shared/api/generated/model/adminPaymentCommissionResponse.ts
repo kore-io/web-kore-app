@@ -4,8 +4,11 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { CommissionPartsResponse } from './commissionPartsResponse';
 
 export interface AdminPaymentCommissionResponse {
+  /** As partes, uma por parcela do cartão (decisão 524). */
+  parts: CommissionPartsResponse;
   amountCents: number;
   /** O Admin vê o percentual (RN04). */
   ratePercent: number;

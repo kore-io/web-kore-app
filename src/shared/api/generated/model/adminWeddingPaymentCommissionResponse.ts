@@ -4,8 +4,11 @@
  * Kore API
  * OpenAPI spec version: 1
  */
+import type { CommissionPartsResponse } from './commissionPartsResponse';
 
 export interface AdminWeddingPaymentCommissionResponse {
+  /** As partes, uma por parcela do cartão (decisão 524). */
+  parts: CommissionPartsResponse;
   /** A conta foi excluída (Conta RN11). */
   referrerNameAccountDeleted: boolean;
   amountCents: number;
