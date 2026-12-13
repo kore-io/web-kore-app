@@ -126,6 +126,10 @@
   @apply inline-flex min-h-11 cursor-pointer items-center gap-1 type-label text-primary underline underline-offset-2;
 }
 
+.kore-commissions__help-title:focus-visible {
+  @apply rounded-sm shadow-focus-ring outline-2 outline-paper;
+}
+
 .kore-commissions__help-icon {
   @apply size-5 shrink-0;
 }

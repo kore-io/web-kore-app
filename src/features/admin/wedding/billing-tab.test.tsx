@@ -385,17 +385,19 @@ describe('a comissão em partes (decisão 524)', () => {
           inParts({}),
           inParts({ status: 'paid', parts: twelveParts({ received: 12 }) }),
           payment(),
+          inParts({ parts: twelveParts({ late: true, nextReleaseAt: null }) }),
         ],
       }),
     });
     const { container } = await open();
-    const [parts, paid, single] = rows().map((item) => plain(item as Element));
+    const [parts, paid, single, late] = rows().map((item) => plain(item as Element));
     expect(parts).toContain(
       'R$ 67,42 de Juliana Prado, Liberando em partesDisponível: R$ 16,83Falta liberar: R$ 50,59Próxima parte prevista para 16/123 de 12 partes já entraram',
     );
     expect(paid).toContain('R$ 67,42 de Juliana Prado, PagaAs 12 partes já foram pagas');
     expect(single).toContain('R$ 67,42 de Juliana Prado, Disponível');
     expect(single).not.toContain('partes');
+    expect(late).toContain('Falta liberar: R$ 50,59Parte atrasada, sem data3 de 12');
     await expectNoA11yViolations({ container });
   });
 });
