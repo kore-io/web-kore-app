@@ -46,9 +46,13 @@ const EVENT_STAFF_REVOKED_REASONS = [
   'replaced_by_new_invite',
 ] as const;
 
+/** O tipo do problema de e-mail, em `data.issue` (decisão 509(7)). */
+const EMAIL_ISSUES = ['bounce', 'complaint'] as const;
+
 /**
  * O motivo/detalhe do registro: o texto livre ou o rótulo fechado para códigos da API
- * (`pix_key.canceled`, `guest.checked_in`, `event_staff.removed` e `event_staff.revoked`);
+ * (`pix_key.canceled`, `guest.checked_in`, `event_staff.removed`, `event_staff.revoked` e
+ * `user.email_issue_marked`);
  * um código sem rótulo não aparece.
  */
 export function reasonOf({
@@ -75,6 +79,11 @@ export function reasonOf({
   if (entry.action === 'event_staff.revoked') {
     const code = EVENT_STAFF_REVOKED_REASONS.find((item) => item === reason);
     return code ? t(`log.eventStaffRevoked.${code}`) : null;
+  }
+  if (entry.action === 'user.email_issue_marked') {
+    const issue = text(entry.data, 'issue');
+    const code = EMAIL_ISSUES.find((item) => item === issue);
+    return code ? t(`log.emailIssue.${code}`) : null;
   }
   return reason;
 }

@@ -138,6 +138,7 @@ const ACCOUNT_ACTIONS = [
   ['organization.owner_assigned', 'Indicar responsável pela assessoria'],
   ['user.data_export_requested', 'Pedir a exportação dos dados'],
   ['user.data_export_downloaded', 'Baixar os dados da conta'],
+  ['user.email_issue_marked', 'E-\u2060mail da conta marcado com problema'],
 ] as const;
 
 describe('o Log da aplicação (RN11)', () => {
@@ -301,7 +302,7 @@ describe('o Log da aplicação (RN11)', () => {
         'Presentes',
       ]),
     );
-    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(137);
+    expect((filter('Ação') as HTMLSelectElement).options).toHaveLength(138);
     // Os textos da Conta, um a um (Voz): a contagem não pega um rótulo errado.
     const labels = new Map(
       [...(filter('Ação') as HTMLSelectElement).options].map((item) => [
@@ -664,6 +665,33 @@ describe('o Log da aplicação (RN11)', () => {
     await open();
     const supportGroup = filter('Ação').querySelector('optgroup[label="Dia do evento"]');
     expect(supportGroup?.querySelectorAll('option')).toHaveLength(13);
+  });
+});
+
+describe('o e-mail marcado com problema (decisão 509(7))', () => {
+  const marked = (issue: string) =>
+    entry({
+      action: 'user.email_issue_marked',
+      actorKind: 'system',
+      actor: null,
+      actorUserId: null,
+      weddingId: null,
+      coupleNames: null,
+      data: { issue },
+    });
+
+  it.each([
+    ['bounce', 'E-\u2060mail devolvido'],
+    ['complaint', 'Marcado como spam'],
+    ['outro', '—'],
+  ])('o detalhe de %s é "%s"', async (issue, detail) => {
+    api({ items: [marked(issue)] });
+    await open();
+    expect(rows()[0]?.slice(2, 5)).toEqual([
+      'E-\u2060mail da conta marcado com problema',
+      '—',
+      detail,
+    ]);
   });
 });
 
