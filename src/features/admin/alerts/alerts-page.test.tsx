@@ -522,7 +522,7 @@ describe('os Alertas (RN12)', () => {
   });
 
   it('na outra falha, só o aviso: o Resolver volta a valer', async () => {
-    const { reads } = api({ act: () => apiError({ status: 500, body: { error: 'X' } }) });
+    const { reads, posts } = api({ act: () => apiError({ status: 500, body: { error: 'X' } }) });
     const user = userEvent.setup();
     await open();
     const before = reads.length;
@@ -530,6 +530,9 @@ describe('os Alertas (RN12)', () => {
     await screen.findByText('Não foi possível continuar. Confira sua conexão e tente de novo.');
     expect(screen.getByRole('button', { name: 'Resolver' })).toBeEnabled();
     expect(reads).toHaveLength(before);
+    // Habilitado não basta: o segundo clique manda outro POST (430).
+    await user.click(screen.getByRole('button', { name: 'Resolver' }));
+    await waitFor(() => expect(posts).toHaveLength(2));
   });
 
   it('o Bloquear abre o Dialog do bloqueio, e depois a lista é relida', async () => {

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { codeFrom, latestEmail, newEmail, pixKeyLinkFrom } from './mailpit';
-import { signIn } from './support/app';
+import { expectSignedIn, signIn } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -42,6 +42,7 @@ async function signInByCode({ page, email }: { page: Page; email: string }) {
   await page.keyboard.type(code);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).not.toHaveURL(/\/entrar/);
+  await expectSignedIn({ page });
 }
 
 /** O casal indicado publica no cartão: a comissão nasce com uma parte por parcela (524(1)). */

@@ -17,6 +17,21 @@ export const APP = {
 export function toast({ page, text }: { page: Page; text: string }) {
   return page.getByRole('region', { name: /^Avisos/ }).getByText(text);
 }
+
+/**
+ * O login terminou. Com um perfil só, a Seleção de perfil grava o perfil ativo e abre a área dele,
+ * e só então o Menu do usuário aparece: antes disso, um `goto` cortaria a gravação. Com dois, ela
+ * para na pergunta. O `networkidle` não serve: num documento que já ficou parado uma vez (a espera
+ * do código do e-mail), ele volta na hora.
+ */
+export async function expectSignedIn({ page }: { page: Page }) {
+  await expect(
+    page
+      .getByRole('button', { name: 'Menu do usuário' })
+      .or(page.getByRole('heading', { name: 'Com qual perfil você quer entrar?' })),
+  ).toBeVisible();
+}
+
 /** Entra pelo provedor dev do Google (decisão 147) e espera a área do casal. */
 export async function signIn({ page, email }: { page: Page; email: string }) {
   await page.goto('/entrar');

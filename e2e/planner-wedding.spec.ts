@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { codeFrom, latestEmail, newEmail } from './mailpit';
-import { toast } from './support/app';
+import { expectSignedIn, toast } from './support/app';
 import {
   connectBackoffice,
   createInvitation,
@@ -41,6 +41,7 @@ async function signIn({ page, email }: { page: Page; email: string }) {
   await page.keyboard.type(code);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).not.toHaveURL(/\/entrar/);
+  await expectSignedIn({ page });
 }
 
 /** A cerimonialista com o perfil e a assessoria. */

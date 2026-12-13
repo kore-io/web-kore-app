@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { codeFrom, latestEmail, newEmail } from './mailpit';
-import { signIn, toast, APP } from './support/app';
+import { expectSignedIn, signIn, toast, APP } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -76,6 +76,7 @@ async function signInByCode({ page, email }: { page: Page; email: string }) {
   await page.keyboard.type(code);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).not.toHaveURL(/\/entrar/);
+  await expectSignedIn({ page });
 }
 
 test('o casal lê, mas não escreve: a faixa, os motivos e o 403 da API (RN02 e RN04)', async ({

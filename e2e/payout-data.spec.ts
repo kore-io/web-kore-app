@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { codeFrom, latestEmail, newEmail, pixKeyLinkFrom } from './mailpit';
+import { expectSignedIn } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -37,6 +38,7 @@ async function signInByCode({ page, email }: { page: Page; email: string }) {
   await page.keyboard.type(code);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).not.toHaveURL(/\/entrar/);
+  await expectSignedIn({ page });
 }
 
 async function newPlanner({ label }: { label: string }) {

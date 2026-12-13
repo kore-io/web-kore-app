@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { codeFrom, latestEmail, newEmail } from './mailpit';
-import { signIn } from './support/app';
+import { expectSignedIn, signIn } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -74,6 +74,7 @@ async function signInByCode({ page, email }: { page: Page; email: string }) {
   await page.keyboard.type(code);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).not.toHaveURL(/\/entrar/);
+  await expectSignedIn({ page });
 }
 
 const statusCard = (page: Page) =>

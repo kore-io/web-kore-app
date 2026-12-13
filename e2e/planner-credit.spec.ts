@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SITE_ORIGIN } from '../playwright.config';
 import { codeFrom, latestEmail, newEmail } from './mailpit';
-import { signIn as signInCouple, toast } from './support/app';
+import { expectSignedIn, signIn as signInCouple, toast } from './support/app';
 import {
   connectBackoffice,
   createInvitation,
@@ -38,7 +38,7 @@ async function signInPlanner({ page, email }: { page: Page; email: string }) {
   await page.keyboard.type(code);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).not.toHaveURL(/\/entrar/);
-  await page.waitForLoadState('networkidle');
+  await expectSignedIn({ page });
 }
 
 async function setup({ owned = true }: { owned?: boolean } = {}) {

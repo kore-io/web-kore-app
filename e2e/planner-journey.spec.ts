@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { codeFrom, latestEmail, newEmail } from './mailpit';
-import { signIn as signInCouple, toast, APP } from './support/app';
+import { expectSignedIn, signIn as signInCouple, toast, APP } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -47,7 +47,7 @@ async function signInPlanner({ page, email }: { page: Page; email: string }) {
   await page.getByRole('button', { name: 'Receber código' }).click();
   await typeCode({ page, email, since });
   await expect(page).not.toHaveURL(/\/entrar/);
-  await page.waitForLoadState('networkidle');
+  await expectSignedIn({ page });
 }
 
 async function newGroup({ page, name, guest }: { page: Page; name: string; guest: string }) {

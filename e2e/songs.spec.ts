@@ -44,18 +44,17 @@ test.describe('Pergunta de música e Músicas (Música RN01 a RN06)', () => {
     // No celular (o padrão dos E2E), a Sidebar fica no menu.
     const songsInMenu = async () => {
       await page.getByRole('button', { name: 'Abrir menu' }).click();
-      const link = page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', {
-        name: 'Músicas',
-      });
-      const count = await link.count();
-      return { link, count };
+      // Com o menu já aberto: antes disso, a ausência do link não diria nada.
+      const navigation = page.getByRole('navigation', { name: 'Menu principal' });
+      await expect(navigation).toBeVisible();
+      return navigation.getByRole('link', { name: 'Músicas' });
     };
     const closeMenu = () => page.getByRole('button', { name: 'Fechar menu' }).click();
 
     // Desligada: sem Músicas na Sidebar, e o caminho leva ao Editor (RN03).
     await page.goto('/app/musicas');
     await expect(page).toHaveURL(/\/app\/site\/pergunta-de-musica$/);
-    expect((await songsInMenu()).count).toBe(0);
+    await expect(await songsInMenu()).toHaveCount(0);
     await closeMenu();
     const field = page.getByRole('textbox', { name: 'Texto da pergunta' });
     await expect(field).toBeDisabled();
@@ -73,9 +72,9 @@ test.describe('Pergunta de música e Músicas (Música RN01 a RN06)', () => {
     expect(wedding[0]).toEqual({ enabled: true, text: 'Qual música faz você dançar?' });
 
     // Músicas vazia: o Empty State e o Exportar desabilitado com o motivo (RN05, RN06).
-    const menu = await songsInMenu();
-    await expect(menu.link).toBeVisible();
-    await menu.link.click();
+    const link = await songsInMenu();
+    await expect(link).toBeVisible();
+    await link.click();
     await expect(page).toHaveURL(/\/app\/musicas$/);
     await expect(page.getByText('Ainda não há sugestões', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Exportar para o DJ' })).toBeDisabled();
@@ -129,13 +128,8 @@ test.describe('Pergunta de música e Músicas (Música RN01 a RN06)', () => {
     await page.getByRole('switch', { name: 'Fazer a pergunta no RSVP' }).uncheck({ force: true });
     await page.getByRole('button', { name: 'Salvar' }).click();
     await expect(toast({ page, text: 'Alterações salvas.' })).toBeVisible();
-    await expect
-      .poll(async () => {
-        const { count } = await songsInMenu();
-        await closeMenu();
-        return count;
-      })
-      .toBe(0);
+    await expect(await songsInMenu()).toHaveCount(0);
+    await closeMenu();
     const { rows: kept } = await db.query<{ count: string }>(
       `select count(*) from guests where party_id = $1 and song_suggestion is not null`,
       [party.id],
