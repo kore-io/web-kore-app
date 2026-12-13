@@ -1,7 +1,7 @@
 import { NavItem, useToast } from '@kore-io/design';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useNavigate, useParams } from 'react-router';
 import { usePlannerSession } from '../../features/planner/hooks/use-planner-session';
@@ -10,6 +10,7 @@ import { usePlannerShell } from '../../features/planner/layout/use-planner-shell
 import { WeddingSwitcher } from '../../features/planner/layout/wedding-switcher';
 import { useSetActiveProfile } from '../../features/access/api/me-active-profile';
 import { getMeControllerMeV1QueryKey } from '../../shared/api/generated/me/me';
+import { getWeddingMembersControllerRemoveV1MutationKey } from '../../shared/api/generated/memberships/memberships';
 import { useSiteControllerGetV1 } from '../../shared/api/generated/site/site';
 import { ApiError, apiErrorCode } from '../../shared/api/http-client';
 import { LoadError } from '../../shared/components/load-error';
@@ -55,7 +56,11 @@ export function PlannerWeddingArea() {
   const site = useSiteControllerGetV1(weddingId, {
     query: { enabled: membership?.role === 'collaborator' },
   });
+  /** A saída já tem destino, pela perda de acesso ou pelo Sair: nada mais avisa nem navega. */
   const leaving = useRef(false);
+  const onLeft = useCallback(() => {
+    leaving.current = true;
+  }, []);
   const setActiveProfile = useOneRequest(useSetActiveProfile());
   const switching = useRef(false);
   useWeddingBlockedRefetch();
@@ -65,6 +70,10 @@ export function PlannerWeddingArea() {
     leaving.current = false;
     const leave = () => {
       if (leaving.current) return;
+      // Com o Sair dela no ar, o 404 de outra leitura pode ser a própria saída: quem decide é a
+      // resposta do Sair. Se ele falhar, a próxima leitura avisa.
+      const leaveKey = getWeddingMembersControllerRemoveV1MutationKey();
+      if (queryClient.isMutating({ mutationKey: leaveKey }) > 0) return;
       leaving.current = true;
       void queryClient.invalidateQueries({ queryKey: getMeControllerMeV1QueryKey() });
       showToast({ tone: 'danger', message: t('myWeddings.detail.unavailable') });
@@ -128,7 +137,9 @@ export function PlannerWeddingArea() {
   const songQuestion = site.data?.songQuestion as { enabled?: boolean } | undefined;
 
   return (
-    <AreaProvider area={{ base: plannerWeddingBase({ weddingId }), weddingId, kind: 'planner' }}>
+    <AreaProvider
+      area={{ base: plannerWeddingBase({ weddingId }), weddingId, kind: 'planner', onLeft }}
+    >
       <AppShell
         title={
           <WeddingSwitcher
