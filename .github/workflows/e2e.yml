@@ -79,34 +79,44 @@ jobs:
       - name: Preparar a API
         run: API_DIR="$RUNNER_TEMP/api-kore-api" scripts/e2e-ci/preparar-api.sh
 
+      # Sem o login, as suítes falhariam uma a uma até o tempo acabar.
+      - name: Fumaça do login
+        id: fumaca
+        env:
+          API_DIR: ${{ runner.temp }}/api-kore-api
+          LOGS_DIR: ${{ runner.temp }}/e2e-logs
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          REDIS_CONTAINER: ${{ job.services.redis.id }}
+        run: scripts/e2e-ci/rodar-suite.sh smoke --reporter=list,github
+
       # Uma suíte vermelha não impede as outras de rodar.
       - name: E2E f7
-        id: f7
         env: &suite-env
           API_DIR: ${{ runner.temp }}/api-kore-api
           LOGS_DIR: ${{ runner.temp }}/e2e-logs
           PG_CONTAINER: ${{ job.services.postgres.id }}
           REDIS_CONTAINER: ${{ job.services.redis.id }}
-        run: scripts/e2e-ci/rodar-suite.sh f7 --retries=1 --reporter=list,github
+        run: scripts/e2e-ci/rodar-suite.sh f7 --retries=1 --max-failures=2 --reporter=list,github
       - name: E2E f9
-        if: ${{ !cancelled() && steps.f7.outcome != 'skipped' }}
+        if: ${{ !cancelled() && steps.fumaca.outcome == 'success' }}
         env: *suite-env
-        run: scripts/e2e-ci/rodar-suite.sh f9 --retries=1 --reporter=list,github
+        run: scripts/e2e-ci/rodar-suite.sh f9 --retries=1 --max-failures=2 --reporter=list,github
       - name: E2E agradecimento
-        if: ${{ !cancelled() && steps.f7.outcome != 'skipped' }}
+        if: ${{ !cancelled() && steps.fumaca.outcome == 'success' }}
         env: *suite-env
-        run: scripts/e2e-ci/rodar-suite.sh agradecimento --retries=1 --reporter=list,github
+        run: scripts/e2e-ci/rodar-suite.sh agradecimento --retries=1 --max-failures=2 --reporter=list,github
 
-      # Também no verde: um teste que só passou na segunda tentativa deixa o trace.
+      # Sempre, também no verde (o trace de quem só passou na segunda tentativa) e no
+      # cancelado.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
+        if: always()
         with:
           name: e2e-suites-traces
           path: test-results/
           retention-days: 7
           if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: always()
         with:
           name: e2e-suites-logs-da-api
           path: ${{ runner.temp }}/e2e-logs/

@@ -23,6 +23,7 @@
     "e2e",
     "e2e-f7",
     "e2e-institucional",
+    "e2e-smoke",
     "config",
     "*.config.ts"
   ],

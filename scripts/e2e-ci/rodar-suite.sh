@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Roda uma suíte E2E do app contra a API preparada pelo preparar-api.sh, em banco novo:
-#   rodar-suite.sh <e2e|f7|f9|agradecimento> [argumentos do playwright]
+#   rodar-suite.sh <smoke|e2e|f7|f9|agradecimento> [argumentos do playwright]
 # Variáveis: API_DIR, PG_CONTAINER e REDIS_CONTAINER (obrigatórias); LOGS_DIR, REDIS_URL.
 set -euo pipefail
 
-SUITE=${1:?uso: rodar-suite.sh e2e|f7|f9|agradecimento [argumentos]}
+SUITE=${1:?uso: rodar-suite.sh smoke|e2e|f7|f9|agradecimento [argumentos]}
 shift
 : "${API_DIR:?}" "${PG_CONTAINER:?}" "${REDIS_CONTAINER:?}"
 
 case $SUITE in
+  smoke) APP=5173 SITE=5174 CONFIG=playwright.smoke.config.ts ;;
   e2e) APP=5173 SITE=5174 CONFIG=playwright.config.ts ;;
   f7) APP=5183 SITE=5184 CONFIG=playwright.f7.config.ts ;;
   f9) APP=5193 SITE=5194 CONFIG=playwright.f9.config.ts ;;
@@ -52,6 +53,9 @@ API_PID=$!
 "$NODE" dist/worker >"$LOGS_DIR/worker.log" 2>&1 &
 WORKER_PID=$!
 stop() {
+  status=$?
+  # O fim dos logs da API vai para o log do job; os arquivos inteiros, para o artefato.
+  if [ "$status" -ne 0 ]; then tail -n 40 "$LOGS_DIR/api.log" "$LOGS_DIR/worker.log" || true; fi
   kill "$API_PID" "$WORKER_PID" 2>/dev/null || true
   wait "$API_PID" "$WORKER_PID" 2>/dev/null || true
 }
