@@ -92,8 +92,10 @@ function Pix({ weddingId }: { weddingId: string }) {
   const published =
     fresh && !pending && (paid || (!extension && billing.data?.status === 'published'));
   // Só festeja o Pix que esta tela acompanhou: quem abre o endereço com o site já no ar não
-  // acabou de pagar.
-  const followed = shown !== null || fromKind === 'publication';
+  // acabou de pagar, nem quem ganhou a cortesia.
+  const followed =
+    (shown !== null || fromKind === 'publication') &&
+    billing.data?.publicationSource !== 'courtesy';
 
   // No dueAt, a tela vira o vencido na hora, sem esperar o pendente mudar (sugestão do Crivo
   // no E4): um temporizador até lá refaz o render. Cada consulta do polling também confere

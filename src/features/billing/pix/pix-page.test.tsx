@@ -73,7 +73,12 @@ const NO_CODE = 'O código Pix está a caminho. Ele aparece aqui sozinho, sem pr
 function mockPix({
   billing = () => ({ status: 'draft', pendingPayment: PENDING }),
 }: {
-  billing?: (call: number) => { status: string; pendingPayment: unknown; returnedPix?: unknown };
+  billing?: (call: number) => {
+    status: string;
+    pendingPayment: unknown;
+    returnedPix?: unknown;
+    publicationSource?: string;
+  };
 } = {}) {
   let calls = 0;
   mockApi(({ path }) => {
@@ -469,6 +474,21 @@ describe('Pagar com Pix (Publicar RN03, RN07, RN11 e RN13; Penpot 21, A3)', () =
     await waitFor(() => expect(router.state.location.pathname).toBe('/app'));
     expect(screen.queryByText('Pagamento confirmado. O site está no ar.')).toBeNull();
   });
+
+  it('o devolvido que vira cortesia vai ao Dashboard sem festejar um pagamento', async () => {
+    mockPix({
+      billing: (call) =>
+        call === 1
+          ? { status: 'draft', pendingPayment: UNDER_REVIEW }
+          : call === 2
+            ? { status: 'draft', pendingPayment: null, returnedPix: RETURNED }
+            : { status: 'published', pendingPayment: null, publicationSource: 'courtesy' },
+    });
+    const { router } = renderAreaScreen({ url: URL_PIX });
+    await screen.findByRole('alert', {}, { timeout: 7000 });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app'), { timeout: 7000 });
+    expect(screen.queryByText('Pagamento confirmado. O site está no ar.')).toBeNull();
+  }, 15_000);
 
   it('pago antes da 1ª consulta, vindo do Publicar, festeja', async () => {
     mockPix({ billing: () => ({ status: 'published', pendingPayment: null }) });

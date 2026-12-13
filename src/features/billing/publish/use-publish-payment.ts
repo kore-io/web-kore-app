@@ -77,6 +77,11 @@ export function usePublishPayment({
     },
   });
 
+  // Uma resposta que chegou de fato com a tela aberta: a falha de rede também conta como
+  // consulta feita, mas não diz se há um pendente (516(2)).
+  const [checked, setChecked] = useState(false);
+  if (!checked && billing.isFetchedAfterMount && billing.isSuccess) setChecked(true);
+
   function confirmed({ endDate }: { endDate?: string | null | undefined } = {}) {
     keys.reset();
     void queryClient.invalidateQueries({ queryKey: getMeControllerMeV1QueryKey() });
@@ -253,7 +258,9 @@ export function usePublishPayment({
     resume,
     billing: billing.data,
     /** O billing de agora já chegou: antes dele, um pendente pode estar fora da tela (516(2)). */
-    checked: billing.isFetchedAfterMount,
+    checked,
+    checkFailed: !checked && billing.isError,
+    recheck: () => void billing.refetch(),
     previousPayer: billing.data?.payer ?? null,
     dismissDeclined: () => setState({ kind: 'idle' }),
   };

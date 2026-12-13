@@ -505,8 +505,13 @@ function EndDate({
         </div>
         <div className="kore-end-date__summary">
           {choice === 'extend' &&
-            (quoteFailed ? (
-              <LoadErrorNotice onRetry={() => void quote.refetch()} />
+            (quoteFailed || payment.checkFailed ? (
+              <LoadErrorNotice
+                onRetry={() => {
+                  if (quoteFailed) void quote.refetch();
+                  if (payment.checkFailed) payment.recheck();
+                }}
+              />
             ) : (
               <ExtensionSummary
                 pricing={pricing}

@@ -506,8 +506,13 @@ function PublishForm({
           />
         </div>
         <div className="kore-publish__summary">
-          {quoteFailed ? (
-            <LoadErrorNotice onRetry={() => void quote.refetch()} />
+          {quoteFailed || payment.checkFailed ? (
+            <LoadErrorNotice
+              onRetry={() => {
+                if (quoteFailed) void quote.refetch();
+                if (payment.checkFailed) payment.recheck();
+              }}
+            />
           ) : (
             <>
               <SummaryPanel pricing={pricing} quote={shown} />

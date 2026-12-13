@@ -975,6 +975,27 @@ describe('Publicar o site, o pagar com o cartão (E3; Publicar RN02 a RN07; deci
     await waitFor(() => expect(payButton()).toBeEnabled());
   });
 
+  it('com o billing em falha, o Pagar fica desabilitado até a consulta responder (516(2))', async () => {
+    const user = userEvent.setup();
+    const api = mockPublish();
+    const answer = api.fetchMock.getMockImplementation() as (...args: unknown[]) => unknown;
+    let failing = true;
+    api.fetchMock.mockImplementation((async (...args: unknown[]) =>
+      failing && String(args[0]).endsWith('/v1/weddings/w1/billing')
+        ? apiError({ status: 400, body: { error: 'UNAVAILABLE' } })
+        : answer(...args)) as never);
+    renderAreaScreen({ url: URL_PUBLISH, state: REPLACING });
+    const retry = await screen.findByRole(
+      'button',
+      { name: 'Tentar de novo' },
+      { timeout: 10_000 },
+    );
+    expect(payButton()).toBeDisabled();
+    failing = false;
+    await user.click(retry);
+    await waitFor(() => expect(payButton()).toBeEnabled());
+  }, 15_000);
+
   async function payWithPix(user: ReturnType<typeof userEvent.setup>) {
     await ready(user);
     await user.click(screen.getByRole('radio', { name: 'Pix à vista · 3% de desconto' }));
