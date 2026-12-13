@@ -38,11 +38,6 @@
     "onlyBuiltDependencies": [
       "esbuild"
     ],
-    "auditConfig": {
-      "ignoreGhsas": [
-        "GHSA-fc5q-39xc-vjpf"
-      ]
-    },
     "overrides": {
       "cross-spawn": "^7.1.0",
       "exceljs>unzipper": "^0.12.4"
