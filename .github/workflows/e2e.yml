@@ -7,7 +7,6 @@ name: E2E do app
 on:
   push:
     # Sob demanda antes de o workflow_dispatch valer: pôr a branch aqui e tirar antes do PR.
-    # Sob demanda antes de o workflow_dispatch valer: pôr a branch aqui e tirar antes do PR.
     branches: [f9, homolog, production]
   workflow_dispatch:
 
