@@ -803,7 +803,7 @@ describe('Publicar o site, o pagar com o cartão (E3; Publicar RN02 a RN07; deci
     await waitFor(() =>
       expect(visited[0]).toEqual([
         '/app/cobranca/pix',
-        { endDate: '2027-02-14', kind: 'publication' },
+        { endDate: '2027-02-14', kind: 'publication', paymentId: 'p1' },
       ]),
     );
     expect(

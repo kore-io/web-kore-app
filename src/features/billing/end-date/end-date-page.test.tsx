@@ -559,7 +559,11 @@ describe('Pagar a extensão (Data de saída RN04; Preço RN03; 293(1)(2); Penpot
     );
     await user.click(screen.getByRole('button', { name: 'Pagar e adiar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/cobranca/pix'));
-    expect(router.state.location.state).toEqual({ endDate: '2027-05-14', kind: 'extension' });
+    expect(router.state.location.state).toEqual({
+      endDate: '2027-05-14',
+      kind: 'extension',
+      paymentId: 'x2',
+    });
   });
 
   const PIX_EXTENSION = {

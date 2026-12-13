@@ -78,6 +78,7 @@ function mockPix({
     pendingPayment: unknown;
     returnedPix?: unknown;
     publicationSource?: string;
+    payments?: unknown[];
   };
 } = {}) {
   let calls = 0;
@@ -192,7 +193,7 @@ describe('Pagar com Pix (Publicar RN03, RN07, RN11 e RN13; Penpot 21, A3)', () =
       billing: (call) =>
         call === 1
           ? { status: 'draft', pendingPayment: PENDING }
-          : { status: 'published', pendingPayment: null },
+          : { status: 'published', pendingPayment: null, payments: [{ id: 'p1', status: 'paid' }] },
     });
     const { router } = renderAreaScreen({ url: URL_PIX });
     await screen.findByRole('button', { name: 'Copiar código' });
@@ -377,7 +378,11 @@ describe('Pagar com Pix (Publicar RN03, RN07, RN11 e RN13; Penpot 21, A3)', () =
           ? { status: 'draft', pendingPayment: PENDING }
           : call === 2
             ? { status: 'draft', pendingPayment: UNDER_REVIEW }
-            : { status: 'published', pendingPayment: null },
+            : {
+                status: 'published',
+                pendingPayment: null,
+                payments: [{ id: 'p1', status: 'paid' }],
+              },
     });
     const { router, container } = renderAreaScreen({ url: URL_PIX });
     await screen.findByRole('button', { name: 'Copiar código' });
@@ -528,9 +533,37 @@ describe('Pagar com Pix (Publicar RN03, RN07, RN11 e RN13; Penpot 21, A3)', () =
     expect(screen.queryByText('Pagamento confirmado. O site está no ar.')).toBeNull();
   }, 15_000);
 
+  it('no ar sem o Pix acompanhado estar pago não festeja (RN13)', async () => {
+    mockPix({
+      billing: () => ({
+        status: 'published',
+        pendingPayment: null,
+        payments: [
+          { id: 'p1', status: 'refunded' },
+          { id: 'p9', status: 'paid' },
+        ],
+      }),
+    });
+    const { router } = renderAreaScreen({
+      url: URL_PIX,
+      state: { kind: 'publication', paymentId: 'p1' },
+    });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app'));
+    expect(screen.queryByText('Pagamento confirmado. O site está no ar.')).toBeNull();
+  });
+
   it('pago antes da 1ª consulta, vindo do Publicar, festeja', async () => {
-    mockPix({ billing: () => ({ status: 'published', pendingPayment: null }) });
-    const { router } = renderAreaScreen({ url: URL_PIX, state: { kind: 'publication' } });
+    mockPix({
+      billing: () => ({
+        status: 'published',
+        pendingPayment: null,
+        payments: [{ id: 'p1', status: 'paid' }],
+      }),
+    });
+    const { router } = renderAreaScreen({
+      url: URL_PIX,
+      state: { kind: 'publication', paymentId: 'p1' },
+    });
     await waitFor(() => expect(router.state.location.pathname).toBe('/app'));
     expect(screen.getByText('Pagamento confirmado. O site está no ar.')).toBeInTheDocument();
   });

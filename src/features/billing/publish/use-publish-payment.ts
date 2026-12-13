@@ -182,7 +182,9 @@ export function usePublishPayment({
         // O Pix segue na tela dele (A3), com o copia e cola do GET …/billing.
         keys.reset();
         setState({ kind: 'idle' });
-        void navigate(paths.billingPix, { state: { endDate: body.endDate, kind } });
+        void navigate(paths.billingPix, {
+          state: { endDate: body.endDate, kind, paymentId: created.paymentId },
+        });
         return null;
       }
       // A 1ª consulta já, sem esperar os 5 s: o cartão local confirma rápido.

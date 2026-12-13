@@ -72,7 +72,7 @@ function Pix({ weddingId }: { weddingId: string }) {
   const queryClient = useQueryClient();
   const paths = useAreaPaths();
   const location = useLocation();
-  const { endDate, kind: fromKind } = (location.state ?? {}) as PublishLocationState;
+  const { endDate, kind: fromKind, paymentId } = (location.state ?? {}) as PublishLocationState;
   const timezone = useMembership({ weddingId })?.timezone ?? null;
   const billing = usePaymentsControllerBillingV1(weddingId, {
     query: { refetchInterval: CONFIRM_POLL_MS },
@@ -87,20 +87,15 @@ function Pix({ weddingId }: { weddingId: string }) {
   // A publicação termina com o site no ar; a extensão, com o pagamento pago (E11).
   const kind = pending?.kind ?? returned?.kind ?? shown?.kind ?? fromKind ?? 'publication';
   const extension = kind === 'extension';
+  // O pagamento que esta tela acompanha: o visto ou, pago antes da 1ª consulta, o do Publicar.
+  const followedId = shown?.paymentId ?? paymentId;
   const paid =
-    shown !== null &&
-    billing.data?.payments?.some(
-      (item) => item.id === shown.paymentId && item.status === 'paid',
-    ) === true;
+    billing.data?.payments?.some((item) => item.id === followedId && item.status === 'paid') ===
+    true;
   // O billing do cache pode ser de antes do POST: sem um pendente já visto, só o de agora vale.
   const fresh = shown !== null || billing.isFetchedAfterMount;
   const published =
     fresh && !pending && (paid || (!extension && billing.data?.status === 'published'));
-  // Só festeja o Pix que esta tela acompanhou: quem abre o endereço com o site já no ar não
-  // acabou de pagar, nem quem ganhou a cortesia.
-  const followed =
-    (shown !== null || fromKind === 'publication') &&
-    billing.data?.publicationSource !== 'courtesy';
 
   // No dueAt, a tela vira o vencido na hora, sem esperar o pendente mudar (sugestão do Crivo
   // no E4): um temporizador até lá refaz o render. Cada consulta do polling também confere
@@ -132,11 +127,12 @@ function Pix({ weddingId }: { weddingId: string }) {
       void navigate(paths.billing);
       return;
     }
-    if (followed) showToast({ tone: 'success', message: t('publish.toast.confirmed') });
+    // No ar sem este Pix pago (a cortesia, o endereço direto): ninguém acabou de pagar.
+    if (paid) showToast({ tone: 'success', message: t('publish.toast.confirmed') });
     void navigate(paths.dashboard);
   }, [
     published,
-    followed,
+    paid,
     extension,
     billing.data?.endDate,
     queryClient,
