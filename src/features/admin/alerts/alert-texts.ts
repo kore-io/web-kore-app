@@ -44,7 +44,11 @@ const WITHOUT_PAYMENT: ReadonlySet<string> = new Set([
 ]);
 
 /** Por que o repasse parou; a recusa do banco segue só com o valor e o nome (Pena, item 5). */
-const PAYOUT_REASONS = ['gateway_unavailable', 'transfer_not_found'] as const;
+const PAYOUT_REASONS = [
+  'gateway_unavailable',
+  'pix_key_unavailable',
+  'transfer_not_found',
+] as const;
 
 const CLOSING_REASONS = ['open_payout', 'recent_pix_key', 'rejected_payout'] as const;
 

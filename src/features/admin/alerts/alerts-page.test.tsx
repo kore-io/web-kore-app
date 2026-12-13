@@ -158,11 +158,12 @@ describe('os Alertas (RN12)', () => {
           type: 'payout_failed',
           data: { amountCents: 15804, referrerName: 'Fabiana Soares' },
         }),
-        ...['gateway_unavailable', 'transfer_not_found', 'outro'].map((reason) =>
-          loose({
-            type: 'payout_failed',
-            data: { amountCents: 15804, referrerName: 'Fabiana Soares', reason },
-          }),
+        ...['gateway_unavailable', 'pix_key_unavailable', 'transfer_not_found', 'outro'].map(
+          (reason) =>
+            loose({
+              type: 'payout_failed',
+              data: { amountCents: 15804, referrerName: 'Fabiana Soares', reason },
+            }),
         ),
         loose({
           type: 'manual_adjustment',
@@ -227,6 +228,11 @@ describe('os Alertas (RN12)', () => {
         'Repasse falhou',
         'Fabiana Soares',
         'R$ 158,04 a Fabiana Soares: Asaas sem resposta. O Pix pode ter saído; confira antes de tentar de novo',
+      ],
+      [
+        'Repasse falhou',
+        'Fabiana Soares',
+        'R$ 158,04 a Fabiana Soares: a chave Pix não abriu e o Pix não foi enviado. Tente de novo',
       ],
       [
         'Repasse falhou',

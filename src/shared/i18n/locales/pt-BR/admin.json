@@ -801,6 +801,7 @@
       "wedding_contact_missing": "Sem dono nem e-mail de contato, com pagamento em aberto",
       "payout_failed": "{{value}} a {{name}}",
       "payout_failed_gateway_unavailable": "{{value}} a {{name}}: Asaas sem resposta. O Pix pode ter saído; confira antes de tentar de novo",
+      "payout_failed_pix_key_unavailable": "{{value}} a {{name}}: a chave Pix não abriu e o Pix não foi enviado. Tente de novo",
       "payout_failed_transfer_not_found": "{{value}} a {{name}}: Pix não encontrado no Asaas. Confira antes de tentar de novo",
       "manual_adjustment": "+{{value}} a {{name}}",
       "manual_adjustmentBy": "+{{value}} a {{name}}, por {{admin}}",
