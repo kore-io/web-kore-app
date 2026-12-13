@@ -1,6 +1,6 @@
 # Site do casal (Site público RN02 e RN03): fora dos buscadores, sem cache de resposta de
-# grupo e sem Referer. A Pages Function (B6) repete os cabeçalhos no HTML de /<slug>, com a
-# CSP que libera a API e as imagens (o _headers não vale para a resposta da função). Aqui, a
+# grupo e sem Referer. O worker (site/worker.ts) repete os cabeçalhos no HTML de /<slug>, com a
+# CSP que libera a API e as imagens (o _headers não vale para a resposta do worker). Aqui, a
 # CSP só serve à raiz e aos arquivos, que não chamam a API: igual a siteCsp() sem as origens
 # (src/site/edge/csp.test.ts confere).
 /*

@@ -42,9 +42,12 @@ describe('worker de kore.com.br (decisão 384)', () => {
     expect(response.headers.get('Location')).toBe('https://app.test/cadastro?indicacao=juliana');
   });
 
-  it.each(['/a/b', '/a/grupo/t/x', '/a/grupo'])('%s recebe a página 404', async (path) => {
-    expect((await open(path)).status).toBe(404);
-  });
+  it.each(['/favicon.ico', '/wp-login.php', '/a/b', '/a/grupo/t/x', '/a/grupo'])(
+    '%s recebe a página 404',
+    async (path) => {
+      expect((await open(path)).status).toBe(404);
+    },
+  );
 
   it('POST não abre página', async () => {
     expect((await open('/ana-e-leo', { method: 'POST' })).status).toBe(404);

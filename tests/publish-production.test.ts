@@ -142,7 +142,7 @@ W
   });
 
   it('sem a confirmação, nada é enviado', () => {
-    expect(publish([version], 'sim\n')).toMatchObject({ status: 1, sent: '' });
+    expect(publish([version], 'sim\nconta\nsegredo\n')).toMatchObject({ status: 1, sent: '' });
   });
 
   it.each([

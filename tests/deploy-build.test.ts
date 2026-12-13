@@ -58,7 +58,10 @@ it('as páginas e os arquivos não passam pelo worker; o endereço do casal pass
   expect(exclude).toEqual(['/', '/assets/*', '/precos', '/precos/', '/robots.txt']);
 });
 
-it('decisão 523: o noindex da homologação vale para todo endereço, seja qual for o último bloco', () => {
-  const headers = hideFromSearch({ headers: '/*\n  A: 1\n\n/assets/*\n  B: 2\n' });
-  expect(headers).toMatch(/B: 2\n\n\/\*\n {2}X-Robots-Tag: noindex, nofollow\n$/);
+it('decisão 523: o noindex da homologação entra no bloco /* e não tira os outros cabeçalhos', () => {
+  const headers = hideFromSearch({ headers: readFileSync('public/_headers', 'utf8') });
+  expect(headers).toMatch(
+    /^\/\*\n {2}X-Robots-Tag: noindex, nofollow\n {2}Referrer-Policy: no-referrer$/m,
+  );
+  expect(() => hideFromSearch({ headers: '/assets/*\n  A: 1\n' })).toThrow('bloco /*');
 });

@@ -65,7 +65,9 @@ export function assembleSite({
 
 /** O app de homologação fora dos buscadores (decisão 523). */
 export function hideFromSearch({ headers }: { headers: string }): string {
-  return `${headers.trimEnd()}\n\n/*\n  X-Robots-Tag: noindex, nofollow\n`;
+  // Dentro do bloco que já existe: na Pages, um segundo `/*` substitui o primeiro.
+  if (headers.split(/^\/\*$/m).length !== 2) throw new Error('o _headers precisa de um bloco /*');
+  return headers.replace(/^\/\*$/m, '/*\n  X-Robots-Tag: noindex, nofollow');
 }
 
 async function main() {

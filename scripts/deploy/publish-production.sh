@@ -82,16 +82,18 @@ tips="$(gh api --paginate "repos/$repository/activity?ref=$production&per_page=1
 grep -qxF "$version" <<<"$tips" || fail "o commit $version nunca foi a ponta da production"
 code merge-base --is-ancestor "$version" "$production" 2>/dev/null || fail "o commit $version não está na production"
 
-# O pacote precisa ser do CI verde deste commit. Pode haver mais de uma corrida; vale a que
-# tem o pacote.
+# O pacote precisa ser do CI verde deste commit. Vale o pacote mais novo: pode haver
+# mais de uma corrida, e o "Re-run all jobs" deixa dois na mesma.
 runs="$(gh api "repos/$repository/actions/workflows/ci.yml/runs?head_sha=$version&branch=production&event=push&status=success" \
   --jq '.workflow_runs[].id')"
 [[ -n "$runs" ]] || fail "o CI da production não está verde para $version"
 artifact='' digest=''
 for run in $runs; do
   found="$(gh api "repos/$repository/actions/runs/$run/artifacts?name=web-production" \
-    --jq '[.artifacts[] | select(.expired | not)][0] // empty | "\(.id) \(.digest)"')"
-  [[ -z "$found" ]] || read -r artifact digest <<<"$found"
+    --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last // empty | "\(.id) \(.digest)"')"
+  [[ -n "$found" ]] || continue
+  read -r artifact digest <<<"$found"
+  break
 done
 [[ -n "$artifact" ]] || fail "não há pacote de $version (o GitHub guarda por 90 dias): veja Rollback no README"
 gh api "repos/$repository/actions/artifacts/$artifact/zip" > "$work/package.zip"

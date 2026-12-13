@@ -7,6 +7,8 @@ declare const KORE_EDGE: { APP_URL: string; API_URL: string; IMAGES_ORIGIN: stri
 /** `/<slug>`, `/<slug>/confirmar-presenca` e `/<slug>/grupo/<token>` (Site público RN01 e RN06). */
 export function isCouplePath({ pathname }: { pathname: string }): boolean {
   const segments = pathname.split('/').filter(Boolean);
+  // Endereço de casal não tem ponto: /favicon.ico e /precos.html são arquivos.
+  if (segments[0]?.includes('.')) return false;
   if (segments.length === 1) return true;
   if (segments.length === 2) return segments[1] === 'confirmar-presenca';
   return segments.length === 3 && segments[1] === 'grupo';
