@@ -42,7 +42,8 @@ MESSAGE="API do E2E: $REF em $(git rev-parse HEAD) (web: $WEB_BRANCH, e2e/api-re
 echo "::notice::$MESSAGE"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then echo "$MESSAGE" >>"$GITHUB_STEP_SUMMARY"; fi
 
-cmp -s openapi.json "$WEB_DIR/api/openapi.json" ||
+# Só summary e description podem diferir (a documentação não muda o client).
+node "$WEB_DIR/scripts/e2e-ci/comparar-contrato.mjs" openapi.json "$WEB_DIR/api/openapi.json" ||
   fail "Contrato divergente: api/openapi.json do web difere do openapi.json da API em '$REF'. Rode pnpm api:sync com a API nessa ref, ou ajuste e2e/api-ref."
 
 pnpm install --frozen-lockfile
