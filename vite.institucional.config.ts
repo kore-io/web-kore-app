@@ -128,7 +128,7 @@ function createReferralMiddleware(appUrl: string | undefined) {
   };
 }
 
-/** Replica localmente (dev e preview na 5175) a Pages Function `institucional/functions/i/[code].ts`. */
+/** Replica localmente (dev e preview na 5175) o `/i/{código}` do worker (site/worker.ts). */
 function referralRedirectPlugin(appUrl: string | undefined): Plugin {
   const middleware = createReferralMiddleware(appUrl);
   return {

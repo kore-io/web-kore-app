@@ -131,8 +131,8 @@ export function buildReferralRedirectUrl({
 }
 
 /**
- * Handler compartilhado pela Cloudflare Pages Function de `/i` e `/i/{código}` (decisão 392(1)):
- * exige `APP_URL` (ou `VITE_APP_URL`) válida no ambiente de execução; sem ela, registra o erro
+ * Handler do worker do site (site/worker.ts) para `/i` e `/i/{código}` (decisão 392(1)):
+ * exige `APP_URL` (ou `VITE_APP_URL`) válida; sem ela, registra o erro
  * e devolve `503` (nunca cai para o app de production).
  */
 export function handleReferralRedirect({
@@ -148,7 +148,7 @@ export function handleReferralRedirect({
     appUrl: env?.APP_URL ?? env?.VITE_APP_URL,
   });
   if (!configuredOrigin) {
-    onError('[kore-institucional] APP_URL ausente ou inválida na Function de /i/{código}');
+    onError('[kore-institucional] APP_URL ausente ou inválida no worker de /i/{código}');
     return new Response('Service Unavailable', {
       status: 503,
       headers: {

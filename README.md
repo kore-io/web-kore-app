@@ -52,4 +52,37 @@ Commits em Conventional Commits (commitlint no `commit-msg`); lint-staged no `pr
 
 ## CI
 
-`.github/workflows/ci.yml`, completo no próprio repositório (decisão 145): roda em todo push, em qualquer branch, com o commitlint e, em seguida, `install --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test` e `build`. Um push novo cancela o anterior na mesma branch, menos em `homolog` e `production`. Actions fixadas pelo SHA do commit. O deploy (Cloudflare Pages) entra com a infra, no fim (decisão 81).
+`.github/workflows/ci.yml`, completo no próprio repositório (decisão 145): roda em todo push, em qualquer branch, com o commitlint e, em seguida, `install --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test` e `build`. Um push novo cancela o anterior na mesma branch, menos em `homolog` e `production`. Actions fixadas pelo SHA do commit. O CI não publica nada: veja Deploy.
+
+## Deploy
+
+O app e o site são projetos da Cloudflare Pages, criados pelo `tool-kore-infra`. O site junta o Institucional e o site do casal em `kore.com.br` (decisão 384).
+
+| Branch       | O que acontece                                                                                     |
+| ------------ | -------------------------------------------------------------------------------------------------- |
+| `homolog`    | a Cloudflare puxa a branch, constrói e publica em homologação, sozinha (decisão 523)               |
+| `production` | o CI constrói, testa e guarda o pacote. **Quem publica é o PO**, no terminal dele (decisão 522(1)) |
+
+- **Nenhuma credencial da Cloudflare entra no GitHub.** O token de Pages vale para a conta inteira: o de homologação também publicaria em produção.
+- Os endereços de cada ambiente estão em `deploy/<ambiente>.env`. Entram no build, inclusive no worker do site; os projetos da Cloudflare não precisam de variável de execução.
+- `pnpm build:deploy <ambiente>` monta `deploy-out/app` e `deploy-out/site`, sem publicar. Para ver o site no runtime da Cloudflare: `pnpm --dir scripts/deploy/wrangler install --ignore-workspace --ignore-scripts` e `scripts/deploy/wrangler/node_modules/.bin/wrangler pages dev deploy-out/site`.
+
+**Publicar em produção (PO):** por uma cópia do comando, instalada fora do repositório, com o sha que aparece no resumo do CI da `production`.
+
+```bash
+scripts/deploy/publish-production.sh --install    # uma vez
+~/.local/share/kore-web/publish <sha>             # o app e o site
+~/.local/share/kore-web/publish <sha> app         # só o app
+```
+
+1. Se o comando da `production` mudou, mostra a diferença. Só troca a cópia se você digitar `atualizar`; com Enter, segue com a sua.
+2. Confere se o commit foi a ponta da `production`, se o CI dele está verde e se o pacote é o daquele CI.
+3. Lista **todos os commits** que entram e os que saem, com aviso em destaque se for volta de versão ou se mudou algo em `scripts/deploy`, `.github` ou `deploy/*.env`. **Leia antes de confirmar.**
+4. Pede a confirmação e só então o token. No fim, confere a versão no endereço público.
+
+- **Limite (decisão 525(3)):** hoje os agentes e o PO usam a mesma conta do GitHub e o mesmo usuário da máquina. A cópia evita acidente, não má-fé: quem usa o mesmo usuário pode alterá-la ou ler o token. Antes da primeira publicação, o recomendado é uma conta do GitHub só do PO, que aprova os PRs da `production`, e rodar o comando num usuário do computador que os agentes não usam.
+- **Token:** na Cloudflare, permissão _Account, Cloudflare Pages, Edit_, só na conta do Kore e com validade. Guarde no cofre de senhas, nunca em arquivo nem no GitHub.
+- **Dados da empresa:** enquanto `VITE_COMPANY_*` estiver vazio em `deploy/production.env`, o site é recusado (decisão 504(8)); o app pode ir.
+- **API primeiro:** quando a versão do web usa algo novo da API, faça antes o deploy da API.
+
+**Rollback:** o mesmo comando com o sha anterior. O GitHub guarda o pacote por 90 dias. Depois disso, volte pelo painel da Cloudflare (Deployments, Rollback) ou mescle um `revert`.

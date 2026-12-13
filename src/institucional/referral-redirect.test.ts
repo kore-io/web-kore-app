@@ -1,14 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import {
-  onRequestGet as onCodeGet,
-  onRequestHead as onCodeHead,
-} from '../../institucional/functions/i/[code]';
-import {
-  onRequestGet as onIndexGet,
-  onRequestHead as onIndexHead,
-} from '../../institucional/functions/i/index';
-import {
   buildReferralRedirectUrl,
   extractRawReferralSegment,
   handleReferralRedirect,
@@ -102,11 +94,14 @@ describe('redirect de indicação /i/{código} (Cadastro RN08; decisões 165(1) 
     expect(truncated.searchParams.get('utm_campaign')).toBe('campok');
   });
 
-  it('responde 302 com Location, no-store, no-referrer e noindex nas Pages Functions', () => {
+  it('responde 302 com Location, no-store, no-referrer e noindex', () => {
     const req = new Request(
       'https://kore.com.br/i/JULIANA-PRADO?utm_source=whatsapp&utm_campaign=f3&evil=1',
     );
-    const res = onCodeGet({ request: req, env: { APP_URL: 'https://app.kore.com.br' } });
+    const res = handleReferralRedirect({
+      request: req,
+      env: { APP_URL: 'https://app.kore.com.br' },
+    });
 
     expect(res.status).toBe(302);
     expect(res.headers.get('Location')).toBe(
@@ -117,7 +112,10 @@ describe('redirect de indicação /i/{código} (Cadastro RN08; decisões 165(1) 
     expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
 
-    const headRes = onCodeHead({ request: req, env: { VITE_APP_URL: 'http://localhost:5173' } });
+    const headRes = handleReferralRedirect({
+      request: req,
+      env: { VITE_APP_URL: 'http://localhost:5173' },
+    });
     expect(headRes.status).toBe(302);
     expect(headRes.headers.get('Location')).toBe(
       'http://localhost:5173/cadastro?indicacao=juliana-prado&utm_source=whatsapp&utm_campaign=f3',
@@ -125,11 +123,14 @@ describe('redirect de indicação /i/{código} (Cadastro RN08; decisões 165(1) 
 
     // /i/ sem código redireciona limpo para /cadastro sem ?indicacao=
     const emptyReq = new Request('https://kore.com.br/i/');
-    const emptyRes = onIndexGet({ request: emptyReq, env: { APP_URL: 'https://app.kore.com.br' } });
+    const emptyRes = handleReferralRedirect({
+      request: emptyReq,
+      env: { APP_URL: 'https://app.kore.com.br' },
+    });
     expect(emptyRes.status).toBe(302);
     expect(emptyRes.headers.get('Location')).toBe('https://app.kore.com.br/cadastro');
 
-    const emptyHead = onIndexHead({
+    const emptyHead = handleReferralRedirect({
       request: emptyReq,
       env: { APP_URL: 'https://app-homolog.kore.com.br' },
     });
@@ -151,7 +152,7 @@ describe('redirect de indicação /i/{código} (Cadastro RN08; decisões 165(1) 
 
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      const invalidEnvRes = onCodeGet({
+      const invalidEnvRes = handleReferralRedirect({
         request: new Request('https://homolog.kore.com.br/i/juliana-prado'),
         env: { APP_URL: 'javascript:alert(1)' },
       });

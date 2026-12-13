@@ -27,7 +27,7 @@ const published = {
   image: { url: 'https://cdn.test/w1/og.jpg', width: 1200, height: 630 },
 };
 
-describe('Pages Function do site do casal (Site público RN01 a RN03, RN09)', () => {
+describe('worker do site do casal (Site público RN01 a RN03, RN09)', () => {
   it('publicado: o título, a descrição e a og.jpg da capa, com os cabeçalhos do site', async () => {
     const fetchImpl = api(published);
     const response = await handleSitePage({

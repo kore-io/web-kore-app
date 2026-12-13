@@ -1,5 +1,5 @@
 /**
- * A Pages Function do site do casal (Site público RN01 a RN03 e RN09): responde
+ * A página do site do casal na borda (Site público RN01 a RN03 e RN09; site/worker.ts): responde
  * `/<slug>` e `/<slug>/grupo/<token>` com o HTML do bundle e as metatags da prévia do link.
  *
  * - Só lê o `slug` do caminho; o token do grupo nunca é usado nem registrado (sem
@@ -51,6 +51,9 @@ export const SITE_HEADERS = {
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',
 } as const;
+
+/** O HTML do site do casal no pacote: a raiz é do Institucional (scripts/deploy/build.mts). */
+export const SITE_TEMPLATE_PATH = '/_site';
 
 /** A página do convidado não espera uma API lenta (sugestão do Crivo no B6). */
 export const PREVIEW_TIMEOUT_MS = 2500;
@@ -160,7 +163,7 @@ export async function handleSitePage({
   const slug = slugFromPath(url.pathname);
   const [preview, page] = await Promise.all([
     linkPreview({ slug, env, fetchImpl, timeoutMs }),
-    env.ASSETS.fetch(new Request(new URL('/', url), { method: 'GET' })),
+    env.ASSETS.fetch(new Request(new URL(SITE_TEMPLATE_PATH, url), { method: 'GET' })),
   ]);
   const html = await page.text();
   const body = injectTags({
