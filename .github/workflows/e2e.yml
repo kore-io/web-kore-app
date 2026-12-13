@@ -6,8 +6,8 @@ name: E2E do app
 
 on:
   push:
-    # TEMPORÁRIO: a branch da prova no runner sai antes do PR.
-    branches: [f9, homolog, production, chore/76-e2e-app-no-ci]
+    # Sob demanda antes de o workflow_dispatch valer: pôr a branch aqui e tirar antes do PR.
+    branches: [f9, homolog, production]
   workflow_dispatch:
 
 permissions:
