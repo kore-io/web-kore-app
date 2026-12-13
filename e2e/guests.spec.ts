@@ -182,7 +182,11 @@ test.describe('Convidados › Grupos e convidados (RN13)', () => {
     await page.getByRole('button', { name: 'Ações de Pedro Moreira' }).click();
     await sheetItem({ page, name: 'Mover de grupo' }).click();
     const dialog = page.getByRole('dialog', { name: 'Mover Pedro Moreira para outro grupo' });
+    // A busca tem atraso, e "Vó Helena" já está na lista antes dela: sem esperar a resposta,
+    // o clique em Mover pode cair enquanto a lista recarrega e o botão está desabilitado.
+    const searched = page.waitForResponse((response) => response.url().includes('q=helena'));
     await dialog.getByRole('searchbox', { name: 'Buscar por nome' }).fill('helena');
+    await searched;
     const select = dialog.getByRole('combobox', { name: 'Grupo' });
     await expect(select.getByRole('option', { name: 'Vó Helena' })).toBeAttached();
     await select.selectOption({ label: 'Vó Helena' });
