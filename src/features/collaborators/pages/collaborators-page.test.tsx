@@ -8,6 +8,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
+import { getWeddingMembersControllerRemoveV1MutationKey } from '../../../shared/api/generated/memberships/memberships';
 import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
 
 // O relógio fixo em 2026: o "Desde 05/08" leva o ano quando ele não é o corrente (decisão 274).
@@ -742,6 +743,67 @@ describe('Colaboradores › versão da colaboradora (Papéis RN03; Colaboradora 
       await act(() => queryClient.invalidateQueries({ queryKey: ['/v1/weddings/w1/memberships'] }));
       expect(await screen.findByText(GONE)).toBeInTheDocument();
       await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista'));
+    });
+
+    /** Uma resposta que só sai quando o teste manda. */
+    function held() {
+      let send: (response: Response) => void = () => undefined;
+      const answer = () => new Promise<Response>((resolve) => (send = resolve));
+      return { answer, send: (response: Response) => act(() => send(response)) };
+    }
+
+    it('o 404 de uma leitura com o Sair no ar, e o Sair falha: avisa a perda sem outra leitura', async () => {
+      const { answer, send } = held();
+      const { router, state, confirm, queryClient } = await leaveWith({ answer });
+      await confirm();
+      state.left = true;
+      await act(() => queryClient.invalidateQueries({ queryKey: ['/v1/weddings/w1/memberships'] }));
+      await settle();
+      expect(screen.queryByText(GONE)).toBeNull();
+      send(apiError({ status: 500, body: { error: 'X' } }));
+      expect(await screen.findByText(GONE)).toBeInTheDocument();
+      await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista'));
+    });
+
+    it('o Sair de outro casamento no ar não segura o aviso deste', async () => {
+      const { state, queryClient } = await leaveWith({ answer: gone });
+      const other = queryClient.getMutationCache().build(queryClient, {
+        mutationKey: getWeddingMembersControllerRemoveV1MutationKey(),
+        mutationFn: () => new Promise<void>(() => undefined),
+      });
+      act(() => void other.execute({ weddingId: 'w2', id: 'm9' }));
+      state.left = true;
+      await act(() => queryClient.invalidateQueries({ queryKey: ['/v1/weddings/w1/memberships'] }));
+      expect(await screen.findByText(GONE)).toBeInTheDocument();
+    });
+
+    it('o /me sem o vínculo chega antes da resposta do Sair: "Você saiu", e não a perda', async () => {
+      const { answer, send } = held();
+      const { router, state, confirm, queryClient } = await leaveWith({ answer });
+      await confirm();
+      state.left = true;
+      await act(() => queryClient.invalidateQueries({ queryKey: ['/v1/me'] }));
+      await settle();
+      expect(screen.queryByText(GONE)).toBeNull();
+      expect(router.state.location.pathname).toBe('/cerimonialista/casamentos/w1/colaboradores');
+      send(new Response(null, { status: 204 }));
+      expect(await screen.findByText(LEFT)).toBeInTheDocument();
+      await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista'));
+      await settle();
+      expect(screen.queryByText(GONE)).toBeNull();
+    });
+
+    it('o /me sem o vínculo chega antes, e o Sair falha: vale a perda de acesso', async () => {
+      const { answer, send } = held();
+      const { router, state, confirm, queryClient } = await leaveWith({ answer });
+      await confirm();
+      state.left = true;
+      await act(() => queryClient.invalidateQueries({ queryKey: ['/v1/me'] }));
+      await settle();
+      send(apiError({ status: 500, body: { error: 'X' } }));
+      expect(await screen.findByText(GONE)).toBeInTheDocument();
+      await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista'));
+      expect(screen.queryByText(LEFT)).toBeNull();
     });
   });
 });

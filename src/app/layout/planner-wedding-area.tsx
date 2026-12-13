@@ -1,7 +1,7 @@
 import { NavItem, useToast } from '@kore-io/design';
-import { useQueryClient } from '@tanstack/react-query';
+import { matchMutation, useIsMutating, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useNavigate, useParams } from 'react-router';
 import { usePlannerSession } from '../../features/planner/hooks/use-planner-session';
@@ -32,6 +32,13 @@ function isWeddingGone(error: unknown): boolean {
   );
 }
 
+/** O Sair deste casamento ainda sem resposta: o de outro casamento não conta. */
+const leaveFilters = ({ weddingId }: { weddingId: string }) => ({
+  mutationKey: getWeddingMembersControllerRemoveV1MutationKey(),
+  predicate: ({ state }: { state: { variables: unknown } }) =>
+    (state.variables as { weddingId?: string } | undefined)?.weddingId === weddingId,
+});
+
 /**
  * A colaboradora dentro de um casamento (`/cerimonialista/casamentos/:weddingId`;
  * Colaboradora RN01 a RN07; Penpot 17):
@@ -52,7 +59,13 @@ export function PlannerWeddingArea() {
   const queryClient = useQueryClient();
   const { me, failed, retry } = usePlannerSession();
   const shell = usePlannerShell({ me });
-  const membership = me?.memberships.find((item) => item.weddingId === weddingId);
+  const current = me?.memberships.find((item) => item.weddingId === weddingId);
+  const [last, setLast] = useState(current);
+  if (current && current !== last) setLast(current);
+  const exiting = useIsMutating(leaveFilters({ weddingId })) > 0;
+  // Com o Sair dela no ar, o /me pode voltar já sem o vínculo: a moldura fica até a resposta,
+  // porque sem a tela que mandou o Sair o "Você saiu" não apareceria (Colaboradora RN05).
+  const membership = current ?? (exiting && last?.weddingId === weddingId ? last : undefined);
   const site = useSiteControllerGetV1(weddingId, {
     query: { enabled: membership?.role === 'collaborator' },
   });
@@ -71,9 +84,8 @@ export function PlannerWeddingArea() {
     const leave = () => {
       if (leaving.current) return;
       // Com o Sair dela no ar, o 404 de outra leitura pode ser a própria saída: quem decide é a
-      // resposta do Sair. Se ele falhar, a próxima leitura avisa.
-      const leaveKey = getWeddingMembersControllerRemoveV1MutationKey();
-      if (queryClient.isMutating({ mutationKey: leaveKey }) > 0) return;
+      // resposta do Sair. Se ele falhar, o /me relido abaixo diz se o acesso acabou.
+      if (queryClient.isMutating(leaveFilters({ weddingId })) > 0) return;
       leaving.current = true;
       void queryClient.invalidateQueries({ queryKey: getMeControllerMeV1QueryKey() });
       showToast({ tone: 'danger', message: t('myWeddings.detail.unavailable') });
@@ -88,13 +100,12 @@ export function PlannerWeddingArea() {
         leave();
       }
     });
+    const leaveMutations = leaveFilters({ weddingId });
     const mutations = queryClient.getMutationCache().subscribe((event) => {
-      if (
-        event.type === 'updated' &&
-        event.action.type === 'error' &&
-        isWeddingGone(event.action.error)
-      ) {
-        leave();
+      if (event.type !== 'updated' || event.action.type !== 'error') return;
+      if (isWeddingGone(event.action.error)) leave();
+      else if (matchMutation(leaveMutations, event.mutation)) {
+        void queryClient.invalidateQueries({ queryKey: getMeControllerMeV1QueryKey() });
       }
     });
     return () => {
