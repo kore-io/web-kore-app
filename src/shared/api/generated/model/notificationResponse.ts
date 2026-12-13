@@ -10,6 +10,7 @@ import type { CoupleEntryResponse } from './coupleEntryResponse';
 import type { GiftEntryResponse } from './giftEntryResponse';
 import type { NotificationEntryResponse } from './notificationEntryResponse';
 import type { NotificationResponseType } from './notificationResponseType';
+import type { PayoutMinimumEntryResponse } from './payoutMinimumEntryResponse';
 import type { ReferrerReassignedEntryResponse } from './referrerReassignedEntryResponse';
 
 export interface NotificationResponse {
@@ -21,7 +22,8 @@ export interface NotificationResponse {
    * - rsvp: `NotificationEntryResponse`, por grupo, sem restrição, música nem
    *   nome de convidado (Central RN04);
    * - wedding_published e membership_removed: `CoupleEntryResponse` (C8-3);
-   * - commission: `CommissionEntryResponse` (Comissões do indicador RN09);
+   * - commission: `CommissionEntryResponse` (Comissões do indicador RN09), ou
+   *   `PayoutMinimumEntryResponse` quando o item tem `kind` (decisão 524(5));
    * - referrer_reassigned: `ReferrerReassignedEntryResponse` (Backoffice - acesso RN07);
    * - billing: `BillingEntryResponse`, um item por aviso, com o valor só no
    *   detalhe (Publicar e pagar RN13);
@@ -32,6 +34,7 @@ export interface NotificationResponse {
     | NotificationEntryResponse
     | CoupleEntryResponse
     | CommissionEntryResponse
+    | PayoutMinimumEntryResponse
     | ReferrerReassignedEntryResponse
     | BillingEntryResponse
     | GiftEntryResponse

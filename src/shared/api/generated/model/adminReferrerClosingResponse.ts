@@ -8,12 +8,18 @@ import type { AdminReferrerClosingResponseReason } from './adminReferrerClosingR
 import type { AdminReferrerClosingResponseState } from './adminReferrerClosingResponseState';
 
 export interface AdminReferrerClosingResponse {
+  /** `waiting_installments`: espera a última parcela do cartão, sem ou depois do primeiro repasse (524(4)). */
   state: AdminReferrerClosingResponseState;
   /**
    * Em `checking`: outro repasse aberto ou a chave pedida na janela de uma troca de e-mail.
    * @nullable
    */
   reason: AdminReferrerClosingResponseReason;
+  /**
+   * Só em `waiting_installments`: a previsão da última parcela; nula com parcela atrasada.
+   * @nullable
+   */
+  expectedDate: string | null;
   since: string;
   /**
    * Parado há 30 dias: desde quando.
@@ -22,4 +28,6 @@ export interface AdminReferrerClosingResponse {
   stalledSince: string | null;
   /** O saldo guardado, em centavos. */
   balanceCents: number;
+  /** Já houve repasse de encerramento pago (524(4)). */
+  firstPayoutPaid: boolean;
 }
