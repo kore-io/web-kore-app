@@ -36,7 +36,7 @@ test('o Entrar abre e o código chega por e-mail', async ({ page }) => {
     console.log(`sem resposta:\n${[...pending].join('\n')}`);
     console.log(`endereço: ${page.url()}`);
     console.log(`na tela: ${(await page.locator('body').innerText()).slice(0, 1000)}`);
-    console.log(`html: ${(await page.content()).slice(0, 2000)}`);
+    console.log(`html: ${(await page.locator('body').innerHTML()).slice(0, 2000)}`);
     throw error;
   }
 });
