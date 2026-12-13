@@ -1124,8 +1124,8 @@
         "not_configured": "Não configurado"
       },
       "testedAt": "Teste em {{date}} às {{time}}",
-      "failedToday": "Sem resposta às {{time}}. Tente de novo ou confira a variável no Railway.",
-      "failedOn": "Sem resposta em {{date}} às {{time}}. Tente de novo ou confira a variável no Railway.",
+      "failedToday": "Sem resposta às {{time}}. Tente de novo. Se continuar, confira no servidor a credencial desta integração.",
+      "failedOn": "Sem resposta em {{date}} às {{time}}. Tente de novo. Se continuar, confira no servidor a credencial desta integração.",
       "test": "Testar conexão",
       "testing": "Testando…",
       "unavailable": "Disponível quando o serviço de mapas for configurado.",
@@ -1413,7 +1413,7 @@
       "done": "Pix enviado. O status muda para Pago quando o Asaas confirmar.",
       "mismatch": "O valor deste repasse não bate com as comissões e os ajustes dele. Atualize a tela e confira o extrato antes de pagar.",
       "held": "Este repasse está retido e não pode ser pago. Libere o repasse na aba Retidos ou recuse o pedido.",
-      "disabled": "Os repasses estão desligados. Ligue a configuração de repasses no Railway e tente de novo.",
+      "disabled": "Os repasses estão desligados. Ligue os repasses na configuração do servidor e tente de novo.",
       "referrerBlocked": "Este cadastro está bloqueado. Desbloqueie antes de pagar.",
       "keyChange": "A troca da chave Pix ainda não vale. Tente depois que a nova chave valer."
     },

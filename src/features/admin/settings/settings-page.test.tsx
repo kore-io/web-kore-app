@@ -356,7 +356,9 @@ describe('Configurações do Backoffice (RN10)', () => {
     await open();
     expect(screen.getByText('Falhou')).toBeInTheDocument();
     expect(
-      screen.getByText(`${start} Tente de novo ou confira a variável no Railway.`),
+      screen.getByText(
+        `${start} Tente de novo. Se continuar, confira no servidor a credencial desta integração.`,
+      ),
     ).toBeInTheDocument();
   });
 
