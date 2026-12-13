@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -52,13 +52,28 @@ const PENDING = {
   pixCopyPaste: '00020126LOCALPIX',
   // A data pedida, no pendente desde o #213 (324(3)).
   endDate: '2027-03-14',
+  underReview: false,
 };
+const UNDER_REVIEW = { ...PENDING, underReview: true };
+const WITHOUT_CODE = { ...PENDING, pixCopyPaste: null };
+const RETURNED = {
+  paymentId: 'p1',
+  kind: 'publication',
+  endDate: '2027-03-14',
+  amountCents: 32699,
+  returnedAt: '2026-11-25T13:00:00Z',
+};
+const EXPIRED_TEXT = 'Este código Pix venceu. Gerem um novo para pagar.';
+const REVIEW_TITLE = 'O banco está analisando o Pix';
+const REVIEW_TEXT =
+  'Essa análise pode levar até 72 horas. O site vai ao ar quando o dinheiro chegar. Não paguem de novo.';
+const NO_CODE = 'O código Pix está a caminho. Ele aparece aqui sozinho, sem precisar gerar outro.';
 
 /** O billing a cada consulta: a função recebe o número da consulta (1, 2, …). */
 function mockPix({
   billing = () => ({ status: 'draft', pendingPayment: PENDING }),
 }: {
-  billing?: (call: number) => { status: string; pendingPayment: unknown };
+  billing?: (call: number) => { status: string; pendingPayment: unknown; returnedPix?: unknown };
 } = {}) {
   let calls = 0;
   mockApi(({ path }) => {
@@ -74,6 +89,7 @@ function mockPix({
         purgeAt: null,
         publicationSource: null,
         awaitingPayment: true,
+        returnedPix: null,
         payments: [],
         payer: null,
         ...billing(calls),
@@ -303,6 +319,162 @@ describe('Pagar com Pix (Publicar RN03, RN07, RN11 e RN13; Penpot 21, A3)', () =
     mockPix();
     const { router } = renderAreaScreen({ url: URL_PIX });
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/cobranca/publicar'));
+  });
+
+  /** Nada na tela que crie outra cobrança (516(2)). */
+  function expectNoNewCharge() {
+    const main = screen.getByRole('heading', { level: 1 }).closest('.kore-pix') as HTMLElement;
+    expect(within(main).queryAllByRole('button')).toEqual([]);
+    expect(within(main).queryAllByRole('link')).toEqual([]);
+    expect(within(main).queryByRole('textbox')).toBeNull();
+    expect(within(main).queryByRole('img', { name: 'QR Code do Pix' })).toBeNull();
+    expect(screen.queryByText(/^O código vale até/)).toBeNull();
+  }
+
+  it.each([
+    ['com o código', UNDER_REVIEW],
+    ['vencido', { ...UNDER_REVIEW, dueAt: '2026-11-25T13:00:00Z' }],
+    ['sem o código', { ...UNDER_REVIEW, pixCopyPaste: null }],
+  ])('em análise no banco, %s: o aviso, e nada que crie outra cobrança (516)', async (_, pix) => {
+    mockPix({ billing: () => ({ status: 'draft', pendingPayment: pix }) });
+    const { container } = renderAreaScreen({ url: URL_PIX });
+    expect(await screen.findByText(REVIEW_TITLE)).toBeInTheDocument();
+    expect(screen.getByText(REVIEW_TEXT)).toBeInTheDocument();
+    expect(
+      screen.getByText(formatCents({ cents: 32699 }).replace(/\u00a0/g, ' ')),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(EXPIRED_TEXT)).toBeNull();
+    expect(screen.queryByText(NO_CODE)).toBeNull();
+    expectNoNewCharge();
+    await expectNoA11yViolations({ container });
+  });
+
+  it('em análise na extensão: a nova data vale quando o dinheiro chegar (516)', async () => {
+    mockPix({
+      billing: () => ({
+        status: 'published',
+        pendingPayment: { ...UNDER_REVIEW, kind: 'extension' },
+      }),
+    });
+    renderAreaScreen({ url: URL_PIX });
+    expect(
+      await screen.findByText(
+        'Essa análise pode levar até 72 horas. A nova data vale quando o dinheiro chegar. Não paguem de novo.',
+      ),
+    ).toBeInTheDocument();
+    expectNoNewCharge();
+  });
+
+  it('a análise que chega com a tela aberta é anunciada, e a confirmação festeja', async () => {
+    mockPix({
+      billing: (call) =>
+        call === 1
+          ? { status: 'draft', pendingPayment: PENDING }
+          : call === 2
+            ? { status: 'draft', pendingPayment: UNDER_REVIEW }
+            : { status: 'published', pendingPayment: null },
+    });
+    const { router, container } = renderAreaScreen({ url: URL_PIX });
+    await screen.findByRole('button', { name: 'Copiar código' });
+    const live = container.querySelector('[aria-live="polite"].kore-pix__announcement');
+    expect(live).toBeEmptyDOMElement();
+    await waitFor(() => expect(live).toHaveTextContent(`${REVIEW_TITLE}. ${REVIEW_TEXT}`), {
+      timeout: 7000,
+    });
+    expectNoNewCharge();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app'), { timeout: 7000 });
+    expect(screen.getByText('Pagamento confirmado. O site está no ar.')).toBeInTheDocument();
+  }, 15_000);
+
+  it('sem código: a espera, sem criar outro; o código aparece sozinho e é anunciado (516)', async () => {
+    mockPix({
+      billing: (call) => ({
+        status: 'draft',
+        pendingPayment: call === 1 ? WITHOUT_CODE : PENDING,
+      }),
+    });
+    const { container } = renderAreaScreen({ url: URL_PIX });
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(NO_CODE));
+    expectNoNewCharge();
+    await expectNoA11yViolations({ container });
+    expect(
+      await screen.findByRole('button', { name: 'Copiar código' }, { timeout: 7000 }),
+    ).toBeInTheDocument();
+    expect(container.querySelector('.kore-pix__announcement')).toHaveTextContent(
+      'Abram o app do banco e leiam o QR Code, ou copiem o código.',
+    );
+  }, 10_000);
+
+  it('sem código e com o prazo passado: ainda nada que crie outra cobrança (516)', async () => {
+    mockPix({
+      billing: () => ({
+        status: 'draft',
+        pendingPayment: { ...WITHOUT_CODE, dueAt: '2026-11-25T13:00:00Z' },
+      }),
+    });
+    renderAreaScreen({ url: URL_PIX });
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(NO_CODE));
+    expectNoNewCharge();
+  });
+
+  it('o pendente que some devolvido é o devolvido, e não o vencido; o Gerar novo Pix vai sem o replaces (513; 516)', async () => {
+    const user = userEvent.setup();
+    mockPix({
+      billing: (call) =>
+        call === 1
+          ? { status: 'draft', pendingPayment: UNDER_REVIEW }
+          : { status: 'draft', pendingPayment: null, returnedPix: RETURNED },
+    });
+    const { router, container } = renderAreaScreen({ url: URL_PIX });
+    await screen.findByText(REVIEW_TITLE);
+    const alert = await screen.findByRole('alert', {}, { timeout: 7000 });
+    expect(alert).toHaveTextContent('O banco devolveu o Pix');
+    expect(alert).toHaveTextContent(
+      'O valor volta para a conta de quem pagou. Vocês podem pagar de novo.',
+    );
+    expect(screen.queryByText(EXPIRED_TEXT)).toBeNull();
+    expect(screen.queryByText(REVIEW_TITLE)).toBeNull();
+    await expectNoA11yViolations({ container });
+    await user.click(screen.getByRole('button', { name: 'Gerar novo Pix' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/cobranca/publicar'));
+    expect(router.state.location.state).toEqual({ method: 'pix', endDate: '2027-03-14' });
+  }, 10_000);
+
+  it('o devolvido da extensão, pelo endereço direto: sem festejar, e o cartão volta à data (516)', async () => {
+    const user = userEvent.setup();
+    mockPix({
+      billing: () => ({
+        status: 'published',
+        pendingPayment: null,
+        returnedPix: { ...RETURNED, kind: 'extension', endDate: '2027-05-14' },
+      }),
+    });
+    const { router } = renderAreaScreen({ url: URL_PIX });
+    expect(await screen.findByRole('alert')).toHaveTextContent('O banco devolveu o Pix');
+    expect(screen.queryByText('Pagamento confirmado. O site está no ar.')).toBeNull();
+    const visited: [string, unknown][] = [];
+    router.subscribe((state) => visited.push([state.location.pathname, state.location.state]));
+    await user.click(screen.getByRole('button', { name: 'Pagar com cartão' }));
+    await waitFor(() =>
+      expect(visited[0]).toEqual([
+        '/app/cobranca/data-de-saida',
+        { method: 'card', endDate: '2027-05-14' },
+      ]),
+    );
+  });
+
+  it('o endereço direto com o site já no ar vai ao Dashboard sem festejar', async () => {
+    mockPix({ billing: () => ({ status: 'published', pendingPayment: null }) });
+    const { router } = renderAreaScreen({ url: URL_PIX });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app'));
+    expect(screen.queryByText('Pagamento confirmado. O site está no ar.')).toBeNull();
+  });
+
+  it('pago antes da 1ª consulta, vindo do Publicar, festeja', async () => {
+    mockPix({ billing: () => ({ status: 'published', pendingPayment: null }) });
+    const { router } = renderAreaScreen({ url: URL_PIX, state: { kind: 'publication' } });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app'));
+    expect(screen.getByText('Pagamento confirmado. O site está no ar.')).toBeInTheDocument();
   });
 
   it('sem violações de acessibilidade', async () => {

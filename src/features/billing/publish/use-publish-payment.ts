@@ -42,9 +42,12 @@ export type PayFailure = 'priceChanged' | 'payerNotFound' | 'quoteStale' | 'hand
 export function usePublishPayment({
   weddingId,
   kind = 'publication',
+  replacesPaymentId,
 }: {
   weddingId: string;
   kind?: 'publication' | 'extension';
+  /** O pendente que esta tela veio trocar (RN07). */
+  replacesPaymentId?: string | undefined;
 }) {
   const { t } = useTranslation('billing');
   const { t: tAccess } = useTranslation('access');
@@ -67,7 +70,11 @@ export function usePublishPayment({
     queryClient.getQueryState(getPaymentsControllerBillingV1QueryKey(weddingId))?.dataUpdateCount ??
     0;
   const billing = usePaymentsControllerBillingV1(weddingId, {
-    query: { refetchInterval: confirmingId !== null ? CONFIRM_POLL_MS : false },
+    query: {
+      // O Pix a trocar pode ser pago e entrar em análise com esta tela aberta (516(2)).
+      refetchInterval:
+        confirmingId !== null || replacesPaymentId !== undefined ? CONFIRM_POLL_MS : false,
+    },
   });
 
   function confirmed({ endDate }: { endDate?: string | null | undefined } = {}) {
@@ -140,6 +147,17 @@ export function usePublishPayment({
     return result === undefined ? 'handled' : result;
   }
 
+  /**
+   * O 503 pode vir com a cobrança já criada, só sem o código (516(2)): o billing novo traz o
+   * pendente, e a tela que chamou leva ao Pix, sem convidar a tentar de novo.
+   */
+  async function pixCreated({ body }: { body: CreatePaymentBody }): Promise<boolean> {
+    if (body.method !== 'pix') return false;
+    const { data } = await billing.refetch();
+    const pending = data?.pendingPayment;
+    return pending?.method === 'pix' && pending.paymentId !== body.replacesPaymentId;
+  }
+
   async function send({ body }: { body: CreatePaymentBody }): Promise<PayFailure | null> {
     setState({ kind: 'sending' });
     try {
@@ -166,8 +184,13 @@ export function usePublishPayment({
       resume({ paymentId: created.paymentId });
       return null;
     } catch (error) {
-      setState({ kind: 'idle' });
       const code = apiErrorCode({ error });
+      if (code === 'GATEWAY_UNAVAILABLE' && (await pixCreated({ body }))) {
+        keys.reset();
+        setState({ kind: 'idle' });
+        return 'handled';
+      }
+      setState({ kind: 'idle' });
       // A falha de rede e o 503 guardam a chave: o retry é a mesma intenção (B2-10).
       if (code !== undefined && code !== 'GATEWAY_UNAVAILABLE') keys.reset();
       // A exclusão da conta pedida em outro aparelho (Conta RN09).
@@ -229,6 +252,8 @@ export function usePublishPayment({
     pay,
     resume,
     billing: billing.data,
+    /** O billing de agora já chegou: antes dele, um pendente pode estar fora da tela (516(2)). */
+    checked: billing.isFetchedAfterMount,
     previousPayer: billing.data?.payer ?? null,
     dismissDeclined: () => setState({ kind: 'idle' }),
   };

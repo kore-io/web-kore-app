@@ -127,6 +127,8 @@ function mockEndDate({
   periodStart = '2027-02-14',
   canExtend = true,
   purgeAt = null,
+  pendingPayment = null,
+  returnedPix = null,
   quote = null,
   deletion = null,
 }: {
@@ -134,6 +136,8 @@ function mockEndDate({
   deletion?: object | null;
   quote?: ((params: URLSearchParams) => Response | null) | null;
   lifecycle?: Record<string, unknown>;
+  pendingPayment?: Record<string, unknown> | null;
+  returnedPix?: Record<string, unknown> | null;
   patch?: (body: { endDate: string }) => Response;
   pay?: (body: unknown) => Response;
   periodStart?: string;
@@ -164,7 +168,8 @@ function mockEndDate({
         purgeAt,
         publicationSource: 'payment',
         awaitingPayment: false,
-        pendingPayment: null,
+        pendingPayment,
+        returnedPix,
         payments: [],
         payer: null,
       });
@@ -551,6 +556,50 @@ describe('Pagar a extensão (Data de saída RN04; Preço RN03; 293(1)(2); Penpot
     await user.click(screen.getByRole('button', { name: 'Pagar e adiar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/cobranca/pix'));
     expect(router.state.location.state).toEqual({ endDate: '2027-05-14', kind: 'extension' });
+  });
+
+  const PIX_EXTENSION = {
+    paymentId: 'x0',
+    kind: 'extension',
+    method: 'pix',
+    amountCents: 8439,
+    dueAt: '2026-12-02T15:00:00Z',
+    pixCopyPaste: '00020126LOCALPIX',
+    endDate: '2027-05-14',
+    underReview: false,
+  };
+
+  it.each([
+    ['em análise', { ...PIX_EXTENSION, underReview: true }],
+    ['sem código', { ...PIX_EXTENSION, pixCopyPaste: null }],
+  ])(
+    'vindo trocar o Pix da extensão, o pendente %s volta à tela do Pix (516(2))',
+    async (_, pendingPayment) => {
+      const calls = mockEndDate({ pendingPayment });
+      const { router } = renderRoute({
+        url: URL_END_DATE,
+        state: { method: 'card', endDate: '2027-05-14', replacesPaymentId: 'x0' },
+      });
+      await waitFor(() => expect(router.state.location.pathname).toBe('/app/cobranca/pix'));
+      expect(calls.payments).toEqual([]);
+    },
+  );
+
+  it('o Pix devolvido da extensão avisa, e a data sem pagar segue livre (516(3))', async () => {
+    mockEndDate({
+      returnedPix: {
+        paymentId: 'x0',
+        kind: 'extension',
+        endDate: '2027-05-14',
+        amountCents: 8439,
+        returnedAt: '2026-12-01T12:00:00Z',
+      },
+    });
+    renderRoute({ url: URL_END_DATE });
+    await ready();
+    expect(await screen.findByText('O banco devolveu o Pix')).toBeInTheDocument();
+    setDate('2027-01-10');
+    expect(screen.getByRole('button', { name: 'Antecipar a data' })).toBeEnabled();
   });
 
   it('sem renovação: a A7, com a guarda dos dados e o Exportar os convidados (314; Retenção RN01)', async () => {

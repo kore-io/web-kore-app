@@ -40,6 +40,10 @@
   @apply min-w-0 flex-1;
 }
 
+.kore-pix__announcement {
+  @apply sr-only;
+}
+
 .kore-pix__waiting {
   @apply type-body-md flex items-center gap-2 text-ink;
 }

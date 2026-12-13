@@ -8,6 +8,7 @@ import type { BillingPaymentDto } from './billingPaymentDto';
 import type { BillingResponsePublicationSource } from './billingResponsePublicationSource';
 import type { PayerDto } from './payerDto';
 import type { PendingPaymentDto } from './pendingPaymentDto';
+import type { ReturnedPixDto } from './returnedPixDto';
 
 export interface BillingResponse {
   status: string;
@@ -29,6 +30,11 @@ export interface BillingResponse {
   awaitingPayment: boolean;
   /** @nullable */
   pendingPayment?: PendingPaymentDto | null;
+  /**
+   * Até o casal criar outro pagamento ou pagar; só para o dono.
+   * @nullable
+   */
+  returnedPix?: ReturnedPixDto | null;
   payments?: BillingPaymentDto[];
   /** @nullable */
   payer?: PayerDto | null;
