@@ -9,6 +9,7 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
+import { releaseFirstPart } from './support/commissions';
 import { createStaff, signInStaff } from './support/staff';
 import { randomCpf } from './support/tax-id';
 
@@ -104,11 +105,7 @@ test('o Admin recusa, libera e paga o repasse de quem indica; o suporte não ent
   });
   expect(confirm.ok(), `${confirm.status()} ${await confirm.text()}`).toBe(true);
   await expect(page).toHaveURL(/\/app$/, { timeout: 20_000 });
-  await db.query(
-    `update commissions set status = 'available', available_at = now() - interval '1 day'
-     where wedding_id = $1`,
-    [weddingId],
-  );
+  await releaseFirstPart({ db, page, paymentId });
 
   // Quem indica cadastra o CPF e a chave Pix e pede o repasse.
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
