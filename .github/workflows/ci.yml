@@ -93,3 +93,42 @@ jobs:
       - run: pnpm build:institucional
         env:
           VITE_APP_URL: https://app.kore.com.br
+
+  # Fora dos checks obrigatórios. Roda sem a API: o único dado que o Institucional lê dela
+  # (GET /v1/pricing) vem do e2e-institucional/pricing-stub.mjs.
+  e2e-institucional:
+    name: E2E do Site Institucional
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # O build grava estes endereços no bundle; o Playwright usa os mesmos.
+      VITE_API_URL: http://localhost:3000
+      VITE_APP_URL: http://localhost:5173
+      VITE_SITE_URL: http://localhost:5174
+      VITE_SIMULATOR_ENABLED: 'true'
+      E2E_PRICING_STUB: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@kore-io'
+
+      - run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: pnpm exec playwright install --with-deps chromium
+      # Faz o build do Institucional e roda o Playwright.
+      - run: pnpm test:e2e:institucional
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: e2e-institucional-traces
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
