@@ -4,7 +4,7 @@ import {
   frozenError,
   withDeletion,
 } from '../../../../tests/account-freeze';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -373,6 +373,54 @@ describe('Detalhe do casamento (Meus casamentos RN08 a RN11; decisão 260)', () 
       'DELETE /v1/weddings/w1',
     ]);
   });
+
+  it.each([
+    ['Sair', published, 'Sair deste casamento', 'Sair do casamento', /^Você saiu do casamento/],
+    [
+      'Excluir',
+      awaiting([emailInvitation]),
+      'Excluir este casamento',
+      'Excluir casamento',
+      /^Casamento de .* excluído\.$/,
+    ],
+  ])(
+    '%s com o detalhe relido em 404 antes da resposta: só o aviso da ação, sem "não está mais disponível"',
+    async (_name, body, open, action, done) => {
+      const user = userEvent.setup();
+      const state = { gone: false };
+      api({
+        detail: () =>
+          state.gone
+            ? apiError({ status: 404, body: { error: 'WEDDING_NOT_FOUND' } })
+            : Response.json(body),
+      });
+      // A resposta da ação fica presa até o detalhe voltar com o 404.
+      let finish = (): void => undefined;
+      const fetchMock = globalThis.fetch;
+      vi.stubGlobal('fetch', async (input: RequestInfo, init?: RequestInit) => {
+        if (init?.method === 'DELETE') {
+          await new Promise<void>((resolve) => {
+            finish = resolve;
+          });
+        }
+        return fetchMock(input, init);
+      });
+      const { router, queryClient } = renderRoute({ url: URL });
+      await user.click(await screen.findByRole('button', { name: open }));
+      await user.click(await screen.findByRole('button', { name: action }));
+      state.gone = true;
+      // A tela processa o 404 com a ação ainda no ar.
+      await act(async () => {
+        await queryClient.invalidateQueries({ queryKey: ['/v1/me/weddings/w1'] });
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      });
+      expect(screen.queryByText('Este casamento não está mais disponível.')).toBeNull();
+      act(() => finish());
+      expect(await screen.findByText(done)).toBeInTheDocument();
+      await waitFor(() => expect(router.state.location.search).toBe(''));
+      expect(screen.queryByText('Este casamento não está mais disponível.')).toBeNull();
+    },
+  );
 
   it('Excluir quando o casal acabou de aceitar: o aviso da RN11 e o detalhe relido', async () => {
     const user = userEvent.setup();

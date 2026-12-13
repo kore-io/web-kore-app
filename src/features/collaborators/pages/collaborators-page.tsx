@@ -301,7 +301,7 @@ function PlannerCollaborators({
     query: { enabled: showEventStaff },
   });
   // O nome do casal para o Sair, que o staff não tem (a API recusa a leitura dele).
-  const { support } = useArea();
+  const { support, onLeft } = useArea();
   const detail = useMyWeddingsControllerDetailV1(weddingId, { query: { enabled: !support } });
   const leave = useOneRequest(useWeddingMembersControllerRemoveV1());
   const [leaving, setLeaving] = useState(false);
@@ -321,7 +321,10 @@ function PlannerCollaborators({
       { weddingId, id: me.id },
       {
         onSuccess: () => {
-          // Primeiro sai da moldura; depois o /me e a lista relidos (Colaboradora RN05).
+          // Primeiro sai da moldura; depois o /me e a lista relidos (Colaboradora RN05). A moldura
+          // fica na tela até Meus casamentos abrir, e sem o onLeft leria o /me novo como perda
+          // de acesso.
+          onLeft?.();
           void navigate(paths.plannerArea, { replace: true });
           void queryClient.invalidateQueries({ queryKey: getMyWeddingsControllerListV1QueryKey() });
           void queryClient.invalidateQueries({ queryKey: getMeControllerMeV1QueryKey() });

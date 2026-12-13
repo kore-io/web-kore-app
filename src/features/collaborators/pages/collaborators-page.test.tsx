@@ -4,7 +4,7 @@ import {
   frozenError,
   withDeletion,
 } from '../../../../tests/account-freeze';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -654,6 +654,95 @@ describe('Colaboradores › versão da colaboradora (Papéis RN03; Colaboradora 
     ).toBeInTheDocument();
     expect(calls).toEqual([{ method: 'DELETE', path: '/v1/weddings/w1/memberships/m3' }]);
     expect(screen.queryByText('Este casamento não está mais disponível.')).toBeNull();
+  });
+
+  describe('Sair não é perder o acesso (Colaboradora RN05 e RN07)', () => {
+    const GONE = 'Este casamento não está mais disponível.';
+    const LEFT = 'Você saiu do casamento de Ana Beatriz e Marcos.';
+    const gone = () => apiError({ status: 404, body: { error: 'WEDDING_NOT_FOUND' } });
+
+    /** A API que muda com a saída: o /me perde o vínculo, e o casamento passa a 404. */
+    async function leaveWith({ answer }: { answer: () => Response | Promise<Response> }) {
+      const user = userEvent.setup();
+      const state = { left: false };
+      mockApi(async ({ method, path }) => {
+        if (path === '/v1/me') {
+          return Response.json(state.left ? { ...plannerMe, memberships: [] } : plannerMe);
+        }
+        if (method === 'DELETE') return answer();
+        if (path === '/v1/weddings/w1/memberships') {
+          return state.left ? gone() : Response.json(members({ meId: 'm3' }));
+        }
+        if (path === '/v1/me/weddings/w1') {
+          return Response.json({ partnerNames: ['Ana Beatriz', 'Marcos'], weddingId: 'w1' });
+        }
+        return apiError({ status: 404, body: { error: 'NOT_FOUND' } });
+      });
+      const view = renderRoute({ url: '/cerimonialista/casamentos/w1/colaboradores' });
+      await user.click(await screen.findByRole('button', { name: 'Sair deste casamento' }));
+      const confirm = await screen.findByRole('button', { name: 'Sair do casamento' });
+      return { ...view, state, confirm: () => user.click(confirm) };
+    }
+    const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    it('o /me relido sem o vínculo, com a moldura ainda na tela: só o aviso da saída', async () => {
+      const { router, state, confirm } = await leaveWith({
+        answer: () => {
+          state.left = true;
+          return new Response(null, { status: 204 });
+        },
+      });
+      // A troca de tela demora mais que o /me: a moldura recebe o /me sem o vínculo.
+      const navigate = router.navigate.bind(router);
+      vi.spyOn(router, 'navigate').mockImplementation(async (...args: unknown[]) => {
+        await new Promise((resolve) => setTimeout(resolve, 40));
+        return (navigate as (...rest: unknown[]) => Promise<void>)(...args);
+      });
+      await confirm();
+      expect(await screen.findByText(LEFT)).toBeInTheDocument();
+      await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista'));
+      await settle();
+      expect(screen.queryByText(GONE)).toBeNull();
+    });
+
+    it('uma leitura do casamento volta 404 antes da resposta da saída: só o aviso da saída', async () => {
+      let finish = (): void => undefined;
+      const { router, state, confirm, queryClient } = await leaveWith({
+        answer: () =>
+          new Promise<Response>((resolve) => {
+            finish = () => resolve(new Response(null, { status: 204 }));
+          }),
+      });
+      await confirm();
+      state.left = true;
+      await act(() => queryClient.invalidateQueries({ queryKey: ['/v1/weddings/w1/memberships'] }));
+      expect(screen.queryByText(GONE)).toBeNull();
+      act(() => finish());
+      expect(await screen.findByText(LEFT)).toBeInTheDocument();
+      await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista'));
+      expect(screen.queryByText(GONE)).toBeNull();
+    });
+
+    it('o casal removeu antes: a saída recebe o 404, e vale a perda de acesso', async () => {
+      const { router, confirm } = await leaveWith({ answer: gone });
+      await confirm();
+      expect(await screen.findByText(GONE)).toBeInTheDocument();
+      await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista'));
+      expect(screen.queryByText(LEFT)).toBeNull();
+    });
+
+    it('a saída falha: quem fica ainda é avisado se perder o acesso depois', async () => {
+      const { router, state, confirm, queryClient } = await leaveWith({
+        answer: () => apiError({ status: 500, body: { error: 'X' } }),
+      });
+      await confirm();
+      expect((await screen.findAllByText(/^Não foi possível continuar/)).length).toBeGreaterThan(0);
+      expect(screen.queryByText(GONE)).toBeNull();
+      state.left = true;
+      await act(() => queryClient.invalidateQueries({ queryKey: ['/v1/weddings/w1/memberships'] }));
+      expect(await screen.findByText(GONE)).toBeInTheDocument();
+      await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista'));
+    });
   });
 });
 

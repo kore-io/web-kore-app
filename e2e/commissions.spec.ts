@@ -9,12 +9,13 @@ import {
   unique,
   type Db,
 } from './support/backoffice';
+import { releaseFirstPart } from './support/commissions';
 import { randomCpf } from './support/tax-id';
 
 /*
  * Comissões da cerimonialista (E16 da F3; Comissões do indicador RN01, RN02 e RN07): o casal
  * indicado paga a publicação pelo app, a comissão nasce Aguardando liberação, e a
- * cerimonialista a vê na tela Comissões, nas duas abas; liberada pelo banco, ela fica
+ * cerimonialista a vê na tela Comissões, nas duas abas; recebida e liberada, ela fica
  * Disponível. O valor vem da API: a tela não calcula nada.
  */
 
@@ -103,7 +104,10 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
   browser,
 }) => {
   test.slow();
-  const { plannerEmail, first, weddingId } = await publishReferred({ page, installments: 1 });
+  const { plannerEmail, first, weddingId, paymentId } = await publishReferred({
+    page,
+    installments: 1,
+  });
   const {
     rows: [commission],
   } = await db.query<{ amount_cents: number; base_amount_cents: number }>(
@@ -136,14 +140,9 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
       .getByText(/^próxima liberação prevista para \d{2}\/\d{2}/),
   ).toBeVisible();
 
-  // Recebida e liberada pelo banco: Disponível. Sem os dados para receber, o Alert com o Cadastrar e
-  // sem a legenda "já pode pedir o repasse" (Repasse RN02 e RN04; 350(11); 358(1)).
-  await db.query(
-    `update commissions set status = 'available', received_at = coalesce(received_at, now() - interval '1 day'),
-            available_at = now() - interval '1 day'
-     where wedding_id = $1`,
-    [weddingId],
-  );
+  // A parcela entra e a comissão é liberada: Disponível. Sem os dados para receber, o Alert com
+  // o Cadastrar e sem a legenda "já pode pedir o repasse" (Repasse RN02 e RN04; 350(11); 358(1)).
+  await releaseFirstPart({ db, page, paymentId });
   await planner.reload();
   await expect(
     planner.getByRole('row').filter({ hasText: first }).getByText('Disponível'),
@@ -230,22 +229,8 @@ test('a publicação em 12x libera a comissão em partes, e Excluir conta fala e
   await expect(row.getByText('Comissão em 12 partes')).toBeVisible();
   await expect(row.getByText(`Falta liberar: ${money(total)}`)).toBeVisible();
 
-  // A parcela 1 entra pela rota dev; o prazo mínimo é adiantado pelo banco.
-  const received = await page.request.post(
-    `${API_URL}/v1/dev/payments/${paymentId}/installment-received`,
-    { data: { installment: 1 }, headers: { Origin: new URL(page.url()).origin } },
-  );
-  expect(received.ok(), `${received.status()} ${await received.text()}`).toBe(true);
-  await expect
-    .poll(async () => {
-      const { rowCount } = await db.query(
-        `update commissions set status = 'available', available_at = now() - interval '1 day'
-         where wedding_id = $1 and installment_number = 1 and received_at is not null`,
-        [weddingId],
-      );
-      return rowCount;
-    })
-    .toBe(1);
+  // A parcela 1 entra, e a parte dela é liberada.
+  await releaseFirstPart({ db, page, paymentId });
   await planner.reload();
   await expect(row.getByText('Liberando em partes')).toBeVisible();
   await expect(row.getByText(`Disponível: ${money(firstPart)}`)).toBeVisible();

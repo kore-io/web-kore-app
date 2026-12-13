@@ -18,6 +18,11 @@ export interface Area {
    * colaboradora (`kind: 'planner'`), sem escrever e com o casamento do `supportSession`.
    */
   support?: boolean;
+  /**
+   * Na área da colaboradora: ela saiu do casamento por escolha (Colaboradora RN05). A moldura
+   * deixa de tratar o casamento que sumiu como perda de acesso (RN07).
+   */
+  onLeft?: () => void;
 }
 
 export const COUPLE_AREA: Area = { base: '/app', kind: 'couple' };

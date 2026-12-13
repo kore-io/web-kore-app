@@ -2,8 +2,8 @@ import { useFrozenAction, useFrozenError } from '../../account/freeze/use-accoun
 import { ActionReason } from '../../account/freeze/frozen-notice';
 import { Alert, Button, Dialog, Input, Spinner, useToast } from '@kore-io/design';
 import * as RadixDialog from '@radix-ui/react-dialog';
-import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useIsMutating, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { areaPaths, plannerWeddingBase } from '../../../app/area';
@@ -13,14 +13,20 @@ import {
   getMeControllerMeV1QueryKey,
   useMeControllerMeV1,
 } from '../../../shared/api/generated/me/me';
-import { useWeddingMembersControllerRemoveV1 } from '../../../shared/api/generated/memberships/memberships';
+import {
+  getWeddingMembersControllerRemoveV1MutationKey,
+  useWeddingMembersControllerRemoveV1,
+} from '../../../shared/api/generated/memberships/memberships';
 import type { MyWeddingDetailResponse } from '../../../shared/api/generated/model';
 import {
   getMyWeddingsControllerDetailV1QueryKey,
   getMyWeddingsControllerListV1QueryKey,
   useMyWeddingsControllerDetailV1,
 } from '../../../shared/api/generated/planner/planner';
-import { useWeddingsControllerRemoveV1 } from '../../../shared/api/generated/weddings/weddings';
+import {
+  getWeddingsControllerRemoveV1MutationKey,
+  useWeddingsControllerRemoveV1,
+} from '../../../shared/api/generated/weddings/weddings';
 import { ApiError, apiErrorCode } from '../../../shared/api/http-client';
 import { FormField } from '../../../shared/components/form-field';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
@@ -55,14 +61,23 @@ export function WeddingDetailPanel({
   const detail = useMyWeddingsControllerDetailV1(weddingId, { query: { retry: false } });
   const notFound = detail.error instanceof ApiError && detail.error.status === 404;
 
-  // Sem vínculo (removida, saiu ou o casamento sumiu): volta à lista com o aviso (RN07 da
+  // O Sair e o Excluir dela também fazem o detalhe voltar 404: enquanto estão no ar, quem decide
+  // é a resposta deles, e depois do sucesso só vale o aviso da ação.
+  const leavingCount = useIsMutating({
+    mutationKey: getWeddingMembersControllerRemoveV1MutationKey(),
+  });
+  const deletingCount = useIsMutating({ mutationKey: getWeddingsControllerRemoveV1MutationKey() });
+  const exiting = leavingCount + deletingCount > 0;
+  const left = useRef(false);
+
+  // Sem vínculo (removida pelo casal, ou o casamento sumiu): volta à lista com o aviso (RN07 da
   // Colaboradora), e a lista é relida.
   useEffect(() => {
-    if (!notFound) return;
+    if (!notFound || exiting || left.current) return;
     void queryClient.invalidateQueries({ queryKey: getMyWeddingsControllerListV1QueryKey() });
     showToast({ tone: 'danger', message: t('myWeddings.detail.unavailable') });
     onClose();
-  }, [notFound, queryClient, showToast, t, onClose]);
+  }, [notFound, exiting, queryClient, showToast, t, onClose]);
 
   return (
     // Modal (decisão 263(1)): a região dos Toasts da lib fica no body, fora do aria-hidden que
@@ -83,7 +98,13 @@ export function WeddingDetailPanel({
           }}
         >
           {detail.data ? (
-            <DetailContent detail={detail.data} onClose={onClose} />
+            <DetailContent
+              detail={detail.data}
+              onClose={onClose}
+              onLeft={() => {
+                left.current = true;
+              }}
+            />
           ) : (
             <>
               <RadixDialog.Title className="kore-wedding-detail__sr-title">
@@ -107,9 +128,12 @@ export function WeddingDetailPanel({
 function DetailContent({
   detail,
   onClose,
+  onLeft,
 }: {
   detail: MyWeddingDetailResponse;
   onClose: () => void;
+  /** Ela saiu ou excluiu: o painel não trata o 404 que vem depois como perda de acesso. */
+  onLeft: () => void;
 }) {
   const { t } = useTranslation('planner');
   const { t: tCollaborators } = useTranslation('collaborators');
@@ -152,6 +176,7 @@ function DetailContent({
     queryClient.invalidateQueries({ queryKey: getMyWeddingsControllerDetailV1QueryKey(weddingId) });
   /** Depois de Sair ou Excluir: a lista e o Resumo relidos, o painel fecha e o Toast. */
   const backToList = (message: string) => {
+    onLeft();
     void queryClient.invalidateQueries({ queryKey: getMyWeddingsControllerListV1QueryKey() });
     void queryClient.invalidateQueries({ queryKey: getMeControllerMeV1QueryKey() });
     onClose();
