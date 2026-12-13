@@ -17,6 +17,9 @@ const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
   root: fileURLToPath(new URL('./site', import.meta.url)),
+  // Pasta própria: dividindo a do app, um servidor de dev apaga as dependências otimizadas
+  // do outro (504 "Outdated Optimize Dep" e tela em branco).
+  cacheDir: fileURLToPath(new URL('./node_modules/.vite-site', import.meta.url)),
   envDir: projectRoot,
   publicDir: fileURLToPath(new URL('./site/public', import.meta.url)),
   plugins: [react(), tailwindcss()],

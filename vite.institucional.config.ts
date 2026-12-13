@@ -151,6 +151,8 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     root: fileURLToPath(new URL('./institucional', import.meta.url)),
+    // Pasta própria, como a do site: a do app não pode ser dividida entre servidores de dev.
+    cacheDir: fileURLToPath(new URL('./node_modules/.vite-institucional', import.meta.url)),
     envDir: projectRoot,
     publicDir: fileURLToPath(new URL('./institucional/public', import.meta.url)),
     plugins: [react(), tailwindcss(), referralRedirectPlugin(appUrl)],
