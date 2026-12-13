@@ -18,6 +18,7 @@
 @import '../shared/components/pagination.css' layer(components);
 @import '../shared/components/panel.css' layer(components);
 @import '../shared/components/value-list.css' layer(components);
+@import '../shared/components/commission-parts.css' layer(components);
 @import '../shared/components/payment-option.css' layer(components);
 @import '../shared/components/combobox.css' layer(components);
 @import '../features/account/freeze/frozen.css' layer(components);

@@ -88,6 +88,16 @@ describe('o texto do Reembolsar', () => {
     );
   });
 
+  it('uma comissão só, paga em parte (524): no singular', () => {
+    const commissions = [commission({ paidCents: 1683 })];
+    const partial =
+      'Da comissão de R$ 67,42 de Juliana Prado, R$ 50,59 são estornados e R$ 16,83, já pagos, viram um ajuste de −R$ 16,83 no próximo repasse.';
+    expect(text({ commissions })).toContain(partial);
+    expect(text({ items: [extension()], commissions, endDateAfter: '2026-09-18' })).toContain(
+      partial,
+    );
+  });
+
   it('formas diferentes: da publicação para a extensão, e das extensões entre si', () => {
     expect(text({ items: [item(), extension({ method: 'pix' })], commissions: [] })).toContain(
       'Reembolso integral: R$ 337,10 da publicação, no cartão, e R$ 87,00 da extensão, no Pix.',

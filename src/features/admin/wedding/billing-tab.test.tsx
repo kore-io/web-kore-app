@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
+import { commissionParts, twelveParts } from '../../../../tests/commission-parts';
 import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
 import type {
   AdminWeddingBillingResponse,
@@ -47,6 +48,7 @@ const payment = (
     status: 'available',
     referrerName: 'Juliana Prado',
     referrerNameAccountDeleted: false,
+    parts: commissionParts(),
   },
   refundBlock: null,
   amountCents: 33710,
@@ -355,9 +357,45 @@ describe('a aba Cobrança com conta excluída (Conta RN11)', () => {
       status: 'available' as const,
       referrerName: '',
       referrerNameAccountDeleted: true,
+      parts: commissionParts(),
     };
     api({ data: billing({ payments: [payment({ commission })] }) });
     await open();
     expect(plain(rows()[0] as Element)).toContain('R$ 67,42 de Conta excluída');
+  });
+});
+
+describe('a comissão em partes (decisão 524)', () => {
+  const inParts = (overrides: object) =>
+    payment({
+      commission: {
+        amountCents: 6742,
+        status: 'pending',
+        referrerName: 'Juliana Prado',
+        referrerNameAccountDeleted: false,
+        parts: twelveParts(),
+        ...overrides,
+      },
+    });
+
+  it('o estado na frase e as partes abaixo; com uma, a frase de hoje', async () => {
+    api({
+      data: billing({
+        payments: [
+          inParts({}),
+          inParts({ status: 'paid', parts: twelveParts({ received: 12 }) }),
+          payment(),
+        ],
+      }),
+    });
+    const { container } = await open();
+    const [parts, paid, single] = rows().map((item) => plain(item as Element));
+    expect(parts).toContain(
+      'R$ 67,42 de Juliana Prado, Liberando em partesDisponível: R$ 16,83Falta liberar: R$ 50,59Próxima parte prevista para 16/123 de 12 partes já entraram',
+    );
+    expect(paid).toContain('R$ 67,42 de Juliana Prado, PagaAs 12 partes já foram pagas');
+    expect(single).toContain('R$ 67,42 de Juliana Prado, Disponível');
+    expect(single).not.toContain('partes');
+    await expectNoA11yViolations({ container });
   });
 });

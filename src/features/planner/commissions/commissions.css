@@ -27,6 +27,11 @@
   @apply flex flex-col items-start gap-1;
 }
 
+/* Em partes ou atrasada, no cartão, o selo e as linhas encostam à direita, como os outros valores. */
+.kore-commissions__status--end {
+  @apply items-end lg:items-start;
+}
+
 .kore-commissions__caption {
   @apply type-caption text-gray-700;
 }
@@ -114,4 +119,25 @@
   .kore-commissions__in-payout--detail {
     @apply block;
   }
+}
+
+/* Por que a comissão vem em partes: fechado, acima da lista; o título com 44 px de toque. */
+.kore-commissions__help-title {
+  @apply inline-flex min-h-11 cursor-pointer items-center gap-1 type-label text-primary underline underline-offset-2;
+}
+
+.kore-commissions__help-icon {
+  @apply size-5 shrink-0;
+}
+
+.kore-commissions__help[open] .kore-commissions__help-icon {
+  @apply rotate-180;
+}
+
+.kore-commissions__help-body {
+  @apply flex max-w-160 flex-col gap-3 pt-2 type-body-md text-gray-700;
+}
+
+.kore-commissions__help-question {
+  @apply m-0 type-label text-ink;
 }

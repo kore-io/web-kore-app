@@ -241,14 +241,16 @@ describe('Comissões (Comissões do indicador RN07)', () => {
       balancesBody: { ...balances, pendingCents: 1740, nextReleaseAt: '2026-12-21' },
     });
     const { unmount } = renderRoute({ url: URL });
-    expect(await screen.findByText('Libera em 21/12')).toBeInTheDocument();
+    expect(await screen.findByText('próxima liberação prevista para 21/12')).toBeInTheDocument();
     expect(screen.queryByText('nada a liberar agora')).toBeNull();
     unmount();
     mockCommissions({
       balancesBody: { ...balances, pendingCents: 1740, nextReleaseAt: '2027-01-05' },
     });
     renderRoute({ url: URL });
-    expect(await screen.findByText('Libera em 05/01/2027')).toBeInTheDocument();
+    expect(
+      await screen.findByText('próxima liberação prevista para 05/01/2027'),
+    ).toBeInTheDocument();
   });
 
   it('os saldos e o Extrato Por pagamento, com o percentual só na célula da comissão (371, 373)', async () => {
@@ -323,7 +325,7 @@ describe('Comissões (Comissões do indicador RN07)', () => {
     ).toBeInTheDocument();
     expect(within(row('Marina e Caio')).getByText('Extensão')).toBeInTheDocument();
     expect(within(row('Bianca e Henrique')).getByText('Aguardando liberação')).toBeInTheDocument();
-    expect(within(row('Bianca e Henrique')).getByText('Libera em 09/12')).toBeInTheDocument();
+    expect(within(row('Bianca e Henrique')).getByText('Prevista para 09/12')).toBeInTheDocument();
     expect(within(row('Ana e Marcos')).getByText('Paga em 28/09')).toBeInTheDocument();
     expect(within(row('Ana e Marcos')).getByText('10/08')).toBeInTheDocument();
   });
@@ -434,7 +436,7 @@ describe('Comissões (Comissões do indicador RN07)', () => {
     await user.click(await screen.findByRole('button', { name: 'Por casamento' }));
     // A aba não some na troca: o foco fica no botão (sugestão do Crivo).
     expect(screen.getByRole('button', { name: 'Por casamento' })).toHaveFocus();
-    expect(await screen.findByText('libera em 02/12 e em 10/12')).toBeInTheDocument();
+    expect(await screen.findByText('próxima liberação prevista para 02/12')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Por casamento' })).toHaveFocus();
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
       'Casamento',
@@ -462,7 +464,9 @@ describe('Comissões (Comissões do indicador RN07)', () => {
     expect(within(row('Lívia e Bruno')).getByText('1 pagamento')).toBeInTheDocument();
     expect(within(row('Ana e Marcos')).getByText('já pode pedir o repasse')).toBeInTheDocument();
     expect(within(row('Paula e Diego')).getByText('nada a liberar agora')).toBeInTheDocument();
-    expect(within(row('Lívia e Bruno')).getByText('Libera em 15/12')).toBeInTheDocument();
+    expect(
+      within(row('Lívia e Bruno')).getByText('próxima liberação prevista para 15/12'),
+    ).toBeInTheDocument();
     expect(within(row('Bianca e Henrique')).getAllByText('R$ 44,22')).toHaveLength(2);
     expect(paths.at(-1)).toBe('/v1/me/referrer/commissions?view=wedding&page=1');
     // As 7 colunas viram cartões até 1280 px (bloqueante do Crivo no PR da 346).

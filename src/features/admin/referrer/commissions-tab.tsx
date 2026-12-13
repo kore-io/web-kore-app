@@ -1,4 +1,5 @@
 import { Badge, Button, EmptyState, type BadgeTone } from '@kore-io/design';
+import type { TFunction } from 'i18next';
 import { Receipt } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +9,8 @@ import type {
   AdminReferrerBalancesResponse,
   AdminReferrerStatementEntryResponse,
 } from '../../../shared/api/generated/model';
+import { hasLatePart, partsBadge, splitParts } from '../../../shared/commission-parts';
+import { CommissionParts } from '../../../shared/components/commission-parts';
 import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
 import { ValueList, ValueRow } from '../../../shared/components/value-list';
 import { formatCents } from '../../../shared/money';
@@ -220,6 +223,36 @@ function Source({ entry, admin }: { entry: AdminReferrerStatementEntryResponse; 
   );
 }
 
+/** A legenda do selo: o motivo do bloqueio ou a data. Em partes, as datas são as das linhas. */
+function stateCaption({
+  entry,
+  now,
+  t,
+}: {
+  entry: AdminReferrerStatementEntryResponse;
+  now: Date;
+  t: TFunction<['admin', 'common']>;
+}): string | null {
+  const { status } = entry;
+  if (status === 'blocked' && entry.blockReason) {
+    return t(`referrer.commissions.blockReason.${entry.blockReason}`);
+  }
+  if (splitParts(entry.parts)) return null;
+  // Atrasada, a data já passou (524(6)).
+  if (status === 'pending' && hasLatePart(entry.parts)) {
+    return t('common:commissionParts.lateSingle');
+  }
+  if (status === 'pending' && entry.availableAt) {
+    return t('referrer.commissions.availableOn', {
+      date: shortDay({ at: entry.availableAt, now }),
+    });
+  }
+  if (status === 'paid' && entry.paidAt) {
+    return t('referrer.commissions.paidOn', { date: shortDay({ at: entry.paidAt, now }) });
+  }
+  return null;
+}
+
 /** O selo com a legenda e o botão; no ajuste, o que acontece no próximo repasse. */
 function State({
   entry,
@@ -227,21 +260,16 @@ function State({
   now,
   onAct,
 }: RowProps & { entry: AdminReferrerStatementEntryResponse }) {
-  const { t } = useTranslation('admin');
+  const { t } = useTranslation(['admin', 'common']);
   if (entry.kind === 'adjustment') {
     if (entry.payoutId) return NO_DATA;
     return t(entry.amountCents > 0 ? 'referrer.commissions.adds' : 'referrer.commissions.deducts');
   }
   const { status } = entry;
   if (!status) return NO_DATA;
-  const caption =
-    status === 'blocked' && entry.blockReason
-      ? t(`referrer.commissions.blockReason.${entry.blockReason}`)
-      : status === 'pending' && entry.availableAt
-        ? t('referrer.commissions.availableOn', { date: shortDay({ at: entry.availableAt, now }) })
-        : status === 'paid' && entry.paidAt
-          ? t('referrer.commissions.paidOn', { date: shortDay({ at: entry.paidAt, now }) })
-          : null;
+  const parts = splitParts(entry.parts);
+  const badge = parts && partsBadge({ status, parts });
+  const caption = stateCaption({ entry, now, t });
   const action =
     status === 'blocked'
       ? 'unblockCommission'
@@ -250,8 +278,20 @@ function State({
         : null;
   return (
     <span className="kore-admin-referrer__stack">
-      <Badge tone={TONES[status]}>{t(`billing.commissionStatus.${status}`)}</Badge>
+      <Badge tone={TONES[status]}>
+        {badge
+          ? t(`common:commissionParts.badge.${badge}`)
+          : t(`billing.commissionStatus.${status}`)}
+      </Badge>
       {caption && <span className="kore-admin-referrer__meta">{caption}</span>}
+      {parts && (
+        <CommissionParts
+          status={status}
+          parts={parts}
+          day={(at) => shortDay({ at, now })}
+          late={t('referrer.commissions.latePart')}
+        />
+      )}
       {admin && action && (
         <Button
           variant="secondary"

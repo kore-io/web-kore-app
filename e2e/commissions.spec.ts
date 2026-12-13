@@ -116,7 +116,7 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
   await expect(row.getByText(money(commission?.base_amount_cents ?? 0))).toBeVisible();
   await expect(row.getByText(money(commission?.amount_cents ?? 0))).toBeVisible();
   await expect(row.getByText('Aguardando liberação')).toBeVisible();
-  await expect(row.getByText(/^Libera em \d{2}\/\d{2}/)).toBeVisible();
+  await expect(row.getByText(/^Prevista para \d{2}\/\d{2}/)).toBeVisible();
   // O percentual só na célula Comissão da linha, "R$ 67,42 (20%)" (371 e 373).
   await expect(row.getByText(/\(\d+%\)/)).toBeVisible();
   await expect(planner.getByText(/%/)).toHaveCount(1);
@@ -125,7 +125,7 @@ test('a publicação paga pelo casal indicado vira comissão na tela da cerimoni
     planner
       .getByRole('row')
       .filter({ hasText: first })
-      .getByText(/^Libera em \d{2}\/\d{2}/),
+      .getByText(/^próxima liberação prevista para \d{2}\/\d{2}/),
   ).toBeVisible();
 
   // Liberada pelo banco: Disponível. Sem os dados para receber, o Alert com o Cadastrar e

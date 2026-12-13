@@ -2,6 +2,7 @@ import { act as domAct, cleanup, fireEvent, screen, waitFor, within } from '@tes
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
+import { commissionParts, twelveParts } from '../../../../tests/commission-parts';
 import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
 import type {
   AdminReferrerHeaderResponse,
@@ -238,7 +239,7 @@ describe('a aba Comissões (423(9) e (10))', () => {
     expect(plain(container)).toContain('Já recebidoR$ 120,80');
     expect(lines[0]).toContain('R$ 67,42 (20%)');
     expect(lines[0]).toContain('R$ 337,10');
-    expect(lines[0]).toContain('Libera em 09/10');
+    expect(lines[0]).toContain('Prevista para 09/10');
     expect(lines[1]).toContain('Paga em 09/09');
     expect(lines[2]).toContain('Autoindicação');
     expect(lines[3]).toContain('Retida');
@@ -253,6 +254,40 @@ describe('a aba Comissões (423(9) e (10))', () => {
       'href',
       '/admin/cobranca/p1',
     );
+    await expectNoA11yViolations({ container });
+  });
+
+  it('em partes: o selo, uma parte por linha e o atraso sem data (524)', async () => {
+    api({
+      entries: [
+        entry({ parts: twelveParts({ late: true, nextReleaseAt: null }) }),
+        entry({
+          id: 'c2',
+          status: 'paid',
+          paidAt: '2026-09-09T13:00:00.000Z',
+          parts: twelveParts({ received: 12 }),
+        }),
+        entry({
+          id: 'c3',
+          status: 'blocked',
+          blockReason: 'self_referral',
+          parts: twelveParts({ paidCents: 561 }),
+        }),
+        entry({ id: 'c4', parts: commissionParts({ late: true }) }),
+      ],
+    });
+    const { container } = await open(commissions);
+    const lines = (await rows()).map(plain);
+    expect(lines[0]).toContain(
+      'Liberando em partesDisponível: R$ 16,83Falta liberar: R$ 50,59Parte atrasada, sem data3 de 12 partes já entraram',
+    );
+    expect(lines[0]).not.toContain('prevista');
+    expect(lines[1]).toContain('PagaAs 12 partes já foram pagas');
+    expect(lines[1]).not.toContain('Paga em');
+    expect(lines[2]).toContain('BloqueadaAutoindicaçãoJá recebido: R$ 5,61');
+    expect(lines[2]).not.toContain('Falta liberar');
+    expect(lines[3]).toContain('Aguardando liberaçãoO valor atrasou e ainda não chegou ao Kore');
+    expect(lines[3]).not.toContain('Prevista para');
     await expectNoA11yViolations({ container });
   });
 

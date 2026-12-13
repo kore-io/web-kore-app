@@ -1009,7 +1009,8 @@
     "referrer": {
       "reversed": "São estornados {{value}} de comissão de {{name}}.",
       "paid": "{{value}} de comissão de {{name}}, já pagos, viram um ajuste de {{adjustment}} no próximo repasse.",
-      "partial": "Das comissões de {{value}} de {{name}}, {{reversed}} são estornados e {{paid}}, já pagos, viram um ajuste de {{adjustment}} no próximo repasse."
+      "partial_one": "Da comissão de {{value}} de {{name}}, {{reversed}} são estornados e {{paid}}, já pagos, viram um ajuste de {{adjustment}} no próximo repasse.",
+      "partial_other": "Das comissões de {{value}} de {{name}}, {{reversed}} são estornados e {{paid}}, já pagos, viram um ajuste de {{adjustment}} no próximo repasse."
     },
     "fee": "A taxa do gateway não volta.",
     "mismatch": "Reembolso dos {{value}} recebidos no {{method}}. O site não muda. A taxa do gateway não volta.",
@@ -1255,7 +1256,8 @@
       "by": "por {{name}}",
       "adds": "Soma no próximo repasse",
       "deducts": "Desconta no próximo repasse",
-      "availableOn": "Libera em {{date}}",
+      "availableOn": "Prevista para {{date}}",
+      "latePart": "Parte atrasada, sem data",
       "paidOn": "Paga em {{date}}",
       "blockReason": {
         "wedding_blocked": "Casamento bloqueado",

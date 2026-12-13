@@ -1,13 +1,19 @@
 import { shownName } from '../../../shared/deleted-account';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { paths } from '../../../app/paths';
-import type { AdminPaymentDetailResponse } from '../../../shared/api/generated/model';
+import type {
+  AdminPaymentDetailResponse,
+  CommissionPartsResponse,
+} from '../../../shared/api/generated/model';
+import { partsBadge, splitParts } from '../../../shared/commission-parts';
+import { CommissionParts } from '../../../shared/components/commission-parts';
 import { numericDate } from '../../../shared/date-texts';
 import { ValueList, ValueRow } from '../../../shared/components/value-list';
 import { formatCents } from '../../../shared/money';
 import { dateOf, dateTimeOf, methodOf } from './payment-texts';
+import { shortDay } from '../wedding/wedding-texts';
 import { PaymentStatusBadge } from './payment-status';
 
 const NO_DATA = '—';
@@ -124,9 +130,37 @@ export function PaymentRows({ payment }: { payment: AdminPaymentDetailResponse }
           : NO_DATA,
       )}
       {commissionStatus &&
-        row('commissionStatus', t(`billing.commissionStatus.${commissionStatus}`))}
+        row(
+          'commissionStatus',
+          <CommissionStatus status={commissionStatus} parts={splitParts(commission?.parts)} />,
+        )}
       {row('gatewayId', payment.gatewayPaymentId ?? NO_DATA)}
     </ValueList>
+  );
+}
+
+/** O status da comissão e, no cartão parcelado, as partes dela (524). */
+function CommissionStatus({
+  status,
+  parts,
+}: {
+  status: (typeof COMMISSION_STATUSES)[number];
+  parts: CommissionPartsResponse | null;
+}) {
+  const { t } = useTranslation(['admin', 'common']);
+  const [now] = useState(() => new Date());
+  if (!parts) return t(`billing.commissionStatus.${status}`);
+  const badge = partsBadge({ status, parts });
+  return (
+    <span className="kore-admin-billing__commission">
+      {badge ? t(`common:commissionParts.badge.${badge}`) : t(`billing.commissionStatus.${status}`)}
+      <CommissionParts
+        status={status}
+        parts={parts}
+        day={(at) => shortDay({ at, now })}
+        late={t('referrer.commissions.latePart')}
+      />
+    </span>
   );
 }
 

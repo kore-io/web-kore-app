@@ -493,6 +493,9 @@
       "inPayoutPart": "({{inPayout}} em repasse)",
       "canRequest": "já pode pedir o repasse",
       "nothingPending": "nada a liberar agora",
+      "next": "próxima liberação prevista para {{date}}",
+      "nextAndLate": "próxima liberação prevista para {{date}} · há outra atrasada",
+      "late": "liberação atrasada, ainda sem data",
       "withAdjustment": "já com o ajuste de {{amount}}",
       "withAdjustmentCanRequest": "já com o ajuste de {{amount}} · já pode pedir o repasse",
       "payouts_one": "em {{count}} repasse",
@@ -538,7 +541,7 @@
       "held": "Retida"
     },
     "caption": {
-      "pending": "Libera em {{date}}",
+      "pending": "Prevista para {{date}}",
       "blocked": "Comissão em análise pelo Kore. Para saber mais, escreva para suporte@kore.com.br.",
       "held": "O pagamento foi contestado no banco do cartão. A comissão fica retida até a decisão.",
       "heldRefund": "O reembolso deste pagamento foi pedido. A comissão fica retida até a confirmação."
@@ -547,8 +550,8 @@
       "payments_one": "{{count}} pagamento",
       "payments_other": "{{count}} pagamentos",
       "canRequest": "já pode pedir o repasse",
-      "releases_one": "Libera em {{dates}}",
-      "releases_other": "libera em {{dates}}",
+      "canRequestAndNext": "já pode pedir o repasse · próxima liberação prevista para {{date}}",
+      "canRequestAndLate": "já pode pedir o repasse · há liberação atrasada",
       "nothing": "nada a liberar agora"
     },
     "purged": "Casamento apagado",
@@ -616,6 +619,16 @@
         "commission_blocked": "Repasse retido: uma comissão deste pedido está em análise pelo Kore. Para saber mais, escreva para suporte@kore.com.br."
       },
       "receipt": "Ver comprovante"
+    },
+    "partsHelp": {
+      "title": "Por que a comissão vem em partes",
+      "text": "No cartão parcelado, o Kore recebe uma parcela por vez, cerca de uma por mês. Quando uma parcela entra, uma parte da sua comissão é liberada. No Pix e no cartão à vista, a comissão vem inteira.",
+      "dates": "As datas são previsões. Cada parte só é liberada depois que o valor chega ao Kore.",
+      "late": "Uma parte atrasada não quer dizer que o casal atrasou. É o valor do cartão que ainda não chegou ao Kore.",
+      "advance": {
+        "title": "Dá para receber tudo antes?",
+        "text": "Não. O Kore não adianta a comissão: cada parte é liberada depois que a parcela entra."
+      }
     }
   },
   "payoutData": {

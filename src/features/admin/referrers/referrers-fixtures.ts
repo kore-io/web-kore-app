@@ -1,3 +1,4 @@
+import { commissionParts } from '../../../../tests/commission-parts';
 import type {
   AdminReferrerDetailResponse,
   AdminReferrerHeaderResponse,
@@ -62,6 +63,7 @@ export const entry = (
   ratePercent: 20,
   status: 'pending',
   blockReason: null,
+  parts: commissionParts(),
   availableAt: '2026-10-09T13:00:00.000Z',
   paidAt: null,
   adjustmentReason: null,

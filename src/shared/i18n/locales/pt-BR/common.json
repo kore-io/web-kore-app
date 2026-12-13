@@ -5,5 +5,23 @@
     "dismiss": "Fechar"
   },
   "retry": "Tentar de novo",
-  "deletedAccount": "Conta excluída"
+  "deletedAccount": "Conta excluída",
+  "commissionParts": {
+    "badge": {
+      "releasing": "Liberando em partes",
+      "paid": "Paga"
+    },
+    "available": "Disponível: {{value}}",
+    "inPayout": "Em repasse: {{value}}",
+    "paid": "Já recebido: {{value}}",
+    "pending": "Falta liberar: {{value}}",
+    "next": "Próxima parte prevista para {{date}}",
+    "late": "Uma parte atrasou e ainda não chegou ao Kore",
+    "lateSingle": "O valor atrasou e ainda não chegou ao Kore",
+    "progressNone": "Comissão em {{total}} partes",
+    "progress_one": "{{count}} de {{total}} partes já entrou",
+    "progress_other": "{{count}} de {{total}} partes já entraram",
+    "progressAll": "As {{total}} partes já entraram",
+    "allPaid": "As {{total}} partes já foram pagas"
+  }
 }
