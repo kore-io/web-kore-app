@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { codeFrom, latestEmail, newEmail, pixKeyLinkFrom } from './mailpit';
-import { signIn, toast } from './support/app';
+import { expectSignedIn, signIn, toast } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -43,6 +43,7 @@ async function signInByCode({ page, email }: { page: Page; email: string }) {
   await page.keyboard.type(code);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).not.toHaveURL(/\/entrar/);
+  await expectSignedIn({ page });
 }
 
 async function reason({ page, title, button }: { page: Page; title: RegExp; button: string }) {
@@ -150,11 +151,14 @@ test('o Admin recusa, libera e paga o repasse de quem indica; o suporte não ent
   // A fila é de todos os testes: o pedido novo pode estar numa página adiante.
   const find = async () => {
     const next = admin.getByRole('button', { name: 'Próxima' });
+    const summary = admin.getByText(/^Mostrando /);
     await expect(table).toBeVisible();
     // Sem a paginação (uma página só) não há botão a esperar.
     while ((await row.count()) === 0 && (await next.count()) > 0 && (await next.isEnabled())) {
+      // A página de antes fica na tela até a nova chegar; o resumo vem com ela.
+      const shown = (await summary.textContent()) ?? '';
       await next.click();
-      await admin.waitForLoadState('networkidle');
+      await expect(summary).not.toHaveText(shown);
     }
     await expect(row.first()).toBeVisible();
   };

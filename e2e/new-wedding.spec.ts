@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { codeFrom, latestEmail, newEmail } from './mailpit';
+import { expectSignedIn } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -35,7 +36,7 @@ async function signIn({ page, email }: { page: Page; email: string }) {
   await page.keyboard.type(code);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).not.toHaveURL(/\/entrar/);
-  await page.waitForLoadState('networkidle');
+  await expectSignedIn({ page });
 }
 
 async function createWedding({ page }: { page: Page }): Promise<string> {

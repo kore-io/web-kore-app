@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { codeFrom, latestEmail, newEmail } from './mailpit';
-import { toast } from './support/app';
+import { expectSignedIn, toast } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -36,8 +36,7 @@ async function signIn({ page, email }: { page: Page; email: string }) {
   await page.keyboard.type(code);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).not.toHaveURL(/\/entrar/);
-  // A Seleção grava o perfil ativo logo depois do login: espera antes de abrir outra tela.
-  await page.waitForLoadState('networkidle');
+  await expectSignedIn({ page });
 }
 
 /** Um casamento de Ana (rascunho, com dona), com a cerimonialista Juliana colaborando. */

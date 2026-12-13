@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { codeFrom, latestEmail, newEmail } from './mailpit';
-import { signIn, toast } from './support/app';
+import { expectSignedIn, signIn, toast } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -159,6 +159,7 @@ async function signInByCode({ page, email }: { page: Page; email: string }) {
   await page.keyboard.type(code);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).not.toHaveURL(/\/entrar/);
+  await expectSignedIn({ page });
 }
 
 test('a colaboradora: o Pagar e publicar desabilitado e sem valores (Colaboradora RN08 e RN04; decisão 323)', async ({

@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { SITE_ORIGIN } from '../playwright.config';
 import { codeFrom, latestEmail, newEmail } from './mailpit';
-import { signIn, toast, APP } from './support/app';
+import { expectSignedIn, signIn, toast, APP } from './support/app';
 import {
   connectBackoffice,
   createPlanner,
@@ -45,6 +45,7 @@ async function signInByCode({ page, email }: { page: Page; email: string }) {
   await page.keyboard.type(code);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).not.toHaveURL(/\/entrar/);
+  await expectSignedIn({ page });
 }
 
 /** Um casal com o login e o casamento em rascunho; `referrerId` para o casal indicado. */
