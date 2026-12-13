@@ -41,20 +41,25 @@ function pixPending(pending: PendingPaymentDto | null | undefined) {
 }
 
 /** O que o painel mostra, na ordem do contrato (516): a análise vem antes de tudo. */
-type PixState = 'underReview' | 'withoutCode' | 'returned' | 'expired' | 'waiting';
+type PixState = 'underReview' | 'withoutCode' | 'returned' | 'notGenerated' | 'expired' | 'waiting';
 
 function pixState({
   pending,
+  shown,
   returned,
   now,
 }: {
   pending: PendingPaymentDto | null;
+  /** O último pendente que a tela mostrou. */
+  shown: PendingPaymentDto | null;
   returned: boolean;
   now: Date;
 }): PixState {
   if (isUnderReview(pending)) return 'underReview';
   if (isWithoutCode(pending)) return 'withoutCode';
   if (returned) return 'returned';
+  // Sumiu enquanto a tela esperava o código: ele não chegou a existir, não venceu (519(1)).
+  if (!pending && isWithoutCode(shown)) return 'notGenerated';
   // O pendente que some sem o devolvido: a reconciliação o cancelou (RN11).
   if (!pending || (pending.dueAt !== null && new Date(pending.dueAt) <= now)) return 'expired';
   return 'waiting';
@@ -155,8 +160,8 @@ function Pix({ weddingId }: { weddingId: string }) {
   if (!payment) return <Navigate to={back} replace />;
 
   const now = new Date();
-  const state = pixState({ pending, returned: returned !== null, now });
-  const canPayAgain = state === 'returned' || state === 'expired';
+  const state = pixState({ pending, shown, returned: returned !== null, now });
+  const canPayAgain = state === 'returned' || state === 'notGenerated' || state === 'expired';
   /** Volta ao Publicar (ou à data, na extensão) preenchido, com a cotação nova (324). */
   const backToPublish = (method: 'pix' | 'card') => {
     const publishState: PublishLocationState = {
@@ -187,6 +192,9 @@ function Pix({ weddingId }: { weddingId: string }) {
           </div>
         )}
         {state === 'returned' && <ReturnedPixAlert role="alert" />}
+        {state === 'notGenerated' && (
+          <Alert tone="danger" role="alert" title={t('pix.notGenerated')} />
+        )}
         {state === 'expired' && <Alert tone="danger" role="alert" title={t('pix.expired')} />}
         {state === 'waiting' && pending && (
           <PixCode pending={pending} timezone={timezone} now={now} extension={extension} />
@@ -208,7 +216,7 @@ function Pix({ weddingId }: { weddingId: string }) {
 
 /**
  * O estado muda sozinho, pela consulta de 5 s: a região, sempre montada, anuncia a análise e o
- * código que chegou. O devolvido e o vencido já se anunciam (`role="alert"`), e a espera do
+ * código que chegou. O devolvido, o não gerado e o vencido já se anunciam (`role="alert"`), e a espera do
  * código também (o Spinner). O estado com que a tela abriu não é anunciado.
  */
 function PixAnnouncement({ state, extension }: { state: PixState; extension: boolean }) {

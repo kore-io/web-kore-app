@@ -134,6 +134,7 @@
     "payWithCard": "Pagar com cartão",
     "expired": "Este código Pix venceu. Gerem um novo para pagar.",
     "newPix": "Gerar novo Pix",
+    "notGenerated": "O código Pix não foi gerado. Nada foi cobrado. Gerem um novo para continuar.",
     "noCode": "O código Pix está a caminho. Ele aparece aqui sozinho, sem precisar gerar outro.",
     "underReview": {
       "title": "O banco está analisando o Pix",

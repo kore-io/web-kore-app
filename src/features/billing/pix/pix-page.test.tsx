@@ -422,6 +422,44 @@ describe('Pagar com Pix (Publicar RN03, RN07, RN11 e RN13; Penpot 21, A3)', () =
     expectNoNewCharge();
   });
 
+  const NOT_GENERATED =
+    'O código Pix não foi gerado. Nada foi cobrado. Gerem um novo para continuar.';
+
+  it.each([
+    ['Gerar novo Pix', 'pix'],
+    ['Pagar com cartão', 'card'],
+  ])(
+    'o pendente que some sem o código ter chegado não venceu; %s (519(1))',
+    async (name, method) => {
+      const user = userEvent.setup();
+      mockPix({
+        billing: (call) => ({ status: 'draft', pendingPayment: call === 1 ? WITHOUT_CODE : null }),
+      });
+      const { router } = renderAreaScreen({ url: URL_PIX });
+      expect(await screen.findByRole('alert', {}, { timeout: 7000 })).toHaveTextContent(
+        NOT_GENERATED,
+      );
+      expect(screen.queryByText(EXPIRED_TEXT)).toBeNull();
+      await user.click(screen.getByRole('button', { name }));
+      await waitFor(() => expect(router.state.location.pathname).toBe('/app/cobranca/publicar'));
+      expect(router.state.location.state).toEqual({ method, endDate: '2027-03-14' });
+    },
+    10_000,
+  );
+
+  it('o código que chegou antes de o pendente sumir venceu, sim (RN11; 519(1))', async () => {
+    mockPix({
+      billing: (call) => ({
+        status: 'draft',
+        pendingPayment: call === 1 ? WITHOUT_CODE : call === 2 ? PENDING : null,
+      }),
+    });
+    renderAreaScreen({ url: URL_PIX });
+    await screen.findByRole('button', { name: 'Copiar código' }, { timeout: 7000 });
+    expect(await screen.findByRole('alert', {}, { timeout: 7000 })).toHaveTextContent(EXPIRED_TEXT);
+    expect(screen.queryByText(NOT_GENERATED)).toBeNull();
+  }, 15_000);
+
   it('o pendente que some devolvido é o devolvido, e não o vencido; o Gerar novo Pix vai sem o replaces (513; 516)', async () => {
     const user = userEvent.setup();
     mockPix({

@@ -470,6 +470,7 @@
     "payment": {
       "applied_by_admin": "Aplicar pagamento mesmo assim",
       "canceled": "Pagamento cancelado",
+      "charge_refused": "Cobrança recusada pelo Asaas",
       "created": "Criar pagamento",
       "dispute_lost": "Contestação perdida",
       "dispute_won": "Contestação ganha",
