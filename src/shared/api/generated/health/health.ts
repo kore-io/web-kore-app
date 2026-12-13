@@ -44,9 +44,9 @@ export const getHealthControllerCheckUrl = () => {
 };
 
 /**
- * @summary Só o Postgres decide o 503 (o host reinicia a API). O Redis aparece no
-corpo, mas não derruba a API: sem ele, o rate limit deixa passar
-(decisões 97, item 3, e 134).
+ * @summary Só o Postgres decide o 503, que gera alerta e não reinicia a API (decisão
+522(2)). O Redis aparece no corpo, mas não derruba a API: sem ele, o rate
+limit deixa passar (decisões 97, item 3, e 134).
  */
 export const healthControllerCheck = async (
   options?: Parameters<typeof httpClient>[1],
@@ -142,9 +142,9 @@ export function useHealthControllerCheck<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
- * @summary Só o Postgres decide o 503 (o host reinicia a API). O Redis aparece no
-corpo, mas não derruba a API: sem ele, o rate limit deixa passar
-(decisões 97, item 3, e 134).
+ * @summary Só o Postgres decide o 503, que gera alerta e não reinicia a API (decisão
+522(2)). O Redis aparece no corpo, mas não derruba a API: sem ele, o rate
+limit deixa passar (decisões 97, item 3, e 134).
  */
 
 export function useHealthControllerCheck<
