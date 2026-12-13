@@ -86,13 +86,28 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
-        env:
-          VITE_SITE_URL: https://kore.com.br
-      # Sem VITE_APP_URL o build do Institucional falha de propósito (decisão 504(5)).
-      - run: pnpm build:institucional
-        env:
-          VITE_APP_URL: https://app.kore.com.br
+      # O app, o site do casal e o Institucional, com os endereços de produção, já na forma
+      # que a Cloudflare publica. O CI não publica e não tem credencial da Cloudflare
+      # (decisões 522(1) e 523).
+      - run: pnpm build:deploy production
+      # O pacote que o PO publica, com scripts/deploy/publish-production.sh.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push' && github.ref == 'refs/heads/production'
+        with:
+          name: web-production
+          path: deploy-out/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Como publicar
+        if: github.event_name == 'push' && github.ref == 'refs/heads/production'
+        run: |
+          {
+            echo "### Pacote de produção pronto. Nada foi publicado."
+            echo "Com o CI inteiro verde, o PO publica com:"
+            echo '```bash'
+            echo "scripts/deploy/publish-production.sh $GITHUB_SHA"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # Fora dos checks obrigatórios. Roda sem a API: o único dado que o Institucional lê dela
   # (GET /v1/pricing) vem do e2e-institucional/pricing-stub.mjs.

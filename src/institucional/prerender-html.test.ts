@@ -239,18 +239,9 @@ describe('pré-renderização e artefatos por ambiente do Site Institucional (de
     expect(sitemap).toContain('<loc>https://kore.com.br/precos</loc>');
   });
 
-  it('mantém index.html com Referrer-Policy e sem noindex fixo, e _routes.json só em /i/*', () => {
+  it('mantém index.html com Referrer-Policy e sem noindex fixo', () => {
     const indexHtml = readFileSync(resolve('institucional/index.html'), 'utf8');
     expect(indexHtml).toContain('<meta name="referrer" content="no-referrer" />');
     expect(indexHtml).not.toContain('noindex');
-
-    const routesJson = JSON.parse(
-      readFileSync(resolve('institucional/public/_routes.json'), 'utf8'),
-    ) as { version: number; include: string[]; exclude: string[] };
-    expect(routesJson).toEqual({
-      version: 1,
-      include: ['/i', '/i/*'],
-      exclude: [],
-    });
   });
 });

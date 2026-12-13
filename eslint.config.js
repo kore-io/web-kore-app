@@ -10,6 +10,7 @@ export default tseslint.config(
       'dist',
       'dist-site',
       'dist-institucional',
+      'deploy-out',
       'dev-dist',
       'node_modules',
       '.maestri',

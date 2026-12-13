@@ -9,6 +9,7 @@
     "dev:institucional": "vite --config vite.institucional.config.ts",
     "build": "tsc --noEmit && tsc --noEmit -p src/sw && vite build",
     "build:site": "tsc --noEmit && vite build --config vite.site.config.ts",
+    "build:deploy": "node scripts/deploy/build.mts",
     "build:institucional": "tsc --noEmit && vite build --config vite.institucional.config.ts && node scripts/prerender-institucional.mjs",
     "preview": "vite preview",
     "preview:institucional": "vite preview --config vite.institucional.config.ts",
