@@ -141,7 +141,8 @@ export function PlannerWeddingArea() {
     }
   }, [owner, activeProfile, missing, navigate, showToast, t, queryClient, setActiveProfile]);
 
-  if (failed) return <LoadError onRetry={retry} />;
+  // Com o /me guardado, a releitura que falha não tira a tela (ex.: depois de um Sair que falhou).
+  if (failed && !me) return <LoadError onRetry={retry} />;
   if (!me || !membership || membership.role !== 'collaborator') return null;
 
   const area = areaPaths(plannerWeddingBase({ weddingId }));

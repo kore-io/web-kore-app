@@ -665,9 +665,11 @@ describe('Colaboradores › versão da colaboradora (Papéis RN03; Colaboradora 
     /** A API que muda com a saída: o /me perde o vínculo, e o casamento passa a 404. */
     async function leaveWith({ answer }: { answer: () => Response | Promise<Response> }) {
       const user = userEvent.setup();
-      const state = { left: false };
+      const state = { left: false, down: false, meReads: 0 };
       mockApi(async ({ method, path }) => {
         if (path === '/v1/me') {
+          state.meReads += 1;
+          if (state.down) return apiError({ status: 500, body: { error: 'X' } });
           return Response.json(state.left ? { ...plannerMe, memberships: [] } : plannerMe);
         }
         if (method === 'DELETE') return answer();
@@ -763,6 +765,30 @@ describe('Colaboradores › versão da colaboradora (Papéis RN03; Colaboradora 
       send(apiError({ status: 500, body: { error: 'X' } }));
       expect(await screen.findByText(GONE)).toBeInTheDocument();
       await waitFor(() => expect(router.state.location.pathname).toBe('/cerimonialista'));
+    });
+
+    it('a API cai: o Sair e a releitura do /me falham, e a tela fica, só com o aviso', async () => {
+      const { router, state, confirm, queryClient } = await leaveWith({
+        answer: () => {
+          state.down = true;
+          return apiError({ status: 500, body: { error: 'X' } });
+        },
+      });
+      const before = state.meReads;
+      await confirm();
+      await waitFor(() => expect(state.meReads).toBeGreaterThan(before));
+      await waitFor(() => expect(queryClient.getQueryState(['/v1/me'])?.status).toBe('error'));
+      await settle();
+      const region = screen.getByRole('region', { name: /^Avisos/ });
+      expect(within(region).getByText(/^Não foi possível continuar/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Sair deste casamento' })).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/cerimonialista/casamentos/w1/colaboradores');
+    });
+
+    it('sem nenhum /me guardado, a falha mostra o Tentar de novo no lugar da tela', async () => {
+      mockApi(() => apiError({ status: 500, body: { error: 'X' } }));
+      renderRoute({ url: '/cerimonialista/casamentos/w1/colaboradores' });
+      expect(await screen.findByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
     });
 
     it('o Sair de outro casamento no ar não segura o aviso deste', async () => {
