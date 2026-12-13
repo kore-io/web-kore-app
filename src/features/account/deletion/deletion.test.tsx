@@ -536,6 +536,22 @@ describe('Excluir minha conta › tela guiada (Conta RN08, RN09 e RN14)', () => 
       ]);
     });
 
+    it.each([
+      ['um ajuste negativo', 4559, 5059, 'R$ 45,59'],
+      ['outra comissão no prazo', 7059, 7059, 'R$ 70,59'],
+    ])(
+      'um repasse só, com %s: o saldo inteiro, e não só as parcelas',
+      async (_name, balanceCents, pendingCents, amount) => {
+        const { paragraphs } = await open({
+          balanceCents,
+          pendingCents,
+          twoPayouts: false,
+          expectedDate: DATE,
+        });
+        expect(paragraphs[0]).toContain(`Você tem ${amount} a receber,`);
+      },
+    );
+
     it('sem parcelas a entrar, a tela de hoje, mesmo com o motivo', async () => {
       const { paragraphs } = await open({
         installmentsCents: 0,
