@@ -1,0 +1,124 @@
+# E2E do app contra a API de verdade (decisão 506). Fora dos checks obrigatórios; roda nas
+# branches de integração e sob demanda (o botão só existe com este arquivo na branch padrão).
+name: E2E do app
+
+# Actions fixadas pelo SHA do commit (cadeia de fornecimento); a tag fica no comentário.
+
+on:
+  push:
+    # Sob demanda antes de o workflow_dispatch valer: pôr a branch aqui e tirar antes do PR.
+    branches: [f9, homolog, production]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # O @kore-io/design vem do GitHub Packages da org.
+  packages: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/homolog' && github.ref != 'refs/heads/production' }}
+
+jobs:
+  suites:
+    name: E2E f7, f9 e agradecimento
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # Mesmas portas e credenciais do docker-compose da API, que o .env.example dela usa.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: kore
+          POSTGRES_PASSWORD: kore
+          POSTGRES_DB: kore
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U kore -d kore" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6380:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+      mailpit:
+        image: axllent/mailpit:v1.33.0
+        ports:
+          - 1025:1025
+          - 8025:8025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+          registry-url: https://npm.pkg.github.com
+          scope: '@kore-io'
+
+      - run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: pnpm exec playwright install --with-deps chromium
+
+      # O MinIO precisa do comando "server", que os services do Actions não aceitam.
+      # O CORS libera o app de cada suíte.
+      - name: Subir o MinIO
+        run: |
+          docker run -d --name kore-minio -p 9000:9000 \
+            -e MINIO_ROOT_USER=kore -e MINIO_ROOT_PASSWORD=kore-minio-local \
+            -e MINIO_API_CORS_ALLOW_ORIGIN=http://localhost:5173,http://localhost:5183,http://localhost:5193,http://localhost:5214 \
+            cgr.dev/chainguard/minio:latest@sha256:3c60a2a8c4d33409a9bc7a623a7fcbfb4605adc3d89422d2f53b3f673a6e5597 \
+            server /data
+          for i in $(seq 1 30); do curl -sf http://localhost:9000/minio/health/live && exit 0; sleep 1; done
+          docker logs kore-minio; exit 1
+
+      - name: Preparar a API
+        run: API_DIR="$RUNNER_TEMP/api-kore-api" scripts/e2e-ci/preparar-api.sh
+
+      # Sem o login, as suítes falhariam uma a uma até o tempo acabar.
+      - name: Fumaça do login
+        id: fumaca
+        env:
+          API_DIR: ${{ runner.temp }}/api-kore-api
+          LOGS_DIR: ${{ runner.temp }}/e2e-logs
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          REDIS_CONTAINER: ${{ job.services.redis.id }}
+        run: scripts/e2e-ci/rodar-suite.sh smoke --reporter=list,github
+
+      # Uma suíte vermelha não impede as outras de rodar.
+      - name: E2E f7
+        env: &suite-env
+          API_DIR: ${{ runner.temp }}/api-kore-api
+          LOGS_DIR: ${{ runner.temp }}/e2e-logs
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          REDIS_CONTAINER: ${{ job.services.redis.id }}
+        run: scripts/e2e-ci/rodar-suite.sh f7 --retries=1 --max-failures=2 --reporter=list,github
+      - name: E2E f9
+        if: ${{ !cancelled() && steps.fumaca.outcome == 'success' }}
+        env: *suite-env
+        run: scripts/e2e-ci/rodar-suite.sh f9 --retries=1 --max-failures=2 --reporter=list,github
+      - name: E2E agradecimento
+        if: ${{ !cancelled() && steps.fumaca.outcome == 'success' }}
+        env: *suite-env
+        run: scripts/e2e-ci/rodar-suite.sh agradecimento --retries=1 --max-failures=2 --reporter=list,github
+
+      # Sempre, também no verde (o trace de quem só passou na segunda tentativa) e no
+      # cancelado.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: e2e-suites-traces
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: e2e-suites-logs-da-api
+          path: ${{ runner.temp }}/e2e-logs/
+          retention-days: 7
+          if-no-files-found: ignore
