@@ -555,7 +555,8 @@
       "access_removed": "Acesso da conta encerrado",
       "deleted": "Conta excluída",
       "data_export_requested": "Pedir a exportação dos dados",
-      "data_export_downloaded": "Baixar os dados da conta"
+      "data_export_downloaded": "Baixar os dados da conta",
+      "email_issue_marked": "E-mail da conta marcado com problema"
     },
     "wedding": {
       "awaiting_couple_reverted": "Voltar para Rascunho",
@@ -645,6 +646,10 @@
     "checkInVia": {
       "qr": "Pelo QR",
       "search": "Pela busca"
+    },
+    "emailIssue": {
+      "bounce": "E-mail devolvido",
+      "complaint": "Marcado como spam"
     },
     "eventStaffRemoved": {
       "pending": "Convite cancelado"
