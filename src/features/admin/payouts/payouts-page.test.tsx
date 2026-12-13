@@ -350,7 +350,7 @@ describe('Pagar (RN09; 424)', () => {
     [
       409,
       'PAYOUTS_DISABLED',
-      'Os repasses estão desligados. Ligue a configuração de repasses no Railway e tente de novo.',
+      'Os repasses estão desligados. Ligue os repasses na configuração do servidor e tente de novo.',
     ],
     [409, 'REFERRER_BLOCKED', 'Este cadastro está bloqueado. Desbloqueie antes de pagar.'],
     [

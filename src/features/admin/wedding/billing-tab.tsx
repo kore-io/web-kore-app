@@ -9,6 +9,8 @@ import type {
   AdminWeddingBillingResponse,
   AdminWeddingPaymentResponse,
 } from '../../../shared/api/generated/model';
+import { partsBadge, splitParts } from '../../../shared/commission-parts';
+import { CommissionParts } from '../../../shared/components/commission-parts';
 import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
 import { formatCents } from '../../../shared/money';
 import { dateOf, kindInList, rowDate } from '../billing/payment-texts';
@@ -17,7 +19,7 @@ import { RefundDialog } from '../billing/refund-dialog';
 import { refundBlockText } from '../billing/refund-texts';
 import { CourtesyDialog } from './courtesy-dialog';
 import { TabState } from './tab-state';
-import { NO_DATA } from './wedding-texts';
+import { NO_DATA, shortDay } from './wedding-texts';
 
 const STATUSES = [
   'pending',
@@ -220,19 +222,39 @@ function Status({ payment }: { payment: AdminWeddingPaymentResponse }) {
   );
 }
 
+/** O valor, o indicador e o estado; no cartão parcelado, as partes abaixo (524). */
 function Commission({ payment }: { payment: AdminWeddingPaymentResponse }) {
-  const { t } = useTranslation('admin');
+  const { t } = useTranslation(['admin', 'common']);
+  const [now] = useState(() => new Date());
   const { commission } = payment;
   if (!commission) return NO_DATA;
   const status = COMMISSION_STATUSES.find((item) => item === commission.status);
-  return t('wedding.billing.commission', {
+  const parts = splitParts(commission.parts);
+  const badge = parts && partsBadge({ status: commission.status, parts });
+  const text = t('wedding.billing.commission', {
     value: formatCents({ cents: commission.amountCents }),
     name: shownName({
       name: commission.referrerName,
       accountDeleted: commission.referrerNameAccountDeleted,
     }),
-    status: status ? t(`billing.commissionStatus.${status}`) : NO_DATA,
+    status: badge
+      ? t(`common:commissionParts.badge.${badge}`)
+      : status
+        ? t(`billing.commissionStatus.${status}`)
+        : NO_DATA,
   });
+  if (!parts) return text;
+  return (
+    <span className="kore-admin-wedding__commission">
+      <span>{text}</span>
+      <CommissionParts
+        status={commission.status}
+        parts={parts}
+        day={(at) => shortDay({ at, now })}
+        late={t('referrer.commissions.latePart')}
+      />
+    </span>
+  );
 }
 
 /** O Reembolsar da linha: com o motivo quando está desabilitado; sem nada, sem o botão. */

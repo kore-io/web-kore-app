@@ -11,7 +11,7 @@ import {
   type BadgeTone,
 } from '@kore-io/design';
 import type { TFunction } from 'i18next';
-import { CreditCard } from 'lucide-react';
+import { ChevronDown, CreditCard } from 'lucide-react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +31,8 @@ import {
   useReferrerCommissionsControllerListV1,
 } from '../../../shared/api/generated/planner/planner';
 import { usePayoutsControllerListV1 } from '../../../shared/api/generated/referral/referral';
+import { hasLatePart, partsBadge, splitParts } from '../../../shared/commission-parts';
+import { CommissionParts } from '../../../shared/components/commission-parts';
 import { DataTable, DataTableCell, DataTableRow } from '../../../shared/components/data-table';
 import { LoadErrorNotice } from '../../../shared/components/load-error';
 import { Pagination } from '../../../shared/components/pagination';
@@ -208,9 +210,14 @@ export function CommissionsPage() {
             ) : data.view === 'payment' ? (
               // A tabela segue a resposta, e não a aba: na troca, os dados de antes ficam na
               // tela até os novos chegarem (keepPreviousData).
-              <ByPayment
-                items={data.items as (CommissionLineResponse | AdjustmentLineResponse)[]}
-              />
+              <>
+                <PartsHelp
+                  items={data.items as (CommissionLineResponse | AdjustmentLineResponse)[]}
+                />
+                <ByPayment
+                  items={data.items as (CommissionLineResponse | AdjustmentLineResponse)[]}
+                />
+              </>
             ) : (
               <ByWedding
                 items={data.items as WeddingCommissionsResponse[]}
@@ -335,10 +342,16 @@ function Balances({
           balances.pendingCents === 0
             ? t('commissions.balances.nothingPending')
             : balances.nextReleaseAt
-              ? t('commissions.caption.pending', {
-                  date: numericDay({ day: balances.nextReleaseAt, timezone: TIMEZONE, now }),
-                })
-              : undefined
+              ? t(
+                  balances.late ? 'commissions.balances.nextAndLate' : 'commissions.balances.next',
+                  {
+                    date: numericDay({ day: balances.nextReleaseAt, timezone: TIMEZONE, now }),
+                  },
+                )
+              : // Só há parcela atrasada: sem data, e nunca "nada a liberar" (524(6)).
+                balances.late
+                ? t('commissions.balances.late')
+                : undefined
         }
       />
       <StatCard
@@ -363,15 +376,16 @@ function statusCaption({
 }: {
   item: CommissionLineResponse;
   now: Date;
-  t: TFunction<'planner'>;
+  t: TFunction<['planner', 'common']>;
 }): { label: string; caption: string | null } {
   switch (item.status) {
     case 'pending':
       return {
         label: t('commissions.status.pending'),
-        caption: t('commissions.caption.pending', {
-          date: shortDay({ at: item.availableAt, now }),
-        }),
+        // Atrasada, a data já passou: a linha diz que atrasou, sem data (524(6)).
+        caption: hasLatePart(item.parts)
+          ? t('common:commissionParts.lateSingle')
+          : t('commissions.caption.pending', { date: shortDay({ at: item.availableAt, now }) }),
       };
     case 'paid':
       return {
@@ -397,6 +411,35 @@ function statusCaption({
     default:
       return { label: t(`commissions.status.${item.status}`), caption: null };
   }
+}
+
+/**
+ * Por que a comissão vem em partes, acima da lista e fechado: só com alguma comissão dividida
+ * na página (decisões 524 e 526).
+ */
+function PartsHelp({ items }: { items: (CommissionLineResponse | AdjustmentLineResponse)[] }) {
+  const { t } = useTranslation('planner');
+  const split = items.flatMap((item) =>
+    item.kind === 'commission' ? (splitParts(item.parts) ?? []) : [],
+  );
+  if (split.length === 0) return null;
+  return (
+    <details className="kore-commissions__help">
+      <summary className="kore-commissions__help-title">
+        {t('commissions.partsHelp.title')}
+        <ChevronDown aria-hidden="true" className="kore-commissions__help-icon" />
+      </summary>
+      <div className="kore-commissions__help-body">
+        <p>{t('commissions.partsHelp.text')}</p>
+        <p>{t('commissions.partsHelp.dates')}</p>
+        {split.some(hasLatePart) && <p>{t('commissions.partsHelp.late')}</p>}
+        <h3 className="kore-commissions__help-question">
+          {t('commissions.partsHelp.advance.title')}
+        </h3>
+        <p>{t('commissions.partsHelp.advance.text')}</p>
+      </div>
+    </details>
+  );
 }
 
 /** Por pagamento (Comissões RN07): uma linha por comissão e por ajuste. */
@@ -476,8 +519,12 @@ function CommissionRow({
   now: Date;
   header: Record<'payment' | 'base' | 'commission' | 'status' | 'date', string>;
 }) {
-  const { t } = useTranslation('planner');
+  const { t } = useTranslation(['planner', 'common']);
+  const parts = splitParts(item.parts);
+  const badge = parts && partsBadge({ status: item.status, parts });
   const { label, caption } = statusCaption({ item, now, t });
+  // Em partes, as datas e os valores são os das linhas; a legenda fica só no que está parado.
+  const shownCaption = parts && item.status === 'pending' ? null : caption;
   return (
     <DataTableRow>
       <DataTableCell primary>
@@ -498,9 +545,24 @@ function CommissionRow({
           : formatCents({ cents: item.amountCents })}
       </DataTableCell>
       <DataTableCell label={header.status}>
-        <span className="kore-commissions__status">
-          <Badge tone={STATUS_TONES[item.status]}>{label}</Badge>
-          {caption && <span className="kore-commissions__caption">{caption}</span>}
+        <span
+          className={
+            parts || hasLatePart(item.parts)
+              ? 'kore-commissions__status kore-commissions__status--end'
+              : 'kore-commissions__status'
+          }
+        >
+          <Badge tone={STATUS_TONES[item.status]}>
+            {badge ? t(`common:commissionParts.badge.${badge}`) : label}
+          </Badge>
+          {shownCaption && <span className="kore-commissions__caption">{shownCaption}</span>}
+          {parts && (
+            <CommissionParts
+              status={item.status}
+              parts={parts}
+              day={(at) => shortDay({ at, now })}
+            />
+          )}
         </span>
       </DataTableCell>
       <DataTableCell label={header.date}>{shortDay({ at: item.createdAt, now })}</DataTableCell>
@@ -509,9 +571,41 @@ function CommissionRow({
 }
 
 /**
- * Por casamento (Comissões RN07; 346(1)): a soma por casal, com as legendas "já pode pedir o
- * repasse", "Libera em 09/09" (com várias, "libera em 02/10 e em 10/10") e "nada a liberar
- * agora"; e Origem, Pagamentos, Já recebido e o Total em destaque (346(1); Penpot 07).
+ * A legenda do casal: se já pode pedir, a próxima liberação e o atraso. Das datas, só a mais
+ * próxima: um pagamento em partes pode ter 12 (524).
+ */
+function weddingLegend({
+  item,
+  canRequest,
+  now,
+  t,
+}: {
+  item: WeddingCommissionsResponse;
+  canRequest: boolean;
+  now: Date;
+  t: TFunction<'planner'>;
+}): string | null {
+  // Instantes em UTC no mesmo formato: a ordem do texto é a do tempo.
+  const [next] = [...item.releaseDates].sort();
+  const date = next && shortDay({ at: next, now });
+  if (item.availableCents > 0 && canRequest) {
+    if (date) return t('commissions.wedding.canRequestAndNext', { date });
+    return t(
+      item.late ? 'commissions.wedding.canRequestAndLate' : 'commissions.wedding.canRequest',
+    );
+  }
+  if (date) {
+    return t(item.late ? 'commissions.balances.nextAndLate' : 'commissions.balances.next', {
+      date,
+    });
+  }
+  if (item.late) return t('commissions.balances.late');
+  return item.availableCents > 0 ? null : t('commissions.wedding.nothing');
+}
+
+/**
+ * Por casamento (Comissões RN07; 346(1)): a soma por casal, com a legenda do que já dá para
+ * pedir e da próxima liberação, ou "nada a liberar agora"; e Origem, Pagamentos, Já recebido e o Total em destaque (346(1); Penpot 07).
  */
 function ByWedding({
   items,
@@ -549,18 +643,7 @@ function ByWedding({
       ]}
     >
       {items.map((item, index) => {
-        const dates = item.releaseDates.map((at) => shortDay({ at, now }));
-        const legend =
-          item.availableCents > 0 && canRequest
-            ? t('commissions.wedding.canRequest')
-            : dates.length > 0
-              ? t('commissions.wedding.releases', {
-                  count: dates.length,
-                  dates: dates.join(' e em '),
-                })
-              : item.availableCents > 0
-                ? null
-                : t('commissions.wedding.nothing');
+        const legend = weddingLegend({ item, canRequest, now, t });
         return (
           <DataTableRow key={item.weddingId ?? `apagado-${index}`}>
             <DataTableCell primary>

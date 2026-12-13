@@ -10,6 +10,7 @@ import type { AdminReferrerStatementEntryResponseBlockReason } from './adminRefe
 import type { AdminReferrerStatementEntryResponseKind } from './adminReferrerStatementEntryResponseKind';
 import type { AdminReferrerStatementEntryResponsePaymentKind } from './adminReferrerStatementEntryResponsePaymentKind';
 import type { AdminReferrerStatementEntryResponseStatus } from './adminReferrerStatementEntryResponseStatus';
+import type { CommissionPartsResponse } from './commissionPartsResponse';
 
 export interface AdminReferrerStatementEntryResponse {
   kind: AdminReferrerStatementEntryResponseKind;
@@ -53,6 +54,11 @@ export interface AdminReferrerStatementEntryResponse {
   status: AdminReferrerStatementEntryResponseStatus;
   /** @nullable */
   blockReason: AdminReferrerStatementEntryResponseBlockReason;
+  /**
+   * As partes, uma por parcela do cartão (decisão 524); nulo no ajuste.
+   * @nullable
+   */
+  parts: CommissionPartsResponse | null;
   /** @nullable */
   availableAt: string | null;
   /** @nullable */

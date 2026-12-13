@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
+import { commissionParts, twelveParts } from '../../../../tests/commission-parts';
 import { apiError, mockApi, renderRoute } from '../../../../tests/render-route';
 import type {
   AdminPaymentDetailResponse,
@@ -299,12 +300,28 @@ describe('o detalhe do pagamento (RN04)', () => {
     open({
       status: 'disputed',
       dispute: { disputedAt: '2026-09-26T10:00:00Z', deadline: '2026-11-16' },
-      commission: { amountCents: 6742, ratePercent: 20, status: 'held' },
+      commission: { amountCents: 6742, ratePercent: 20, status: 'held', parts: commissionParts() },
     });
     const list = await rows();
     expect(list).toContain('Prazo da defesa|até 16/11/2026, no Asaas');
     expect(list).toContain('Status|Contestado');
     expect(list).toContain('Status da comissão|Retida');
+  });
+
+  it('a comissão em partes: o estado e uma parte por linha (524)', async () => {
+    open({
+      commission: {
+        amountCents: 6742,
+        ratePercent: 20,
+        status: 'pending',
+        parts: twelveParts({ late: true }),
+      },
+    });
+    const list = await rows();
+    expect(list).toContain('Comissão|R$ 67,42 (20%)');
+    expect(list).toContain(
+      'Status da comissão|Liberando em partesDisponível: R$ 16,83Falta liberar: R$ 50,59Parte atrasada, sem dataPróxima parte prevista para 16/123 de 12 partes já entraram',
+    );
   });
 
   const refund = paymentDetail().refund;

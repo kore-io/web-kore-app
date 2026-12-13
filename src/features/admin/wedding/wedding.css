@@ -153,6 +153,17 @@
   @apply inline-flex flex-col items-start gap-1;
 }
 
+/* A comissão em partes: à direita no cartão; à esquerda na tabela, de 1280 em diante. */
+.kore-admin-wedding__commission {
+  @apply inline-flex flex-col items-end gap-1;
+}
+
+@media (width >= 80rem) {
+  .kore-admin-wedding__commission {
+    @apply items-start;
+  }
+}
+
 .kore-admin-wedding__code {
   @apply type-body-md inline-flex min-h-11 items-center text-primary-dark underline;
 }

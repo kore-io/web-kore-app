@@ -21,4 +21,5 @@ export interface WeddingCommissionsResponse {
   receivedCents: number;
   totalCents: number;
   releaseDates: string[];
+  late: boolean;
 }

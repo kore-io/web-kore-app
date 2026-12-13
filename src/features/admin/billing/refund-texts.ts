@@ -63,8 +63,18 @@ const referrerName = (item: RefundPreviewCommissionResponse) =>
  * A frase de um indicador entre vários: não depende da contagem (423). Em parte paga, a mesma
  * do indicador único.
  */
-function referrerSentence({ t, item }: { t: T; item: RefundPreviewCommissionResponse }) {
+function referrerSentence({
+  t,
+  item,
+  count = 2,
+}: {
+  t: T;
+  item: RefundPreviewCommissionResponse;
+  /** Uma comissão só, paga em parte (524): "Da comissão de". */
+  count?: number;
+}) {
   const values = {
+    count,
     name: referrerName(item),
     value: money(item.totalCents),
     paid: money(item.paidCents),
@@ -116,7 +126,7 @@ function effects({
       }),
     ];
   }
-  return [site, referrerSentence({ t, item: only })];
+  return [site, referrerSentence({ t, item: only, count })];
 }
 
 /** O texto do Dialog do Reembolsar, do que a prévia diz. */

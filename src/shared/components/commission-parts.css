@@ -1,0 +1,15 @@
+/*
+ * As partes de uma comissão (decisões 524 e 526), abaixo do selo: uma por linha em type.caption
+ * gray.700, e o Disponível em type.label ink, para saltar primeiro.
+ */
+.kore-commission-parts {
+  @apply flex flex-col gap-1;
+}
+
+.kore-commission-parts__line {
+  @apply type-caption text-gray-700;
+}
+
+.kore-commission-parts__line--available {
+  @apply type-label text-ink;
+}

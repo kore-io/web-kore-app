@@ -346,6 +346,7 @@ export * from './commissionNotBlockableErrorBodyStatusCode';
 export * from './commissionNotFoundErrorBody';
 export * from './commissionNotFoundErrorBodyError';
 export * from './commissionNotFoundErrorBodyStatusCode';
+export * from './commissionPartsResponse';
 export * from './commissionUnblockResponse';
 export * from './commissionUnblockResponseStatus';
 export * from './confirmEmailChangeBody';

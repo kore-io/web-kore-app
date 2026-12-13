@@ -35898,6 +35898,61 @@
           }
         }
       },
+      "CommissionPartsResponse": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "Em quantas partes a comissão foi dividida; 1 no Pix e no cartão à vista.",
+            "example": 12
+          },
+          "received": {
+            "type": "number",
+            "description": "\"3 de 12\": as partes cuja parcela já entrou na conta do Kore.",
+            "example": 3
+          },
+          "pendingCents": {
+            "type": "number",
+            "description": "A soma das partes que ainda vão liberar.",
+            "example": 5058
+          },
+          "availableCents": {
+            "type": "number",
+            "description": "A soma das disponíveis fora de repasse.",
+            "example": 561
+          },
+          "inPayoutCents": {
+            "type": "number",
+            "description": "A soma das que estão num repasse ainda não pago.",
+            "example": 0
+          },
+          "paidCents": {
+            "type": "number",
+            "description": "A soma das já pagas num repasse.",
+            "example": 1122
+          },
+          "nextReleaseAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Quando a próxima parte deve liberar; nulo sem nenhuma, ou quando só restam atrasadas.",
+            "format": "date-time"
+          },
+          "late": {
+            "type": "boolean",
+            "description": "Uma parcela passou da previsão sem entrar: diga que atrasou, sem data (decisão 524(6))."
+          }
+        },
+        "required": [
+          "total",
+          "received",
+          "pendingCents",
+          "availableCents",
+          "inPayoutCents",
+          "paidCents",
+          "nextReleaseAt",
+          "late"
+        ]
+      },
       "CommissionLineResponse": {
         "type": "object",
         "properties": {
@@ -35974,6 +36029,9 @@
             ],
             "nullable": true
           },
+          "parts": {
+            "$ref": "#/components/schemas/CommissionPartsResponse"
+          },
           "availableAt": {
             "type": "string",
             "format": "date-time"
@@ -36002,6 +36060,7 @@
           "status",
           "blockReason",
           "holdReason",
+          "parts",
           "availableAt",
           "paidAt",
           "createdAt"
@@ -36123,6 +36182,9 @@
               "type": "string",
               "format": "date-time"
             }
+          },
+          "late": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -36136,7 +36198,8 @@
           "pendingCents",
           "receivedCents",
           "totalCents",
-          "releaseDates"
+          "releaseDates",
+          "late"
         ]
       },
       "CommissionBalancesResponse": {
@@ -36171,6 +36234,9 @@
             "format": "date",
             "nullable": true,
             "example": "2026-09-09"
+          },
+          "late": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -36180,7 +36246,8 @@
           "inPayoutCents",
           "adjustmentsCents",
           "paidPayouts",
-          "nextReleaseAt"
+          "nextReleaseAt",
+          "late"
         ]
       },
       "ReferrerCommissionsResponse": {
@@ -38258,6 +38325,14 @@
       "AdminPaymentCommissionResponse": {
         "type": "object",
         "properties": {
+          "parts": {
+            "description": "As partes, uma por parcela do cartão (decisão 524).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommissionPartsResponse"
+              }
+            ]
+          },
           "amountCents": {
             "type": "number"
           },
@@ -38270,6 +38345,7 @@
           }
         },
         "required": [
+          "parts",
           "amountCents",
           "ratePercent",
           "status"
@@ -41088,6 +41164,14 @@
       "AdminWeddingPaymentCommissionResponse": {
         "type": "object",
         "properties": {
+          "parts": {
+            "description": "As partes, uma por parcela do cartão (decisão 524).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommissionPartsResponse"
+              }
+            ]
+          },
           "referrerNameAccountDeleted": {
             "type": "boolean",
             "description": "A conta foi excluída (Conta RN11)."
@@ -41104,6 +41188,7 @@
           }
         },
         "required": [
+          "parts",
           "referrerNameAccountDeleted",
           "amountCents",
           "status",
@@ -42009,6 +42094,7 @@
               "manual_adjustment",
               "pix_key_churn",
               "webhook_failure",
+              "installment_late",
               "pix_key_change_canceled",
               "pix_key_shared",
               "pix_code_flood",
@@ -42068,7 +42154,7 @@
           },
           "data": {
             "type": "object",
-            "description": "O detalhe do tipo; o app monta o texto (RN12). Resolvidos na leitura\n(decisão 415(8)), nulos quando não há de onde ler: `payout_failed`\n`amountCents` e `referrerName`; `manual_adjustment` `referrerName` e\n`adminName`; `pix_key_churn` `referrerId` e `referrerName` (o indicador que\ntrocou a chave; decisão 441(1)); `access_email_changed`, `access_email_unlocked` e\n`data_subject_request_by_admin` `byName` (quem da equipe agiu);\n`organization_without_owner` `organizationName` (decisão 486);\n`webhook_failure` `shortCode` (número); `pix_key_shared` com `source`\n`wedding` `otherCoupleNames`, o outro casal (decisão 437(4); nulo no\ncasamento expurgado ou que não existe; com `source` `referrer`, sem o campo).",
+            "description": "O detalhe do tipo; o app monta o texto (RN12). Resolvidos na leitura\n(decisão 415(8)), nulos quando não há de onde ler: `payout_failed`\n`amountCents` e `referrerName`; `manual_adjustment` `referrerName` e\n`adminName`; `pix_key_churn` `referrerId` e `referrerName` (o indicador que\ntrocou a chave; decisão 441(1)); `access_email_changed`, `access_email_unlocked` e\n`data_subject_request_by_admin` `byName` (quem da equipe agiu);\n`organization_without_owner` `organizationName` (decisão 486);\n`webhook_failure` `shortCode` (número); `installment_late`, um por\nparcela, `paymentId`, `shortCode`, `installment` de `installments` e `expectedOn`\n(AAAA-MM-DD; decisões 524(6) e 527); `pix_key_shared` com `source`\n`wedding` `otherCoupleNames`, o outro casal (decisão 437(4); nulo no\ncasamento expurgado ou que não existe; com `source` `referrer`, sem o campo).",
             "nullable": true
           },
           "resolvedAt": {
@@ -42831,6 +42917,16 @@
               "wedding_blocked"
             ]
           },
+          "parts": {
+            "nullable": true,
+            "description": "As partes, uma por parcela do cartão (decisão 524); nulo no ajuste.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommissionPartsResponse"
+              }
+            ]
+          },
           "availableAt": {
             "type": "string",
             "nullable": true,
@@ -42888,6 +42984,7 @@
           "ratePercent",
           "status",
           "blockReason",
+          "parts",
           "availableAt",
           "paidAt",
           "adjustmentReason",
