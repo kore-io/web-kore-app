@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Roda uma suíte E2E do app contra a API preparada pelo preparar-api.sh, em banco novo:
 #   rodar-suite.sh <smoke|e2e|f7|f9|agradecimento> [argumentos do playwright]
-# Variáveis: API_DIR, PG_CONTAINER e REDIS_CONTAINER (obrigatórias); LOGS_DIR, REDIS_URL.
+# Variáveis: API_DIR, PG_CONTAINER e REDIS_CONTAINER (obrigatórias); LOGS_DIR; REDIS_URL
+# (obrigatória fora do CI, com o número do banco: ele é apagado).
 set -euo pipefail
 
 SUITE=${1:?uso: rodar-suite.sh smoke|e2e|f7|f9|agradecimento [argumentos]}
@@ -31,7 +32,12 @@ fi
 export DATABASE_URL=postgresql://kore_api:kore_api@localhost:5433/$DB
 export DATABASE_BACKOFFICE_URL=postgresql://kore_routines:kore_routines@localhost:5433/$DB
 export DATABASE_MIGRATION_URL=postgresql://kore:kore@localhost:5433/$DB
-export REDIS_URL=${REDIS_URL:-redis://localhost:6380/0}
+# O banco do Redis é apagado: fora do CI, o 0 é o do desenvolvimento.
+if [ -z "${REDIS_URL:-}" ]; then
+  [ -n "${CI:-}" ] || { echo "Fora do CI, defina REDIS_URL (ex.: redis://localhost:6380/11)." && exit 1; }
+  REDIS_URL=redis://localhost:6380/0
+fi
+export REDIS_URL
 export PORT=3000 APP_URL=http://localhost:$APP SITE_URL=http://localhost:$SITE
 export ALLOWED_ORIGINS=$APP_URL
 # Os testes entram muitas vezes pelo mesmo IP, bem acima do limite do local.
