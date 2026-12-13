@@ -683,7 +683,9 @@ describe('a aba Repasses do detalhe (424)', () => {
     const table = await screen.findByRole('table', { name: 'Repasses' });
     const [closing, other] = [...table.querySelectorAll('[role="row"]')].slice(1);
     expect(closing).toHaveTextContent('Encerramento');
-    expect(closing).toHaveTextContent('Saldo de uma conta excluída, pago de uma vez, sem mínimo.');
+    expect(closing).toHaveTextContent(
+      'Saldo de uma conta excluída, pago sem mínimo. Com parcelas a receber, são dois repasses.',
+    );
     expect(other).not.toHaveTextContent('Encerramento');
   });
 
@@ -786,7 +788,9 @@ describe('o repasse de encerramento na fila (Conta RN15; decisões 493 e 494)', 
     api({ items: [payout({ closing: true })] });
     await open();
     expect(row()).toHaveTextContent('Encerramento');
-    expect(row()).toHaveTextContent('Saldo de uma conta excluída, pago de uma vez, sem mínimo.');
+    expect(row()).toHaveTextContent(
+      'Saldo de uma conta excluída, pago sem mínimo. Com parcelas a receber, são dois repasses.',
+    );
     expect(screen.queryByRole('table', { name: 'Encerramento em conferência' })).toBeNull();
   });
 

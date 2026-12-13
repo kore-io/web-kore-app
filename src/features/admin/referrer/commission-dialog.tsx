@@ -7,6 +7,7 @@ import {
 } from '../../../shared/api/generated/admin/admin';
 import type { AdminReferrerStatementEntryResponse } from '../../../shared/api/generated/model';
 import { ApiError } from '../../../shared/api/http-client';
+import { splitParts } from '../../../shared/commission-parts';
 import { useRequestLock } from '../../../shared/hooks/use-request-lock';
 import { formatCents } from '../../../shared/money';
 import { isReauthRequired } from '../../access/reauth';
@@ -64,23 +65,34 @@ export function CommissionDialog({
   };
   const block = useAdminReferrersControllerBlockCommissionV1({ mutation });
   const unblock = useAdminReferrersControllerUnblockCommissionV1({ mutation });
+  // Em partes, a ação vale para todas as que estão em aberto no pagamento (524, B4).
+  const parts = splitParts(commission.parts);
+  const open = parts
+    ? parts.pendingCents + parts.availableCents + parts.inPayoutCents
+    : commission.amountCents;
+  const inPayout = parts ? parts.inPayoutCents > 0 : Boolean(commission.payoutId);
   const request = commission.status === 'blocked' ? unblock : block;
   // O que o Dialog diz antes da frase da ação, ou depois dela.
   const description = [
     action === 'unblockCommission' &&
       commission.weddingBlocked &&
       t('referrer.unblockCommission.weddingBlocked'),
-    t(`referrer.${action}.description`),
+    t(`referrer.${action}.${parts ? 'descriptionParts' : 'description'}`),
     // Bloquear a comissão de um repasse pedido o retém (438(3)).
-    action === 'blockCommission' && commission.payoutId && t('referrer.blockCommission.inPayout'),
+    action === 'blockCommission' &&
+      inPayout &&
+      t(`referrer.blockCommission.${parts ? 'inPayoutParts' : 'inPayout'}`),
   ]
     .filter(Boolean)
     .join(' ');
   return (
     <ReasonDialog
-      title={t(`referrer.${action}.title`, {
-        value: formatCents({ cents: commission.amountCents }),
-      })}
+      // A API não traz a soma das bloqueadas: em partes, o Desbloquear vai sem valor.
+      title={
+        parts && action === 'unblockCommission'
+          ? t('referrer.unblockCommission.titleParts')
+          : t(`referrer.${action}.title`, { value: formatCents({ cents: open }) })
+      }
       description={description}
       hint={t(`referrer.${action}.hint`)}
       confirm={t(`referrer.${action}.confirm`)}

@@ -133,7 +133,23 @@
       "noData": "Falta cadastrar CPF ou CNPJ e chave Pix. Cadastre antes de confirmar. Sem isso, o saldo fica guardado, e você pede por privacidade@kore.com.br.",
       "register": "Cadastrar dados para receber",
       "vendor": "Você tem {{amount}} guardados. Para receber, escreva para privacidade@kore.com.br.",
-      "pendingNoDate": "{{amount}} ainda aguardam liberação."
+      "pendingNoDate": "{{amount}} ainda aguardam liberação.",
+      "partsOnly": "Você tem {{amount}} a receber, em partes que ainda vão entrar. Pagamos tudo de uma vez, sem valor mínimo, depois da última parte, prevista para {{date}}.",
+      "partsOnlyLate": "Você tem {{amount}} a receber, em partes que ainda vão entrar. Pagamos tudo de uma vez, sem valor mínimo, depois da última parte. Uma delas atrasou, por isso ainda não há data.",
+      "partsOnlyHeld": "Você tem {{amount}} a receber, em partes que ainda vão entrar. Pagamos tudo de uma vez, sem valor mínimo, depois da última parte. Uma comissão está retida, por isso ainda não há data.",
+      "partsOnlyBlocked": "Você tem {{amount}} a receber, em partes que ainda vão entrar. Pagamos tudo de uma vez, sem valor mínimo, depois da última parte. Uma comissão está em análise pelo Kore, por isso ainda não há data.",
+      "two": {
+        "intro": "Pelos valores de hoje, você vai receber em dois repasses, sem valor mínimo:",
+        "first": "{{amount}} já disponíveis, depois que sua conta perder o acesso.",
+        "firstWaiting": "{{amount}} já disponíveis, depois que as outras comissões que aguardam liberação forem resolvidas.",
+        "final": "{{amount}} que ainda vão entrar, depois da última parte, prevista para {{date}}.",
+        "finalLate": "{{amount}} que ainda vão entrar, depois da última parte. Uma delas atrasou, por isso ainda não há data.",
+        "finalHeld": "{{amount}} que ainda vão entrar, depois da última parte. Uma comissão está retida, por isso ainda não há data.",
+        "finalBlocked": "{{amount}} que ainda vão entrar, depois da última parte. Uma comissão está em análise pelo Kore, por isso ainda não há data.",
+        "between": "Entre um repasse e outro, não há pagamento."
+      },
+      "partsWhy": "No cartão em 12x, a última parte chega cerca de 13 meses depois do pagamento do casal.",
+      "kept": "Guardamos seu e-mail até o último repasse, só para avisar você. Sua chave Pix fica no registro dos pagamentos, pelo prazo legal."
     },
     "confirm": {
       "label": "Digite {{email}} para confirmar",

@@ -20,6 +20,9 @@ export const PLANNER_TYPES = [
 ] as const;
 export type PlannerFilterType = (typeof PLANNER_TYPES)[number];
 
+/** O saldo no mínimo do repasse (524(5)): vem no tipo Comissão, sem casal. */
+const PAYOUT_MINIMUM = 'payout_minimum';
+
 /** Os tipos que a central desenha: os do filtro e a Indicação alterada (317; 318, item 6). */
 export type PlannerType = PlannerFilterType | 'referrer_reassigned';
 const PLANNER_ITEM_TYPES: readonly PlannerType[] = [...PLANNER_TYPES, 'referrer_reassigned'];
@@ -69,7 +72,11 @@ export function isPlannerItem(item: NotificationResponse): boolean {
   if (!isPlannerType(item.type)) return false;
   if (item.type === 'rsvp') return responseGroups(item.payload) !== null;
   if (item.type === 'commission') {
-    return entries(item).some((entry) => typeof entry.amountCents === 'number');
+    return entries(item).some(
+      (entry) =>
+        typeof entry.amountCents === 'number' &&
+        (entry.kind === undefined || entry.kind === PAYOUT_MINIMUM),
+    );
   }
   if (item.type === 'referrer_reassigned') {
     return entries(item).some(
@@ -102,7 +109,14 @@ export function plannerNotificationTitle({
       (total, entry) => total + (typeof entry.amountCents === 'number' ? entry.amountCents : 0),
       0,
     );
-    return t('notifications.items.commission', { amount: formatCents({ cents }), couple });
+    const amount = formatCents({ cents });
+    const [first, ...others] = entries(item);
+    if (first?.kind === PAYOUT_MINIMUM) return t('notifications.items.payoutMinimum', { amount });
+    // A primeira parte de um pagamento dividido: o valor é o dela (524(5)).
+    if (first && others.length === 0 && typeof first.total === 'number' && first.total > 1) {
+      return t('notifications.items.commissionPart', { amount, couple, total: first.total });
+    }
+    return t('notifications.items.commission', { amount, couple });
   }
   if (item.type === 'referrer_reassigned') {
     const gained = entries(item).some((entry) => entry.direction === 'gained');

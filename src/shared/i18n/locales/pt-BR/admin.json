@@ -748,6 +748,7 @@
       "refund_failed": "Reembolso falhou",
       "payment_disputed": "Pagamento contestado",
       "dispute_lost": "Contestação perdida",
+      "installment_late": "Parcela do cartão atrasada",
       "repeated_refund": "Segundo reembolso",
       "wedding_contact_missing": "Casamento sem contato",
       "payout_failed": "Repasse falhou",
@@ -798,6 +799,8 @@
       "refund_failed_other": "{{code}}: {{count, number}} tentativas recusadas pelo Asaas",
       "payment_disputed": "{{code}} · defesa até {{day}} no Asaas",
       "dispute_lost": "{{code}}: o valor voltou a quem pagou",
+      "dispute_lost_parts": "{{code}}: a comissão inteira foi estornada, mesmo que a contestação seja de uma parcela só. Confira no Asaas e, se for o caso, use Ajustar comissão",
+      "installment_late": "{{code}}: a parcela {{number}} de {{total}}, prevista para {{date}}, não entrou. Confira no Asaas",
       "repeated_refund": "2º reembolso de publicação deste casamento",
       "wedding_contact_missing": "Sem dono nem e-mail de contato, com pagamento em aberto",
       "payout_failed": "{{value}} a {{name}}",
@@ -1288,7 +1291,9 @@
       "hint": "Fica no log da aplicação. Por exemplo: pagamento em análise pelo Kore.",
       "confirm": "Bloquear",
       "done": "Comissão bloqueada.",
-      "conflict": "Esta comissão não pode mais ser bloqueada. Atualize a tela."
+      "conflict": "Esta comissão não pode mais ser bloqueada. Atualize a tela.",
+      "descriptionParts": "Vale para todas as partes em aberto deste pagamento. Elas saem do saldo e não entram em repasse até o desbloqueio. As partes já pagas não mudam.",
+      "inPayoutParts": "Há partes desta comissão num repasse pedido, e ele fica retido até ser liberado ou recusado."
     },
     "unblockCommission": {
       "button": "Desbloquear comissão",
@@ -1298,7 +1303,9 @@
       "hint": "Fica no log da aplicação. Por exemplo: autoindicação descartada: o CPF não é de ninguém do casal.",
       "confirm": "Desbloquear",
       "done": "Comissão desbloqueada.",
-      "conflict": "Esta comissão não está mais bloqueada. Atualize a tela."
+      "conflict": "Esta comissão não está mais bloqueada. Atualize a tela.",
+      "titleParts": "Desbloquear as partes em aberto da comissão?",
+      "descriptionParts": "Vale para todas as partes em aberto deste pagamento. Cada uma volta a seguir a própria liberação. As partes já pagas não mudam."
     },
     "adjust": {
       "button": "Ajustar comissão",
@@ -1321,6 +1328,13 @@
       "title": "Repasse de encerramento",
       "balance": "Saldo",
       "waiting_commissions": "Esperando as comissões serem liberadas",
+      "waiting_installments": {
+        "title": "Esperando parcelas",
+        "afterFirst": "Primeiro repasse pago. O final sai quando a última parcela entrar ou cair, com previsão para {{date}}.",
+        "afterFirstLate": "Primeiro repasse pago. O final sai quando a última parcela entrar ou cair. Há parcela atrasada, por isso ainda não há data.",
+        "noFirst": "Nada disponível ainda. O repasse único sai quando a última parcela entrar ou cair, com previsão para {{date}}.",
+        "noFirstLate": "Nada disponível ainda. O repasse único sai quando a última parcela entrar ou cair. Há parcela atrasada, por isso ainda não há data."
+      },
       "checking": {
         "unknown": "Encerramento em conferência",
         "open_payout": "Em conferência: há um repasse aberto. Resolva o repasse para o encerramento seguir.",
@@ -1456,7 +1470,7 @@
     },
     "closing": {
       "badge": "Encerramento",
-      "badgeHelp": "Saldo de uma conta excluída, pago de uma vez, sem mínimo."
+      "badgeHelp": "Saldo de uma conta excluída, pago sem mínimo. Com parcelas a receber, são dois repasses."
     },
     "closingChecks": {
       "title": "Encerramento em conferência",

@@ -24,7 +24,7 @@ const payment = (data: Data) => {
   return code === null ? null : `P-${String(code).padStart(4, '0')}`;
 };
 
-/** O prazo da defesa vem como dia (AAAA-MM-DD) ou instante. */
+/** O prazo da defesa e a previsão da parcela vêm como dia (AAAA-MM-DD) ou instante. */
 const deadlineDay = ({ value, now }: { value: string; now: Date }) =>
   shortDay({ at: value.length === 10 ? `${value}T12:00:00Z` : value, now });
 
@@ -118,8 +118,29 @@ export function alertDetail({
         day: deadlineDay({ value: deadline, now }),
       });
     }
+    // Com a comissão em partes, uma parcela contestada derruba a comissão inteira (524(3)).
     case 'dispute_lost':
-      return code && t('alerts.detail.dispute_lost', { code });
+      return (
+        code &&
+        t(
+          (count(data, 'commissionParts') ?? 0) > 1
+            ? 'alerts.detail.dispute_lost_parts'
+            : 'alerts.detail.dispute_lost',
+          { code },
+        )
+      );
+    case 'installment_late': {
+      const number = count(data, 'installment');
+      const total = count(data, 'installments');
+      const expected = text(data, 'expectedOn');
+      if (!code || number === null || total === null || !expected) return code;
+      return t('alerts.detail.installment_late', {
+        code,
+        number,
+        total,
+        date: deadlineDay({ value: expected, now }),
+      });
+    }
     case 'repeated_refund':
       return t('alerts.detail.repeated_refund');
     case 'wedding_contact_missing':
@@ -296,6 +317,23 @@ export function alertReferrerId({
   return text(alert.data ?? {}, 'referrerId');
 }
 
+/**
+ * O pagamento do Ver pagamento, nos alertas de dinheiro cujas ações ficam no detalhe dele (RN11;
+ * decisão 420(8)). A parcela atrasada é um alerta por parcela: o pagamento vem no `data` (527).
+ */
+export function alertPaymentId({
+  type,
+  entityType,
+  entityId,
+  data,
+}: Pick<AdminAlertResponse, 'type' | 'entityType' | 'entityId' | 'data'>): string | null {
+  if (type === 'installment_late') return text(data ?? {}, 'paymentId');
+  return (type === 'gateway_amount_mismatch' || type === 'refund_failed') &&
+    entityType === 'payment'
+    ? entityId
+    : null;
+}
+
 /** "Casamento ou usuário": o casal, a lápide, a pessoa, o e-mail mascarado ou o IP (415(10)). */
 export function alertSubject({
   alert,
@@ -336,6 +374,7 @@ const NO_BLOCK: ReadonlySet<AdminAlertResponse['type']> = new Set([
   'refund_failed',
   'payment_disputed',
   'dispute_lost',
+  'installment_late',
   'repeated_refund',
   'payout_failed',
   'manual_adjustment',

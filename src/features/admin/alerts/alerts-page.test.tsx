@@ -649,6 +649,51 @@ describe('o Ver pagamento dos alertas de dinheiro (RN11; decisão 420(8))', () =
     },
   );
 
+  it('a parcela atrasada: o pagamento do data, sem Bloquear (527)', async () => {
+    const late = alert({
+      type: 'installment_late',
+      entityType: 'payment_installment',
+      entityId: 'p9:3',
+      data: {
+        paymentId: 'p9',
+        shortCode: 402,
+        installment: 3,
+        installments: 12,
+        expectedOn: '2026-11-08',
+      },
+    });
+    api({ items: [late, { ...late, id: 'a2', data: {} }] });
+    await open();
+    expect(rows()[0]).toEqual([
+      'Parcela do cartão atrasada',
+      'Ana & Marcos',
+      'P-0402: a parcela 3 de 12, prevista para 08/11, não entrou. Confira no Asaas',
+    ]);
+    expect(lines().map(actions)).toEqual([
+      ['Abrir no log', 'Ver pagamento', 'Resolver'],
+      // Sem o pagamento no `data`, não há link: o id do alerta não serve.
+      ['Abrir no log', 'Resolver'],
+    ]);
+    expect(screen.getByRole('link', { name: 'Ver pagamento' })).toHaveAttribute(
+      'href',
+      '/admin/cobranca/p9',
+    );
+  });
+
+  it.each([
+    [undefined, 'P-0402: o valor voltou a quem pagou'],
+    [0, 'P-0402: o valor voltou a quem pagou'],
+    [1, 'P-0402: o valor voltou a quem pagou'],
+    [
+      12,
+      'P-0402: a comissão inteira foi estornada, mesmo que a contestação seja de uma parcela só. Confira no Asaas e, se for o caso, use Ajustar comissão',
+    ],
+  ])('contestação perdida com %s partes de comissão (524(3))', async (commissionParts, text) => {
+    api({ items: [alert({ type: 'dispute_lost', data: { shortCode: 402, commissionParts } })] });
+    await open();
+    expect(rows()[0]?.[2]).toBe(text);
+  });
+
   it('o repasse que falhou leva à fila pelo Ver repasse (424)', async () => {
     api({
       items: [alert({ type: 'payout_failed', entityType: 'payout', entityId: 'po1', data: {} })],
