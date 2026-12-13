@@ -98,7 +98,11 @@ test('lista de presentes: criar, ordenar, encerrar, remover e restaurar, Editor 
   });
 
   // 1) O item sem foto e a cota com foto.
-  await page.getByRole('link', { name: 'Presentes' }).click();
+  // Só o do menu: o Dashboard já carregado tem outro link "Presentes".
+  await page
+    .getByRole('navigation', { name: 'Menu principal' })
+    .getByRole('link', { name: 'Presentes' })
+    .click();
   await expect(page.getByText('Vocês ainda não adicionaram presentes.')).toBeVisible();
   await page.getByRole('button', { name: 'Adicionar presente' }).click();
   await page.getByRole('textbox', { name: 'Título' }).fill('Jogo de panelas');
