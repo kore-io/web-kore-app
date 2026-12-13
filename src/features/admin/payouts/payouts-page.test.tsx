@@ -422,6 +422,35 @@ describe('Tentar o Pix de novo (318(22); 424)', () => {
   });
 });
 
+describe('o alerta do repasse resolvido pelo sistema (517(1))', () => {
+  it('sem alerta aberto, o repasse em processamento não tem o Tentar o Pix de novo', async () => {
+    api({ items: [payout({ status: 'processing', canRetry: false })] });
+    await open();
+    expect(plain(row())).toContain('Fabiana Soares');
+    expect(screen.queryByRole('button', { name: 'Tentar o Pix de novo' })).toBeNull();
+  });
+
+  it('o Pix que anda depois de tentar de novo tira o botão da linha', async () => {
+    const items = [payout({ status: 'processing', canRetry: true })];
+    api({
+      items,
+      act: () => {
+        items[0] = payout({ status: 'processing', canRetry: false });
+        return Response.json({ status: 'pending' });
+      },
+    });
+    const user = userEvent.setup();
+    await open();
+    await user.click(button('Tentar o Pix de novo'));
+    await user.click(inDialog('Tentar o Pix de novo'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Tentar o Pix de novo' })).toBeNull(),
+    );
+    expect(plain(row())).toContain('Fabiana Soares');
+  });
+});
+
 describe('Liberar (RN09; 424)', () => {
   it.each([
     [[commission()], 'O valor foi recalculado sem a comissão estornada: R$ 90,62.'],

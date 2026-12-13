@@ -560,6 +560,32 @@ describe('os Alertas (RN12)', () => {
     expect(screen.queryByRole('button', { name: 'Resolver' })).not.toBeInTheDocument();
   });
 
+  it('o repasse resolvido pelo sistema mostra só a data (517(1))', async () => {
+    api({
+      items: [
+        loose({
+          type: 'payout_failed',
+          status: 'resolved',
+          resolvedAt: '2026-11-13T17:03:00.000Z',
+          resolvedByName: null,
+          data: {
+            amountCents: 15804,
+            referrerName: 'Fabiana Soares',
+            reason: 'gateway_unavailable',
+          },
+        }),
+      ],
+      openCount: 0,
+    });
+    await open('/admin/alertas?status=resolved');
+    const [row] = lines();
+    expect(
+      plain([...(row?.querySelectorAll('.kore-data-table__cell-value') ?? [])].at(-1)?.textContent),
+    ).toBe('Resolvido em 13/11 às 14h03');
+    expect(within(row as HTMLElement).queryByRole('link', { name: 'Ver repasse' })).toBeNull();
+    expect(within(row as HTMLElement).queryByRole('button')).toBeNull();
+  });
+
   it('as abas e o Select trocam a lista', async () => {
     const { reads } = api();
     const user = userEvent.setup();
