@@ -35,6 +35,7 @@ import { deleteCase } from '../../planner/my-weddings/wedding-detail-texts';
 import { todayIn } from '../../site/site-texts';
 import { useErrorMessage, useWriteLock } from '../lifecycle/blocked';
 import { useCancelDeletion } from '../lifecycle/deletion';
+import { isUnderReview } from '../pix/pending-pix';
 import { useMembership } from '../../guests/hooks/use-membership';
 import { useOneRequest } from '../../../shared/hooks/use-one-request';
 
@@ -289,7 +290,16 @@ function DeleteSection({
           </Link>
         </Alert>
       )}
-      {pixPending && !disabled && <Alert tone="info" title={t('weddingSettings.pixPending')} />}
+      {pixPending && !disabled && (
+        <Alert
+          tone="info"
+          title={t(
+            isUnderReview(billing.data.pendingPayment)
+              ? 'weddingSettings.pixUnderReview'
+              : 'weddingSettings.pixPending',
+          )}
+        />
+      )}
       <Button
         variant="destructive"
         className="kore-wedding-delete__button"

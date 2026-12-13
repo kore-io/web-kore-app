@@ -811,7 +811,9 @@
         "charge_not_found": "{{code}}: cobrança não encontrada no Asaas",
         "charge_without_payment": "Cobrança no Asaas sem pagamento no Kore",
         "charge_refused": "{{code}}: o Asaas recusou criar a cobrança",
-        "incomplete_event": "Aviso do Asaas sem os dados da cobrança"
+        "incomplete_event": "Aviso do Asaas sem os dados da cobrança",
+        "webhook_interrupted": "O Asaas parou de enviar os avisos de pagamento. Reative o envio no painel do Asaas",
+        "reconciliation_incomplete": "A conferência com o Asaas parou antes do fim. A próxima continua de onde parou"
       },
       "login_abuse_one": "{{count, number}} código errado em 1 h",
       "login_abuse_other": "{{count, number}} códigos errados em 1 h",

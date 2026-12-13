@@ -35,12 +35,16 @@ const WEBHOOK_REASONS = [
   'charge_without_payment',
   'charge_refused',
   'incomplete_event',
+  'webhook_interrupted',
+  'reconciliation_incomplete',
 ] as const;
 
 /** Os que não têm pagamento ligado ao alerta: saem sem o código. */
 const WITHOUT_PAYMENT: ReadonlySet<string> = new Set([
   'charge_without_payment',
   'incomplete_event',
+  'webhook_interrupted',
+  'reconciliation_incomplete',
 ]);
 
 /** Por que o repasse parou; a recusa do banco segue só com o valor e o nome (Pena, item 5). */

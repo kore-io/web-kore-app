@@ -387,6 +387,7 @@
     "cdc": "Vocês ainda podem desistir da publicação e receber tudo de volta. Façam isso antes de excluir.",
     "goPayments": "Ir para Pagamentos",
     "pixPending": "Há um Pix aguardando pagamento. Se excluírem o casamento, ele é cancelado.",
+    "pixUnderReview": "Há um Pix em análise no banco. Se excluírem o casamento, o valor volta para a conta de quem pagou.",
     "refundInProgress": "Indisponível enquanto há um reembolso em andamento.",
     "disputed": "Indisponível enquanto há um pagamento em contestação.",
     "textPlanner": "O site sai do ar na hora. Os convidados, as respostas e o site são apagados em 7 dias, e até lá o casal pode cancelar. Os registros de pagamento ficam guardados pelo prazo da lei.",

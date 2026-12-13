@@ -180,7 +180,9 @@ describe('os Alertas (RN12)', () => {
           data: { reason: 'charge_without_payment', shortCode: null },
         }),
         alert({ type: 'webhook_failure', data: { reason: 'charge_refused', shortCode: 406 } }),
-        loose({ type: 'webhook_failure', data: { reason: 'incomplete_event' } }),
+        ...['incomplete_event', 'webhook_interrupted', 'reconciliation_incomplete'].map((reason) =>
+          loose({ type: 'webhook_failure', data: { reason } }),
+        ),
         alert({ type: 'webhook_failure', data: { reason: 'outro', shortCode: 406 } }),
         loose({
           type: 'login_abuse',
@@ -247,6 +249,16 @@ describe('os Alertas (RN12)', () => {
       [webhook, couple, 'Cobrança no Asaas sem pagamento no Kore'],
       [webhook, couple, 'P-0406: o Asaas recusou criar a cobrança'],
       [webhook, '', 'Aviso do Asaas sem os dados da cobrança'],
+      [
+        webhook,
+        '',
+        'O Asaas parou de enviar os avisos de pagamento. Reative o envio no painel do Asaas',
+      ],
+      [
+        webhook,
+        '',
+        'A conferência com o Asaas parou antes do fim. A próxima continua de onde parou',
+      ],
       [webhook, couple, '—'],
       [abuse, 'Bruno Tavares', '11 códigos errados em 1 h'],
       [abuse, 'b***@kore.com.br', '1 código errado em 1 h'],
